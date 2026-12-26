@@ -61,6 +61,14 @@ calls; the loot trunk ran none of them.
 
 - **Decorator 0x05C88851** reads true on the game-registered car, absent on Sunshine's. Setting it on a Sunshine car
   doesn't switch the trunk. It is a readable way to tell a game-registered car (`DECOR_EXIST_ON`, "h,i32->b").
+  It's asked of the car alone: neither the owner nor the driver is part of the question. Seen on cars registered at a mod shop and
+  on summoned ones, and on both characters' cars with either of them driving (user, 2026-12-23); absent on a street car.
+  A preset Rafi put on such a car (a Manana, parts only, no fresh car) looked the same after a save and load: the game saves it (user, 2026-12-23).
+  Parts bought one by one stay too (user, 2026-12-26, a Caracara 4x4): Wheelsize 5, Track 15 and Suspension 33 had the same ids at Rafi's after a save and load;
+  Width 27, Rim Industrial 10 and Hawx Mud Tires looked the same. A player's changed rims on such a car (GitHub issue 5, 0.17.1) weren't reproduced.
+  So do Bulletproof Tires, Bulletproof Glass and Body Armor, and its trunk still opens the stash.
+  No native answers "registered": the hash is nowhere in the exe, so only scripts set and clear it, and what happens when a registration ends is in one. A second
+  check if ever needed: `ENTITY::_GET_INFO_FOR_ITEM_ON_ENTITY` (0x143E85C80, try `h,buf,buf->`) reads the car's own link to an inventory item (lab 11).
 - **The vehicle setup is the registered car's saved state.** Equipping 0xFAAB6459 on Sunshine's copy (signature
   "h,i32,i32,b->b"; "u8" isn't a VISE type) set its fuel to the original's. The trunk stayed loot, both 4th-argument
   values. Each bake returns a new id.
@@ -301,7 +309,7 @@ except where said), against every vehicle loaded nearby:
   E65FA8C1, 3DADF083 for the rest. 0 on big trucks (Mule, Benson, Biff, Packer), the Stockade, a few SUVs (Cavalcade,
   Gresley, Guardian), boats, aircraft and bikes.
 - **Lending it one works in memory:** model info +0x36C = 16E0A2E5 and bit 0x20 cleared, on the Stockade: the bit stays
-  off and the game puts 2 items in its trunk within a second (cargo component, fn 0x140D23460: count +0xC4). It's per
+  off and the game puts 2 items in its trunk within a second (cargo component, looked up by fn 0x140D23460: count +0xC4). It's per
   model, so street Stockades get it too, and it's gone after a restart.
 - **In game:** the gear crate and the tarp appear in the Stockade, but there's no prompt.
 - **The Loadout rule** (tree of 0xE7298C29, 8 conditions ANDed) also has fn 0x140BB45A0: false when the model's flags at

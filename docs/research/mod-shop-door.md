@@ -45,3 +45,4 @@ Not tried: faking `GET_ENTITY_MODEL` (used everywhere, Sunshine included; risky)
 - Traces kept in the game folder (`traces-door\`), not in the repo.
 - Under VISE 0.8.0 the tracer's create-queue watch is off (VISE no longer hooks it); the native watch no longer
   depends on it.
+- `INTERIOR::GET_INTERIOR_FROM_ENTITY` (hash 0xA89B909E4BE89767, entity -> i32) gives the shop's bay (0x26901) when asked of **the player** from the moment the car is in until it's out; asked of the car in the bay it gives 0 (traces of 2026-12-23). Not used: other shops and mods needn't have a bay.

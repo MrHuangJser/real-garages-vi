@@ -66,4 +66,18 @@ function Buttons.step(self: any, t: number, is_held: (Button) -> boolean): { Pre
 	return out
 end
 
+-- A second A right after the first, on a row that isn't the same any more: a job that's done leaves its list, and what was
+-- under it slides under the highlight. Moving the highlight ends the wait, so going down a list quickly still works.
+Buttons.AGAIN = 0.6
+export type Spot = { place: string, what: string, t: number }
+function Buttons.spot(): Spot return { place = "", what = "", t = 0 } end
+function Buttons.again(spot: Spot) spot.t = Buttons.AGAIN end
+
+-- Every frame: place is where the highlight is, what is the row it's on. True: leave A alone.
+function Buttons.slid(spot: Spot, place: string, what: string, dt: number): boolean
+	spot.t = if place ~= spot.place then 0 elseif what ~= spot.what then Buttons.AGAIN else math.max(0, spot.t - dt)
+	spot.place, spot.what = place, what
+	return spot.t > 0
+end
+
 return Buttons
