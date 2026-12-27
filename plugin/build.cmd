@@ -1,9 +1,13 @@
 @echo off
 rem Builds rgvi-jammer.asi, rgvi-loadout.asi, rgvi-perf.asi, rgvi-phone.asi and the phone host rgvi-phone-host.exe (needs VS Build Tools,
 rem Rust and the VISE SDK beside this repo, at ..\..\VISE).
+rem GitHub builds the released ones with this same file, and any change here makes it build them all again (tools/binaries.py).
 rem Stops at the first one that fails. plugin\build.cmd plugins, or host, builds only those (they can run side by side).
 if "%~1"=="host" goto host
-call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
+set "VSDIR="
+for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSDIR=%%i"
+if not defined VSDIR echo Visual Studio's C++ build tools weren't found & exit /b 1
+call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 cd /d "%~dp0"
 if not exist build mkdir build
 cl /nologo /std:c++20 /EHsc /O2 /LD /W4 /I "%~dp0..\..\VISE\sdk\include" rgvi_jammer.cpp /Fo:build\ /Fe:build\rgvi-jammer.asi || exit /b 1

@@ -216,6 +216,9 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 - `tools/install.ps1 -Dev` also installs a dev tools app (`dev/scripts`), for marking spots and placing a lot's spaces. Which tools
   it shows is set in `dev/scripts/lib/real_garages_dev.luau`.
 - `plugin/build.cmd` builds the plugins and the phone host (`phone/host`, Rust); `tools/package.ps1` then makes the release zip.
+- Releases after 0.20.0 are built by GitHub from the source here (`.github/workflows/release.yml`), and a plugin or the phone host stays the same file until
+  its source or build tools change. `BUILDS.json` in the zip has each one's SHA-256 and the commit it was built from. To check a download with the [GitHub CLI](https://cli.github.com):
+  `gh attestation verify <file> --repo korpsicle/real-garages-vi`, for the zip, a plugin or `rgvi-phone-host.exe`.
 
 ## Changes
 

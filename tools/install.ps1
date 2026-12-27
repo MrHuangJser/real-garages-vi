@@ -1,11 +1,13 @@
 # Copies the mod into a VISE scripts folder (hot-reloads in a running game).
-#   powershell -File tools/install.ps1 -Scripts D:\path\to\game\scripts [-Dev]
+#   powershell -File tools/install.ps1 -Scripts D:\path\to\game\scripts [-Dev] [-Release <folder>]
+# -Release takes the plugins and the phone host from an unpacked release zip instead of plugin\build: to try the very files players get.
 # -Dev also installs dev\scripts: the dev tools app and lib/real_garages_dev.luau, which says what it shows. Without -Dev
 # both are taken out.
-param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev)
+param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev, [string]$Release = '')
 $ErrorActionPreference = 'Stop'
 $src = Join-Path $PSScriptRoot '..\mod\scripts'
 if (-not (Test-Path $Scripts)) { throw "$Scripts isn't there" }
+if ($Release -and -not (Test-Path (Join-Path $Release 'plugins'))) { throw "$Release has no plugins folder" }
 # The M0 experiments answered the same app: take them out so they don't fight over the lot.
 foreach ($old in 'real_garages_lot.luau', 'real_garages_spike.luau') {
     $p = Join-Path $Scripts $old
@@ -30,7 +32,7 @@ if (Test-Path $font) {
 # game, after closing it.
 $plugins = Join-Path (Split-Path $Scripts -Parent) 'plugins'
 foreach ($name in 'rgvi-jammer.asi', 'rgvi-loadout.asi', 'rgvi-perf.asi', 'rgvi-phone.asi', 'rgvi-phone\rgvi-phone-host.exe') {
-    $asi = Join-Path $PSScriptRoot "..\plugin\build\$(Split-Path $name -Leaf)"
+    $asi = if ($Release) { Join-Path $Release "plugins\$name" } else { Join-Path $PSScriptRoot "..\plugin\build\$(Split-Path $name -Leaf)" }
     if (-not (Test-Path $asi)) { Write-Host "$($name): not built (plugin\build.cmd); it stays as installed" }
     elseif (-not (Test-Path $plugins)) { Write-Host "$($name): no plugins folder at $plugins; copy it there yourself" }
     else {

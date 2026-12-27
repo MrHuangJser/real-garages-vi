@@ -251,6 +251,18 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
 - Testable without the game: `rgvi-phone-host.exe --vise <folder>` takes the script's JSON lines on stdin
   (`{"t":"open","app":"sunshine"}`, `pad`, `reply`); `--render <app> --demo --pad "down,a"` writes frames to disk.
 
+## Release files (2026-12-26)
+
+Players should be able to check where the plugins and the phone host come from without taking anyone's word for it, and a file that didn't change should keep its hash.
+
+- **GitHub builds them.** A version tag starts `.github/workflows/release.yml`: it builds from the tag's source, makes the zip and leaves it in a draft release, which the maintainer checks and
+  publishes. The zip and each newly built file get GitHub's attestation: signed proof of the commit and the run that made it.
+- **Built once.** `tools/binaries.py` hashes what each file is built from: its own source, `plugin/build.cmd` and `plugin/toolchain.txt` (the VISE SDK's commit and the Rust version). The same as in one of the
+  last 10 releases: that release's file is taken over, if its attestation holds. A new Visual Studio on GitHub's side alone doesn't rebuild anything. So even a comment in `build.cmd` rebuilds all five.
+- `BUILDS.json`, in the zip, lists each file's SHA-256, what it was built from, the commit and the run. 0.20.0 and older have none, so the first release after it builds all five.
+- A newly built file comes from another compiler than the one on the maintainer's PC, so it's tried in game from the draft before it's published.
+- The build job can't write to the repo or sign; a second job without any of our code does that. Actions are pinned by commit.
+
 ## Settings (2026-12-22)
 `plugins/real-garages-vi.ini`, two settings, both `no` by default. A file and not a page in the app: they're for players who
 don't mind the balance, and everyone else needn't see them (user). VISE scripts can't read files, so `rgvi-loadout.asi` (2.2.0)
