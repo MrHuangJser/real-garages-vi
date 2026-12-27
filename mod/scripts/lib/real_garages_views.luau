@@ -46,6 +46,15 @@ local WORDS: { { any } } = {
 	{ "window", "windows" },
 	{ "skirt", "side" }, { "fender", "side" }, { "door", "side" }, { "feeler", "side" }, { "boat name", "side" },
 	{ "boat number", "side" }, { "taxi number", "side" }, { "bus route", "front" },
+	-- Chinese fallbacks for unnamed slots whose labels come from localized part names
+	{ "刹车", "wheel_front" }, { "卡钳", "wheel_front" }, { "悬挂", "wheel_front" },
+	{ "内饰", "interior" }, { "座椅", "interior" }, { "方向盘", "interior" }, { "音响", "interior" },
+	{ "排气", "exhaust" }, { "后保险杠", "rear" }, { "扩散器", "rear" }, { "尾灯", "rear" },
+	{ "后窗", "boot" }, { "货斗", "boot" }, { "后备箱", "boot" }, { "尾翼", "boot" },
+	{ "大灯", "headlights" }, { "保险杠", "front" }, { "风刀", "front" }, { "前唇", "front" }, { "格栅", "front" }, { "防撞杠", "front" },
+	{ "引擎盖", "bonnet" }, { "涉水喉", "bonnet" }, { "车牌", "plate" },
+	{ "警灯", "roof" }, { "车顶", "roof" }, { "前挡风", "windscreen" }, { "车窗", "windows" },
+	{ "侧裙", "side" }, { "翼子板", "side" }, { "车门", "side" },
 }
 
 -- The view for a slot, or nil for the whole car (paint, liveries, anything unknown: the camera stays where it is).

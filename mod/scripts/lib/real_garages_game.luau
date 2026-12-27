@@ -604,10 +604,50 @@ function G.create(model: string, x: number, y: number, z: number, h: number): (s
 	return "refused", tostring(taken)
 end
 
--- Money: the bank's balance, and a booking out of it. -1 / nil when the bank can't be read (a save is loading).
-function G.bank(): number
+-- Money: BuckMe balance, optional Leonida Account link (via vise.exports), and atomic payment/refund.
+-- -1 / nil when BuckMe can't be read (a save is loading).
+local LA_FROM = "阳光车库"
+
+local function fmt_dollars(n: number): string
+	local s = tostring(math.floor(math.max(0, n) + 0.5))
+	local out, len = "", #s
+	for i = 1, len do
+		if i > 1 and (len - i + 1) % 3 == 0 then out ..= "," end
+		out ..= string.sub(s, i, i)
+	end
+	return "$" .. out
+end
+
+local function la_call(name: string, ...: any): any
+	if type(vise.exports) ~= "table" or type(vise.exports.has) ~= "function" then return nil end
+	local hok, has = pcall(vise.exports.has, name)
+	if not (hok and has) then return nil end
+	local ok, res = pcall(vise.exports.call, name, ...)
+	if ok and type(res) == "table" then return res end
+	return nil
+end
+
+function G.buckme_balance(): number
 	if not vise.native.resolve("VISE::_ADD_CASH") then return -1 end
 	return N("VISE::_ADD_CASH", "u32,i64->i64", G.BANK, 0)
+end
+
+-- Balance in the linked Leonida Account mod (nil when not installed or not ready).
+function G.leonida_balance(): number?
+	local r = la_call("leonida_account.balance")
+	if r and r.ok == true and type(r.balance) == "number" and r.balance >= 0 then
+		return math.floor(r.balance)
+	end
+	return nil
+end
+
+-- Total spendable bank balance (BuckMe + linked Leonida Account, leaving $1 in BuckMe when splitting).
+function G.bank(): number
+	local bm = G.buckme_balance()
+	if bm < 0 then return -1 end
+	local la = G.leonida_balance()
+	if la == nil or la <= 0 then return bm end
+	return (if bm > 1 then bm - 1 else 0) + la
 end
 
 -- VISE 0.9.7+ books through BuckMe's own transactions. _ADD_CASH writes the balance past the game's books, and VISE's docs
@@ -618,46 +658,101 @@ local function buckme(): boolean
 	return dok and cok and debit ~= nil and debit ~= false and credit ~= nil and credit ~= false
 end
 
--- One payment at a time: the game books a debit a moment later, and until then VISE refuses the next one (-1, nothing
--- taken). So never pay twice in one frame; add the sums up.
-function G.pay(amount: number): (boolean, string?)
-	if amount == 0 then return true, nil end -- everything_free in the settings file
-	local before = G.bank()
-	if before < 0 then return false, "The bank can't be reached right now." end
-	if amount > before then return false, "Not enough money in the bank." end
+local function debit_buckme(amount: number, before: number): (boolean, string?)
+	if amount <= 0 then return true, nil end
 	if buckme() then
 		-- the balance still shows the old figure right after: only the return value counts
 		local took = N("VISE::_BANK_DEBIT", "i64->i64", amount)
 		if took == amount then return true, nil end
-		if took == 0 then return false, "Not enough money in the bank." end
+		if took == 0 then return false, "银行账户余额不足。" end
 		vise.log("[real-garages] the bank didn't take $" .. amount .. " (" .. tostring(took) .. ")")
-		return false, "The bank's busy. Try again in a moment."
+		return false, "银行系统繁忙，请稍后再试。"
 	end
 	local after = N("VISE::_ADD_CASH", "u32,i64->i64", G.BANK, -amount)
-	if after ~= before - amount then return false, "The bank didn't take the payment." end
+	if after ~= before - amount then return false, "银行未受理此笔付款。" end
+	return true, nil
+end
+
+-- One payment at a time: the game books a debit a moment later, and until then VISE refuses the next one (-1, nothing
+-- taken). So never pay twice in one frame; add the sums up.
+-- With Leonida Account linked: BuckMe pays in full when it covers the price (keeping >=$1 when bank has funds);
+-- otherwise BuckMe pays what it can (keeping $1) and Leonida Account covers the rest atomically.
+function G.pay(amount: number, note: string?): (boolean, string?)
+	if amount == 0 then return true, nil end -- everything_free in the settings file
+	local bm = G.buckme_balance()
+	if bm < 0 then return false, "目前无法联系银行。" end
+	local la = G.leonida_balance()
+	if bm >= amount and (la == nil or la <= 0 or bm - amount >= 1) then
+		return debit_buckme(amount, bm)
+	end
+	if la == nil then
+		return false, "银行账户余额不足。"
+	end
+	local from_bm = if bm > 1 then math.min(amount, bm - 1) else 0
+	local from_la = amount - from_bm
+	if la < from_la then
+		return false, string.format("余额不足（BuckMe %s，银行账户 %s）。", fmt_dollars(bm), fmt_dollars(la))
+	end
+	-- Take from Leonida Account first (all-or-nothing), then BuckMe; refund Leonida Account if BuckMe fails.
+	local desc = if type(note) == "string" and note ~= "" then note else "阳光车库消费"
+	local res = la_call("leonida_account.take", from_la, desc, LA_FROM)
+	if not (res and res.ok == true and res.amount == from_la) then
+		local why = if res and type(res.error) == "string" and res.error ~= "" then res.error else "银行未响应。"
+		return false, "银行扣款失败：" .. why
+	end
+	if from_bm > 0 then
+		local ok_bm, err_bm = debit_buckme(from_bm, bm)
+		if not ok_bm then
+			local rb = la_call("leonida_account.add", from_la, "阳光车库：取消扣款", LA_FROM)
+			if not (rb and rb.ok == true) then
+				vise.log("[real-garages] rollback to Leonida Account failed for $" .. tostring(from_la))
+			end
+			return false, err_bm
+		end
+	end
+	vise.log(string.format("[real-garages] paid $%d (BuckMe $%d + Leonida Account $%d: %s)", amount, from_bm, from_la, desc))
 	return true, nil
 end
 
 -- Refunds the bank couldn't take yet: tried again by G.pay_owed, and after OWED_MAX_S put on the balance the old way, so
 -- the money is never lost. A load drops them (G.drop_owed): the payment rolled back with the save.
 local OWED_EVERY_S, OWED_MAX_S = 0.5, 30.0
-local owed: { { amount: number, t: number } } = {}
+local owed: { { amount: number, t: number, note: string? } } = {}
 local owed_t = 0
 
--- Pays in; true once it's settled.
-local function credit(amount: number): boolean
+-- Pays in; true once it's settled. Any overflow above BuckMe's story cap goes to Leonida Account when linked.
+local function credit(amount: number, note: string?): boolean
+	local desc = if type(note) == "string" and note ~= "" then note else "阳光车库退款"
 	local ok, got = pcall(N, "VISE::_BANK_CREDIT", "i64->i64", amount)
-	if not ok or type(got) ~= "number" or got < 0 then return false end
-	if got < amount then vise.log("[real-garages] refund of $" .. amount .. ": the bank had room for $" .. got) end
+	if not ok or type(got) ~= "number" or got < 0 then
+		-- If BuckMe isn't open yet ($0) and Leonida Account is linked, settle directly into Leonida Account.
+		if G.buckme_balance() == 0 and G.leonida_balance() ~= nil then
+			local r = la_call("leonida_account.add", amount, desc, LA_FROM)
+			if r and r.ok == true then
+				vise.log("[real-garages] refund of $" .. amount .. " booked into Leonida Account")
+				return true
+			end
+		end
+		return false
+	end
+	if got < amount then
+		local overflow = amount - got
+		local r = la_call("leonida_account.add", overflow, desc, LA_FROM)
+		if r and r.ok == true then
+			vise.log(string.format("[real-garages] refund of $%d: $%d to BuckMe, $%d to Leonida Account", amount, got, overflow))
+		else
+			vise.log("[real-garages] refund of $" .. amount .. ": the bank had room for $" .. got)
+		end
+	end
 	return true
 end
 
-function G.refund(amount: number)
+function G.refund(amount: number, note: string?)
 	if amount <= 0 then return end
 	if not buckme() then
 		pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, amount)
-	elseif not credit(amount) then
-		table.insert(owed, { amount = amount, t = 0 })
+	elseif not credit(amount, note) then
+		table.insert(owed, { amount = amount, t = 0, note = note })
 	end
 end
 
@@ -668,12 +763,17 @@ function G.pay_owed(dt: number)
 	if owed_t < OWED_EVERY_S then return end
 	owed_t = 0
 	local o = owed[1]
-	if credit(o.amount) then
+	if credit(o.amount, o.note) then
 		table.remove(owed, 1)
 	elseif o.t >= OWED_MAX_S then
 		table.remove(owed, 1)
-		pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, o.amount)
-		vise.log("[real-garages] refund of $" .. o.amount .. " put on the balance directly: the bank kept refusing it")
+		local r = la_call("leonida_account.add", o.amount, o.note or "阳光车库退款", LA_FROM)
+		if r and r.ok == true then
+			vise.log("[real-garages] refund of $" .. o.amount .. " booked into Leonida Account after BuckMe refused")
+		else
+			pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, o.amount)
+			vise.log("[real-garages] refund of $" .. o.amount .. " put on the balance directly: the bank kept refusing it")
+		end
 	end
 end
 

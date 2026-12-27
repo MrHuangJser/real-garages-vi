@@ -30,7 +30,7 @@
       return new Promise((resolve, reject) => {
         pending.set(id, { resolve, reject });
         setTimeout(() => {
-          if (pending.delete(id)) reject(new Error(`${fn}: no answer from the game`));
+          if (pending.delete(id)) reject(new Error(`${fn}：游戏未响应`));
         }, 5000);
       });
     },
@@ -132,7 +132,7 @@
         if (!p) return;
         pending.delete(m.id);
         if (m.ok) p.resolve(m.v);
-        else p.reject(new Error(m.v || 'failed'));
+        else p.reject(new Error(m.v || '操作失败'));
       } else if (m.t === 'event') {
         fire(m.name, m.v);
       }

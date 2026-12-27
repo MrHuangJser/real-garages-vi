@@ -3,7 +3,12 @@ rem Builds rgvi-jammer.asi, rgvi-loadout.asi, rgvi-phone.asi and the phone host 
 rem Rust and the VISE SDK beside this repo, at ..\..\VISE).
 rem Stops at the first one that fails. plugin\build.cmd plugins, or host, builds only those (they can run side by side).
 if "%~1"=="host" goto host
-call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
+set "VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
+if not exist "%VCVARS%" set "VCVARS=C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat"
+if not exist "%VCVARS%" (
+    for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VCVARS=%%i\VC\Auxiliary\Build\vcvars64.bat"
+)
+call "%VCVARS%" >nul
 cd /d "%~dp0"
 if not exist build mkdir build
 cl /nologo /std:c++20 /EHsc /O2 /LD /W4 /I "%~dp0..\..\VISE\sdk\include" rgvi_jammer.cpp /Fo:build\ /Fe:build\rgvi-jammer.asi || exit /b 1

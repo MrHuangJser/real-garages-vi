@@ -81,29 +81,29 @@ local MODEL: { [string]: { string } } = {
 
 -- texts for one standout, by the game's own name for it
 Marv.NAMED = {
-	["Cherry Popper Boxville"] = "S1", ["Enforcer Coquette"] = "S2", ["Valiant Tempesta"] = "S3",
-	["Stolen Valor 300-H"] = "S4", ["Narcos Cavalcade"] = "S5", ["Getaway Grouse"] = "S6",
-	["Gravekeeper Walton"] = "S7", ["Preacher's Moocher"] = "S8", ["Love Fist Youga"] = "S9",
-	["Love Fist Shamal"] = "S10", ["Third Eye Youga"] = "S11", ["Acid Youga"] = "S12",
-	["Shrimp and Save Shifter"] = "S13", ["1776 Phantom"] = "S14", ["Immortal BMX"] = "S15",
-	["Millionaire BMX"] = "S16", ["GILF Windsor"] = "S17", ["Dr Sheehan's Airboat"] = "S18",
-	["Swampy Sal's Caddy"] = "S19", ["Raul's Tempesta"] = "S20", ["Cousin Carlo's Akane"] = "S21",
-	["Princess Jubilee"] = "S22", ["DIY Chavos"] = "S23", ["Cultist Nightblade"] = "S24",
-	["Spec Ops Boomazoom"] = "S25", ["Tactical Caddy"] = "S26", ["Trash Rebel"] = "S27",
-	["Peppermint Stanier"] = "S28",
+	["樱桃波普箱货"] = "S1", ["执法者科奎特"] = "S2", ["英勇风暴"] = "S3",
+	["窃取荣誉 300-H"] = "S4", ["毒枭骑士"] = "S5", ["跑路松鸡"] = "S6",
+	["守墓人沃尔顿"] = "S7", ["牧师的混混"] = "S8", ["爱之拳尤迦"] = "S9",
+	["爱之拳沙玛"] = "S10", ["第三只眼尤迦"] = "S11", ["迷幻酸尤迦"] = "S12",
+	["虾仁特惠移位者"] = "S13", ["1776 幻影"] = "S14", ["不朽小轮车"] = "S15",
+	["百万富翁小轮车"] = "S16", ["GILF 温莎"] = "S17", ["希恩博士的气垫船"] = "S18",
+	["沼泽萨尔的高尔夫球车"] = "S19", ["劳尔的风暴"] = "S20", ["表哥卡洛的茜"] = "S21",
+	["公主禧年"] = "S22", ["DIY 查沃斯"] = "S23", ["邪教徒夜刃"] = "S24",
+	["特种行动轰鸣车"] = "S25", ["战术高尔夫球车"] = "S26", ["垃圾反叛者"] = "S27",
+	["薄荷斯坦尼尔"] = "S28",
 } :: { [string]: string }
 -- these are about where it came from or what it cost to file: wrong for one Rafi built
 local FOUND_ONLY = set({ "S3", "S8", "S10", "S13", "S15", "S20", "S26" })
 
-local ANIMALS = { "Big Cat", "Black Dragon", "Black Moth", "Black Widow", "Blue Drake", "Chameleon", "Cheshire", "Dragonfly",
-	"Flamingo", "Gold Scarab", "Honeycomb", "Hornet", "Lacewing", "Peacock", "Queen Bee" }
+local ANIMALS = { "大猫", "黑龙", "黑蛾", "黑寡妇", "蓝龙", "变色龙", "柴郡猫", "蜻蜓",
+	"火烈鸟", "金圣甲虫", "蜂巢", "大黄蜂", "草蛉", "孔雀", "蜂后" }
 
 local function starts(s: string, with: string): boolean
 	return string.sub(s, 1, #with) == with
 end
 
 function Marv.is_driveshaft(standout: string?): boolean
-	return standout ~= nil and starts(standout, "DriveShaft")
+	return standout ~= nil and (starts(standout, "传动轴") or starts(standout, "DriveShaft"))
 end
 
 type Pool = { ids: { string }, always: boolean }
@@ -126,8 +126,8 @@ function Marv.pools(v: Vehicle): { Pool }
 		local own = Marv.NAMED[v.standout]
 		if own then add(true, { own }) end
 		if v.again and Marv.is_driveshaft(v.standout) then add(true, { "G1" }) end
-		if starts(v.standout, "Beer ") then add(true, { "G2" }) end
-		for _, a in ANIMALS do if starts(v.standout, a .. " ") then add(true, { "G3" }) end end
+		if starts(v.standout, "啤酒") or starts(v.standout, "Beer ") then add(true, { "G2" }) end
+		for _, a in ANIMALS do if starts(v.standout, a) then add(true, { "G3" }) end end
 		add(true, { "G4", "G5", "G6" })
 		return out
 	end
@@ -239,15 +239,38 @@ function Marv.due(s: any, lots: { any }, kind: (model: string) -> string, emerge
 	return out
 end
 
--- The bubble's line: the whole text if it fits, else as many words as do and "...", so it's clear there's more to read
+-- The bubble's line: the whole text if it fits, else as many whole words/UTF-8 characters as do and "...", so it's clear there's more to read
 -- (the user, 2026-12-22: cut after a sentence it looked like the whole message).
+local function utf8_safe_cut(s: string, limit: number): number
+	if limit >= #s then return #s end
+	local at = limit
+	-- never split a multi-byte UTF-8 character (continuation bytes are 0x80..0xBF)
+	while at > 0 do
+		local b = string.byte(s, at + 1)
+		if not b or b < 0x80 or b >= 0xC0 then break end
+		at -= 1
+	end
+	return at
+end
+
 function Marv.preview(text: string): string
 	if #text <= Marv.PREVIEW then return text end
-	local at = Marv.PREVIEW - 3
-	for i = at, 1, -1 do
-		if string.sub(text, i + 1, i + 1) == " " then at = i; break end
+	local limit = Marv.PREVIEW - 3
+	local at = utf8_safe_cut(text, limit)
+	-- only snap back to a space when cutting inside an ASCII word (avoid jumping back to the space after {car})
+	local next_b = string.byte(text, at + 1)
+	if next_b and next_b < 0x80 and next_b ~= 0x20 then
+		for i = at, math.max(1, at - 24), -1 do
+			if string.sub(text, i + 1, i + 1) == " " then at = i; break end
+		end
 	end
-	return (string.gsub(string.sub(text, 1, at), "[%.,;:]+$", "")) .. "..."
+	at = utf8_safe_cut(text, at)
+	local s = string.gsub(string.sub(text, 1, at), "[%.,;:]+$", "")
+	s = string.gsub(s, "，$", "")
+	s = string.gsub(s, "。$", "")
+	s = string.gsub(s, "；$", "")
+	s = string.gsub(s, "：$", "")
+	return s .. "..."
 end
 
 -- A text with its names filled in. nil when what it's about isn't known any more.
@@ -264,7 +287,7 @@ function Marv.text(id: string, about: Subject?, lot: string?): string?
 		t = string.gsub(t, "{car}", function() return a.car end)
 		t = string.gsub(t, "{model}", function() return a.model or a.car end)
 		t = string.gsub(t, "{year}", function() return tostring(a.year) end)
-		t = string.gsub(t, "{fee}", function() return a.fee or "a fee" end)
+		t = string.gsub(t, "{fee}", function() return a.fee or "手续费" end)
 	end
 	return (string.gsub(t, "{lot}", function() return lot or "" end))
 end

@@ -25,6 +25,15 @@ if (Test-Path $font) {
     Copy-Item -Path $font -Destination (Join-Path $Scripts 'fonts\rg_bahnschrift.ttf') -Force
     Write-Host 'font: Bahnschrift copied for the garage menu'
 }
+foreach ($cjkName in 'msyh.ttf', 'simhei.ttf', 'Deng.ttf') {
+    $cjk = Join-Path $env:WINDIR "Fonts\$cjkName"
+    if (Test-Path $cjk) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $Scripts 'fonts') | Out-Null
+        Copy-Item -Path $cjk -Destination (Join-Path $Scripts 'fonts\rg_cjk.ttf') -Force
+        Write-Host "font: $cjkName copied as rg_cjk.ttf for CJK garage overlay"
+        break
+    }
+}
 # The plugins (plugin\build.cmd builds them) go into the plugins folder beside scripts: Rafi's tracker jammer and the
 # trunk Loadout on Sunshine cars. A running game holds the old copies: then they're installed at the next start of the
 # game, after closing it.

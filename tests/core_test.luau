@@ -489,7 +489,7 @@ do
 		if string.find(full, "[{}]") or #p > Marv.PREVIEW + 3 or #p < 5 then table.insert(bad, x[1]) end
 	end
 	check(#bad == 0, "every text can be shown (" .. table.concat(bad, ",") .. ")")
-	check(string.find(Marv.text("O2", about, nil) :: string, "^An Airbus%.") ~= nil, "an before a vowel")
+	check(string.find(Marv.text("O2", about, nil) :: string, "^一辆 Airbus。") ~= nil, "O2 fills car name")
 	check(Marv.text("T1", nil, nil) == nil and Marv.text("Y6", { car = "Mule" }, "x") == nil, "nothing is shown half filled")
 
 	local Models = require("../mod/scripts/lib/real_garages_models") :: any
@@ -507,14 +507,14 @@ do
 	check(#bad == 0, "every standout with a text is in the game (" .. table.concat(bad, ",") .. ")")
 
 	local tn, tname = Versions.find(0x1F500350)
-	check(tn == "tempesta" and tname == "Valiant Tempesta" and Versions.find(0x12345678) == nil, "a standout found by its hash alone")
+	check(tn == "tempesta" and tname == "英勇风暴" and Versions.find(0x12345678) == nil, "a standout found by its hash alone")
 
 	-- what the save holds, back to names: a standout by its own name, not its model's (0.16.0's first try said "Elegy")
 	local sub, key = Marv.subject("CBDEC502", Models, Versions.find)
-	check(sub ~= nil and sub.car == "Venturas BLVD Elegy" and sub.model == "Elegy" and sub.year == 1990 and Models[key][1] == "elegy",
+	check(sub ~= nil and sub.car == "拉斯文加斯大道挽歌" and sub.model == "挽歌" and sub.year == 1990 and Models[key][1] == "elegy",
 		"a standout keeps its name in a text")
-	check(string.find(Marv.text("R3", sub, nil) :: string, "So the Venturas BLVD Elegy started out as a regular Elegy.", 1, true) == 1, "and Rafi's work names both")
-	check((Marv.subject("benson", Models, Versions.find) :: any).car == "Benson" and Marv.subject("nosuch", Models, Versions.find) == nil
+	check(string.find(Marv.text("R3", sub, nil) :: string, "所以这辆 拉斯文加斯大道挽歌 原本只是辆普通的 挽歌。", 1, true) == 1, "and Rafi's work names both")
+	check((Marv.subject("benson", Models, Versions.find) :: any).car == "班森" and Marv.subject("nosuch", Models, Versions.find) == nil
 		and Marv.subject("12345678", Models, Versions.find) == nil, "a plain model, and one nobody knows")
 	local wrong = {}
 	for k in version_data do
@@ -545,8 +545,8 @@ do
 		{ "shamal", "A1" }, { "maverick", "A2" }, { "zorrusso", "F1" }, { "futo", "Y8" }, { "wheelchair", "O1" }, { "benson", "Y12" } } do
 		check(first(x[1]) == x[2], x[1] .. " gets " .. x[2] .. " (" .. tostring(first(x[1])) .. ")")
 	end
-	check(first("boxville", { standout = "Cherry Popper Boxville" }) == "S1", "the ice cream van only when it is one")
-	check(first("banshee", { standout = "DriveShaft Banshee" }) == "G4" and first("banshee", { standout = "DriveShaft Banshee", again = true }) == "G1",
+	check(first("boxville", { standout = "樱桃波普箱货" }) == "S1", "the ice cream van only when it is one")
+	check(first("banshee", { standout = "传动轴女妖" }) == "G4" and first("banshee", { standout = "传动轴女妖", again = true }) == "G1",
 		"another DriveShaft only when there's one already")
 	check(first("polmav", { kind = "heli" }) == "P1" and first("buzzard", { armed = true }) == "M4", "police and armed aircraft")
 	-- a Boxville or a Mule never gets a text that says what's on it
@@ -585,10 +585,10 @@ do
 	local all = {}
 	for i = 1, #MarvTexts do all[i] = true end
 	check(Marv.pick("tracker", nil, all, {}, zero) == nil and Marv.pick("tracker", nil, {}, {}, zero) == "R1", "Rafi's first jobs come once")
-	local built = v("tempesta", { standout = "Valiant Tempesta" })
+	local built = v("tempesta", { standout = "英勇风暴" })
 	check(Marv.pick("preset", v("tempesta"), {}, {}, zero) == "R2" and Marv.pick("preset", built, {}, {}, zero) == "R3", "Rafi's builds")
 	check(Marv.pick("preset", built, { [Marv.number("R3")] = true }, {}, zero) == nil, "a car he built wasn't stolen")
-	check(Marv.pick("preset", v("coquette", { standout = "Enforcer Coquette" }), { [Marv.number("R3")] = true }, {}, zero) == "S2", "but its name counts")
+	check(Marv.pick("preset", v("coquette", { standout = "执法者科奎特" }), { [Marv.number("R3")] = true }, {}, zero) == "S2", "but its name counts")
 
 	-- the company's milestones
 	local lots = { { id = "a" }, { id = "b" } }
@@ -606,7 +606,7 @@ do
 	check(due() == "C2,C3,C4", "each once")
 	check(Marv.preview("Short one.") == "Short one." and #Marv.preview(string.rep("word ", 60)) <= Marv.PREVIEW, "previews fit")
 	local cut = Marv.preview(Marv.text("F1", { car = "Zorrusso" }, nil) :: string)
-	check(string.find(cut, "[%w\"'%?!]%.%.%.$") ~= nil and #cut > 80, "a cut one says there's more (" .. cut .. ")")
+	check(string.sub(cut, -3) == "..." and #cut > 80 and #cut <= Marv.PREVIEW, "a cut one says there's more (" .. cut .. ")")
 end
 
 -- Marv's messages: records, when they're due, what forming the LLC settles
@@ -641,10 +641,10 @@ do
 	local m = Messages.render({ id = "first_lot", read = "u", param = "a" }, ctx)
 	check(m ~= nil and m.link == "lot/a" and string.find(m.text, "Lot A", 1, true) ~= nil, "first lot names and links the lot")
 	local f = Messages.render({ id = "full_a", read = "r", param = nil }, ctx)
-	check(f ~= nil and f.preview == "Lot A is full..." and f.read, "full lot message")
+	check(f ~= nil and f.preview == "Lot A 已满。..." and f.read, "full lot message")
 	check(Messages.render({ id = "gone", read = "u" }, ctx) == nil, "an unknown message isn't shown")
 	local l = Messages.render({ id = "listed_a", read = "u" }, ctx)
-	check(l ~= nil and string.find(l.text, "Lot A. Nice. Details", 1, true) ~= nil, "a listing carries the lot's blurb")
+	check(l ~= nil and string.find(l.text, "Lot A。Nice.", 1, true) ~= nil, "a listing carries the lot's blurb")
 
 	-- the phone's own conversation: bubbles of at most 240 bytes, nothing lost, the newest 16
 	check(#Messages.bubbles("Short.", 240) == 1, "a short text is one bubble")
@@ -653,10 +653,12 @@ do
 	local fits, ends = true, true
 	for i, p in parts do
 		if #p > 240 then fits = false end
-		if i < #parts and not string.find(p, "[%.%?!]$") then ends = false end
+		local tail = if #p >= 3 then string.sub(p, -3) else ""
+		local is_end = string.find(p, "[%.%?!]$") ~= nil or tail == "。" or tail == "？" or tail == "！" or tail == "；"
+		if i < #parts and not is_end then ends = false end
 	end
 	check(#parts >= 3 and fits and ends, "a long text breaks after sentences")
-	check(table.concat(parts, " ") == drv.text, "and loses nothing")
+	check(table.concat(parts, "") == drv.text, "and loses nothing")
 	check(#Messages.bubbles(string.rep("x", 500), 240) == 3, "a text without spaces still fits")
 	local many = {}
 	for i = 1, 20 do table.insert(many, "Text " .. i .. ".") end
@@ -674,8 +676,8 @@ do
 	Versions.load(VersionData)
 	local t = Versions.get("tempesta") :: Versions.Model
 	check(t ~= nil and #t.p >= 20, "tempesta has its presets")
-	check(t.n[0x1F500350] == "Valiant Tempesta" and t.n[0x6A3806D9] == "Gold Rush Tempesta"
-		and t.n[0x144530D7] == "Raul's Tempesta" and t.n[0x352265CC] == "Mojito Tempesta", "the four Tempesta standouts named")
+	check(t.n[0x1F500350] == "英勇风暴" and t.n[0x6A3806D9] == "淘金热风暴"
+		and t.n[0x144530D7] == "劳尔的风暴" and t.n[0x352265CC] == "莫吉托风暴", "the four Tempesta standouts named")
 	local first4 = {}
 	for i = 1, 4 do first4[t.p[i]] = true end
 	check(first4[0x1F500350] and first4[0x6A3806D9] and first4[0x144530D7] and first4[0x352265CC], "standouts listed first")

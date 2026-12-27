@@ -1,3 +1,3 @@
 {
-  "note": "Switched off on purpose. Sunshine has its own phone app since 0.17.0 (scripts/real_garages_phone). This file replaces the one 0.16.0 and older put here, so phone-kit does not show a second Sunshine."
+  "note": "已故意停用。自 0.17.0 起阳光车库已拥有独立的手机应用（scripts/real_garages_phone）。本文件用于替换 0.16.0 及更早版本在此处留下的文件，以防 phone-kit 显示第二个阳光车库图标。"
 }

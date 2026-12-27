@@ -76,10 +76,33 @@ end
 local NAMES: { [number]: string } = {}
 local name_cache: { [number]: string } = {}
 
-local SLOT_INFO: { [number]: { group: string, name: string } } = {}
-for _, s in G.SLOTS do SLOT_INFO[s[1]] = { group = s[2], name = s[3] } end
+local GROUP_LABEL: { [string]: string } = {
+	["Performance"] = "性能改装",
+	["Presets"] = "原厂预设",
+	["Armor"] = "装甲防护",
+	["Body"] = "车身外观",
+	["Wheels & Tires"] = "轮毂与轮胎",
+	["Paint & Wraps"] = "喷漆与涂装",
+	["Lights"] = "车灯照明",
+	["Windows & Interior"] = "车窗与内饰",
+	["Plates"] = "车牌",
+	["Police & Emergency"] = "警用与应急",
+	["More Parts"] = "更多部件",
+	["Advanced"] = "高级",
+}
+local function group_label(g: string): string
+	return GROUP_LABEL[g] or g
+end
 
-local preset_label: { [number]: string } = {} -- unnamed preset parts: "Preset Look N", set as the slot is built
+local UNNAMED_PREFIX = "部件 "
+local function is_unnamed_part(name: string): boolean
+	return string.sub(name, 1, #UNNAMED_PREFIX) == UNNAMED_PREFIX or string.sub(name, 1, 5) == "Part "
+end
+
+local SLOT_INFO: { [number]: { group: string, name: string, label: string } } = {}
+for _, s in G.SLOTS do SLOT_INFO[s[1]] = { group = s[2], name = s[3], label = s[4] or s[3] } end
+
+local preset_label: { [number]: string } = {} -- unnamed preset parts: "预设外观 N", set as the slot is built
 
 local function part_name(h: number): string
 	if preset_label[h] then return preset_label[h] end
@@ -100,7 +123,7 @@ local function part_name(h: number): string
 		local stop = string.find(text, "\n", at + 1, true)
 		name = string.sub(text, at + #key, (stop or 0) - 1)
 	else
-		name = string.format("Part %08X", h)
+		name = string.format("部件 %08X", h)
 	end
 	name_cache[h] = name
 	return name
@@ -202,10 +225,10 @@ end
 
 -- tracker: Rafi's price for taking the tracker out, paid together with the fee (nil: there is none).
 local function reg_register(h: string, lot_id: string, tracker: number?): any
-	if not vise.exports.has("real_garages.reg_register") then return { ok = false, why = "Sunshine isn't running." } end
+	if not vise.exports.has("real_garages.reg_register") then return { ok = false, why = "阳光车库未运行。" } end
 	local ok, r = pcall(vise.exports.call, "real_garages.reg_register", h, lot_id, tracker)
 	if ok and type(r) == "table" then return r end
-	return { ok = false, why = "Sunshine couldn't answer: " .. tostring(r) }
+	return { ok = false, why = "阳光车库无法响应：" .. tostring(r) }
 end
 
 -- Presets (0.13.0): tells Sunshine the car was made into a version (0 = back to factory); returns its name now
@@ -227,7 +250,7 @@ local function hold(h: string?, skipped: { number }?, kept: { number }?)
 end
 
 -- State -----------------------------------------------------------------------------------------------------------
-type Slot = { hash: number, name: string, group: string, parts: { number }, original: number, on: number, no_stock: boolean, tried: { [number]: boolean }, sweeps: { number }, extra: boolean? }
+type Slot = { hash: number, name: string, label: string, group: string, parts: { number }, original: number, on: number, no_stock: boolean, tried: { [number]: boolean }, sweeps: { number }, extra: boolean? }
 -- The game applies a part some time after it's asked to (reading the slot straight after says it's still empty,
 -- 2026-12-19): an add still on its way can land after the remove meant for it, so taking off only "what's on" leaves
 -- a preview behind. So the shop keeps its own record of what each slot should hold (slot.on), and every change takes
@@ -386,7 +409,7 @@ local function tick_jam(dt: number)
 	local v = G.current_vehicle()
 	if jam_car then
 		if v ~= jam_car or not G.exists(jam_car) or not near_rafi(jam_car, JAM_OFF_M) then
-			if v == jam_car then note("Out of Rafi's range: the tracker's live again.") end
+			if v == jam_car then note("已离开拉菲的干扰范围：追踪器恢复工作。") end
 			send_zone(false)
 			jam_car = nil
 		elseif #G.trackers_on(jam_car) == 0 then
@@ -400,7 +423,7 @@ local function tick_jam(dt: number)
 		if not jammer_ready then
 			if not jammer_missing_said then
 				jammer_missing_said = true
-				note("Rafi's jammer needs rgvi-jammer.asi in the plugins folder.")
+				note("拉菲的干扰器需要 plugins 目录中的 rgvi-jammer.asi。")
 				say("jammer: rgvi-jammer.asi didn't answer; no jammer")
 			end
 			return
@@ -408,7 +431,7 @@ local function tick_jam(dt: number)
 		jam_car = v
 		jam_send_t = 0
 		send_zone(true)
-		note("Rafi's jammer: tracker blocked.")
+		note("拉菲的干扰器：已屏蔽追踪器。")
 		say(string.format("jammer: on for the %s", tostring(G.model(v))))
 	end
 end
@@ -705,7 +728,7 @@ local function preset_rows(name: string?): { any }
 	for _, p in v.p do
 		local named = v.n[p]
 		if not named then n += 1 end
-		table.insert(rows, { hash = p, name = named or ("Preset " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p] })
+		table.insert(rows, { hash = p, name = named or ("原厂预设 " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p] })
 	end
 	return rows
 end
@@ -755,7 +778,7 @@ local function tick_preset(s: any, dt: number)
 					preset_wont[p.hash] = true
 					say(string.format("preset %s (%08X%s) didn't go on: none of its %d own parts show", p.name, p.hash,
 						if p.kit then string.format(", kit %08X", p.kit) else "", #p.fp))
-					note(if p.kit then "Rafi: that build needs a car fresh off the line." else "Rafi: that one won't go on this vehicle.")
+					note(if p.kit then "拉菲：这套方案得用刚提的新车来做。" else "拉菲：这件装不到这辆车上。")
 				else
 					say(string.format("preset %s (%08X) on: %d of %d own parts show", p.name, p.hash, seen, #p.fp))
 				end
@@ -770,7 +793,9 @@ end
 -- "Front Bumper"), in the group its name points to. nil when it offers nothing.
 local BODY_WORDS = { "bumper", "skirt", "diffuser", "spoiler", "wing", "hood", "bonnet", "grille", "grill", "fender",
 	"splitter", "roof", "mirror", "exhaust", "intake", "scoop", "vent", "arch", "door", "trunk", "boot", "bar", "rack",
-	"bed", "panel", "lip", "canard", "louver", "louvre", "cage", "chassis", "bodywork", "kit" }
+	"bed", "panel", "lip", "canard", "louver", "louvre", "cage", "chassis", "bodywork", "kit",
+	"保险杠", "侧裙", "扩散器", "尾翼", "引擎盖", "格栅", "翼子板", "前唇", "车顶", "后视镜", "排气", "进气",
+	"通风口", "轮眉", "车门", "后备箱", "防撞杠", "行李架", "货斗", "面板", "风刀", "百叶窗", "防滚架", "底盘", "车身", "套件" }
 local unnamed_cache: { [number]: any } = {}
 
 local function slot_label(name: string): string
@@ -780,45 +805,45 @@ local function slot_label(name: string): string
 end
 
 -- Slots Kerosene's list doesn't have whose game name we found (joaat of the name; "rims", "window_tints", "plate_base")
--- or whose parts say what they are: { group, name }.
+-- or whose parts say what they are: { group, name, label }.
 local MORE_SLOTS: { [number]: { string } } = {
-	[0x5FBD8E4D] = { "Wheels & Tires", "Rims" },
-	[0x84FC20A8] = { "Windows & Interior", "Window Tint" },
-	[0xE6190438] = { "Plates", "Plate Mount" },
+	[0x5FBD8E4D] = { "Wheels & Tires", "Rims", "轮毂" },
+	[0x84FC20A8] = { "Windows & Interior", "Window Tint", "车窗贴膜" },
+	[0xE6190438] = { "Plates", "Plate Mount", "车牌支架" },
 	-- named in game by the user, or plain from their parts (2026-12-19, a Vitello)
-	[0x0796D948] = { "Body", "Hood Catches" },
-	[0xFEE28844] = { "Windows & Interior", "Interior Trim" },
-	[0x3997FAD5] = { "Windows & Interior", "Shifter Head" },
-	[0x07E6C5F6] = { "Windows & Interior", "Seat Material" },
-	[0x2E3ACCE1] = { "Windows & Interior", "Upholstery Coverage" },
-	[0xA239AC32] = { "Plates", "Plate Style" },
-	[0xDBA01671] = { "Lights", "Light Bulbs" },
+	[0x0796D948] = { "Body", "Hood Catches", "引擎盖锁扣" },
+	[0xFEE28844] = { "Windows & Interior", "Interior Trim", "内饰饰条" },
+	[0x3997FAD5] = { "Windows & Interior", "Shifter Head", "换挡杆头" },
+	[0x07E6C5F6] = { "Windows & Interior", "Seat Material", "座椅材质" },
+	[0x2E3ACCE1] = { "Windows & Interior", "Upholstery Coverage", "内饰包覆范围" },
+	[0xA239AC32] = { "Plates", "Plate Style", "车牌样式" },
+	[0xDBA01671] = { "Lights", "Light Bulbs", "车灯灯泡" },
 	-- body panel materials (Painted, Black Plastic, carbon weaves...), named in game by the user
-	[0x0C11AE5A] = { "Body", "Front Bumper Material" },
-	[0x18EC47FB] = { "Body", "Rear Bumper Material" },
-	[0x0D18AAB9] = { "Body", "Mirror Material" },
-	[0x138DFF3F] = { "Body", "Roof Material" },
-	[0x1B5879F1] = { "Body", "Spoiler Material" },
-	[0x2D2757FB] = { "Body", "Exterior Trim Material" },
-	[0xAD04B881] = { "Body", "Hood Material" },
-	[0x1713BFAF] = { "Wheels & Tires", "Brake Caliper Color" },
-	[0x9BBFB64C] = { "Paint & Wraps", "Preset Looks" }, -- the whole-build Presets have their own page (0.13.0)
+	[0x0C11AE5A] = { "Body", "Front Bumper Material", "前保险杠材质" },
+	[0x18EC47FB] = { "Body", "Rear Bumper Material", "后保险杠材质" },
+	[0x0D18AAB9] = { "Body", "Mirror Material", "后视镜材质" },
+	[0x138DFF3F] = { "Body", "Roof Material", "车顶材质" },
+	[0x1B5879F1] = { "Body", "Spoiler Material", "尾翼材质" },
+	[0x2D2757FB] = { "Body", "Exterior Trim Material", "外观饰条材质" },
+	[0xAD04B881] = { "Body", "Hood Material", "引擎盖材质" },
+	[0x1713BFAF] = { "Wheels & Tires", "Brake Caliper Color", "刹车卡钳颜色" },
+	[0x9BBFB64C] = { "Paint & Wraps", "Preset Looks", "预设外观" }, -- the whole-build Presets have their own page (0.13.0)
 	-- body parts, named in game by the user
-	[0x473DDC0C] = { "Body", "Front Splitter" },
-	[0x5A4394AB] = { "Body", "Side Skirts" },
-	[0x75705483] = { "Windows & Interior", "Roll Cage" },
-	[0xA44B452A] = { "Body", "Roof Scoop" },
-	[0xB32AEA33] = { "Body", "Canards" },
-	[0xE646752C] = { "Body", "Rear Diffuser" },
-	[0xFF4FB4A6] = { "Body", "Roof Attachments" },
+	[0x473DDC0C] = { "Body", "Front Splitter", "前扰流唇" },
+	[0x5A4394AB] = { "Body", "Side Skirts", "侧裙" },
+	[0x75705483] = { "Windows & Interior", "Roll Cage", "防滚架" },
+	[0xA44B452A] = { "Body", "Roof Scoop", "车顶进气口" },
+	[0xB32AEA33] = { "Body", "Canards", "风刀" },
+	[0xE646752C] = { "Body", "Rear Diffuser", "后扩散器" },
+	[0xFF4FB4A6] = { "Body", "Roof Attachments", "车顶附件" },
 	-- underglow colours (Blue / Cyan / Gold...), placed by the user; underglow itself isn't switched on from here yet
-	[0x15CEB2AA] = { "Lights", "Rear Underglow Color" },
-	[0x52B492A1] = { "Lights", "Front Underglow Color" },
-	[0xD0A6F538] = { "Lights", "Side Underglow Color" },
+	[0x15CEB2AA] = { "Lights", "Rear Underglow Color", "后底盘灯颜色" },
+	[0x52B492A1] = { "Lights", "Front Underglow Color", "前底盘灯颜色" },
+	[0xD0A6F538] = { "Lights", "Side Underglow Color", "侧底盘灯颜色" },
 	-- named in game by the user on a Stockade (2026-12-22)
-	[0x58EBCB76] = { "Paint & Wraps", "Frame Color" },
-	[0xD0FABDA3] = { "Lights", "Turn Signal Tint" },
-	[0xA4148D12] = { "Body", "Exhaust Tip Color" }, -- named in game by the user on a Shifter (2026-12-22)
+	[0x58EBCB76] = { "Paint & Wraps", "Frame Color", "车架颜色" },
+	[0xD0FABDA3] = { "Lights", "Turn Signal Tint", "转向灯熏黑" },
+	[0xA4148D12] = { "Body", "Exhaust Tip Color", "排气管尾嘴颜色" }, -- named in game by the user on a Shifter (2026-12-22)
 }
 
 -- Slots never shown: 9BBFB64C is a preset system (27 unnamed parts): each one repaints the car and swaps its suspension
@@ -830,16 +855,18 @@ local function unnamed_slot(car: string, hash: number): any
 	local parts = G.slot_parts(car, hash)
 	if not parts or #parts == 0 then return nil end
 	local known = MORE_SLOTS[hash]
-	if known then return { group = known[1], name = known[2], found = true } end
-	local label = string.format("Unnamed %04X: ", hash // 65536) .. slot_label(part_name(parts[1]))
-		.. (if #parts > 1 then ", ..." else "")
-	if string.sub(part_name(parts[1]), 1, 5) == "Part " then label = string.format("Unnamed slot %08X", hash) end
+	if known then return { group = known[1], name = known[2], label = known[3] or known[2], found = true } end
+	local first = part_name(parts[1])
+	local label = string.format("未命名 %04X：", hash // 65536) .. slot_label(first)
+		.. (if #parts > 1 then "…" else "")
+	if is_unnamed_part(first) then label = string.format("未命名槽位 %08X", hash) end
 	local low, group = string.lower(label), "More Parts"
 	for _, w in BODY_WORDS do
 		if string.find(low, w, 1, true) then group = "Body"; break end
 	end
-	if string.find(low, "material", 1, true) or string.find(low, "finish", 1, true) then group = "Body" end
-	local si = { group = group, name = label, found = true }
+	if string.find(low, "material", 1, true) or string.find(low, "finish", 1, true)
+		or string.find(low, "材质", 1, true) or string.find(low, "饰面", 1, true) then group = "Body" end
+	local si = { group = group, name = label, label = label, found = true }
 	if not unnamed_cache[hash] then
 		unnamed_cache[hash] = si
 		local some = {}
@@ -885,14 +912,14 @@ end
 local ENGINE_SLOT, GEARBOX_SLOT = 0x1324C9DA, 0x03BC4FB4
 local ENGINE_STAGES = { 0x13910C13, 0x21D5A89C, 0xEAB2BA57, 0x390A5705 }
 local GEARBOX_LEVELS = { 0xFB581211, 0x31CA7EF5, 0x20D4DD0A }
-for i, x in ENGINE_STAGES do preset_label[x] = "Engine Upgrade Stage " .. i end
+for i, x in ENGINE_STAGES do preset_label[x] = "发动机升级 " .. i .. " 阶" end
 -- Armor (2026-12-22): the game's own armour parts, which no shop lists; plain parts, so they're saved and refunded like
 -- any other. Only with armored_vehicles=yes in the settings file: strong, and not something the game sells. For land vehicles; a motorcycle has no panels or glass to speak of, only tires.
 local ARMOR = {
-	{ slot = 0x76694229, name = "Body Armor", parts = { 0xCDFB47AB, 0xDB37E224, 0xF9951EE2, 0x06F8B9A9 },
-		labels = { "Armor Level 1", "Armor Level 2", "Armor Level 3", "Armor Level 4" } },
-	{ slot = 0xC496B855, name = "Bulletproof Tires", parts = { 0x814A5969 }, labels = { "Bulletproof Tires" }, bikes = true },
-	{ slot = 0xBF7DCC43, name = "Bulletproof Glass", parts = { 0xB8F23806 }, labels = { "Bulletproof Glass" } },
+	{ slot = 0x76694229, name = "Body Armor", label = "车身装甲", parts = { 0xCDFB47AB, 0xDB37E224, 0xF9951EE2, 0x06F8B9A9 },
+		labels = { "1级装甲", "2级装甲", "3级装甲", "4级装甲" } },
+	{ slot = 0xC496B855, name = "Bulletproof Tires", label = "防弹轮胎", parts = { 0x814A5969 }, labels = { "防弹轮胎" }, bikes = true },
+	{ slot = 0xBF7DCC43, name = "Bulletproof Glass", label = "防弹玻璃", parts = { 0xB8F23806 }, labels = { "防弹玻璃" } },
 }
 local armor_price: { [number]: number } = {} -- by part: flat prices, whatever the car
 do
@@ -904,7 +931,7 @@ local NO_ARMOR = { ["Boats"] = true, ["Planes"] = true, ["Helicopters"] = true, 
 local armor_slot: { [number]: any } = {}
 for _, a in ARMOR do
 	armor_slot[a.slot] = a
-	SLOT_INFO[a.slot] = { group = "Armor", name = a.name }
+	SLOT_INFO[a.slot] = { group = "Armor", name = a.name, label = a.label }
 	for i, x in a.parts do preset_label[x] = a.labels[i] end
 end
 
@@ -914,8 +941,8 @@ local function armor_for(class: string?, hash: number): any
 	return a
 end
 
--- slots whose nameless parts are numbered ("Livery 12") rather than shown by hash
-local NUMBERED: { [number]: string } = { [0x805D8F10] = "Livery", [0x46268FEE] = "Livery", [0xD0FABDA3] = "Turn Signal Tint" }
+-- slots whose nameless parts are numbered ("涂装 12") rather than shown by hash
+local NUMBERED: { [number]: string } = { [0x805D8F10] = "涂装", [0x46268FEE] = "涂装", [0xD0FABDA3] = "转向灯熏黑" }
 local extras: any = nil
 
 local function extras_for(name: string?): { engine: boolean, gearbox: boolean, set: { [number]: boolean } }
@@ -1021,18 +1048,18 @@ local function build_slots(car: string): ({ string }, { [string]: { Slot } }, nu
 			if #parts > 0 then
 				if hash == PRESET_SLOT then
 					for i, x in parts do
-						if string.sub(part_name(x), 1, 5) == "Part " then preset_label[x] = "Preset Look " .. i end
+						if is_unnamed_part(part_name(x)) then preset_label[x] = "预设外观 " .. i end
 					end
 				end
 				local label = NUMBERED[hash]
 				if label then
 					for i, x in parts do
-						if string.sub(part_name(x), 1, 5) == "Part " then preset_label[x] = label .. " " .. i end
+						if is_unnamed_part(part_name(x)) then preset_label[x] = label .. " " .. i end
 					end
 				end
 				local list = by_group[si.group]
 				if not list then list = {}; by_group[si.group] = list end
-				table.insert(list, { hash = hash, name = si.name, group = si.group, parts = parts,
+				table.insert(list, { hash = hash, name = si.name, label = si.label or si.name, group = si.group, parts = parts,
 					original = fitted[hash] or G.part_in(car, hash), on = 0, no_stock = false, tried = {}, sweeps = {},
 					extra = extra })
 				-- the slot's own list says best which of the car's parts sits here (the item->slot native's answers
@@ -1106,7 +1133,7 @@ end
 
 -- a price on a menu row
 local function tag(n: number): string
-	return if n == 0 then "FREE" else money(n)
+	return if n == 0 then "免费" else money(n)
 end
 
 local function repair_price(s: any): number
@@ -1263,7 +1290,7 @@ end
 local function open(car: string)
 	local groups, by_group, count = build_slots(car)
 	if count == 0 then
-		note("Rafi: nothing I can change on this one.")
+		note("拉菲：这辆车我没法改。")
 		local all, known, hidden = G.slots_of(car), 0, 0
 		for _, hash in all do
 			local si = SLOT_INFO[hash]
@@ -1278,7 +1305,7 @@ local function open(car: string)
 	local ok, cam = pcall(G.N, "CAMERA::CREATE_CAMERA_WITH_PARAMS", "u32,v3,v3,f32,b,i32->i32", CAM_HASH,
 		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0, true, ROT_ORDER)
 	if not ok or type(cam) ~= "number" or cam == 0 then
-		note("Rafi: can't set up the camera.")
+		note("拉菲：无法架设镜头。")
 		say("camera create failed: " .. tostring(cam))
 		return
 	end
@@ -1288,7 +1315,7 @@ local function open(car: string)
 	local ver = papers.ver or papers.found_ver
 	book_carry_over(car, papers, presets, ver)
 	shop = {
-		car = car, cam = cam, title = papers.title or "Vehicle",
+		car = car, cam = cam, title = papers.title or "载具",
 		class = papers.class, book_key = book_key(garage(car) or papers),
 		keeps = keeps,
 		free = papers.free == true, -- everything_free in the settings file
@@ -1298,7 +1325,7 @@ local function open(car: string)
 		factory = factory_preset(papers.model_name),
 		presets = presets,
 		ver = ver, -- the version it is now: on the books, or a standout as found
-		base_title = papers.base_title or papers.title or "Vehicle",
+		base_title = papers.base_title or papers.title or "载具",
 		door = nil,
 		dev = papers.dev == true,
 		groups = groups, by_group = by_group,
@@ -1386,7 +1413,7 @@ local function close(why: string)
 	for _, x in G.TRACKERS do table.insert(skipped, x) end
 	hold(nil, skipped, kept)
 	view = nil
-	if s.bought > 0 then note(string.format("Rafi: %d part%s fitted.", s.bought, if s.bought == 1 then "" else "s")) end
+	if s.bought > 0 then note(string.format("拉菲：已安装 %d 件部件。", s.bought)) end
 	say(string.format("closed (%s): %d bought, %d put back", why, s.bought, put_back))
 end
 
@@ -1432,7 +1459,7 @@ local function swap_fail(why: string)
 		put_car(w.old, w.at, false)
 	end
 	G.model_done(w.model)
-	G.refund(w.price)
+	G.refund(w.price, "预设改装失败退款")
 	say("swap failed: " .. why .. string.format(" (refunded %s)", money(w.price)))
 	if G.exists(w.old) then
 		open(w.old)
@@ -1440,7 +1467,7 @@ local function swap_fail(why: string)
 	else
 		set_player_control(true)
 	end
-	note("Rafi: couldn't get a fresh one. Your money's back.")
+	note("拉菲：没能弄来新车，钱已退回。")
 	fade.hold = 0.2
 end
 
@@ -1592,7 +1619,7 @@ local function tick_swap(dt: number)
 			shop.preset_browsed = true -- a free repair on the way out, like any preset visit
 		end
 		if not w.factory then tell_marv("preset", new) end
-		note(if w.factory then "Rafi: back to how it left the factory, on a fresh car." else w.name .. ": built on a fresh car.")
+		note(if w.factory then "拉菲：已换新车恢复出厂外观。" else w.name .. "：已在新车上打造完成。")
 		fade.hold = 0.2
 	end
 end
@@ -1637,58 +1664,57 @@ local function check_car(s: any)
 end
 
 -- under the Presets list: a preset takes armour off (Animus, 2026-12-22), and its price stays on the book
-local PRESET_WARN = "A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. "
-	.. "Back to Factory Look still pays you back for them."
+local PRESET_WARN = "应用预设可能会替换已购部件，并移除装甲、防弹轮胎和防弹玻璃。恢复出厂外观仍会全额退还这些费用。"
 
 local function rows_of(s: any): ({ Row }, string)
 	local rows: { Row } = {}
 	if s.level == 1 then
 		for _, e in root_of(s) do
 			if e.kind == "group" then
-				table.insert(rows, { text = e.group, right = tostring(#s.by_group[e.group]) })
+				table.insert(rows, { text = group_label(e.group), right = tostring(#s.by_group[e.group]) })
 			elseif e.kind == "register" then
-				table.insert(rows, { text = if s.tracker then "Remove Tracker & Register" else "Register with Sunshine",
+				table.insert(rows, { text = if s.tracker then "拆除追踪器并登记" else "在阳光车库登记",
 					right = tag(s.reg.fee + (if s.tracker then tracker_price(s) else 0)) })
 			elseif e.kind == "tracker" then
-				table.insert(rows, { text = "Remove Tracker", right = tag(tracker_price(s)) })
+				table.insert(rows, { text = "拆除追踪器", right = tag(tracker_price(s)) })
 			elseif e.kind == "presets" then
-				table.insert(rows, { text = "Presets", right = tostring(#s.presets) })
+				table.insert(rows, { text = "原厂预设", right = tostring(#s.presets) })
 			elseif e.kind == "factory" then
 				local spent = book_get(s.book_key).spent
-				table.insert(rows, { text = "Back to Factory Look",
-					right = if spent > 0 then "+" .. money(spent) else "FREE" })
-			elseif e.kind == "repair" then table.insert(rows, { text = "Repair Vehicle", right = tag(repair_price(s)) })
-			else table.insert(rows, { text = "Leave Rafi's" }) end
+				table.insert(rows, { text = "恢复出厂外观",
+					right = if spent > 0 then "+" .. money(spent) else "免费" })
+			elseif e.kind == "repair" then table.insert(rows, { text = "维修车辆", right = tag(repair_price(s)) })
+			else table.insert(rows, { text = "离开拉菲车行" }) end
 		end
 		return rows, s.title
 	elseif s.level == 4 then
 		-- where Marv keeps it: your lots, nearest first
 		for _, l in s.reg.lots do
-			table.insert(rows, { text = l.name, right = if l.slot then string.upper(l.space) else string.upper(l.why or "full") })
+			table.insert(rows, { text = l.name, right = if l.slot then l.space else (l.why or "已满") })
 		end
-		return rows, "Register  >  Keep it at"
+		return rows, "登记  >  停放车场"
 	elseif s.level == 5 then
 		for _, p in s.presets do
 			table.insert(rows, { text = p.name, standout = p.standout, tick = p.hash == s.ver,
-				right = if p.hash == s.ver then "OWNED" elseif needs_new_car(s, p) then (if (SWAP_READY or s.dev) then "NEW CAR  " .. tag(preset_price(s, p)) else "NOT YET") elseif preset_wont[p.hash] then "WON'T FIT"
+				right = if p.hash == s.ver then "已拥有" elseif needs_new_car(s, p) then (if (SWAP_READY or s.dev) then "需换新车  " .. tag(preset_price(s, p)) else "暂不支持") elseif preset_wont[p.hash] then "不兼容"
 					else tag(preset_price(s, p)) })
 		end
-		return rows, "Presets"
+		return rows, "原厂预设"
 	elseif s.level == 2 then
 		for _, slot in s.by_group[s.group] do
 			local cur = slot.on
-			table.insert(rows, { text = slot.name, right = if cur == 0 then "Stock" else part_name(cur) })
+			table.insert(rows, { text = slot.label, right = if cur == 0 then "原厂" else part_name(cur) })
 		end
-		return rows, s.group
+		return rows, group_label(s.group)
 	end
 	local slot: Slot = s.slot
-	if not slot.no_stock then table.insert(rows, { text = "Stock", right = "FREE", tick = slot.original == 0 }) end
+	if not slot.no_stock then table.insert(rows, { text = "原厂", right = "免费", tick = slot.original == 0 }) end
 	for i, p in slot.parts do
 		table.insert(rows, { text = part_name(p),
-			right = if slot.original == p then "OWNED" elseif won_t_fit[p] then "WON'T FIT" else tag(price_of(s, slot, i)),
+			right = if slot.original == p then "已拥有" elseif won_t_fit[p] then "不兼容" else tag(price_of(s, slot, i)),
 			tick = slot.original == p })
 	end
-	return rows, s.group .. "  >  " .. slot.name
+	return rows, group_label(s.group) .. "  >  " .. slot.label
 end
 
 local function item_at(s: any, row: number): number
@@ -1922,7 +1948,7 @@ local function tick_shop(dt: number)
 			if not on then
 				won_t_fit[fc.item] = true
 				say(string.format("won't fit: %s (%08X)", part_name(fc.item), fc.item))
-				if item_at(s, s.sel[3]) == fc.item then note("Rafi: that one won't go on this vehicle.") end
+				if item_at(s, s.sel[3]) == fc.item then note("拉菲：这件装不到这辆车上。") end
 			end
 		end
 	end
@@ -1964,10 +1990,10 @@ local function tick_shop(dt: number)
 			local l = s.reg.lots[s.sel[4]]
 			local total = s.reg.fee + (if s.tracker then tracker_price(s) else 0)
 			if not (l and l.slot) then
-				note(string.format("Marv: %s %s.", if l then l.name else "that lot",
-					if l and l.why and l.why ~= "full" then "only " .. l.why else "is full"))
+				note(string.format("马夫：%s%s。", if l then l.name else "该车场",
+					if l and l.why and l.why ~= "已满" then "仅" .. l.why else "已满"))
 			elseif G.bank() < total then
-				note("Not enough money in the bank: " .. money(total) .. ".")
+				note("银行账户余额不足：" .. money(total) .. "。")
 			else
 				-- one bill for both: two payments in a row, and the bank refuses the second (G.pay)
 				local cut = s.tracker == true
@@ -1983,8 +2009,8 @@ local function tick_shop(dt: number)
 					s.keeps, s.reg = true, nil
 					s.book_key = book_key(papers)
 					s.level, s.sel[1], s.top[1] = 1, 1, 1
-					note(string.format("Marv: on the books, kept at %s, %s. %s%s", tostring(r.lot), tostring(r.space),
-						money(r.fee or 0), if cut then " (tracker out: " .. money(tracker_price(s)) .. ")" else ""))
+					note(string.format("马夫：已入账，停放于%s（%s）。%s%s", tostring(r.lot), tostring(r.space),
+						money(r.fee or 0), if cut then "（拆追踪器：" .. money(tracker_price(s)) .. "）" else ""))
 					say(string.format("registered here at %s, %s, for %s", tostring(r.lot), tostring(r.space), money(r.fee or 0)))
 				else
 					note(tostring(r.why))
@@ -1998,7 +2024,7 @@ local function tick_shop(dt: number)
 		elseif extra == "register" then
 			s.reg = reg_offer(s.car) or s.reg -- spaces may have changed since the car came in
 			if not s.reg.ok then
-				note(s.reg.why or "Marv can't take this one.")
+				note(s.reg.why or "马夫没法收这辆车。")
 			else
 				local first = 1
 				for i, l in s.reg.lots do if l.slot then first = i; break end end
@@ -2006,13 +2032,13 @@ local function tick_shop(dt: number)
 				s.level = 4
 			end
 		elseif extra == "tracker" then
-			local paid, why = G.pay(tracker_price(s))
+			local paid, why = G.pay(tracker_price(s), "拆除追踪器")
 			if not paid then
-				note(why or "Not enough money in the bank.")
+				note(why or "银行账户余额不足。")
 			else
 				G.remove_trackers(s.car)
 				s.tracker, s.clean = false, true
-				note("Rafi: tracker's out. Nobody's following this one. " .. money(tracker_price(s)))
+				note("拉菲：追踪器拆干净了，没人再盯得上它。" .. money(tracker_price(s)))
 				say("tracker removed for " .. money(tracker_price(s)))
 				tell_marv("tracker", s.car)
 				check_car(s)
@@ -2020,16 +2046,16 @@ local function tick_shop(dt: number)
 		elseif extra == "repair" then
 			check_car(s)
 			if not s.damaged then
-				note("Rafi: nothing to fix on this one.")
+				note("拉菲：这辆车没啥好修的。")
 			else
 				local price = repair_price(s)
-				local paid, why = G.pay(price)
+				local paid, why = G.pay(price, "车辆维修")
 				if not paid then
-					note(why or "Not enough money in the bank.")
+					note(why or "银行账户余额不足。")
 				else
 					G.repair(s.car)
 					s.damaged = false
-					note("Rafi: good as new. " .. money(price))
+					note("拉菲：修好了，跟新的一样。" .. money(price))
 					say("repaired for " .. money(price))
 					s.check_t = 1.5 -- the game takes a moment to report the new health
 					check_car(s)
@@ -2043,7 +2069,7 @@ local function tick_shop(dt: number)
 				-- some presets come without tyres (world-only builds): after one, the car drove on its rims (sparks,
 				-- grinding) until repaired, tyres on or not (2026-12-21). Leaving the page repairs it for free, so the
 				-- page opens only on a sound car (else it'd be a free repair).
-				note("Rafi: let's fix it up first. Repair Vehicle, then the presets.")
+				note("拉菲：先修好车再挑预设。请先维修车辆。")
 			else
 				s.preset_browsed = true
 				s.level = 5
@@ -2054,18 +2080,18 @@ local function tick_shop(dt: number)
 			end
 		elseif extra == "factory" then
 			if not s.keeps then
-				note("Register this car with Sunshine to keep parts.")
+				note("请先在阳光车库登记此车，才能保留改装部件。")
 			elseif not s.factory_t and on_other_kit(s) then
 				-- on another kit: the factory preset can't go on over it (the body goes); a fresh car from the factory
 				local b = book_get(s.book_key)
 				if b.spent > 0 then
-					G.refund(b.spent)
+					G.refund(b.spent, "恢复出厂退款")
 					say(string.format("factory look: refunded %s for %d purchase(s)", money(b.spent), #b.log))
 					tell_marv("factory", s.car)
 				end
 				book_put(s.book_key, { spent = 0, log = {} })
 				say(string.format("factory look: on another kit; preset %08X on a fresh car", s.factory))
-				start_swap(s, { hash = s.factory, name = "Factory look", factory = true }, 0)
+				start_swap(s, { hash = s.factory, name = "出厂外观", factory = true }, 0)
 			elseif not s.factory_t then
 				-- put back unbought previews first, then the factory preset
 				for _, slot in s.touched do set_part(s.car, slot, slot.original) end
@@ -2086,12 +2112,12 @@ local function tick_shop(dt: number)
 					-- everything spent on this car back: a fresh start for a car the parts made a mess of
 					local b = book_get(s.book_key)
 					if b.spent > 0 then
-						G.refund(b.spent)
+						G.refund(b.spent, "恢复出厂退款")
 						say(string.format("factory look: refunded %s for %d purchase(s)", money(b.spent), #b.log))
 						tell_marv("factory", s.car)
-						note("Rafi: back to how it left the factory. " .. money(b.spent) .. " back.")
+						note("拉菲：已恢复出厂外观，退还 " .. money(b.spent) .. "。")
 					else
-						note("Rafi: back to how it left the factory.")
+						note("拉菲：已恢复出厂外观。")
 					end
 					book_put(s.book_key, { spent = 0, log = {} })
 					say(string.format("factory look: preset %08X applied", s.factory))
@@ -2101,7 +2127,7 @@ local function tick_shop(dt: number)
 						s.title = set_version(s.car, 0) or s.base_title
 					end
 				else
-					note("Rafi: couldn't do that one.")
+					note("拉菲：这回没法恢复。")
 					say("factory look failed: " .. tostring(err))
 				end
 			end
@@ -2110,38 +2136,38 @@ local function tick_shop(dt: number)
 			if not p or s.preset_settle then
 				-- still settling from the last one
 			elseif p.hash == s.ver and not s.shown_preset then
-				note("Already on.")
+				note("已安装。")
 			elseif preset_wont[p.hash] then
-				note("Rafi: that one won't go on this vehicle.")
+				note("拉菲：这件装不到这辆车上。")
 			elseif not s.keeps then
-				note("Register this car with Sunshine to keep parts.")
+				note("请先在阳光车库登记此车，才能保留改装部件。")
 			elseif needs_new_car(s, p) and not (SWAP_READY or s.dev) then
-				note("Rafi: can't build that one whole yet. Not taking your money for half a car.")
+				note("拉菲：这套还做不了整车，我可不收你半辆车的钱。")
 			elseif needs_new_car(s, p) and s.game then
-				note("Rafi: it's on the state's books. I can't swap that one out.")
+				note("拉菲：这辆车挂在官方名下，我没法给你换新车。")
 			elseif needs_new_car(s, p) then
 				local price = preset_price(s, p)
-				local paid, why = G.pay(price)
+				local paid, why = G.pay(price, "原厂预设改装")
 				if not paid then
-					note(why or "Not enough money in the bank.")
+					note(why or "银行账户余额不足。")
 				else
-					book_add(s, "Preset: " .. p.name, price)
+					book_add(s, "原厂预设: " .. p.name, price)
 					say(string.format("bought preset %s (%08X) for %s: a fresh car", p.name, p.hash, money(price)))
 					start_swap(s, p, price)
 				end
 			else
 				local price = preset_price(s, p)
-				local paid, why = G.pay(price)
+				local paid, why = G.pay(price, "原厂预设改装")
 				if not paid then
-					note(why or "Not enough money in the bank.")
+					note(why or "银行账户余额不足。")
 				else
-					book_add(s, "Preset: " .. p.name, price)
+					book_add(s, "原厂预设: " .. p.name, price)
 					if not (s.pv and s.pv.p == p) and s.shown_preset ~= p.hash then start_preset(s, p) end
 					s.ver = p.hash
 					s.title = set_version(s.car, p.hash) or (if p.standout then p.name else s.base_title)
 					s.bought += 1
 					s.preset_settle = 1.5
-					note(p.name .. ": built.")
+					note(p.name .. "：已打造完成。")
 					say(string.format("bought preset %s (%08X) for %s", p.name, p.hash, money(price)))
 					tell_marv("preset", s.car)
 				end
@@ -2162,25 +2188,25 @@ local function tick_shop(dt: number)
 				price = price_of(s, slot, idx)
 			end
 			local paid, why = true, nil
-			if item ~= slot.original and s.keeps and price > 0 and not won_t_fit[item] then paid, why = G.pay(price) end
+			if item ~= slot.original and s.keeps and price > 0 and not won_t_fit[item] then paid, why = G.pay(price, "改装部件") end
 			if won_t_fit[item] then
 				paid = true
-				note("Rafi: that one won't go on this vehicle.")
+				note("拉菲：这件装不到这辆车上。")
 			elseif item == slot.original then
-				note("Already on.")
+				note("已安装。")
 			elseif not s.keeps then
-				note("Register this car with Sunshine to keep parts.")
+				note("请先在阳光车库登记此车，才能保留改装部件。")
 			elseif not paid then
-				note(why or "Not enough money in the bank.")
+				note(why or "银行账户余额不足。")
 			else
-				if price > 0 then book_add(s, slot.name .. ": " .. part_name(item), price) end
+				if price > 0 then book_add(s, slot.label .. ": " .. part_name(item), price) end
 				if slot.hash == ARMOR[1].slot and item ~= 0 then tell_marv("armor", s.car) end
 				set_part(s.car, slot, item)
 				slot.original = item
 				s.bought += 1
 				s.kit_dirty = false
 				s.base_t = 1.5 -- what's on the car a moment from now is the new "came in with"
-				note(if item == 0 then "Back to stock." else part_name(item) .. " fitted.")
+				note(if item == 0 then "已恢复原厂。" else "已安装：" .. part_name(item))
 				say(string.format("bought %s: %s", slot.name, if item == 0 then "stock" else part_name(item)))
 			end
 		end
@@ -2189,7 +2215,7 @@ local function tick_shop(dt: number)
 			local slot: Slot = s.slot
 			s.touched[slot.hash] = slot
 			if slot.no_stock and s.shown and slot.on ~= slot.original then
-				note("Not kept: it shows until the car's put away.")
+				note("未保留：将在车辆收起后恢复。")
 			end
 			set_part(s.car, slot, slot.original)
 			if is_kit(slot) and s.kit_dirty then undo_kit(s) end
@@ -2214,16 +2240,16 @@ local function tick_shop(dt: number)
 	local list, crumb = rows_of(s)
 	-- the heading, as the game's shops have it: where you came from in grey, where you are in white
 	local parent, here = string.match(crumb, "^(.-)  >  (.+)$")
-	if s.level == 1 then parent, here = nil, "Rafi's Garage" elseif not parent then parent, here = "Rafi's Garage", crumb end
+	if s.level == 1 then parent, here = nil, "拉菲车行" elseif not parent then parent, here = "拉菲车行", crumb end
 	view = { title = string.upper(here), parent = if parent then string.upper(parent) else nil,
 		sub = if s.level == 1 then string.upper(crumb) else nil, bank = s.bank, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], keeps = s.keeps, level = s.level,
 		warn = if s.level == 5 and s.keeps then PRESET_WARN
-			elseif s.level == 3 and s.slot.no_stock then "No going back to stock here once changed: pick one you like."
+			elseif s.level == 3 and s.slot.no_stock then "一旦更改，此处无法直接恢复原厂：请选择喜欢的样式。"
 			elseif s.level == 5 and s.presets[s.sel[5]] and s.presets[s.sel[5]].kit then
-				(if (SWAP_READY or s.dev) then "Rafi swaps in a fresh car for this build: same papers, none of this car's parts."
-					else "Rafi can't build this one whole yet: it comes out with no body.")
-			elseif s.level == 5 then "A preset is a whole build: paint, parts and livery."
+				(if (SWAP_READY or s.dev) then "拉菲将为此方案更换一辆新车：沿用原登记手续，不保留当前部件。"
+					else "拉菲暂时无法完整打造此方案：车身会出现缺失。")
+			elseif s.level == 5 then "原厂预设为整车方案：包含喷漆、部件与涂装。"
 			else nil }
 end
 
@@ -2395,7 +2421,7 @@ local function no_menu()
 	say("not opening: neither the game nor VISE's overlay is drawing for us (frame_gen_compat in vise.ini)")
 	-- the game's own notice: ours (note) needs one of the two
 	pcall(function()
-		vise.gameui.notice("tip", "", "Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart.", nil, 10)
+		vise.gameui.notice("tip", "", "拉菲车行无法显示菜单。请更新 VISE，或在 vise.ini 中设置 frame_gen_compat = off 并重启游戏。", nil, 10)
 	end)
 end
 
@@ -2578,9 +2604,9 @@ end
 local STANDOUT = { 0.878, 0.271, 0.482 } -- standouts: the Sunshine app's pink (#E0457B), never the highlight's orange
 
 
-local KEYS = { { { "btn_a" }, "Select" }, { { "btn_b" }, "Back" }, { { "btn_rs" }, "Turn" }, { { "btn_lt", "btn_rt" }, "Zoom" } }
+local KEYS = { { { "btn_a" }, "选择" }, { { "btn_b" }, "返回" }, { { "btn_rs" }, "旋转镜头" }, { { "btn_lt", "btn_rt" }, "缩放" } }
 -- the hints for the page: B leaves from the first one, the right trigger revs on the engine's
-local REV_KEY, EXIT_KEY = { { "btn_rt" }, "Rev" }, { { "btn_b" }, "Hold to exit" }
+local REV_KEY, EXIT_KEY = { { "btn_rt" }, "轰油门" }, { { "btn_b" }, "长按离开" }
 local function keys_now(): { any }
 	local s = shop
 	return { KEYS[1], if s and s.level == 1 then EXIT_KEY else KEYS[2], KEYS[3], if s and s.rev then REV_KEY else KEYS[4] }
@@ -2588,13 +2614,17 @@ end
 
 local OVERLAY: any = {}
 do
-	-- The font: Windows' own Bahnschrift, copied next to the scripts by tools/install.ps1 (not shipped with the mod);
-	-- without it, the overlay's default font.
+	-- The font: try a CJK font first (fonts/rg_cjk.ttf) for Chinese glyphs, then Windows' Bahnschrift
+	-- (fonts/rg_bahnschrift.ttf, copied by tools/install.ps1), else the overlay's default font.
 	local fonts: any = nil
 	function OVERLAY.fonts(h: number): any
 		if fonts and fonts.h == h then return fonts end
 		local function load(px: number): any
-			local ok, f = pcall(vise.ui.load_font, "fonts/rg_bahnschrift.ttf", math.clamp(math.floor(px), 8, 128))
+			local sz = math.clamp(math.floor(px), 8, 128)
+			local ok, f = pcall(vise.ui.load_font, "fonts/rg_cjk.ttf", sz)
+			if not ok or not f then
+				ok, f = pcall(vise.ui.load_font, "fonts/rg_bahnschrift.ttf", sz)
+			end
 			return { id = if ok then f else nil }
 		end
 		fonts = { h = h, title = load(h * 0.036), row = load(h * 0.023), small = load(h * 0.018), money = load(h * 0.030) }
@@ -2623,7 +2653,7 @@ do
 	function OVERLAY.measure(s: string, f: any): (number, number) return vise.ui.measure_text(s, f.id) end
 	function OVERLAY.keys(W: number, H: number, pad: number)
 		local F = OVERLAY.fonts(H)
-		local keys = "A  Select     " .. (if shop and shop.level == 1 then "Hold B  Exit" else "B  Back") .. "     Right stick  Turn     " .. (if shop and shop.rev then "RT  Rev" else "LT / RT  Zoom")
+		local keys = "A 选择     " .. (if shop and shop.level == 1 then "长按 B 离开" else "B 返回") .. "     右摇杆 旋转     " .. (if shop and shop.rev then "RT 轰油门" else "LT / RT 缩放")
 		local kw, kh = OVERLAY.measure(keys, F.small)
 		local kx, ky = W - kw - W * 0.03, H * 0.93
 		OVERLAY.rect(kx - pad, ky - pad * 0.6, kw + pad * 2, kh + pad * 1.2, 0, 0, 0, 0.6, 4)
@@ -2721,6 +2751,40 @@ local function text_right(xr: number, y: number, s: string, r: number, g: number
 	P.text(xr - P.measure(s, f), y, s, r, g, b, a, f)
 end
 
+-- UTF-8 helper (game Luau has no utf8 library): trims one complete codepoint from the end.
+local function utf8_pop(s: string): string
+	local n = #s
+	if n == 0 then return "" end
+	local i = n
+	while i > 1 and bit32.band(string.byte(s, i), 0xC0) == 0x80 do i -= 1 end
+	return string.sub(s, 1, i - 1)
+end
+
+-- Splits a UTF-8 string into tokens: ASCII words stay together, multi-byte (CJK) chars split individually.
+local function utf8_tokens(s: string): { string }
+	local out, i, n = {}, 1, #s
+	while i <= n do
+		local b = string.byte(s, i)
+		if b == 32 then
+			i += 1
+		elseif b < 0x80 then
+			local j = i
+			while j <= n do
+				local c = string.byte(s, j)
+				if c == 32 or c >= 0x80 then break end
+				j += 1
+			end
+			table.insert(out, string.sub(s, i, j - 1))
+			i = j
+		else
+			local step = if b < 0xE0 then 2 elseif b < 0xF0 then 3 else 4
+			table.insert(out, string.sub(s, i, math.min(n, i + step - 1)))
+			i += step
+		end
+	end
+	return out
+end
+
 -- s, cut to max_w. What was cut is kept: the same rows are drawn every frame, and measuring costs steps.
 local cuts: { [string]: string } = {}
 local cuts_n = 0
@@ -2730,23 +2794,24 @@ local function fit(s: string, max_w: number, f: any): string
 	local key = string.format("%s|%d|%s", s, max_w, tostring(f))
 	if cuts[key] then return cuts[key] end
 	local cut = s
-	while #cut > 1 and P.measure(cut .. "...", f) > max_w do cut = string.sub(cut, 1, #cut - 1) end
+	while #cut > 0 and P.measure(cut .. "...", f) > max_w do cut = utf8_pop(cut) end
 	if cuts_n > 200 then forget_cuts() end
 	cuts[key] = cut .. "..."
 	cuts_n += 1
 	return cuts[key]
 end
 
--- A notice in as many lines as it needs, broken between words. The last one is kept: it's drawn every frame.
+-- A notice in as many lines as it needs, broken cleanly across words and CJK characters.
 local wrapped = { s = "", w = 0, f = nil :: any, lines = {} :: { string } }
 local function wrap(s: string, max_w: number, f: any): { string }
 	if wrapped.s == s and wrapped.w == max_w and wrapped.f == f then return wrapped.lines end
 	local lines, line = {}, ""
-	for word in string.gmatch(s, "%S+") do
-		local longer = if line == "" then word else line .. " " .. word
+	for _, tok in utf8_tokens(s) do
+		local ascii_join = line ~= "" and string.byte(line, #line) < 0x80 and string.byte(tok, 1) < 0x80
+		local longer = if line == "" then tok elseif ascii_join then line .. " " .. tok else line .. tok
 		if line ~= "" and P.measure(longer, f) > max_w then
 			table.insert(lines, line)
-			line = word
+			line = tok
 		else
 			line = longer
 		end
@@ -2775,7 +2840,7 @@ local function draw_all(W: number, H: number)
 
 	if not v then return end
 	if v.prompt then
-		local s = "Rafi's Garage    [D-pad right]"
+		local s = "拉菲车行    [十字键右]"
 		local tw, th = P.measure(s, F.row)
 		local x, y = (W - tw) / 2, H * 0.86
 		P.rect(x - H * 0.02, y - H * 0.01, tw + H * 0.04, th + H * 0.02, 0, 0, 0, 0.7, 4)
@@ -2862,8 +2927,8 @@ local function draw_all(W: number, H: number)
 	-- the notice under the list: whether this car keeps what it gets, or a warning
 	P.rect(x, y, w, line, 1, 1, 1, 0.16, 0)
 	y += LOOK.foot_pad * u
-	local foot = v.warn or (if v.keeps then "Registered: Rafi's work stays on this car."
-		else "Not registered: look all you like, Sunshine cars keep parts.")
+	local foot = v.warn or (if v.keeps then "已登记：拉菲的改装将永久保留在这辆车上。"
+		else "未登记：可随意预览，仅阳光车库登记车辆可保留改装。")
 	local _, fh = P.measure(foot, F.small)
 	for i, l in wrap(foot, w - pad * 2, F.small) do
 		text(LOOK.text_x * u, y + (i - 1) * fh * 1.15, l, 0.85, 0.85, 0.87, 1, F.small)

@@ -60,7 +60,7 @@ for _, l in Data.lots do LOTS[l.id] = l end
 -- The ledger of the loaded save, and its load generation (nil: no story save, or not readable).
 local gen: number? = nil
 local state: Core.State? = nil
-local closed = "Load a story save to open Sunshine."
+local closed = "请载入故事模式存档以打开阳光车库。"
 
 -- What we know about each registered car in this session (handles reset on every load and script reload).
 type Run = { copy: string?, theirs: boolean, verify: { h: string, t: number }?, car: string?, other: boolean,
@@ -121,7 +121,7 @@ end
 
 local function title(model: string): string
 	local m = info(model)
-	return if m then m[2] else "Vehicle " .. string.sub(model, -6)
+	return if m then m[2] else "载具 " .. string.sub(model, -6)
 end
 
 -- Versions (0.13.0): every model preset in the game (real_garages_versions, from the game files), the named ones being
@@ -264,10 +264,10 @@ end
 -- What a lot calls its spaces: its own names, else Space 1, 2, ...
 local function space_name(lot: any, i: number): string
 	if lot and lot.space_names and lot.space_names[i] then return lot.space_names[i] end
-	if lot and Core.lot_takes(lot, "water") then return "Slip " .. i end
-	if lot and Core.lot_takes(lot, "plane") then return "Stand " .. i end
-	if lot and Core.lot_takes(lot, "heli") then return "Pad " .. i end
-	return "Space " .. i
+	if lot and Core.lot_takes(lot, "water") then return i .. "号泊位" end
+	if lot and Core.lot_takes(lot, "plane") then return i .. "号机位" end
+	if lot and Core.lot_takes(lot, "heli") then return i .. "号停机坪" end
+	return i .. "号车位"
 end
 
 local function run(id: number): Run
@@ -384,9 +384,9 @@ local function commit(s: Core.State): (boolean, string?)
 	if not s.book and #s.cars > 0 then s.book = new_book() end
 	Core.make_room(s)
 	local text = Core.encode(s)
-	if #text > Core.MAX_BYTES then return false, "Sunshine's records are full." end
+	if #text > Core.MAX_BYTES then return false, "阳光车库记录已满。" end
 	local ok, why = vise.gameui.save_set(BLOB, gen, text)
-	if not ok then return false, "Couldn't write Sunshine's records (" .. tostring(why) .. ")." end
+	if not ok then return false, "无法写入阳光车库记录（" .. tostring(why) .. "）。" end
 	state = s
 	pin_looks(s)
 	return true, nil
@@ -583,7 +583,7 @@ local function sync()
 	local g, payload = vise.gameui.save_get(BLOB)
 	if type(g) ~= "number" then
 		gen = nil
-		closed = "Load a story save to open Sunshine."
+		closed = "请载入故事模式存档以打开阳光车库。"
 		return
 	end
 	if g == gen then return end
@@ -600,7 +600,7 @@ local function sync()
 	local s, err = Core.decode(payload)
 	if not s then
 		state = nil
-		closed = "Sunshine's records in this save can't be read: " .. tostring(err)
+		closed = "无法读取此存档中的阳光车库记录：" .. tostring(err)
 		say(closed)
 		return
 	end
@@ -698,7 +698,7 @@ local function tick_spawn(dt: number)
 				say(car_title(c) .. ": the model didn't load; not shown on the lot this time")
 				local d = job.deliver
 				r.stopped = true; G.model_done(job.model); job = nil
-				if d then drop_delivery("the model didn't load", "Called off. Try again.") end
+				if d then drop_delivery("the model didn't load", "已取消，请重试。") end
 			end
 			return
 		end
@@ -708,7 +708,7 @@ local function tick_spawn(dt: number)
 			say(car_title(c) .. ": the game refused to create it (" .. tostring(why) .. ")")
 			local d = job.deliver
 			r.stopped = true; G.model_done(job.model); job = nil
-			if d then drop_delivery("the game refused to create it", "Called off. Try again.") end
+			if d then drop_delivery("the game refused to create it", "已取消，请重试。") end
 			return
 		end
 		job.phase, job.t = "find", 0
@@ -751,7 +751,7 @@ local function tick_spawn(dt: number)
 		elseif job.t > FIND_WAIT_S then
 			if job.deliver then
 				G.model_done(job.model); job = nil
-				drop_delivery("the car was made but not found", "Delivery called off. Try again.")
+				drop_delivery("the car was made but not found", "送车已取消，请重试。")
 				return
 			end
 			say(car_title(c) .. ": created, but not found on its spot")
@@ -1293,7 +1293,7 @@ end
 
 local function notice(line: string) card(Messages.from.name, "marv", line) end
 -- The game's notices show about 40 characters of their line and cut the rest (2026-12-18): keep each one short.
-local function sunshine(line: string) card("Sunshine", "sunshine", line) end
+local function sunshine(line: string) card("阳光车库", "sunshine", line) end
 
 -- Sends a vehicle that's out back to its space, as it is. False if it couldn't be moved. (Wanted later: what's in its
 -- trunk, read here before it goes.)
@@ -1326,7 +1326,7 @@ local function send_home(c: Core.Car, r: Run): boolean
 		r.copy, r.theirs, r.frozen, r.stopped = v, true, true, false
 	end
 	go_home(c, r, how)
-	sunshine("Your " .. Core.short_title(car_title(c)) .. " is back on its space.")
+	sunshine("你的" .. Core.short_title(car_title(c)) .. "已回到车位。")
 	return true
 end
 
@@ -1544,7 +1544,7 @@ local function tick_messages()
 	msg_check_t = clock + 1
 	sync_chat()
 	local did = Chat.poll()
-	if did == "read" then read_all() elseif did == "call" then notice("I don't do calls. Check your messages.") end
+	if did == "read" then read_all() elseif did == "call" then notice("我不接电话，看短信。") end
 	local due: { any } = Messages.due(state :: Core.State, msg_ctx)
 	for _, d in Marv.due(state, Data.lots, kind_of, function(model)
 		local m = info(model)
@@ -1587,7 +1587,7 @@ drop_delivery = function(why: string, line: string?)
 	local c = state and Core.car(state :: Core.State, dv.id)
 	local what = if c then car_title(c) else "the vehicle"
 	if dv.paid and dv.paid > 0 then
-		G.refund(dv.paid)
+		G.refund(dv.paid, "取消送车退款")
 		if state then
 			local t = Core.copy(state :: Core.State)
 			Core.charge(t, "delivery", -(dv.fee_delivery or 0), what, dv.id)
@@ -1601,7 +1601,7 @@ drop_delivery = function(why: string, line: string?)
 		commit(t)
 	end
 	say("delivery of the " .. what .. " called off: " .. why)
-	sunshine(line or "Delivery called off.")
+	sunshine(line or "送车已取消。")
 end
 
 finish_delivery = function(c: Core.Car, r: Run, v: string)
@@ -1628,8 +1628,8 @@ finish_delivery = function(c: Core.Car, r: Run, v: string)
 	sky_for_oldest()
 	-- short: the game cuts a notice's line at about 40 characters (the map marker says where it is)
 	local name = Core.short_title(car_title(c))
-	if dv and dv.phase == "here" then return sunshine("Your " .. name .. " is as good as new.") end
-	sunshine(if dv and dv.free then Data.driver.name .. " brought your " .. name .. "." else "Your " .. name .. " is here.")
+	if dv and dv.phase == "here" then return sunshine("你的" .. name .. "已焕然一新。") end
+	sunshine(if dv and dv.free then Data.driver.name .. "已把" .. name .. "送到。" else "你的" .. name .. "已送达。")
 end
 
 -- A replaced wreck goes once it's off screen (and not right beside you) or far off. The game may refuse to delete a
@@ -1662,7 +1662,7 @@ local function tick_delivery(dt: number, inside: string?)
 	local r = run(c.id)
 	dv.t += dt
 	if dv.phase ~= "wait" or dv.t < dv.eta then return end
-	if inside and r.car == inside and not G.wrecked(inside) then return drop_delivery("you got to it first", "You got to it first. Money back.") end
+	if inside and r.car == inside and not G.wrecked(inside) then return drop_delivery("you got to it first", "你先找到车了，费用已退回。") end
 	local me = G.me()
 	local px, py, pz = G.pos(me)
 	local boat = is_boat(c.model)
@@ -1684,7 +1684,7 @@ local function tick_delivery(dt: number, inside: string?)
 			dv.ring, dv.track, dv.tries = 1, false, dv.tries + 1
 			if dv.tries >= 3 then
 				return drop_delivery(if boat then "there's no open water near you we could bring it to" else "there's no road near you we could use",
-					if boat then "No open water near you." else "No road near you to bring it to.")
+					if boat then "附近没有开阔水域。" else "附近没有可送达的道路。")
 			end
 			dv.eta = dv.t + 3 -- try again in a moment: you may be moving
 		end
@@ -1824,7 +1824,7 @@ local function lot_blip_add(kind: string, name: string, x: number, y: number, z:
 	local style = (lot_styles :: { [string]: number })[kind]
 	if style then
 		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style,
-			text = if kind == "for_sale" then name .. " (for sale)" else name })
+			text = if kind == "for_sale" then name .. "（待售）" else name })
 		if ok and type(id) == "number" then return id, true end
 	end
 	local plain = (Data.blips :: any)[kind]
@@ -1940,7 +1940,7 @@ local function rebuild(id: number)
 	r.car, r.copy, r.verify, r.heal, r.keep_health, r.stopped = nil, nil, nil, nil, nil, false
 	c.eng, c.body = nil, nil
 	go_home(c, r, " (rebuilt)")
-	sunshine("Your " .. Core.short_title(car_title(c)) .. " is rebuilt, on its space.")
+	sunshine("你的" .. Core.short_title(car_title(c)) .. "已重建并放回机位。")
 	tell_marv("wreck", c)
 end
 
@@ -1956,7 +1956,7 @@ local function fix_here(id: number, q: any)
 		local h = if c.state == "out" then r.car else r.copy
 		if not replace then
 			if not G.exists(h) or G.wrecked(h :: string) then
-				drop_delivery("it's gone or wrecked now", "Repair called off. Money back.")
+				drop_delivery("it's gone or wrecked now", "维修已取消，费用已退回。")
 				return true
 			end
 			G.repair(h :: string)
@@ -1964,7 +1964,7 @@ local function fix_here(id: number, q: any)
 			delivery = nil
 			commit(state :: Core.State)
 			say(car_title(c) .. " repaired where it stands")
-			sunshine("Your " .. Core.short_title(car_title(c)) .. " is as good as new.")
+			sunshine("你的" .. Core.short_title(car_title(c)) .. "已焕然一新。")
 			return true
 		end
 		if c.state == "parked" then
@@ -1974,13 +1974,13 @@ local function fix_here(id: number, q: any)
 			commit(state :: Core.State)
 			tell_marv("wreck", c)
 			say(car_title(c) .. " replaced on its space")
-			sunshine("Your " .. Core.short_title(car_title(c)) .. " is as good as new.")
+			sunshine("你的" .. Core.short_title(car_title(c)) .. "已焕然一新。")
 			return true
 		end
 		if job then return false end -- the spawn queue is busy with a lot car
 		local x, y, z = car_pos(c)
 		if not x then
-			drop_delivery("nobody knows where the wreck is", "Called off. Money back.")
+			drop_delivery("nobody knows where the wreck is", "已取消，费用已退回。")
 			return true
 		end
 		local heading = G.heading(if G.exists(h) then h :: string else G.me())
@@ -2049,7 +2049,7 @@ local function reply(id, ok, v)
 	local sent, err = pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = ok, v = v })
 	if not sent then
 		say("couldn't answer the app: " .. tostring(err))
-		pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = false, v = "Sunshine couldn't answer: " .. tostring(err) })
+		pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = false, v = "阳光车库无法响应：" .. tostring(err) })
 	end
 end
 
@@ -2092,7 +2092,7 @@ local function current_offer(s: Core.State, rafi: string?): any
 		-- "advanced" (the red icon, item 0xBCD8A25F, the one the tracker HUD names) or "standard" (yellow); the app
 		-- shows which, either way Rafi takes it out first
 		o.tracker = if table.find(trk, 0xBCD8A25F) then "advanced" else "standard"
-		o.why = "Marv: it's still carrying a tracker. Take it to Rafi's Garage first."
+		o.why = "马夫：这辆车还装着追踪器，先开去拉菲车行拆掉。"
 		if not rafi then return o end
 		o.why = nil
 	end
@@ -2111,13 +2111,13 @@ local function current_offer(s: Core.State, rafi: string?): any
 	if exact == "boat" then o.boat = { feet = Core.feet(len :: number), per_foot = Data.boats.per_foot * x } end
 	if exact == "armed" then
 		-- priced by its weapons, not its size: the size line still shows what it is
-		o.air = { feet = Core.feet(len or 0), what = if kind == "heli" then "Helicopter" else "Plane" }
+		o.air = { feet = Core.feet(len or 0), what = if kind == "heli" then "直升机" else "飞机" }
 		o.off_books = false
 	end
 	if exact == "air" then
 		o.air = { feet = Core.feet(len :: number),
 			per_foot = Data.aircraft[if kind == "heli" then "Helicopters" else "Planes"].per_foot * x,
-			what = if kind == "heli" then "Helicopter" else "Plane" }
+			what = if kind == "heli" then "直升机" else "飞机" }
 	end
 	if rafi then
 		-- every lot you own that takes it, nearest first, with its free space (or why there's none)
@@ -2131,30 +2131,30 @@ local function current_offer(s: Core.State, rafi: string?): any
 					space = if slot then space_name(lot, slot) else nil,
 					d = if p then G.dist(px, py, pz, p[1], p[2], p[3]) else 1e9,
 					why = if slot then nil elseif why == "big" and biggest then
-						string.format("takes up to %d ft", Core.feet(biggest)) else "full" })
+						string.format("限长%d英尺", Core.feet(biggest)) else "已满" })
 			end
 		end
 		table.sort(list, function(a, b) return a.d < b.d end)
 		o.lots = list
 		for _, l in list do if l.slot then o.ok = true end end
-		if #list == 0 then o.why = "Marv: you need a Sunshine lot to keep it at first."
-		elseif not o.ok then o.why = "Marv: every lot you own is full for this one." end
+		if #list == 0 then o.why = "马夫：你得先买一处阳光车库物业来停放它。"
+		elseif not o.ok then o.why = "马夫：你名下的车场都停不下这辆车了。" end
 		return o
 	end
 	local lot, d = lot_here(kind)
 	if not (lot and s.lots[lot.id] and (d :: number) <= lot.radius) then
-		o.why = if kind == "water" then "Bring it to one of your Sunshine slips to register it."
-			elseif kind == "heli" then "Land it at one of your Sunshine helipads or hangars to register it."
-			elseif kind == "plane" then "Bring it to one of your Sunshine hangars to register it."
-			else "Drive it to one of your Sunshine lots, or Rafi's Garage, to register it."
+		o.why = if kind == "water" then "请将其开到你名下的阳光泊位进行登记。"
+			elseif kind == "heli" then "请将其降落到你名下的阳光停机坪或机库进行登记。"
+			elseif kind == "plane" then "请将其开到你名下的阳光机库进行登记。"
+			else "请将其开到你名下的阳光车场，或拉菲车行进行登记。"
 		return o
 	end
 	o.lot = lot.name
 	-- the first free space that takes it and is big enough (an aircraft by its widest reach: length or wingspan)
 	local slot, why, biggest = Core.pick_slot(s, lot, #slots(lot), kind, size_of(model))
 	if not slot then
-		o.why = if why == "big" and biggest then string.format("At %d ft it's too big for %s. It takes up to %d ft.",
-			Core.feet(size_of(model) :: number), lot.name, Core.feet(biggest)) else lot.name .. " is full."
+		o.why = if why == "big" and biggest then string.format("它全长 %d 英尺，%s 停不下（最长限 %d 英尺）。",
+			Core.feet(size_of(model) :: number), lot.name, Core.feet(biggest)) else lot.name .. " 已满。"
 		return o
 	end
 	o.ok, o.slot = true, slot
@@ -2187,9 +2187,9 @@ local function spend_what(t: any): string
 	if t.kind == "lot" then
 		for _, lot in Data.lots do if lot.id == t.what then return lot.name end end
 	elseif t.what == "-" and t.kind == "llc" then
-		return "Sunshine Storage & Registry LLC"
+		return "阳光仓储与登记处有限公司"
 	elseif t.what == "-" and t.kind == "driver" then
-		return Data.driver.name .. ", driver & mechanic"
+		return Data.driver.name .. "，专属司机与技师"
 	end
 	return t.what
 end
@@ -2272,7 +2272,8 @@ local function status(): any
 	-- the lists go as JSON text in pieces (see pack); the app joins and unpacks them
 	pack_total = 0
 	local out = {
-		open = true, version = VERSION, llc = s.llc, llc_fee = cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car), bank = G.bank(), packed = true,
+		open = true, version = VERSION, llc = s.llc, llc_fee = cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car),
+		bank = G.bank(), buckme = G.buckme_balance(), account = G.leonida_balance(), packed = true,
 		lots = pack(lots), cars = pack(cars), current = if s.llc then current_offer(s) else nil, notes = notes,
 		from = Messages.from, messages = pack(msgs), unread = unread,
 		spending = pack(spending(s)),
@@ -2289,8 +2290,8 @@ end
 
 -- What the company has spent, for the app's Spending page: totals by kind (all time), and the recent payments,
 -- newest first, with how many in-game days ago each was.
-local SPEND_KINDS = { { "reg", "Registrations" }, { "delivery", "Deliveries" }, { "repair", "Repairs" },
-	{ "lot", "Lots" }, { "driver", "Staff" }, { "llc", "LLC" } }
+local SPEND_KINDS = { { "reg", "车辆登记" }, { "delivery", "送车服务" }, { "repair", "维修费用" },
+	{ "lot", "购置物业" }, { "driver", "雇佣员工" }, { "llc", "注册公司" } }
 spending = function(s: Core.State): any
 	local kinds, total = {}, 0
 	for _, k in SPEND_KINDS do
@@ -2307,10 +2308,10 @@ spending = function(s: Core.State): any
 end
 
 -- Pays a fee for a change already written to the ledger; puts the ledger back if the payment fails.
-local function pay_for(before: Core.State, after: Core.State, amount: number): (boolean, string?)
+local function pay_for(before: Core.State, after: Core.State, amount: number, note: string?): (boolean, string?)
 	local ok, why = commit(after)
 	if not ok then return false, why end
-	local paid, pwhy = G.pay(amount)
+	local paid, pwhy = G.pay(amount, note)
 	if not paid then
 		commit(before)
 		return false, pwhy
@@ -2329,7 +2330,7 @@ local function register_car(s: Core.State, v: string, lot: any, slot: number, o:
 	update_look(car, v)
 	car.ver = standout_of(car.model, G.read_look(v)) -- a standout keeps its name on the books
 	Core.charge(t, "reg", o.fee, car_title(car), car.id)
-	local ok, why = pay_for(s, t, o.fee + (extra or 0))
+	local ok, why = pay_for(s, t, o.fee + (extra or 0), "登记载具")
 	if not ok then return false, why end
 	local r = run(car.id)
 	r.car, r.other, r.look_t = v, false, 0
@@ -2353,33 +2354,33 @@ local function handle(c: any): (boolean, any)
 	end
 	local dev = string.sub(fn, 1, 8) == "ssr.dev_"
 	if fn == "ssr.dev_tools" then return true, DEV_ON end
-	if dev and not DEV_ON[DEV_TOOL[fn] or ""] then return false, "That tool isn't switched on." end
+	if dev and not DEV_ON[DEV_TOOL[fn] or ""] then return false, "该工具未开启。" end
 	if not state then return false, closed end
 	local s = state :: Core.State
 	if fn == "ssr.form_llc" then
-		if s.llc then return false, "Your LLC is already formed." end
+		if s.llc then return false, "你的公司已经注册成立。" end
 		local t = Core.copy(s)
 		t.llc = true
 		Core.charge(t, "llc", cost(Data.llc_fee), "-") -- the name comes from the kind (spend_what): fewer bytes in the save
-		local ok, why = pay_for(s, t, cost(Data.llc_fee))
+		local ok, why = pay_for(s, t, cost(Data.llc_fee), "注册公司")
 		if not ok then return false, why end
 		say("Sunshine Storage & Registry LLC formed")
 	elseif fn == "ssr.buy_lot" then
 		local lot = LOTS[tostring(c.args and c.args[1])]
-		if not s.llc then return false, "Form your LLC first." end
-		if not lot then return false, "No such lot." end
-		if s.lots[lot.id] then return false, "You already own " .. lot.name .. "." end
+		if not s.llc then return false, "请先注册成立你的公司。" end
+		if not lot then return false, "未找到该车场。" end
+		if s.lots[lot.id] then return false, "你已经拥有" .. lot.name .. "。" end
 		local t = Core.copy(s)
 		t.lots[lot.id] = true
 		Core.charge(t, "lot", cost(lot.price), lot.id) -- the lot's id; its name is looked up when shown
-		local ok, why = pay_for(s, t, cost(lot.price))
+		local ok, why = pay_for(s, t, cost(lot.price), "购置车场")
 		if not ok then return false, why end
 		say("bought " .. lot.name)
 	elseif fn == "ssr.register" then
-		if not s.llc then return false, "Form your LLC first." end
+		if not s.llc then return false, "请先注册成立你的公司。" end
 		local o = current_offer(s)
-		if not o then return false, "Get in the vehicle you want to register." end
-		if o.registered then return false, "This vehicle is already registered." end
+		if not o then return false, "请先坐进你想登记的载具。" end
+		if o.registered then return false, "这辆载具已经登记过了。" end
 		if not o.ok then return false, o.why end
 		local v = G.current_vehicle() :: string
 		local ok, why = register_car(s, v, lot_here(kind_of(G.model(v))), o.slot :: number, o)
@@ -2387,26 +2388,26 @@ local function handle(c: any): (boolean, any)
 	elseif fn == "ssr.deliver" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, "未找到该载具。" end
 		if delivery or sky then
 			local other = delivery and Core.car(s, delivery.id)
-			return false, "Your " .. (if other then title(other.model) else "vehicle")
-				.. (if delivery and delivery.phase == "wait" then " is already on its way." else " is being seen to. One moment.")
+			return false, "你的" .. (if other then title(other.model) else "载具")
+				.. (if delivery and delivery.phase == "wait" then "已在送来的路上。" else "正在处理中，请稍候。")
 		end
-		if G.wanted() > 0 then return false, "Not with the cops on you. Lose them first." end
-		if garage_hold then return false, "Finish up at Rafi's first." end
+		if G.wanted() > 0 then return false, "警察正盯着你呢，先甩掉他们。" end
+		if garage_hold then return false, "请先结束拉菲车行的改装。" end
 		local r = run(car.id)
 		local h = if car.state == "out" then r.car else r.copy
 		if G.exists(h) and car.state == "out" then note_out(car, r, h :: string) end -- the bill is for the damage it has now
 		local q = quote(s, car)
 		local inside = G.current_vehicle()
 		if q.action == nil then
-			if is_air(car.model) and Core.damage(car) > 0 then return false, "Marv's guys don't fly. Get closer to it." end
-			return false, "It's right here, and there's nothing to fix."
+			if is_air(car.model) and Core.damage(car) > 0 then return false, "马夫的人不开飞机，请离它近一点。" end
+			return false, "车就在你旁边，而且完好无损。"
 		elseif inside and inside == h then
-			if q.action == "replace" then return false, "Get out of the wreck first." end
+			if q.action == "replace" then return false, "请先离开残骸。" end
 			local ok, speed = pcall(G.N, "ENTITY::GET_ENTITY_SPEED", "h->f32", inside)
-			if ok and type(speed) == "number" and speed > 1 then return false, "Stop first." end
+			if ok and type(speed) == "number" and speed > 1 then return false, "请先停车。" end
 		end
 		if q.free then
 			local t = Core.copy(s)
@@ -2418,7 +2419,7 @@ local function handle(c: any): (boolean, any)
 			local what = car_title(car)
 			Core.charge(t, "delivery", q.delivery, what, car.id)
 			Core.charge(t, "repair", q.repair, what, car.id)
-			local ok, why = pay_for(s, t, q.total)
+			local ok, why = pay_for(s, t, q.total, "送车与维修")
 			if not ok then return false, why end
 		end
 		if q.action == "rebuild" then
@@ -2439,14 +2440,14 @@ local function handle(c: any): (boolean, any)
 		say(string.format("%s requested for delivery (%s)", car_title(car),
 			if q.free then "a free run" else string.format("$%d: $%d delivery, %.1f mi, $%d repairs", q.total, q.delivery, q.miles, q.repair)))
 	elseif fn == "ssr.hire_driver" then
-		if s.driver then return false, Data.driver.name .. " already works for you." end
+		if s.driver then return false, Data.driver.name .. "已经在为你效力了。" end
 		local owns = false
 		for _ in s.lots do owns = true end
-		if not owns then return false, "Marv only puts staff on a company that owns land." end
+		if not owns then return false, "马夫只给名下有物业的公司安排人手。" end
 		local t = Core.copy(s)
 		t.driver, t.runs = true, 0
 		Core.charge(t, "driver", cost(Data.driver.price), "-")
-		local ok, why = pay_for(s, t, cost(Data.driver.price))
+		local ok, why = pay_for(s, t, cost(Data.driver.price), "雇佣司机")
 		if not ok then return false, why end
 		say(Data.driver.name .. " hired: driver & mechanic")
 	elseif fn == "ssr.dev_fire_driver" then
@@ -2462,10 +2463,10 @@ local function handle(c: any): (boolean, any)
 		-- a map destination on the vehicle: its space, where it is now, or where it was last seen
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, "未找到该载具。" end
 		local r = R[car.id]
 		if car.state == "out" and not (r and G.exists(r.car)) and not car.pos and not out_pos[tostring(car.id)] then
-			return false, "Nobody's seen it since you took it out, so there's no telling where it is."
+			return false, "开出去后就没人见过它，无法确定位置。"
 		end
 		local x, y, z = car_pos(car)
 		if car.state == "parked" then
@@ -2475,22 +2476,22 @@ local function handle(c: any): (boolean, any)
 				if to then x, y, z = to[1], to[2], to[3] end
 			end
 		end
-		if not x then return false, "There's no telling where it is." end
+		if not x then return false, "无法确定它的位置。" end
 		local ok = pcall(G.N, "HUD::_SET_NEW_WAYPOINT_AT_COORD", "f32,f32,f32,i32->", x, y, z, 0)
-		if not ok then return false, "The map wouldn't take the destination." end
+		if not ok then return false, "地图未能设置导航目标。" end
 		say(car_title(car) .. ": map destination set")
 	elseif fn == "ssr.gps_lot" then
 		local lot = LOTS[tostring(c.args and c.args[1])]
-		if not lot then return false, "No such property." end
+		if not lot then return false, "未找到该物业。" end
 		local to = lot_gps(lot)
-		if not to then return false, "There's no telling where it is." end
+		if not to then return false, "无法确定它的位置。" end
 		local ok = pcall(G.N, "HUD::_SET_NEW_WAYPOINT_AT_COORD", "f32,f32,f32,i32->", to[1], to[2], to[3], 0)
-		if not ok then return false, "The map wouldn't take the destination." end
+		if not ok then return false, "地图未能设置导航目标。" end
 		say(lot.name .. ": map destination set")
 	elseif fn == "ssr.unregister" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, "未找到该载具。" end
 		local t = Core.copy(s)
 		Core.remove_car(t, car.id)
 		local ok, why = commit(t)
@@ -2565,7 +2566,7 @@ local function handle(c: any): (boolean, any)
 		say("Rafi's bay back to the data file's")
 	elseif fn == "ssr.dev_add_slot" or fn == "ssr.dev_reset_slots" then
 		local lot = lot_here()
-		if not lot then return false, "No lot." end
+		if not lot then return false, "附近没有车场。" end
 		local dev = dev_slots
 		if fn == "ssr.dev_reset_slots" then
 			dev[lot.id] = nil
@@ -2575,11 +2576,11 @@ local function handle(c: any): (boolean, any)
 			local x, y, z = G.pos(me)
 			local first = lot_point(lot)
 			if first and G.dist(x, y, z, first[1], first[2], first[3]) > lot.radius then
-				return false, "No lot here. Use Mark spot for a new lot's spaces."
+				return false, "此处没有车场。如需标记新车场车位，请使用“标记位置”。"
 			end
 			for i, q in slots(lot) do
 				if G.dist(x, y, z, q[1], q[2], q[3]) < 1.5 then
-					return false, string.format("Slot %d is already here.", i)
+					return false, string.format("%d号车位已在此处。", i)
 				end
 			end
 			local list = dev[lot.id] or {}
@@ -2595,7 +2596,7 @@ local function handle(c: any): (boolean, any)
 		-- cars on the lot are placed again
 		forget_world()
 	else
-		return false, "unknown call " .. tostring(fn)
+		return false, "未知调用 " .. tostring(fn)
 	end
 	if dev then return true, notes[1] end -- the dev app shows what was just done
 	return true, status()
@@ -2718,7 +2719,7 @@ local function tick_phone_host(dt: number)
 		old_app.said = true
 		say("an old Sunshine is still in phone-kit's folder: copy the zip's whole scripts folder, or delete "
 			.. "scripts\\phone_kit\\apps\\sunshine (only that folder); until then there are two tiles and one does nothing")
-		sunshine("Two Sunshine apps? Delete only the folder scripts\\phone_kit\\apps\\sunshine")
+		sunshine("有两个阳光车库？只删除 scripts\\phone_kit\\apps\\sunshine")
 	end
 	if pk.answered or pk.warned then return end
 	if not pk.asked then
@@ -2734,12 +2735,12 @@ local function tick_phone_host(dt: number)
 	if got and Core.vise_too_old(v, Data.vise_abi_minor) then
 		say(string.format("VISE is out of date: it refused the mod's plugins (it has ABI 1.%s, they need 1.%d). Update VISE to %s or later",
 			tostring(v.abi_minor), Data.vise_abi_minor, Data.vise_min))
-		sunshine("No app: VISE is out of date. Update it to " .. Data.vise_min .. " or later.")
+		sunshine("无应用：VISE版本过旧，请更新至 " .. Data.vise_min .. " 或更高。")
 		return
 	end
 	say("the phone host never answered: copy the zip's plugins folder too (plugins\\rgvi-phone.asi and the rgvi-phone "
 		.. "folder), not just its scripts; see the README")
-	sunshine("No app: some files are missing. Reinstall the mod.")
+	sunshine("无应用：缺少文件，请重新安装模组。")
 end
 
 -- Rafi's Garage ---------------------------------------------------------------------------------------------
@@ -2849,13 +2850,13 @@ end)
 -- Registering at Rafi's (0.11.0). offer: what Marv would charge for h and the lots it could go to. register: puts h
 -- on the books at that lot (its first free space). The shop takes the tracker out right after.
 local function rafi_offer(h: string): any
-	if not state then return { why = "Sunshine isn't open: " .. tostring(closed) } end
+	if not state then return { why = "阳光车库未就绪：" .. tostring(closed) } end
 	local s = state :: Core.State
-	if not s.llc then return { why = "Marv: form your LLC in the Sunshine app first." } end
-	if not G.exists(h) then return { why = "No car here." } end
+	if not s.llc then return { why = "马夫：先在阳光车库应用里注册成立公司。" } end
+	if not G.exists(h) then return { why = "这里没有车辆。" } end
 	local o = current_offer(s, h)
 	if o and o.registered then return { registered = o.registered } end
-	return o or { why = "No car here." }
+	return o or { why = "这里没有车辆。" }
 end
 
 pcall(vise.exports.provide, "real_garages.reg_offer", function(h: string)
@@ -2877,13 +2878,13 @@ end)
 
 pcall(vise.exports.provide, "real_garages.reg_register", function(h: string, lot_id: string, tracker: number?)
 	local o = rafi_offer(h)
-	if o.registered then return { ok = false, why = "Already registered." } end
+	if o.registered then return { ok = false, why = "已经登记过了。" } end
 	-- tracker: Rafi takes it out once this is paid; his price, on the same bill
-	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = "Marv: take the tracker out first." } end
-	if not o.ok then return { ok = false, why = o.why or "Marv can't take this one." } end
+	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = "马夫：先把追踪器拆掉。" } end
+	if not o.ok then return { ok = false, why = o.why or "马夫没法收这辆车。" } end
 	local pick = nil
 	for _, l in o.lots or {} do if l.id == lot_id and l.slot then pick = l end end
-	if not pick then return { ok = false, why = "No free space there." } end
+	if not pick then return { ok = false, why = "那里没有空余车位。" } end
 	local ok, why = register_car(state :: Core.State, h, LOTS[pick.id], pick.slot, o, tracker)
 	if not ok then return { ok = false, why = why } end
 	return { ok = true, lot = pick.name, space = pick.space, fee = o.fee }
@@ -2997,7 +2998,7 @@ vise.on_tick(function(dt: number)
 		local ok, done, v = pcall(handle, c)
 		if not ok then
 			say("call failed: " .. tostring(done))
-			reply(c.id, false, "Something went wrong: " .. tostring(done))
+			reply(c.id, false, "发生错误：" .. tostring(done))
 		else
 			reply(c.id, done, v)
 		end

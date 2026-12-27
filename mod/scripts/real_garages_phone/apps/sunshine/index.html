@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>Sunshine</title>
+<title>阳光车库</title>
 <style>
   /* Sunshine Storage & Registry: a light app like the phone's own Messages and Contacts, with the
      property app's dark header bar, and a sunset stripe of its own. Built for the d-pad: everything you can
@@ -11,7 +11,7 @@
     --bg: #E8E6E2; --card: #F8F7F4; --line: #D3D0CA; --ink: #1A1922; --muted: #6C6973;
     --navy: #1E1B3A; --navy-2: #2A2650; --sun: #FFB627; --orange: #F47B20; --pink: #E0457B; --teal: #22BFA0;
     --focus: #F47B20; --radius: 14px;
-    --font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --font: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
     color-scheme: light;
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -169,11 +169,11 @@
   .paper { background: #FCFBF7; border-radius: 6px; box-shadow: 0 1px 0 #D9D5CC, 0 8px 20px rgba(0,0,0,.08); padding: 18px 18px 16px;
     color: #2A2830; position: relative; }
   .lh { text-align: center; border-bottom: 2px solid #2A2830; padding-bottom: 8px; margin-bottom: 12px; }
-  .lh .firm { font: 700 16.5px/1.1 Georgia, "Times New Roman", serif; letter-spacing: .08em; }
-  .lh .what { font: italic 12px Georgia, serif; color: #6C6973; margin-top: 3px; }
-  .paper p { font: 14px/1.45 Georgia, "Times New Roman", serif; margin: 0 0 10px; }
-  .paper .sign { font: italic 22px "Segoe Script", "Brush Script MT", cursive; margin: 4px 0 0; }
-  .paper .signed { font: 12px Georgia, serif; color: #6C6973; }
+  .lh .firm { font: 700 16.5px/1.2 Georgia, "Times New Roman", "SimSun", "Microsoft YaHei", serif; letter-spacing: .08em; }
+  .lh .what { font: italic 12px Georgia, "Microsoft YaHei", serif; color: #6C6973; margin-top: 3px; }
+  .paper p { font: 14px/1.55 Georgia, "Times New Roman", "Microsoft YaHei", serif; margin: 0 0 10px; }
+  .paper .sign { font: italic 22px "Segoe Script", "Brush Script MT", "KaiTi", "Microsoft YaHei", cursive; margin: 4px 0 0; }
+  .paper .signed { font: 12px Georgia, "Microsoft YaHei", serif; color: #6C6973; }
   .stamp { position: absolute; right: 16px; bottom: 26px; transform: rotate(-12deg); border: 3px solid var(--teal); color: var(--teal);
     font: 800 18px var(--font); letter-spacing: .12em; padding: 2px 10px; border-radius: 6px; opacity: .85; }
 
@@ -226,7 +226,7 @@
 <header class="bar">
   <div class="bar-in">
     <span class="logo" data-svg="logo"></span>
-    <div class="word" id="bar-word"><div class="name">Sunshine</div><div class="sub">Storage &amp; Registry</div></div>
+    <div class="word" id="bar-word"><div class="name">阳光车库</div><div class="sub">阳光仓储与登记处</div></div>
     <div class="title" id="bar-title" hidden></div>
     <span class="pill" id="bank" hidden></span>
   </div>
@@ -237,7 +237,7 @@
   <!-- No story loaded, or the script isn't running -->
   <section class="screen closed" id="s-closed" hidden>
     <span data-svg="logo"></span>
-    <div class="h1">We're closed</div>
+    <div class="h1">已打烊</div>
     <div class="d" id="closed-why">…</div>
   </section>
 
@@ -245,18 +245,16 @@
   <section class="screen" id="s-letter" hidden>
     <div class="gap"></div>
     <div class="paper">
-      <div class="lh"><div class="firm">TOLLIVER &amp; ASSOCIATES</div><div class="what">Attorneys at Law · Business Formation · Discretion</div></div>
-      <p>Word is you've got more cars than parking. In Leonida that's a problem: tickets, tows, the impound, and a DMV
-        that takes it personally.</p>
-      <p>Here's my idea. We form a company: <b>Sunshine Storage &amp; Registry LLC</b>. Your company buys the lots,
-        your company registers the cars, and when the state comes asking, it asks a filing cabinet in my office.</p>
-      <p>My fee for the paperwork is a one-time <b class="llc-fee">$25,000</b>. After that, you're in business.</p>
-      <div class="sign">Marv</div>
-      <div class="signed">Marv Tolliver, Esq.</div>
-      <div class="stamp" id="paid" hidden>FILED</div>
+      <div class="lh"><div class="firm">托利弗律师事务所</div><div class="what">执业律师 · 公司设立 · 保密代理</div></div>
+      <p>听说你手头的车比车位还多。在雷奥尼达这可是个麻烦：罚单、拖车、扣押场，还有把这些事当回事的车辆管理局。</p>
+      <p>我有个主意。我们注册一家公司：<b>阳光仓储与登记处有限责任公司</b>。用公司名义买下车场，用公司名义登记车辆。等州里来查账的时候，他们查的只是我办公室里的一个文件柜。</p>
+      <p>代办手续费是一次性 <b class="llc-fee">$25,000</b>。办完之后，你就可以开张了。</p>
+      <div class="sign">马夫</div>
+      <div class="signed">马夫·托利弗 律师</div>
+      <div class="stamp" id="paid" hidden>已备案</div>
     </div>
     <div class="gap"></div>
-    <button class="btn" id="form-llc">Form the LLC · <span class="llc-fee">$25,000</span></button>
+    <button class="btn" id="form-llc">设立公司 · <span class="llc-fee">$25,000</span></button>
   </section>
 
   <!-- Home -->
@@ -264,28 +262,28 @@
     <div class="gap" style="height:8px"></div>
     <div id="offer-box"></div>
 
-    <div class="section">My Vehicles <span class="count" id="car-count"></span></div>
+    <div class="section">我的车辆 <span class="count" id="car-count"></span></div>
     <div class="stack" id="cars"></div>
     <div class="row static" id="cars-empty"><span class="ic"><span data-svg="car"></span></span>
-      <div class="tx"><div class="t">No vehicles on file</div><div class="d" id="cars-empty-d">Drive one to your lot and register it.</div></div></div>
+      <div class="tx"><div class="t">暂无登记车辆</div><div class="d" id="cars-empty-d">把车开到你的车场即可登记。</div></div></div>
 
-    <div class="section">My Lots</div>
+    <div class="section">我的车场</div>
     <div class="stack" id="my-lots"></div>
     <div class="row static" id="lots-empty"><span class="ic"><span data-svg="pin"></span></span>
-      <div class="tx"><div class="t">You don't own a lot yet</div><div class="d">Browse the listings below.</div></div></div>
+      <div class="tx"><div class="t">你还没有名下车场</div><div class="d">浏览下方在售列表。</div></div></div>
 
-    <div class="section">Sunshine</div>
+    <div class="section">阳光车库</div>
     <div class="stack">
       <button class="row" id="to-market"><span class="ic sun"><span data-svg="store"></span></span>
-        <div class="tx"><div class="t">Lots for Sale</div><div class="d" id="market-d"></div></div><span class="chev" data-svg="chev"></span></button>
+        <div class="tx"><div class="t">在售车场</div><div class="d" id="market-d"></div></div><span class="chev" data-svg="chev"></span></button>
       <button class="row" id="to-mail"><span class="ic"><img src="marv.png" alt=""></span>
-        <div class="tx"><div class="t" id="mail-t">Marv Tolliver</div><div class="d" id="mail-d">Tolliver &amp; Associates</div></div><span class="chev" id="mail-chev" data-svg="chev"></span></button>
+        <div class="tx"><div class="t" id="mail-t">马夫·托利弗</div><div class="d" id="mail-d">托利弗律师事务所</div></div><span class="chev" id="mail-chev" data-svg="chev"></span></button>
       <button class="row" id="to-driver" hidden><span class="ic sun"><span data-svg="key"></span></span>
-        <div class="tx"><div class="t" id="driver-t">Hire a driver</div><div class="d" id="driver-d"></div></div><span class="chev" id="driver-chev" data-svg="chev"></span></button>
+        <div class="tx"><div class="t" id="driver-t">雇佣司机</div><div class="d" id="driver-d"></div></div><span class="chev" id="driver-chev" data-svg="chev"></span></button>
       <button class="row" id="to-spend"><span class="ic sun"><span data-svg="receipt"></span></span>
-        <div class="tx"><div class="t">Spending</div><div class="d" id="spend-d"></div></div><span class="chev" data-svg="chev"></span></button>
+        <div class="tx"><div class="t">消费账单</div><div class="d" id="spend-d"></div></div><span class="chev" data-svg="chev"></span></button>
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
-        <div class="tx"><div class="t" id="tools-t">About</div><div class="d" id="tools-d">Activity, version</div></div><span class="chev" data-svg="chev"></span></button>
+        <div class="tx"><div class="t" id="tools-t">关于</div><div class="d" id="tools-d">动态记录与版本</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
     <div class="about" id="about">korpsicle/real-garages-vi v0.17.2</div>
   </section>
@@ -299,17 +297,17 @@
   <!-- One lot -->
   <section class="screen" id="s-lot" hidden>
     <div class="gap" style="height:8px"></div>
-    <div class="card"><div class="art" id="lot-art"></div><div class="banner" id="lot-banner">Owned</div>
+    <div class="card"><div class="art" id="lot-art"></div><div class="banner" id="lot-banner">已拥有</div>
       <div class="body"><div class="big" id="lot-name"></div><div class="blurb" id="lot-blurb"></div>
         <div class="line"><span data-svg="car"></span><span id="lot-spaces"></span></div>
         <div class="line"><span data-svg="pin"></span><span id="lot-where"></span></div>
         <div class="spaces" id="lot-bar"></div></div></div>
     <div class="gap"></div>
     <div class="stack">
-      <button class="btn" id="lot-buy">Buy</button>
-      <button class="btn" id="lot-gps">Set GPS</button>
+      <button class="btn" id="lot-buy">购买</button>
+      <button class="btn" id="lot-gps">设为导航目的地</button>
     </div>
-    <div class="section" id="lot-cars-k">Spaces</div>
+    <div class="section" id="lot-cars-k">车位明细</div>
     <div class="stack" id="lot-cars"></div>
   </section>
 
@@ -320,18 +318,18 @@
     <div class="h1" id="car-title"></div>
     <div class="d" id="car-cat"></div>
     <div class="facts">
-      <div class="line"><span data-svg="dot"></span>Status<span class="v" id="car-state"></span></div>
-      <div class="line"><span data-svg="pin"></span>Kept at<span class="v" id="car-lot"></span></div>
-      <div class="line"><span data-svg="ruler"></span><span id="car-dist-k">Distance</span><span class="v" id="car-dist"></span></div>
-      <div class="line"><span data-svg="wrench"></span>Condition<span class="v" id="car-cond"></span></div>
-      <div class="line"><span data-svg="receipt"></span>Spent on it<span class="v" id="car-spent"></span></div>
+      <div class="line"><span data-svg="dot"></span>状态<span class="v" id="car-state"></span></div>
+      <div class="line"><span data-svg="pin"></span>停放于<span class="v" id="car-lot"></span></div>
+      <div class="line"><span data-svg="ruler"></span><span id="car-dist-k">距离</span><span class="v" id="car-dist"></span></div>
+      <div class="line"><span data-svg="wrench"></span>车况<span class="v" id="car-cond"></span></div>
+      <div class="line"><span data-svg="receipt"></span>累计花费<span class="v" id="car-spent"></span></div>
     </div>
     <div class="fine" id="car-hint"></div>
     <div class="gap"></div>
     <div class="stack">
-      <button class="btn" id="car-deliver">Deliver to me</button>
-      <button class="btn" id="car-gps">Set GPS</button>
-      <button class="btn danger" id="car-cancel">Cancel registration</button>
+      <button class="btn" id="car-deliver">送到身边</button>
+      <button class="btn" id="car-gps">设为导航目的地</button>
+      <button class="btn danger" id="car-cancel">注销登记</button>
     </div>
   </section>
 
@@ -339,31 +337,28 @@
   <section class="screen" id="s-spend" hidden>
     <div class="gap" style="height:8px"></div>
     <div class="card" id="spend-card" tabindex="0"><div class="body">
-      <div class="kicker">Spent with Sunshine</div><div class="big" id="spend-total"></div>
+      <div class="kicker">在阳光车库累计消费</div><div class="big" id="spend-total"></div>
       <div class="facts" id="spend-kinds"></div></div></div>
-    <div class="section">Recent</div>
+    <div class="section">近期账单</div>
     <div class="stack" id="spend-recent"></div>
     <div class="row static" id="spend-empty"><span class="ic"><span data-svg="receipt"></span></span>
-      <div class="tx"><div class="t">Nothing yet</div><div class="d">Fees and deliveries show up here.</div></div></div>
-    <div class="fine">Sunshine keeps its own books: these payments aren't in the bank's history. Totals are kept for good,
-      the list holds the last 20.</div>
+      <div class="tx"><div class="t">暂无记录</div><div class="d">登记费、送车费和维修费会显示在这里。</div></div></div>
+    <div class="fine">阳光车库独立记账：这些支出不会出现在银行账单记录里。总计永久保留，明细最多显示最近 20 笔。</div>
   </section>
 
   <!-- Marv's messages -->
   <section class="screen" id="s-thread" hidden>
-    <div class="who"><img src="marv.png" alt=""><div class="n">Marv Tolliver</div><div class="f">Tolliver &amp; Associates · Attorney at Law</div></div>
+    <div class="who"><img src="marv.png" alt=""><div class="n">马夫·托利弗</div><div class="f">托利弗律师事务所 · 执业律师</div></div>
     <div class="thread" id="thread"></div>
-    <div class="fine" style="text-align:center">Nothing Marv sends is kept in your game's own messages.</div>
+    <div class="fine" style="text-align:center">马夫发来的消息不会留在游戏自带的短信列表里。</div>
   </section>
 
   <!-- About -->
   <section class="screen" id="s-tools" hidden>
-    <div class="section">About</div>
-    <div class="fine" style="margin-top:0">Sunshine Storage &amp; Registry is the Real Garages VI mod. Your vehicles are on file
-      with Sunshine, kept by the mod in your story save. If the mod is removed they wait in its records, and they're
-      back as you left them when it's installed again.</div>
+    <div class="section">关于</div>
+    <div class="fine" style="margin-top:0">阳光仓储与登记处是 Real Garages VI 模组。你在阳光车库登记的车辆数据由模组保存在剧情存档中。如果卸载模组，记录仍会保留在存档里；重新安装后，一切都会恢复原样。</div>
     <div class="about" id="about2"></div>
-    <div class="section">Activity</div>
+    <div class="section">动态记录</div>
     <ul class="log" id="notes"></ul>
   </section>
 </main>
@@ -375,7 +370,7 @@
   <div class="amount" id="sh-amount"></div>
   <div class="bal" id="sh-bal"></div>
   <div class="pair">
-    <button class="btn ghost" id="sh-no">Cancel</button>
+    <button class="btn ghost" id="sh-no">取消</button>
     <button class="btn" id="sh-yes"></button>
   </div>
 </dialog>
@@ -385,14 +380,14 @@
   const VERSION = '0.17.2'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
-  const price = (n) => (Number(n) === 0 ? 'Free' : dollars(n));
+  const price = (n) => (Number(n) === 0 ? '免费' : dollars(n));
   const why = (e) => (e && e.message ? e.message : String(e));
   const show = (el, on) => { if (el.hidden === !!on) el.hidden = !on; };
   const setText = (el, t) => { t = t == null ? '' : String(t); if (el.textContent !== t) el.textContent = t; };
   // Distances as the game's map shows them: feet up close, miles further out.
   function imperial(m) {
     const ft = m * 3.28084, mi = m / 1609.344;
-    return mi < 0.1 ? `${Math.round(ft / 10) * 10} ft` : `${mi.toFixed(mi < 10 ? 1 : 0)} mi`;
+    return mi < 0.1 ? `${Math.round(ft / 10) * 10} 英尺` : `${mi.toFixed(mi < 10 ? 1 : 0)} 英里`;
   }
   // A test preview (outside the game) sets window.SSR_DEMO to answer the script's calls.
   const call = (fn, ...a) => (window.SSR_DEMO ? window.SSR_DEMO(fn, ...a) : phone.call(fn, ...a));
@@ -420,25 +415,43 @@
   };
   const svgEl = (name) => { const t = document.createElement('template'); t.innerHTML = SVG[name]; return t.content.firstChild; };
   const hydrate = (root) => { for (const el of root.querySelectorAll('[data-svg]')) if (!el.firstChild) el.appendChild(svgEl(el.dataset.svg)); };
-  const isBike = (c) => /Motorcycle/.test(c.category || '');
-  const isBoat = (c) => c.boat === true || c.category === 'Boats';
-  const isAir = (c) => c.air === true || c.category === 'Planes' || c.category === 'Helicopters';
-  const isHeli = (c) => c.kind ? c.kind === 'heli' : c.category === 'Helicopters';
+  const CAT_ZH = {
+    'Boats': '船只',
+    'Coupes & Sedans': '轿跑与轿车',
+    'Emergency & Military': '特种与军用',
+    'Helicopters': '直升机',
+    'Industrial & Utility': '工业与工程',
+    'Motorcycles & Bicycles': '摩托与自行车',
+    'Muscle': '肌肉车',
+    'Off-Road': '越野车',
+    'Planes': '飞机',
+    'Sports': '跑车',
+    'Sports Classics': '经典跑车',
+    'Super': '超级跑车',
+    'SUVs & Pickups': 'SUV 与皮卡',
+    'Trailers & Trains': '拖车与列车',
+    'Vans & Buses': '厢货与巴士',
+  };
+  const catName = (cat) => CAT_ZH[cat] || cat;
+  const isBike = (c) => /Motorcycle|摩托/.test(c.category || '');
+  const isBoat = (c) => c.boat === true || c.category === 'Boats' || /船/.test(c.category || '');
+  const isAir = (c) => c.air === true || c.category === 'Planes' || c.category === 'Helicopters' || /飞机|直升机/.test(c.category || '');
+  const isHeli = (c) => c.kind ? c.kind === 'heli' : (c.category === 'Helicopters' || /直升机/.test(c.category || ''));
   const vIcon = (c) => isBoat(c) ? 'boat' : isHeli(c) ? 'heli' : isAir(c) ? 'plane' : isBike(c) ? 'bike' : 'car';
   // a lot's spaces, a marina's slips, a hangar's bays or a helipad's pads: the word, and one space's own name
-  const UNITS = { water: ['slip', 'slips', 'Slip ', 'Boat Slip'], hangar: ['stand', 'stands', 'Stand ', 'Aircraft Stand'],
-    helipad: ['pad', 'pads', 'Pad ', 'Helipad'], land: ['space', 'spaces', 'Space ', 'Parking Space'] };
+  const UNITS = { water: ['个泊位', '个泊位', '泊位 ', '船只泊位'], hangar: ['个机位', '个机位', '机位 ', '飞机机位'],
+    helipad: ['个停机坪', '个停机坪', '停机坪 ', '停机坪'], land: ['个车位', '个车位', '车位 ', '停车位'] };
   const unitOf = (l) => UNITS[l && l.water ? 'water' : (l && l.air) || 'land'];
   const unit = (l, n) => unitOf(l)[n === 1 ? 0 : 1];
   const spaceName = (l, i) => (l && l.names && list(l.names)[i - 1]) || (unitOf(l)[2] + i);
   // "2 Boat Slips · up to 62 ft", "3 Parking Spaces"
-  const spacesLine = (l) => l.spaces_text || `${l.slots} ${unitOf(l)[3]}${l.slots === 1 ? '' : 's'}${l.max_ft ? ` · up to ${l.max_ft} ft` : ''}`;
+  const spacesLine = (l) => l.spaces_text || `${l.slots} 个${unitOf(l)[3]}${l.max_ft ? ` · 最长 ${l.max_ft} 英尺` : ''}`;
   // "Boat, 39 ft", "Helicopter, 44 ft", else the category
-  const sizeLine = (o) => o.armed ? `${o.armed.label}, ${o.air.feet} ft` : o.boat ? `Boat, ${o.boat.feet} ft` : o.air ? `${o.air.what}, ${o.air.feet} ft` : o.category;
-  const STATE = { parked: 'Parked', with_you: 'With you', out: 'Out', wrecked: 'Wrecked', home: 'Going home', delivered: 'Delivered' };
+  const sizeLine = (o) => o.armed ? `${o.armed.label}，${o.air.feet} 英尺` : o.boat ? `船只，${o.boat.feet} 英尺` : o.air ? `${o.air.what}，${o.air.feet} 英尺` : catName(o.category);
+  const STATE = { parked: '已停放', with_you: '在您身边', out: '在外面', wrecked: '已损毁', home: '返场中', delivered: '已送达' };
   // a car on its way to you shows as that, whatever it was before
   const stateOf = (c) => (c.coming != null ? 'coming' : c.state);
-  const stateName = (c) => (c.coming != null ? 'On its way' : STATE[c.state] || 'Out');
+  const stateName = (c) => (c.coming != null ? '正在送达' : STATE[c.state] || '在外面');
 
   // ---- screens and the B button -----------------------------------------------------------------------------
   // A screen is the page's hash, so B (the browser's back) returns from a vehicle to the list, then out of the app.
@@ -477,7 +490,13 @@
     setText($('sh-k'), k); setText($('sh-t'), t); setText($('sh-d'), d || '');
     setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
     const bank = last && last.bank >= 0 ? last.bank : null;
-    setText($('sh-bal'), amount != null && bank != null ? `Bank balance ${dollars(bank)} · after ${dollars(bank - amount)}` : '');
+    const hasLa = last && typeof last.account === 'number' && last.account >= 0 && typeof last.buckme === 'number' && last.buckme >= 0;
+    const balLine = amount != null && bank != null
+      ? (hasLa
+        ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 扣款后 ${dollars(bank - amount)}`
+        : `账户余额 ${dollars(bank)} · 扣款后 ${dollars(bank - amount)}`)
+      : '';
+    setText($('sh-bal'), balLine);
     setText($('sh-yes'), yes);
     $('sh-yes').style.background = danger ? '#C62D3A' : '';
     const opener = focused;
@@ -549,13 +568,13 @@
   const list = (x) => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
 
   function carLine(c) {
-    if (c.coming != null) return c.coming > 0 ? `Arriving in ${c.coming} s` : 'Arriving any moment';
-    if (c.state === 'delivered') return c.away != null ? `Delivered · ${imperial(c.away)} from you` : 'Delivered near you';
-    if (c.state === 'parked') return `${c.lot_name} · ${c.space || ('Space ' + c.slot)}`;
-    if (c.state === 'with_you') return 'Out with you';
-    if (c.state === 'wrecked') return c.away != null ? `Wrecked, ${imperial(c.away)} from you` : 'Wrecked';
-    if (c.state === 'home') return `On its way back to ${c.lot_name}`;
-    return c.away != null ? `Left ${imperial(c.away)} from you` : 'Out · last seen with you';
+    if (c.coming != null) return c.coming > 0 ? `预计 ${c.coming} 秒后到达` : '即将到达';
+    if (c.state === 'delivered') return c.away != null ? `已送达 · 距你 ${imperial(c.away)}` : '已送达至你附近';
+    if (c.state === 'parked') return `${c.lot_name} · ${c.space || ('车位 ' + c.slot)}`;
+    if (c.state === 'with_you') return '正由你驾驶或使用';
+    if (c.state === 'wrecked') return c.away != null ? `已损毁，距你 ${imperial(c.away)}` : '已损毁';
+    if (c.state === 'home') return `正在返回 ${c.lot_name}`;
+    return c.away != null ? `停在距你 ${imperial(c.away)} 处` : '在外面 · 上次随你出行';
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------
@@ -592,12 +611,12 @@
     }
 
     if (s && s.open) fill(s, r);
-    if (!s || !s.open) setText($('closed-why'), s ? s.why : 'Our script is not running.');
+    if (!s || !s.open) setText($('closed-why'), s ? s.why : '模组脚本未运行。');
 
     // the header: the wordmark at home, a title elsewhere
     const nSale = s && s.lots ? s.lots.filter((l) => !l.owned).length : 0;
-    const titles = { 's-market': `${nSale} Lot${nSale === 1 ? '' : 's'} for Sale`, 's-tools': 'About',
-      's-letter': 'Tolliver & Associates', 's-thread': 'Messages', 's-car': 'My Vehicle', 's-lot': 'My Lot', 's-spend': 'Spending' };
+    const titles = { 's-market': `${nSale} 处待售车场`, 's-tools': '关于',
+      's-letter': '托利弗律师事务所', 's-thread': '消息', 's-car': '我的车辆', 's-lot': '我的车场', 's-spend': '消费账单' };
     const t = titles[screenId];
     show($('bar-word'), !t || (screenId === 's-letter' && s && !s.llc)); show($('bar-title'), !!t && !(screenId === 's-letter' && s && !s.llc));
     setText($('bar-title'), t || '');
@@ -626,8 +645,8 @@
       if (kind === 'ok') {
         const b = document.createElement('button');
         b.className = 'offer';
-        b.innerHTML = `<div class="glow"></div><div class="k">Register this vehicle</div><div class="big"></div><div class="d"></div>
-          <div class="fee"></div><div class="cta"><span data-svg="chev"></span><span>Register with Sunshine</span></div>`;
+        b.innerHTML = `<div class="glow"></div><div class="k">登记此载具</div><div class="big"></div><div class="d"></div>
+          <div class="fee"></div><div class="cta"><span data-svg="chev"></span><span>在阳光车库登记</span></div>`;
         b.addEventListener('click', register);
         box.appendChild(b);
       } else if (kind) {
@@ -643,13 +662,13 @@
       const el = box.firstChild;
       setText(el.querySelector('.big'), o.title);
       if (kind === 'ok') {
-        setText(el.querySelector('.d'), `${sizeLine(o)} · kept at ${o.lot}`);
-        setText(el.querySelector('.fee'), price(o.fee) + (o.estimate ? ' est.' : ''));
+        setText(el.querySelector('.d'), `${sizeLine(o)} · 停放于 ${o.lot}`);
+        setText(el.querySelector('.fee'), price(o.fee) + (o.estimate ? '（预估）' : ''));
       } else if (kind === 'registered') {
-        setText(el.querySelector('.k'), 'On file'); setText(el.querySelector('.d'), 'This vehicle is registered with Sunshine.');
+        setText(el.querySelector('.k'), '已登记'); setText(el.querySelector('.d'), '此载具已在阳光车库登记。');
       } else {
-        setText(el.querySelector('.k'), 'Not registered');
-        setText(el.querySelector('.d'), [sizeLine(o), o.fee != null ? `${o.off_books ? 'Off the books' : 'Registration'} ${price(o.fee)}${o.estimate ? ' (est.)' : ''}` : '', o.tracker ? '' : o.why].filter(Boolean).join(' · '));
+        setText(el.querySelector('.k'), '未登记');
+        setText(el.querySelector('.d'), [sizeLine(o), o.fee != null ? `${o.off_books ? '私下登记' : '登记费'} ${price(o.fee)}${o.estimate ? '（预估）' : ''}` : '', o.tracker ? '' : o.why].filter(Boolean).join(' · '));
       }
       // a tracker on the car: Marv won't take it until Rafi has it out (red icon advanced, yellow standard, as the HUD)
       const trk = el.querySelector('.trk');
@@ -659,7 +678,7 @@
         if (t) {
           const want = 'trk ' + t;
           if (trk.className !== want) trk.className = want;
-          setText(trk.querySelector('.tt'), `${t === 'advanced' ? 'Advanced tracker' : 'Tracker'} on board. Take it to Rafi's Garage first.`);
+          setText(trk.querySelector('.tt'), `车上装有${t === 'advanced' ? '高级追踪器' : '追踪器'}，请先开去拉菲车行拆除。`);
         }
       }
     }
@@ -681,17 +700,17 @@
     setText($('car-count'), s.cars.length ? String(s.cars.length) : '');
     show($('cars-empty'), s.cars.length === 0);
     const mine = s.lots.filter((l) => l.owned);
-    setText($('cars-empty-d'), mine.length ? `Drive one to ${mine[0].name} and register it.` : 'Buy a lot first, then register vehicles there.');
+    setText($('cars-empty-d'), mine.length ? `把车开到 ${mine[0].name} 即可登记。` : '请先购买一处车场，然后再登记载具。');
 
     // lots you own
     keyedList($('my-lots'), mine, (l) => row('pin', () => go('lot/' + l.id)), (el, l) => {
       el.querySelector('.ic').className = 'ic pink';
       setText(el.querySelector('.t'), l.name);
-      setText(el.querySelector('.d'), `${l.used} of ${l.slots} ${unit(l, l.slots)} used` + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
+      setText(el.querySelector('.d'), `已用 ${l.used}/${l.slots} ${unit(l, l.slots)}` + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
     });
     show($('lots-empty'), mine.length === 0);
     const forSale = s.lots.filter((l) => !l.owned).length;
-    setText($('market-d'), forSale ? `${forSale} available` : 'You own every lot on the market');
+    setText($('market-d'), forSale ? `${forSale} 处可购` : '市场上所有车场均已归你所有');
 
     // listings
     keyedList($('listings'), s.lots, (l) => {
@@ -700,7 +719,7 @@
       b.innerHTML = `<div class="art"><div class="s"></div><div class="ground"></div><span class="palm" style="left:14px" data-svg="palm"></span>
           <span class="palm" style="right:10px;transform:scaleX(-1) scale(.8);transform-origin:bottom" data-svg="palm"></span></div>
         <div class="banner"></div><div class="card" style="border:0;border-radius:0"><div class="body">
-        <div class="big"></div><div class="price"></div><div class="owned">Owned</div><div class="blurb"></div>
+        <div class="big"></div><div class="price"></div><div class="owned">已拥有</div><div class="blurb"></div>
         <div class="line"><span data-svg="car"></span><span class="sp"></span></div>
         <div class="line"><span data-svg="pin"></span><span class="wh"></span></div></div></div>`;
       b.addEventListener('click', () => {
@@ -711,14 +730,14 @@
       return b;
     }, (el, l) => {
       const ban = el.querySelector('.banner');
-      setText(ban, l.owned ? 'Sold' : 'For Sale');
+      setText(ban, l.owned ? '已售出' : '待售');
       ban.className = 'banner' + (l.owned ? '' : ' sale');
       setText(el.querySelector('.big'), l.name);
       setText(el.querySelector('.price'), price(l.price)); show(el.querySelector('.price'), !l.owned);
       show(el.querySelector('.owned'), l.owned);
       setText(el.querySelector('.blurb'), l.blurb || ''); show(el.querySelector('.blurb'), !!l.blurb);
       setText(el.querySelector('.sp'), spacesLine(l));
-      setText(el.querySelector('.wh'), [l.area, l.distance != null ? `${imperial(l.distance)} away` : ''].filter(Boolean).join(' · '));
+      setText(el.querySelector('.wh'), [l.area, l.distance != null ? `距你 ${imperial(l.distance)}` : ''].filter(Boolean).join(' · '));
     });
 
     // one lot
@@ -728,14 +747,14 @@
         const art = $('lot-art');
         if (!art.firstChild) { art.innerHTML = '<div class="s"></div><div class="ground"></div><span class="palm" style="left:14px" data-svg="palm"></span>'; hydrate(art); }
         setText($('lot-name'), l.name);
-        setText($('lot-banner'), l.owned ? 'Owned' : 'For Sale');
+        setText($('lot-banner'), l.owned ? '已拥有' : '待售');
         $('lot-banner').className = 'banner' + (l.owned ? '' : ' sale');
-        setText($('lot-buy'), 'Buy · ' + price(l.price)); show($('lot-buy'), !l.owned);
+        setText($('lot-buy'), '购买 · ' + price(l.price)); show($('lot-buy'), !l.owned);
         show($('lot-cars-k'), l.owned); show($('lot-cars'), l.owned); show($('lot-bar'), l.owned);
         setText($('lot-blurb'), l.blurb || ''); show($('lot-blurb'), !!l.blurb);
-        setText($('lot-spaces'), l.owned ? `${l.used} of ${l.slots} ${unit(l, l.slots)} used`
+        setText($('lot-spaces'), l.owned ? `已用 ${l.used}/${l.slots} ${unit(l, l.slots)}`
           : spacesLine(l));
-        setText($('lot-where'), [l.area, l.distance != null ? `${imperial(l.distance)} away` : ''].filter(Boolean).join(' · ') || '—');
+        setText($('lot-where'), [l.area, l.distance != null ? `距你 ${imperial(l.distance)}` : ''].filter(Boolean).join(' · ') || '—');
         const bar = $('lot-bar');
         const marks = Array.from({ length: l.slots }, (_, i) => s.cars.some((c) => c.lot === l.id && c.slot === i + 1) ? 'on' : '').join();
         if (bar.dataset.m !== marks) { bar.dataset.m = marks; bar.innerHTML = marks.split(',').map((m) => `<span class="${m}"></span>`).join(''); }
@@ -744,8 +763,8 @@
           return { id: (i + 1) + ':' + (c ? c.id : ''), n: i + 1, c };
         });
         keyedList($('lot-cars'), spaces, (sp) => sp.c ? row(vIcon(sp.c), () => go('car/' + sp.c.id)) : row('dot', null), (el, sp) => {
-          setText(el.querySelector('.t'), sp.c ? sp.c.title : 'Empty');
-          setText(el.querySelector('.d'), spaceName(l, sp.n) + (!sp.c ? ' · free' : sp.c.state === 'parked' ? '' : ' · ' + carLine(sp.c)));
+          setText(el.querySelector('.t'), sp.c ? sp.c.title : '空位');
+          setText(el.querySelector('.d'), spaceName(l, sp.n) + (!sp.c ? ' · 空闲' : sp.c.state === 'parked' ? '' : ' · ' + carLine(sp.c)));
           if (sp.c) chipOn(el, stateOf(sp.c), stateName(sp.c));
         });
       }
@@ -761,34 +780,34 @@
         const ic = vIcon(c);
         if ($('car-hero-ic').dataset.svg !== ic) { $('car-hero-ic').dataset.svg = ic; $('car-hero-ic').innerHTML = SVG[ic]; }
         setText($('car-title'), c.title);
-        setText($('car-cat'), c.category || 'Vehicle');
+        setText($('car-cat'), catName(c.category) || '载具');
         setText($('car-state'), stateName(c));
         setText($('car-lot'), `${c.lot_name} · ${c.space || spaceName(s.lots.find((x) => x.id === c.lot), c.slot)}`);
         const out = c.state !== 'parked';
-        setText($('car-dist-k'), out && c.away != null ? 'Left' : 'Lot is');
+        setText($('car-dist-k'), out && c.away != null ? '停放距离' : '车场距离');
         const d = out && c.away != null ? c.away : c.distance;
-        setText($('car-dist'), d == null ? '—' : `${imperial(d)} from you`);
+        setText($('car-dist'), d == null ? '—' : `距你 ${imperial(d)}`);
         const q = c.quote || {};
         setText($('car-spent'), dollars(c.spent || 0));
-        setText($('car-cond'), q.damage > 0 ? (q.damage >= 95 ? 'Wrecked' : `${100 - q.damage}%`) : 'Like new');
-        setText($('car-deliver'), ({ repair: 'Repair', replace: 'Replace', rebuild: 'Rebuild' }[q.action] || 'Deliver to me') + ' · ' + (q.free ? 'free run' : price(q.total || 0)));
+        setText($('car-cond'), q.damage > 0 ? (q.damage >= 95 ? '已损毁' : `${100 - q.damage}%`) : '全新');
+        setText($('car-deliver'), ({ repair: '维修', replace: '重置补发', rebuild: '修复重建' }[q.action] || '送到身边') + ' · ' + (q.free ? '免费接送' : price(q.total || 0)));
         // near you it's fixed or replaced on the spot, else delivered; aircraft fly in and are never delivered
         show($('car-deliver'), !!q.action && c.coming == null && !(q.action === 'deliver' && c.state === 'with_you'));
-        setText($('car-gps'), c.state === 'parked' ? `Set GPS to ${c.space || 'its space'}` : 'Set GPS to it');
+        setText($('car-gps'), c.state === 'parked' ? `导航至${c.space || '车位'}` : '导航至该载具');
         show($('car-gps'), c.state !== 'with_you' && c.coming == null);
-        if (c.coming != null) setText($('car-hint'), isBoat(c) ? 'Sunshine is bringing it round by water, as close as it can get to you. It\'ll be marked on your map.' : 'Sunshine is bringing it to a road near you. It\'ll be marked on your map.');
+        if (c.coming != null) setText($('car-hint'), isBoat(c) ? '阳光车库正在从水路把船开过来，尽量停靠在离你最近的位置，地图上会有标记。' : '阳光车库正在把车送到你附近的道路上，地图上会有标记。');
         else setText($('car-hint'), {
-          delivered: 'Waiting for you nearby, marked on your map.',
-          parked: isAir(c) ? 'Waiting where you left it. Sunshine doesn\'t deliver aircraft: you fly it out.'
-            : 'Waiting on its space. Get in and drive it away whenever you like.',
-          with_you: isAir(c) ? 'Set it down on a free spot at its helipad or hangar to put it away, or leave it anywhere: it stays there, marked on your map.'
-            : 'Bring it back to a free space at your lot to park it, or leave it anywhere: it stays there, marked on your map.',
-          out: isBoat(c) || isAir(c) || isBike(c) ? `It stays where you left it, marked on your map, until you use another ${isBoat(c) ? 'boat' : isHeli(c) ? 'helicopter' : isAir(c) ? 'plane' : 'motorcycle'} of yours.`
-            : `It stays where you left it, marked on your map. Sunshine leaves ${s.keep || 2} cars out: one more, and the one you haven\'t used the longest goes back to its space.`,
-          home: 'Sunshine is bringing it back to its space.',
-          wrecked: q.action === 'replace' ? 'Sunshine can replace it right here, with its paint and parts.'
-            : isAir(c) ? 'Sunshine can rebuild it, with its paint and parts, and put it back on its space.'
-            : 'Have it delivered: it comes back rebuilt, with its paint and parts.',
+          delivered: '已送到你附近，地图上已标出位置。',
+          parked: isAir(c) ? '正停在你离开的位置。阳光车库不提供飞机/直升机配送，需要你亲自飞走。'
+            : '正停在专属车位上，随时可以去开走。',
+          with_you: isAir(c) ? '将它降落在所属停机坪或机库的空闲机位即可入库；也可随处停放，地图上会保留标记。'
+            : '将它开回车场的空闲车位即可入库；也可随处停放，地图上会保留标记。',
+          out: isBoat(c) || isAir(c) || isBike(c) ? `它会停在你离开的地方并在地图上标记，直到你使用名下的另一辆${isBoat(c) ? '船只' : isHeli(c) ? '直升机' : isAir(c) ? '飞机' : '摩托车'}。`
+            : `它会停在你离开的地方并在地图上标记。阳光车库最多在外面保留 ${s.keep || 2} 辆汽车：再开出一辆时，最久未使用的那辆会自动返回车位。`,
+          home: '阳光车库正在把它送回车位。',
+          wrecked: q.action === 'replace' ? '阳光车库可以在原地为你重置补发，保留原有喷漆和改装件。'
+            : isAir(c) ? '阳光车库可以为你修复重建，保留原有喷漆和改装件，并放回机位。'
+            : '可以叫送车服务：送来时会自动完成重建，并保留原有喷漆和改装件。',
         }[c.state] || '');
       }
     }
@@ -796,22 +815,22 @@
     // Marv's messages: the home row, and the conversation (newest at the bottom)
     const msgs = s.messages;
     const latest = msgs[msgs.length - 1];
-    setText($('mail-d'), latest ? latest.preview : 'Tolliver & Associates');
+    setText($('mail-d'), latest ? latest.preview : '托利弗律师事务所');
     $('to-mail').classList.toggle('unread', s.unread > 0);
     if (s.unread > 0) chipOn($('to-mail'), 'count', String(s.unread)); else { const c = $('to-mail').querySelector('.chip'); if (c) c.remove(); }
     show($('mail-chev'), !(s.unread > 0));
     const dr = s.driver;
     show($('to-driver'), !!dr && (dr.hired || dr.offered));
     if (dr) {
-      setText($('driver-t'), dr.hired ? dr.name : 'Hire a driver');
-      setText($('driver-d'), dr.hired ? `${dr.left} of ${dr.per_day} free runs left today` : `${dr.name} · driver & mechanic · ${price(dr.price)}`);
+      setText($('driver-t'), dr.hired ? dr.name : '雇佣司机');
+      setText($('driver-d'), dr.hired ? `今日剩余免费送车 ${dr.left}/${dr.per_day} 次` : `${dr.name} · 司机兼技师 · ${price(dr.price)}`);
       // hired, it's just his status: nothing to open
       show($('driver-chev'), !dr.hired);
       $('to-driver').classList.toggle('info', !!dr.hired);
     }
     const sp = s.spending || { total: 0, kinds: [], recent: [] };
     const kinds = list(sp.kinds), recent = list(sp.recent);
-    setText($('spend-d'), sp.total > 0 ? `${dollars(sp.total)} all told` : 'Fees, deliveries and repairs');
+    setText($('spend-d'), sp.total > 0 ? `累计 ${dollars(sp.total)}` : '登记、送车与维修费用');
     setText($('spend-total'), dollars(sp.total));
     const kindsBox = $('spend-kinds');
     kindsBox.textContent = '';
@@ -824,7 +843,7 @@
       l.append(v);
       kindsBox.append(l);
     }
-    const KIND = { reg: 'Registration', delivery: 'Delivery', repair: 'Repairs', lot: 'Lot', driver: 'Staff', llc: 'LLC' };
+    const KIND = { reg: '登记', delivery: '送车', repair: '维修', lot: '车场', driver: '人员', llc: '公司' };
     // keyed, so a refresh keeps the entries (and the d-pad's place on them); the same payment twice gets #2
     const seenTx = new Map();
     const txs = recent.map((t) => {
@@ -841,7 +860,7 @@
       return row;
     }, (row, t) => {
       setText(row.querySelector('.t'), t.what);
-      setText(row.querySelector('.d'), `${KIND[t.kind] || t.kind}${t.amount < 0 ? ' refund' : ''} · ${t.ago === 0 ? 'today' : t.ago === 1 ? 'yesterday' : t.ago + ' days ago'}`);
+      setText(row.querySelector('.d'), `${KIND[t.kind] || t.kind}${t.amount < 0 ? '退款' : ''} · ${t.ago === 0 ? '今天' : t.ago === 1 ? '昨天' : t.ago + ' 天前'}`);
       const amt = row.querySelector('.amt');
       amt.className = 'amt' + (t.amount < 0 ? ' back' : '');
       setText(amt, (t.amount < 0 ? '+' : '−') + dollars(Math.abs(t.amount)));
@@ -863,8 +882,8 @@
       setText(el.querySelector('.tx'), m.text);
       el.classList.toggle('new', !m.read || seenUnread.has(m.id));
       let go_ = el.querySelector('.go');
-      const label = !m.link ? '' : m.link === 'market' ? 'View the listings' : m.link === 'letter' ? 'Read the letter' : m.link.startsWith('lot/') ? 'Open the lot'
-        : m.link === 'driver' ? (s.driver && s.driver.hired ? '' : `Hire ${s.driver ? s.driver.name : 'him'}`) : 'Open';
+      const label = !m.link ? '' : m.link === 'market' ? '查看待售车场' : m.link === 'letter' ? '查看信函' : m.link.startsWith('lot/') ? '打开车场'
+        : m.link === 'driver' ? (s.driver && s.driver.hired ? '' : `雇佣${s.driver ? s.driver.name : '他'}`) : '打开';
       if (label && !go_) { go_ = document.createElement('div'); go_.className = 'go'; go_.innerHTML = '<span></span>'; go_.appendChild(svgEl('chev')); el.appendChild(go_); }
       if (go_) { setText(go_.querySelector('span'), label); show(go_, !!label); }
     });
@@ -887,24 +906,24 @@
   async function register() {
     const o = last && last.current;
     if (!o || !o.ok) return;
-    const ok = await confirmSheet({ k: 'Sunshine Registry', t: `Register the ${o.title}?`,
-      d: `It's kept at ${o.lot}.${o.boat ? ` The state doesn't register boats, so Marv documents it his way: $${o.boat.per_foot} a foot, ${o.boat.feet} ft.` : o.armed ? ` That's a ${o.armed.label.toLowerCase()}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country. Sunshine doesn't deliver aircraft.` : o.air ? ` Marv files aircraft his way, by size: $${o.air.per_foot.toLocaleString('en-US')} a foot, ${o.air.feet} ft.${o.off_books ? ' Military hardware goes on the books at triple.' : ''} Sunshine doesn't deliver aircraft.` : o.off_books ? " The state won't register this one, so Marv files it his way. That costs extra." : o.estimate ? ' The fee is an estimate for this model.' : ''}`, amount: o.fee, yes: 'Pay & Register' });
-    if (ok) act('ssr.register', [], o.boat ? 'Registered. Tie it up in a free slip to keep it there.'
-      : o.air ? 'Registered. Set it down on a free spot there to keep it there.'
-      : 'Registered. Leave it on a free space at the lot to park it.', 'Registered.');
+    const ok = await confirmSheet({ k: '阳光登记处', t: `登记 ${o.title}？`,
+      d: `停放于 ${o.lot}。${o.boat ? `州政府不给船只登记，所以马夫按他的办法处理：每英尺 $${o.boat.per_foot}，共 ${o.boat.feet} 英尺。` : o.armed ? `这是一架${o.armed.label}。带火力的家伙马夫不按英尺收费——这就是把它从全国所有名单上抹掉的价格。阳光车库不提供飞机/直升机配送。` : o.air ? `马夫按尺寸给航空器登记：每英尺 $${o.air.per_foot.toLocaleString('en-US')}，共 ${o.air.feet} 英尺。${o.off_books ? '军用装备私下登记按三倍收费。' : ''}阳光车库不提供飞机/直升机配送。` : o.off_books ? '州政府不给这辆车登记，所以马夫走私下登记渠道，费用会高一些。' : o.estimate ? '此车型的登记费为预估值。' : ''}`, amount: o.fee, yes: '付款并登记' });
+    if (ok) act('ssr.register', [], o.boat ? '已登记。请将它停进空闲泊位以完成入库。'
+      : o.air ? '已登记。请将它停放在空闲机位或停机坪以完成入库。'
+      : '已登记。请将它停放在车场的空闲车位以完成入库。', '已登记。');
   }
   async function buyLot(l) {
-    const ok = await confirmSheet({ k: 'Buy property', t: l.name, d: `${spacesLine(l)}, owned by Sunshine Storage & Registry LLC.`,
-      amount: l.price, yes: 'Buy' });
+    const ok = await confirmSheet({ k: '购买物业', t: l.name, d: `${spacesLine(l)}，归属阳光仓储与登记处有限责任公司。`,
+      amount: l.price, yes: '购买' });
     // bought from its own page, which then shows it as yours
-    const bring = l.water ? 'Bring a boat there' : l.air === 'hangar' ? 'Bring a plane or helicopter there'
-      : l.air === 'helipad' ? 'Land a helicopter there' : 'Drive a vehicle there';
-    if (ok) act('ssr.buy_lot', [l.id], `You own ${l.name}. ${bring} to register it.`, 'Property bought.');
+    const bring = l.water ? '把船开到那里' : l.air === 'hangar' ? '把飞机或直升机开/飞到那里'
+      : l.air === 'helipad' ? '把直升机降落在那里' : '把车开到那里';
+    if (ok) act('ssr.buy_lot', [l.id], `你已购入 ${l.name}。${bring}即可办理登记。`, '物业已购入。');
   }
   $('form-llc').addEventListener('click', async () => {
-    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: 'Form Sunshine Storage & Registry LLC?',
-      d: 'A one-time fee for the paperwork.', amount: last ? last.llc_fee : 25000, yes: 'Pay Marv' });
-    if (ok) act('ssr.form_llc', [], "Paperwork's filed. Sunshine Storage & Registry is in business.", 'Sunshine is in business.');
+    const ok = await confirmSheet({ k: '托利弗律师事务所', t: '设立阳光仓储与登记处有限责任公司？',
+      d: '一次性公司设立手续费。', amount: last ? last.llc_fee : 25000, yes: '支付给马夫' });
+    if (ok) act('ssr.form_llc', [], '手续已备案，阳光仓储与登记处正式开张。', '阳光车库已开张。');
   });
   $('lot-buy').addEventListener('click', () => {
     const l = last && last.lots.find((x) => x.id === route().id);
@@ -912,11 +931,11 @@
   });
   $('lot-gps').addEventListener('click', () => {
     const l = last && last.lots.find((x) => x.id === route().id);
-    if (l) act('ssr.gps_lot', [l.id], `${l.name} is set as your destination.`, 'Destination set.');
+    if (l) act('ssr.gps_lot', [l.id], `已将 ${l.name} 设为导航目的地。`, '已设为目的地。');
   });
   $('car-gps').addEventListener('click', () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
-    if (c) act('ssr.gps', [c.id], `Your ${c.title} is set as your destination.`, 'Destination set.');
+    if (c) act('ssr.gps', [c.id], `已将 ${c.title} 设为导航目的地。`, '已设为目的地。');
   });
   $('car-deliver').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
@@ -925,9 +944,9 @@
     if (q.action === 'repair' || q.action === 'replace') {
       const rep = q.action === 'repair';
       if (!q.free && q.total > 0) {
-        const ok = await confirmSheet({ k: 'Sunshine Repairs', t: `${rep ? 'Repair' : 'Replace'} the ${c.title}?`,
-          d: rep ? 'Fixed right where it stands.' : 'The wreck goes, and yours is back in its place with its paint and parts.',
-          amount: q.total, yes: rep ? 'Pay & Repair' : 'Pay & Replace' });
+        const ok = await confirmSheet({ k: '阳光维修', t: `${rep ? '维修' : '重置补发'} ${c.title}？`,
+          d: rep ? '原地直接修好。' : '清理残骸，并在原位重新放回一辆保留喷漆与改装件的载具。',
+          amount: q.total, yes: rep ? '付款并维修' : '付款并补发' });
         if (!ok) return;
       }
       if (await act('ssr.deliver', [c.id])) phone.close(); // the phone goes away for the look at the sky
@@ -935,39 +954,39 @@
     }
     if (q.action === 'rebuild') {
       if (!q.free && q.total > 0) {
-        const ok = await confirmSheet({ k: 'Sunshine Repairs', t: `Rebuild the ${c.title}?`,
-          d: `Back on its space at ${c.lot_name}, with its paint and parts.`, amount: q.total, yes: 'Pay & Rebuild' });
+        const ok = await confirmSheet({ k: '阳光维修', t: `修复重建 ${c.title}？`,
+          d: `保留原有喷漆与改装件，并放回 ${c.lot_name} 的车位上。`, amount: q.total, yes: '付款并重建' });
         if (!ok) return;
       }
-      act('ssr.deliver', [c.id], `Your ${c.title} is back on its space.`, 'Rebuilt.');
+      act('ssr.deliver', [c.id], `你的 ${c.title} 已回到车位上。`, '已重建。');
       return;
     }
     if (!q.free && q.total > 0) {
-      const parts = [`Delivery ${price(q.delivery)} (${q.miles} mi)`];
-      if (q.repair > 0) parts.push(`repairs ${dollars(q.repair)}`);
-      const ok = await confirmSheet({ k: 'Sunshine Delivery', t: `Deliver the ${c.title}?`,
-        d: parts.join(' + ') + (q.total ? '. Cash to the driver. Brought' : '. Brought') + ' to a road near you and marked on your map.' + (c.sends ? ` Your ${c.sends} goes back to its space.` : ''), amount: q.total, yes: q.total ? 'Pay & Deliver' : 'Deliver' });
+      const parts = [`送车费 ${price(q.delivery)}（${q.miles} 英里）`];
+      if (q.repair > 0) parts.push(`维修费 ${dollars(q.repair)}`);
+      const ok = await confirmSheet({ k: '阳光送车', t: `将 ${c.title} 送到身边？`,
+        d: parts.join(' + ') + (q.total ? '。现金付给司机。送至' : '。送至') + '你附近的道路并在地图上标记。' + (c.sends ? `你的 ${c.sends} 会自动返回车位。` : ''), amount: q.total, yes: q.total ? '付款并送车' : '立即送车' });
       if (!ok) return;
     }
     const dr = last.driver;
-    const sent = act('ssr.deliver', [c.id], q.free ? `${dr.name} is bringing your ${c.title}.` : `Your ${c.title} is on its way.`,
-      q.free ? `${dr.name} is on the way.` : 'Delivery on its way.');
+    const sent = act('ssr.deliver', [c.id], q.free ? `${dr.name} 正在为你送来 ${c.title}。` : `你的 ${c.title} 正在路上。`,
+      q.free ? `${dr.name} 正在送车。` : '正在送车。');
     if (c.sends && await sent) phone.close(); // another goes home behind the look at the sky
   });
   $('car-cancel').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
     if (!c) return;
-    const ok = await confirmSheet({ k: 'Cancel registration', t: `Take the ${c.title} off the books?`,
-      d: 'There\'s no refund. The vehicle stays where it is as an ordinary car.', yes: 'Cancel it', danger: true });
-    if (ok) act('ssr.unregister', [c.id], `${c.title} is off the books.`, 'Registration cancelled.');
+    const ok = await confirmSheet({ k: '注销登记', t: `将 ${c.title} 从名册中注销？`,
+      d: '登记费不予退还。该载具会留在原地，变成普通无主车辆。', yes: '确认注销', danger: true });
+    if (ok) act('ssr.unregister', [c.id], `${c.title} 已注销登记。`, '已注销登记。');
   });
   async function hireDriver() {
     const dr = last && last.driver;
     if (!dr || dr.hired) return;
-    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: `Put ${dr.name} on retainer?`,
-      d: `Driver & mechanic: ${dr.per_day} free deliveries a day, repaired on the way. Cars from crime scenes cleaned up before the tow truck.`,
-      amount: dr.price, yes: 'Pay Marv' });
-    if (ok) act('ssr.hire_driver', [], `${dr.name} is on the payroll.`, `${dr.name} is on the payroll.`.slice(0, 40));
+    const ok = await confirmSheet({ k: '托利弗律师事务所', t: `雇佣 ${dr.name}？`,
+      d: `专职司机兼技师：每天 ${dr.per_day} 次免费送车，途中顺便修好车辆。还能在拖车抵达前清理现场。`,
+      amount: dr.price, yes: '支付给马夫' });
+    if (ok) act('ssr.hire_driver', [], `${dr.name} 已正式入职。`, `${dr.name} 已入职。`.slice(0, 40));
   }
   $('to-driver').addEventListener('click', () => { if (last && last.driver && !last.driver.hired) hireDriver(); });
   $('to-market').addEventListener('click', () => go('market'));
@@ -1004,8 +1023,8 @@
     let text = about;
     try {
       const v = await call('ssr.version');
-      text = typeof v !== 'string' ? `${about} · script not running` : v === VERSION ? about : `${about} · script v${v}`;
-    } catch (e) { text = `${about} · script not running`; }
+      text = typeof v !== 'string' ? `${about} · 脚本未运行` : v === VERSION ? about : `${about} · 脚本 v${v}`;
+    } catch (e) { text = `${about} · 脚本未运行`; }
     setText($('about'), text); setText($('about2'), text);
   })();
 

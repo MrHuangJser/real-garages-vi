@@ -235,7 +235,7 @@ end
 local OVERLAY = vise.joaat("rgvi_phone")
 local function cover(on: boolean)
 	local set = (phone :: any).overlay_set
-	if type(set) == "function" then pcall(set, OVERLAY, on, if on then "Sunshine" else nil) end
+	if type(set) == "function" then pcall(set, OVERLAY, on, if on then "阳光车库" else nil) end
 end
 
 local function close(reason: string)
@@ -254,7 +254,7 @@ local function open(id: string)
 	if open_app == id then return end
 	if open_app then close("another app") end
 	if not host_ok then
-		pcall(vise.gameui.notice, "tip", "Sunshine", "The phone app isn't running. See real_garages_phone.log.", nil, 5)
+		pcall(vise.gameui.notice, "tip", "阳光车库", "手机应用未运行，请查看 real_garages_phone.log。", nil, 5)
 		return
 	end
 	open_app, newest_seq, closing, opened_at, lost_at = id, 0, false, vise.time.clock(), nil
@@ -266,7 +266,7 @@ end
 -- ---- game calls -----------------------------------------------------------------------
 local builtin = {}
 builtin["notify"] = function(text)
-	local ok, err = vise.gameui.notice("tip", apps[open_app or ""] and apps[open_app or ""].label or "Sunshine", tostring(text), nil, 5)
+	local ok, err = vise.gameui.notice("tip", apps[open_app or ""] and apps[open_app or ""].label or "阳光车库", tostring(text), nil, 5)
 	if type(ok) ~= "number" then error(tostring(err)) end
 	return true
 end
@@ -404,7 +404,7 @@ local function tick(dt: number)
 	for id, c in calls do
 		if now - c.at > CALL_TIMEOUT then
 			calls[id] = nil
-			to_host({ t = "reply", id = id, ok = false, v = "no script answered" })
+			to_host({ t = "reply", id = id, ok = false, v = "脚本未响应" })
 		end
 	end
 	render(dt)

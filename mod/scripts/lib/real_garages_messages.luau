@@ -12,7 +12,7 @@
 
 local Messages = {}
 
-Messages.from = { name = "Marv Tolliver", firm = "Tolliver & Associates" }
+Messages.from = { name = "马夫·托利弗", firm = "托利弗律师事务所" }
 
 -- What a condition can ask about the game, given by the script (or a test).
 export type Ctx = {
@@ -41,16 +41,15 @@ local FIXED = {
 	{
 		id = "intro", delay = 8,
 		when = function(_s, _ctx) return true end,
-		preview = "Got a business idea for you. My letter's in the Sunshine app.",
-		text = "Got a business idea for you. Read my letter in the Sunshine app, then we talk money.",
+		preview = "有个生意想跟你谈。我的信放在阳光车库应用里了。",
+		text = "有个生意想跟你谈。先去阳光车库应用里把我的信看完，然后咱们再聊钱的事。",
 		link = "letter",
 	},
 	{
 		id = "llc", delay = 20,
 		when = function(s, _ctx) return s.llc end,
-		preview = "Paperwork's filed. You're a corporation now.",
-		text = "Paperwork's filed. Congratulations, you're a corporation. Corporations need real estate, so I "
-			.. "took the liberty: the listings are in the app. The sellers prefer cash. Everybody prefers cash.",
+		preview = "文件已递交。你现在是公司老板了。",
+		text = "文件已递交。恭喜，你现在是个公司法人了。公司得有不动产，所以我自作主张帮你看了看：挂牌房源都在应用里。卖家偏好现金。大家都偏好现金。",
 		link = "market",
 	},
 	{
@@ -59,9 +58,8 @@ local FIXED = {
 			local l = first_owned(s, ctx)
 			return l ~= nil, if l then l.id else nil
 		end,
-		preview = "You own dirt. Put a car on it.",
-		text = "You're a landowner. Drive something nice to {lot} and register it there. The company's name "
-			.. "goes on the paperwork, not yours. That's the beauty of it.",
+		preview = "你有地皮了。停辆车上去吧。",
+		text = "你成地主了。开辆像样的车去 {lot} 登记一下。手续上写的是公司名，不是你的名字。这就是妙处所在。",
 		link = "lot/{id}",
 	},
 	{
@@ -70,46 +68,33 @@ local FIXED = {
 			local c = s.cars[1]
 			return c ~= nil, if c then ctx.title(c.model) else nil
 		end,
-		preview = "The {car} is company property now.",
-		text = "The {car} is officially company property. If anybody asks, it's a business expense. If the cops "
-			.. "ask, you've never heard of me.",
+		preview = "{car} 现在归公司所有了。",
+		text = "{car} 现在正式属于公司财产。谁要问起来，这就是经营成本。条子要问起来，你压根没听说过我。",
 	},
 	{
 		id = "driver", delay = 45, -- the personal driver & mechanic offer, once you own land
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil and not s.driver end,
-		preview = "About who's been bringing your cars around.",
-		text = "About deliveries. The guy who's been bringing your cars around is a cousin of a client. Cash, $20 "
-			.. "and $30 a mile, no receipts, smells like a bowling alley. He'll fix a dent if you pay for the parts "
-			.. "and don't ask where they came from. You're a corporation now. Corporations have staff. For "
-			.. "{price}, one time, I'll put Rafi on retainer: driver and mechanic, five runs a day on the house, every "
-			.. "car comes back running like the showroom. And if one of yours ends up at a crime scene, Rafi gets "
-			.. "there before the tow truck. No impound, no paperwork with the company's name on it. Think of it "
-			.. "as insurance for the LLC.",
+		preview = "说说一直帮你送车的那个人。",
+		text = "说说送车的事。之前一直给你送车那哥们，是某个客户的堂弟。收现金，每英里二三十块，不开票，浑身一股保龄球馆味。你肯出零件钱、不打听零件打哪来的，他也能帮你敲敲凹痕。但你现在是公司了，公司得有正式员工。一次性付 {price}，我把拉菲聘下来当专属顾问：兼职司机和技师，每天五趟免费取送，每辆车开回来都跟展厅里新提的一样。而且万一你的哪辆车停在了案发现场，拉菲会在拖车之前赶到。不扣车，不留公司名下的记录。你就当给有限责任公司买了份保险。",
 		link = "driver",
 	},
 	{
 		id = "driver_hired", delay = 10,
 		when = function(s, _ctx) return s.driver end,
-		preview = "Rafi's on the payroll.",
-		text = "Rafi's on the payroll. Five runs a day, fixed on the way. He doesn't talk much and he never saw "
-			.. "anything. Exactly how I like my employees.",
+		preview = "拉菲已入职。",
+		text = "拉菲已经在发薪名单上了。每天五趟，路上顺手就给你修好。他话不多，而且什么都没看见。我最喜欢这种员工。",
 	},
 	{
 		id = "rafi_garage", delay = 90, -- Rafi's Garage, once you own land (its map marker shows from then too)
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil end,
-		preview = "Rafi has a side business. I know nothing about it.",
-		text = "Rafi has a side business I'm professionally obligated to know nothing about. Nights and weekends he "
-			.. "borrows a bay at Euroform Automotive and parts anything with wheels, including the cars the shops "
-			.. "won't touch. Pull up at the back door and he'll take it upstairs where the light's good. He'll show "
-			.. "you anything for free, but he only bolts it on if the car's on the books. And if he makes a mess of "
-			.. "it, he'll put it back the way it left the factory and give you your money back. I didn't tell you "
-			.. "that part. It's bad for business.",
+		preview = "拉菲有个副业。我对此一无所知。",
+		text = "拉菲有个副业，按职业操守我对此必须一无所知。晚上和周末他会借用欧形汽修的一个工位，带轮子的什么都拆，连正规车行不敢碰的车他也接。开到后门，他会给你挪到楼上光线好的地方。看方案免费，但只有私下登记在册的车他才肯动扳手。而且要是他搞砸了，他会帮你恢复出厂外观，钱也如数退给你。后半句别说是我讲的，坏生意规矩。",
 	},
 	{
 		id = "fleet5", delay = 60,
 		when = function(s, _ctx) return #s.cars >= 5 end,
-		preview = "Five vehicles. The IRS calls that a fleet.",
-		text = "Five vehicles. The IRS calls that a fleet. I call it billable hours. Keep it up.",
+		preview = "五辆车了。税务局管这叫车队。",
+		text = "五辆车了。税务局管这叫车队，我管这叫计费工时。继续保持。",
 	},
 }
 
@@ -127,22 +112,18 @@ end
 local ARMED = {
 	{
 		id = "armed_fighter", delay = 30, when = first_armed("fighter"),
-		preview = "I'm not going to ask where you got a fighter jet.",
-		text = "I'm not going to ask where you got a fighter jet. I am going to bill you like I know. The {car} is "
-			.. "on file as an agricultural aircraft, crop dusting, very seasonal. Don't fly it over the courthouse, "
-			.. "and if anybody in a uniform calls, the company leases parking spaces. That's all we do.",
+		preview = "我不打算问你哪来的战斗机。",
+		text = "我不打算问你哪来的战斗机，但我会按我知道的价格给你开账单。这架 {car} 我按农用飞机登记的，撒药用，季节性很强。别往法院上空飞，要是穿制服的打电话过来，记住我们公司只出租停车位，别的什么都不干。",
 	},
 	{
 		id = "armed_attack", delay = 30, when = first_armed("attack"),
-		preview = "A helicopter with rockets isn't a helicopter. It's a foreign policy.",
-		text = "A helicopter with rockets on it isn't a helicopter, it's a foreign policy. The {car} is filed as a "
-			.. "crop sprayer. If anybody asks what it sprays, you've never heard of me.",
+		preview = "装了火箭弹的直升机不叫直升机，叫外交政策。",
+		text = "装了火箭弹的直升机不叫直升机，叫外交政策。这架 {car} 登记为喷洒机。谁要问喷的什么，你压根没听说过我。",
 	},
 	{
 		id = "armed_gunship", delay = 30, when = first_armed("gunship"),
-		preview = "Mounted guns. On a helicopter. Registered to a parking company.",
-		text = "Mounted guns. On a helicopter. Registered to an LLC that rents parking spaces. The {car} is on "
-			.. "file as aerial security equipment, and that one cost me a favor I didn't want to spend.",
+		preview = "车载机枪。装在直升机上。登记在一家停车公司名下。",
+		text = "车载机枪，装在直升机上，登记在一家出租停车位的有限责任公司名下。这架 {car} 我按空中安防设备报的，这单搭进去我一个不太想欠的人情。",
 	},
 }
 for _, m in ARMED do table.insert(FIXED, m) end
@@ -153,8 +134,8 @@ local function per_lot(lot: any)
 		{
 			id = "listed_" .. lot.id, delay = 15, lot = lot,
 			when = function(s, _ctx) return s.llc and not s.lots[lot.id] end,
-			preview = "New listing: {lot}.",
-			text = "New listing came across my desk: {lot}. {blurb} Details are in the app.",
+			preview = "新房源：{lot}。",
+			text = "我桌上刚收到一份新挂牌：{lot}。{blurb} 详情在应用里看。",
 			link = "market",
 		},
 		{
@@ -163,8 +144,8 @@ local function per_lot(lot: any)
 				local n = ctx.slots(lot)
 				return s.lots[lot.id] and n > 0 and used(s, lot.id) >= n
 			end,
-			preview = "{lot} is full.",
-			text = "{lot} is full. I know a guy who knows a guy with more land. Check the listings.",
+			preview = "{lot} 已满。",
+			text = "{lot} 停满了。我认识个人，他认识个手里还有地的人。去看看挂牌列表。",
 			link = "market",
 		},
 	}
@@ -206,11 +187,11 @@ function Messages.settles(id: string, ctx: Ctx): { string }
 end
 
 local function fill(text: string, param: string?, lot: any?, ctx: Ctx?): string
-	text = string.gsub(text, "{price}", function() return (ctx and ctx.driver_price) or "a fee" end)
+	text = string.gsub(text, "{price}", function() return (ctx and ctx.driver_price) or "手续费" end)
 	local name = (lot and lot.name) or param or ""
 	text = string.gsub(text, "{lot}", function() return name end)
 	text = string.gsub(text, "{id}", function() return (lot and lot.id) or "" end)
-	text = string.gsub(text, "{car}", function() return param or "vehicle" end)
+	text = string.gsub(text, "{car}", function() return param or "载具" end)
 	text = string.gsub(text, "{blurb}", function() return (lot and lot.blurb) or "" end)
 	text = string.gsub(text, "  +", " ")
 	return text
@@ -234,20 +215,42 @@ function Messages.render(rec: { id: string, read: string, param: string? }, ctx:
 	}
 end
 
--- A text as the phone's Messages takes it: pieces of at most max bytes, broken after a sentence, else between words.
+-- A text as the phone's Messages takes it: pieces of at most max bytes, broken after a sentence, else between words / UTF-8 chars.
+local function utf8_safe_cut(s: string, limit: number): number
+	if limit >= #s then return #s end
+	local at = limit
+	while at > 0 do
+		local b = string.byte(s, at + 1)
+		if not b or b < 0x80 or b >= 0xC0 then break end
+		at -= 1
+	end
+	return at
+end
+
 function Messages.bubbles(text: string, max: number): { string }
 	local out = {}
 	local rest = text
 	while #rest > max do
+		local safe = utf8_safe_cut(rest, max)
 		local cut = nil
-		for i = max, 1, -1 do
-			-- a sentence ends here: its mark, then a space
+		for i = safe, 1, -1 do
+			-- a sentence ends here: ASCII mark + space, or CJK full-width sentence mark (3 bytes)
 			if string.sub(rest, i + 1, i + 1) == " " and string.find(string.sub(rest, i, i), "[%.%?!]") then cut = i; break end
+			if i >= 3 then
+				local ch = string.sub(rest, i - 2, i)
+				if ch == "。" or ch == "？" or ch == "！" or ch == "；" then cut = i; break end
+			end
 		end
 		if not cut then
-			for i = max, 1, -1 do if string.sub(rest, i + 1, i + 1) == " " then cut = i; break end end
+			local next_b = string.byte(rest, safe + 1)
+			if next_b and next_b < 0x80 and next_b ~= 0x20 then
+				for i = safe, math.max(1, safe - 24), -1 do
+					if string.sub(rest, i + 1, i + 1) == " " then cut = i; break end
+				end
+			end
 		end
-		local at = cut or max
+		local at = cut or safe
+		if at <= 0 then at = safe end
 		table.insert(out, string.sub(rest, 1, at))
 		rest = string.gsub(string.sub(rest, at + 1), "^ +", "")
 	end

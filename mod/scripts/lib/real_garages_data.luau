@@ -39,7 +39,7 @@ return {
 		parent = 0xFA79D23F },
 
 	-- The personal driver & mechanic Marv offers once you own a lot: free runs (delivery and repairs) each in-game day.
-	driver = { name = "Rafi", price = 25000, free_per_day = 5 },
+	driver = { name = "拉菲", price = 25000, free_per_day = 5 },
 
 	-- Rafi's Garage (2026-12-19): Rafi works out of Euroform Automotive's back door and can part anything. Stop at the
 	-- door in any car to look at parts on it; only a registered car (Sunshine's or the game's) keeps them. Prices below.
@@ -49,7 +49,7 @@ return {
 	-- the car goes to the roof of the car park nearby; one longer than inside_max metres (a truck, a bus), a boat or an
 	-- aircraft is worked on where it stands at the door instead.
 	--   bay: the door { x, y, z, heading }; radius: metres from it that count; inside: where the car is worked on
-	garage = { name = "Rafi's Garage", bay = { -1157.54, -89.45, 1.10, 3.17 }, radius = 6,
+	garage = { name = "拉菲车行", bay = { -1157.54, -89.45, 1.10, 3.17 }, radius = 6,
 		inside = { -1080.22, -337.98, 28.68, 5.02 }, inside_max = 10.0,
 		-- one this long (metres) or longer comes back lined up along the alley instead of facing out of the door, where it
 		-- couldn't turn (spot marked in game by the user, 2026-12-22)
@@ -149,9 +149,9 @@ return {
 	-- charged as `unlisted`. Marv writes the first time you register each class (real_garages_messages).
 	armed = {
 		classes = {
-			fighter = { label = "Fighter jet", fee = 2000000 }, -- cannon and missiles
-			attack = { label = "Attack helicopter", fee = 1000000 }, -- rockets or missiles
-			gunship = { label = "Armed helicopter", fee = 500000 }, -- mounted guns only
+			fighter = { label = "战斗机", fee = 2000000 }, -- cannon and missiles
+			attack = { label = "武装攻击直升机", fee = 1000000 }, -- rockets or missiles
+			gunship = { label = "武装直升机", fee = 500000 }, -- mounted guns only
 		},
 		-- By model, not loadout: a Valkyrie comes with missiles or miniguns (a dozen-odd versions, like trim presets),
 		-- and a Valkyrie is a Valkyrie (the user, 2026-12-19). The Buzzard isn't listed: plain ones exist, so the
@@ -164,7 +164,7 @@ return {
 	},
 
 	refused = {
-		["Trailers & Trains"] = "Sunshine doesn't register trailers or trains.",
+		["Trailers & Trains"] = "阳光车库不登记拖车或列车。",
 	},
 
 	-- Lots. A slot is { x, y, z, heading }. Keep slots at least 3.5 m apart: a parked car is found by its slot.
@@ -180,9 +180,9 @@ return {
 	lots = {
 		{
 			id = "noveltease",
-			name = "Vice Noveltease",
-			area = "Decor District, Vice City", -- NE 17th Street
-			blurb = "Foreclosed storefront. Two spaces out front, no questions asked.",
+			name = "罪城新奇店",
+			area = "装饰区，罪恶城", -- NE 17th Street
+			blurb = "已查封的临街店面。门前两个车位，绝不多问。",
 			price = 40000,
 			kinds = { "land" },
 			radius = 60,
@@ -194,9 +194,9 @@ return {
 		},
 		{
 			id = "chips",
-			name = "Chip's Back Lot",
-			area = "Key Lento",
-			blurb = "The yard behind Chip's Body Shop, between the spare parts. Chip rents it cheap and doesn't ask.",
+			name = "奇普后院车场",
+			area = "伦托礁",
+			blurb = "奇普修车厂后面的院子，藏在废旧零件堆之间。奇普租金收得便宜，也从不多问。",
 			price = 30000,
 			kinds = { "land" },
 			radius = 60,
@@ -207,10 +207,9 @@ return {
 		},
 		{
 			id = "tenth",
-			name = "10th Avenue Lot",
-			area = "La Perle, Vice City", -- NW 10th Ave
-			blurb = "Abandoned lot, room for three behind the neighbours' rides, cheap for a reason: the house across "
-				.. "the street belongs to a gang. Lock your doors, and mind the trash on the way out.",
+			name = "第十大道车场",
+			area = "拉佩尔，罪恶城", -- NW 10th Ave
+			blurb = "废弃空地，邻居座驾后面能停三辆，便宜自然有原因：街对面那栋房子是帮派据点。锁好车门，出门小心垃圾堆。",
 			price = 30000, -- $10,000 a space: the cheapest per space, for the neighbours
 			kinds = { "land" },
 			radius = 60,
@@ -224,10 +223,9 @@ return {
 		},
 		{
 			id = "oceanbeach",
-			name = "Ocean Beach Parking, Level 2",
-			area = "Ocean Beach, Vice City", -- 7777 Ocean Beach, a parking garage
-			blurb = "A whole row on the second floor, next to where the Ocean Beach street racers meet. Gated, "
-				.. "covered, and the best-looking cars in Vice City parked next to yours.",
+			name = "海景海滩停车场 2 层",
+			area = "海景海滩，罪恶城", -- 7777 Ocean Beach, a parking garage
+			blurb = "二楼整整一排车位，紧挨着海景海滩街头车手的聚点。带门禁、有顶棚，停在你旁边的全是罪恶城最拉风的座驾。",
 			price = 300000, -- $50,000 a space: the premium one
 			kinds = { "land" },
 			radius = 60,
@@ -244,10 +242,9 @@ return {
 		},
 		{
 			id = "peacock2",
-			name = "Peacock Bay, Pier 2",
-			area = "Peacock Bay",
-			blurb = "Slips 33 and 34, the last two at the very end of a very long pier. Nobody wants the walk, so "
-				.. "nobody asks who's renting them.",
+			name = "孔雀湾 2 号码头",
+			area = "孔雀湾",
+			blurb = "33 号与 34 号泊位，位于超长栈桥最尽头的最后两个位置。没人愿意走那么远，也就没人过问是谁租的。",
 			price = 20000, -- $10,000 a slip: cheap for the walk
 			kinds = { "water" },
 			radius = 60,
@@ -257,8 +254,8 @@ return {
 			marker = { -928.72, -2478.26, 2.54 },
 			-- the pier's gate, where you walk on (marked in game 2026-12-18): where the app's Set GPS sends you
 			entrance = { -1076.94, -2230.56, 2.57, 3.61 },
-			entrance_note = "Slips 33-34: far end of the pier.", -- the notice at the gate, 40 characters at most
-			space_names = { "Slip 33", "Slip 34" },
+			entrance_note = "33-34号泊位：栈桥最尽头。", -- the notice at the gate, 40 characters at most
+			space_names = { "33号泊位", "34号泊位" },
 			slots = {
 				-- marked from a boat in each slip 2026-12-18; z is the water (0.30 m there)
 				{ -932.07, -2488.49, 0.30, 2.11 }, -- Slip 33
@@ -267,16 +264,15 @@ return {
 		},
 		{
 			id = "manatee3",
-			name = "Manatee Harbor Marina, Pier 3",
-			area = "Penmarch Isle",
-			blurb = "Slip 1, alone at the end of Pier 3, with deep water and room for anything that floats. The "
-				.. "harbormaster calls it the Admiral's Berth and charges like it.",
+			name = "海牛港码头 3 号栈桥",
+			area = "彭马奇岛",
+			blurb = "1 号泊位，独占 3 号栈桥尽头，水深开阔，只要能浮在水面上的船都停得下。港务长管它叫“上将泊位”，收费也按那个级别来。",
 			price = 100000, -- one slip, but it takes the biggest boat in the game
 			kinds = { "water" },
 			radius = 60,
 			-- no max_len_m: 90 m of open water along the slip (checked 2026-12-18), the 61 m Flatdeck fits
 			marker = { 834.00, 1757.35, 0.84 }, -- marked at the slip 2026-12-18
-			space_names = { "Slip 1" },
+			space_names = { "1号泊位" },
 			slots = {
 				-- the mark moved 6 m off the pier (which runs 4 m to its left): a 16 m wide hull clears the pier by 2 m
 				{ 828.36, 1755.30, 0.30, 3.49 }, -- Slip 1
@@ -284,15 +280,14 @@ return {
 		},
 		{
 			id = "southpoint",
-			name = "Southpoint Airfield",
-			area = "Mariana County",
-			blurb = "An old government strip, fenced off and left to the weeds. Whatever they tested out here, "
-				.. "nobody comes sniffing around anymore, and nobody asks what's parked on the apron or the pad.",
+			name = "南点机场",
+			area = "马里亚纳县",
+			blurb = "荒废的旧政府跑道，围栏封闭，杂草丛生。不管他们以前在这儿测试过什么，现在早就没人来打探，也没人过问停机坪和机位上停着什么。",
 			price = 350000, -- a plane stand and a helipad: the only Sunshine property a plane can use
 			kinds = { "plane", "heli" },
 			radius = 100, -- an airfield: register anywhere near the stand
-			space_names = { "Stand 1", "Helipad" },
-			spaces_text = "1 Aircraft Stand (up to 72 ft) · 1 Helipad",
+			space_names = { "1号机位", "停机坪" },
+			spaces_text = "1个飞机机位（最长72英尺）· 1个停机坪",
 			slot_info = {
 				-- the Nimbus (21.6 m) fits, and that's the limit (tried in game 2026-12-19); the jets don't
 				{ kinds = { "plane", "heli" }, max_len_m = 22 },
