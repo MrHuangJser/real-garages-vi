@@ -26,7 +26,7 @@ for _, l in Data.lots do Live.LOTS[l.id] = l end
 -- The ledger of the loaded save, and its load generation (nil: no story save, or not readable).
 Live.gen = nil :: number?
 Live.state = nil :: Core.State?
-Live.closed = "Load a story save to open Sunshine."
+Live.closed = "请加载剧情存档以打开阳光车库。"
 
 -- What we know about each registered car in this session (handles reset on every load and script reload).
 export type Run = { copy: string?, theirs: boolean, verify: { h: string, t: number }?, car: string?, other: boolean,

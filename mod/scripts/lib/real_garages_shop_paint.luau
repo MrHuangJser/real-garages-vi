@@ -12,7 +12,8 @@ local TABLE: { colors: { { any } }, families: { { any } }, finishes: { { any } }
 
 local FACTORY, TYPE = 0x45080836, 0x1B060A0C
 local NAMES = { "Primary Paint", "Secondary Paint", "Third Paint", "Fourth Paint" }
-type Page = { hash: number, name: string, paint: number, kind: string }
+local NAMES_ZH = { "主喷漆", "副喷漆", "第三喷漆", "第四喷漆" }
+type Page = { hash: number, name: string, label: string, paint: number, kind: string }
 Paint.PAGES = {} :: { [number]: Page } -- by the slot the part itself goes in; hash: the slot the page sells from
 
 -- a color's columns: 2 Factory Paint, 3 to 5 its premixes, 6 to 8 the colors, 9 the fourth paint, 10 to 12 the shifts
@@ -20,12 +21,12 @@ Paint.PAGES = {} :: { [number]: Page } -- by the slot the part itself goes in; h
 -- a finish's: 2 the Paint Type, 3 to 5 the finishes, 6 whether it shows the shift color, 7 whether the shops sell it
 local PREMIX: { [number]: number } = {} -- premix slot -> column
 for n, s in { { 0xFDB508CB, 0x6111A819, 0xC22B0BD3, 0xACE68306 }, { 0x96853611, 0x0EE0D415, 0x1FD596CB, 0x7F520968 }, { 0x5A3D8325, 0xAF7C31EC, 0xDD9E4400, 0x05271C29 } } do
-	Paint.PAGES[s[1]] = { hash = s[2], name = NAMES[n], paint = n, kind = "color" }
-	Paint.PAGES[s[3]] = { hash = s[3], name = NAMES[n] .. " Finish", paint = n, kind = "finish" }
-	Paint.PAGES[s[4]] = { hash = s[4], name = NAMES[n] .. " Shift", paint = n, kind = "shift" }
+	Paint.PAGES[s[1]] = { hash = s[2], name = NAMES[n], label = NAMES_ZH[n], paint = n, kind = "color" }
+	Paint.PAGES[s[3]] = { hash = s[3], name = NAMES[n] .. " Finish", label = NAMES_ZH[n] .. "质感", paint = n, kind = "finish" }
+	Paint.PAGES[s[4]] = { hash = s[4], name = NAMES[n] .. " Shift", label = NAMES_ZH[n] .. "珠光变色", paint = n, kind = "shift" }
 	PREMIX[s[2]] = n + 2
 end
-Paint.PAGES[0xE2A9482F] = { hash = 0xE2A9482F, name = NAMES[4], paint = 4, kind = "color" }
+Paint.PAGES[0xE2A9482F] = { hash = 0xE2A9482F, name = NAMES[4], label = NAMES_ZH[4], paint = 4, kind = "color" }
 
 -- the wheels have paints of their own: a color, a finish and a layout (what of the rim takes which color), each a bundle
 Paint.RIM, Paint.RIM_TYPE, Paint.RIM_LAYOUT = 0xE3BFB1AC, 0x69916BD7, 0x9377C44B
@@ -75,18 +76,18 @@ local CHEAP = 0x0AFF3F59
 function Paint.label(into: { [number]: string })
 	for _, c in TABLE.colors do
 		for i = 3, 9 do into[c[i]] = c[1] end
-		for i = 10, 12 do into[c[i]] = c[1] .. "'s Shift" end -- not the color itself: a flip finish turns a strong red's into teal
+		for i = 10, 12 do into[c[i]] = c[1] .. "变色" end -- not the color itself: a flip finish turns a strong red's into teal
 	end
 	-- (some that aren't sold share a part with one that is: the shop's name wins)
 	for _, sold in { false, true } do
 		for _, f in TABLE.finishes do
 			if f[7] == sold then for i = 3, 5 do into[f[i]] = f[1] end end
-			if f[2] == CHEAP then for i = 2, 5 do into[f[i]] = "Cheap Respray" end end
+			if f[2] == CHEAP then for i = 2, 5 do into[f[i]] = "廉价喷漆" end end
 		end
 	end
 	-- "Factory Paint 11" in the game's data: the bumper in the second paint
 	for _, p in TABLE.panels do
-		for n = 1, 4 do if p[n + 1] ~= 0 then into[p[n + 1]] = "In the " .. NAMES[n] end end
+		for n = 1, 4 do if p[n + 1] ~= 0 then into[p[n + 1]] = "采用" .. NAMES_ZH[n] end end
 	end
 end
 
@@ -240,11 +241,11 @@ end
 -- The line under a page's list; short: beside the performance chart there's room for one line.
 function Paint.note(page: Page, set: { [number]: boolean }, short: boolean): string?
 	if page.kind == "shift" and not Paint.shifts(page.paint, set) then
-		return if short then "Shows on pearl and flip finishes only." else "Shows only with a Premium Metallic, Pearlescent or Flip finish on this paint."
+		return if short then "仅珠光或变色漆面可见。" else "仅在当前喷漆使用高级金属、珠光或变色漆面时生效。"
 	elseif page.kind == "shift" then
-		return "What the paint turns to in the light."
+		return "光线照射下呈现的变色效果。"
 	elseif page.paint > 1 then
-		return if short then "Shows on the panels it's on." else "Shows on the panels you put it on, one page back."
+		return if short then "仅在指定面板上显示。" else "仅显示在上一页选定的车身面板上。"
 	end
 	return nil
 end

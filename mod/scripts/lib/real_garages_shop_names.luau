@@ -14,39 +14,85 @@ local Names = {}
 local NAMES: { [number]: string } = {}
 local name_cache: { [number]: string } = {}
 
-Names.SLOT_INFO = {} :: { [number]: { group: string, name: string } }
-for _, s in G.SLOTS do Names.SLOT_INFO[s[1]] = { group = s[2], name = s[3] } end
+Names.SLOT_INFO = {} :: { [number]: { group: string, name: string, label: string? } }
+for _, s in G.SLOTS do Names.SLOT_INFO[s[1]] = { group = s[2], name = s[3], label = s[4] or s[3] } end
+
+local GROUP_LABELS: { [string]: string } = {
+	["Performance"] = "性能改装",
+	["Presets"] = "原厂预设",
+	["Armor"] = "防弹装甲",
+	["Body"] = "车身外观",
+	["Wheels & Tires"] = "轮毂与轮胎",
+	["Paint & Wraps"] = "喷漆与涂装",
+	["Lights"] = "车灯",
+	["Windows & Interior"] = "车窗与内饰",
+	["Plates"] = "车牌",
+	["Police & Emergency"] = "警用与应急",
+	["More Parts"] = "更多部件",
+	["Livery & Stickers"] = "涂装与贴纸",
+	["Rafi's Services"] = "拉菲服务",
+}
+function Names.group_label(g: string): string
+	return GROUP_LABELS[g] or g
+end
+
+local CLASS_LABELS: { [string]: string } = {
+	["Super"] = "超级跑车",
+	["Sports"] = "跑车",
+	["Sports Classics"] = "经典跑车",
+	["Muscle"] = "肌肉车",
+	["Coupes & Sedans"] = "轿跑与轿车",
+	["SUVs & Pickups"] = "SUV 与皮卡",
+	["Off-Road"] = "越野车",
+	["Vans & Buses"] = "厢式车与巴士",
+	["Industrial & Utility"] = "工业与工程车",
+	["Motorcycles & Bicycles"] = "摩托与自行车",
+	["Police & Service"] = "警务与公务车",
+	["Emergency & Military"] = "应急与军用",
+	["Boats"] = "船只",
+	["Planes"] = "飞机",
+	["Helicopters"] = "直升机",
+	["Trailers & Trains"] = "拖车与列车",
+}
+function Names.class_label(c: string?): string?
+	if not c then return nil end
+	return CLASS_LABELS[c] or c
+end
+
+function Names.slot_label(slot: any): string
+	return slot.label or slot.name
+end
 
 -- Kerosene's "Engine Tune" changes nothing about the engine: all of it is grip and suspension (2026-12-25)
 Names.SETUP_SLOT = 0xFB1F80FF
-if Names.SLOT_INFO[Names.SETUP_SLOT] then Names.SLOT_INFO[Names.SETUP_SLOT].name = "Handling Setup" end
+if Names.SLOT_INFO[Names.SETUP_SLOT] then Names.SLOT_INFO[Names.SETUP_SLOT].name, Names.SLOT_INFO[Names.SETUP_SLOT].label = "Handling Setup", "操控调校" end
 
 -- "Suspension" and the two Ride Height pages do the same thing to the same field, all four wheels or one end (2026-12-26): side by side,
 -- under one name. The user, on a Jugular: the charm hangs on the front bumper, Towing is at the back.
-Names.SLOT_INFO[0xE6DE018F] = { group = "Wheels & Tires", name = "Ride Height" }
+Names.SLOT_INFO[0xE6DE018F] = { group = "Wheels & Tires", name = "Ride Height", label = "车身高度" }
 Names.TOWING_SLOT = 0x8D608FF1
 -- Performance is for parts that change stats (user, 2026-12-26): two steering racks do, and nobody knows what the one Weight left does
-Names.SLOT_INFO[0x4C41A65E] = { group = "Performance", name = "Steering Rack" }
-Names.SLOT_INFO[0x9C0E774C] = { group = "Body", name = "Weight" }
-if Names.SLOT_INFO[0xE03DFE17] then Names.SLOT_INFO[0xE03DFE17].name = "Spring & Shock Color" end -- four paint pieces, nothing else
+Names.SLOT_INFO[0x4C41A65E] = { group = "Performance", name = "Steering Rack", label = "转向机" }
+Names.SLOT_INFO[0x9C0E774C] = { group = "Body", name = "Weight", label = "轻量化减重" }
+if Names.SLOT_INFO[0xE03DFE17] then Names.SLOT_INFO[0xE03DFE17].name, Names.SLOT_INFO[0xE03DFE17].label = "Spring & Shock Color", "弹簧与减震配色" end -- four paint pieces, nothing else
 
 -- What a page is for, under the list of pages, where the name doesn't say it or the car doesn't show it (user, 2026-12-26). Beside the
 -- chart letters are counted: none longer than ABOUT_MOST.
 Names.ABOUT = {} :: { [number]: string }
-Names.ABOUT_MOST = "How the tires look. Grip has its own page."
+Names.ABOUT_MOST = "仅改变轮胎外观，抓地力请到专属页面调整。"
 for line, slots in {
-	["Lower 2.0 in or more: air suspension."] = { 0xE6DE018F }, ["Front only. Adds to Ride Height."] = { 0x5DABD1FE }, ["Rear only. Adds to Ride Height."] = { 0xD2BA6A19 },
-	["The whole wheel, tire included."] = { 0x70CC453C, 0x011A656D, 0xF58F0E57 }, ["How much is rim, the rest is tire."] = { 0x39D5E253, 0xC603838C, 0x8CBB1281 },
-	["How wide the wheels are."] = { 0xAFF34718, 0x5B3D6626, 0x3E67C803 },
-	["How far out the wheels sit."] = { 0x2709D15C, 0x45331854, 0x7C20A488, 0x8B99C9BC, 0xE2CC7268, 0x79259AC6 },
-	["Where the rim sits in the tire."] = { 0x6132676B, 0x53C722E4, 0x3DB98196 }, ["How far the wheels lean."] = { 0x22102152 },
-	["Front only. Adds to Camber."] = { 0xF75A745A }, ["Rear only. Adds to Camber."] = { 0x96C92330 }, -- (they stack: the user, in game)
-	["What the tires hold on. Doesn't show."] = { 0x40665BB5 }, ["The tires' pattern. Only looks."] = { 0x892F1B11 }, ["The tires' sides. Only looks."] = { 0x17937B6A },
-	[Names.ABOUT_MOST] = { 0x85BE39BE }, ["Grip and handling. Doesn't show."] = { Names.SETUP_SLOT },
-	["More power."] = { 0x1324C9DA, 0xDA2AA669, 0xBA5DEDEE, 0x3850B474 }, ["Faster gear changes."] = { 0x03BC4FB4 },
+	["降低 2.0 英寸及以上配备气动悬挂。"] = { 0xE6DE018F }, ["仅调前部，与车身高度叠加。"] = { 0x5DABD1FE }, ["仅调后部，与车身高度叠加。"] = { 0xD2BA6A19 },
+	["整体车轮大小（含轮胎）。"] = { 0x70CC453C, 0x011A656D, 0xF58F0E57 }, ["轮毂占比，其余为胎壁厚度。"] = { 0x39D5E253, 0xC603838C, 0x8CBB1281 },
+	["车轮整体宽度。"] = { 0xAFF34718, 0x5B3D6626, 0x3E67C803 },
+	["车轮向外探出的距离。"] = { 0x2709D15C, 0x45331854, 0x7C20A488, 0x8B99C9BC, 0xE2CC7268, 0x79259AC6 },
+	["轮毂在轮胎内的前后偏距。"] = { 0x6132676B, 0x53C722E4, 0x3DB98196 }, ["车轮倾斜角度。"] = { 0x22102152 },
+	["仅调前轮，与外倾角叠加。"] = { 0xF75A745A }, ["仅调后轮，与外倾角叠加。"] = { 0x96C92330 }, -- (they stack: the user, in game)
+	["决定轮胎抓地力，外观无变化。"] = { 0x40665BB5 }, ["轮胎花纹，仅外观变化。"] = { 0x892F1B11 }, ["轮胎胎壁样式，仅外观变化。"] = { 0x17937B6A },
+	[Names.ABOUT_MOST] = { 0x85BE39BE }, ["调整抓地力与操控，外观无变化。"] = { Names.SETUP_SLOT },
+	["提升动力输出。"] = { 0x1324C9DA, 0xDA2AA669, 0xBA5DEDEE, 0x3850B474 }, ["加快换挡速度。"] = { 0x03BC4FB4 },
 	-- no brake part has a number for braking, and the game's own figure stays the same (research/mod-parts.md, "Brakes")
-	["Only looks: braking stays the same."] = { 0x814A6407, 0xEE557CC2, 0xE2F7859B, 0xC98DBEA6, 0x98B9B49A, 0x7280F71F },
-	["How far the wheels steer."] = { 0x4C41A65E }, ["What it changes isn't known."] = { 0x9C0E774C },
+	["仅外观变化：制动性能不变。"] = { 0x814A6407, 0xEE557CC2, 0xE2F7859B, 0xC98DBEA6, 0x98B9B49A, 0x7280F71F },
+	["调整车轮转向角度。"] = { 0x4C41A65E }, ["具体效果未知。"] = { 0x9C0E774C },
 } do
 	for _, slot in slots do Names.ABOUT[slot] = line end
 end
@@ -73,19 +119,20 @@ end
 
 -- No name anywhere: shown by its number.
 function Names.nameless(h: number): boolean
-	return string.sub(Names.part_name(h), 1, 5) == "Part "
+	local n = Names.part_name(h)
+	return string.sub(n, 1, 7) == "部件 " or string.sub(n, 1, 5) == "Part "
 end
 
 -- the line under a ride height, stock too: no longer than "10 at a time", which it replaces: the page has no letters left beside the chart
 -- on_car: every part on it, for the rear one that brings air bags on its own
 function Names.air_line(slot: number, item: number, on_car: { [number]: boolean }?): string?
-	if slot == 0x5DABD1FE or slot == 0xD2BA6A19 then return "Air bags: use Ride Height." end -- (one end doesn't always bring them: user)
+	if slot == 0x5DABD1FE or slot == 0xD2BA6A19 then return "气动悬挂：请到车身高度页调整。" end -- (one end doesn't always bring them: user)
 	if slot ~= 0xE6DE018F then return nil end
-	if Order.has_air(item) then return "Comes with air suspension." end
+	if Order.has_air(item) then return "配备气动悬挂。" end
 	for x in on_car or {} do
-		if Order.has_air(x) and G.slot_of_part(x) == 0xD2BA6A19 then return "Air bags from the rear." end
+		if Order.has_air(x) and G.slot_of_part(x) == 0xD2BA6A19 then return "后部已配气动悬挂。" end
 	end
-	return "Static suspension."
+	return "普通静态悬挂。"
 end
 
 function Names.part_name(h: number): string
@@ -109,7 +156,7 @@ function Names.part_name(h: number): string
 		local stop = string.find(text, "\n", at + 1, true)
 		name = string.sub(text, at + #key, (stop or 0) - 1)
 	else
-		name = string.format("Part %08X", h)
+		name = string.format("部件 %08X", h)
 	end
 	name_cache[h] = name
 	return name
@@ -143,9 +190,9 @@ end
 -- a page for looks whose parts change stats too: it stays where the game has it and says so (user, 2026-12-26). The same line on every
 -- row, or the number of rows would change with it.
 function Names.also_line(slot: any): string?
-	if slot.hash == 0x8CB81681 then return "Most affect handling." end -- Spoiler: 387 of 395
-	if slot.hash == 0xF6A0EA1C then return "Some affect handling." end -- Aero: 3 of 7
-	if slot.hash == 0x80116E55 and has_gains(slot) then return "Some add power." end -- Exhaust: 8 of 547
+	if slot.hash == 0x8CB81681 then return "多数会影响操控表现。" end -- Spoiler: 387 of 395
+	if slot.hash == 0xF6A0EA1C then return "部分会影响操控表现。" end -- Aero: 3 of 7
+	if slot.hash == 0x80116E55 and has_gains(slot) then return "部分会提升动力。" end -- Exhaust: 8 of 547
 	return nil
 end
 
@@ -153,7 +200,7 @@ function Names.gain_line(slot: any, item: number): string?
 	if not has_gains(slot) then return nil end
 	local now = if slot.original == 0 then "+0" else (Names.engine_gain(slot.original) or "+0")
 	local this = if item == 0 then "+0" else (Names.engine_gain(item) or "+0")
-	return if item == slot.original then "Engine " .. this .. ", fitted now." else string.format("Engine %s. Fitted now: %s.", this, now)
+	return if item == slot.original then "发动机 " .. this .. "，当前已装。" else string.format("发动机 %s。当前已装：%s。", this, now)
 end
 
 -- Names from the game (research, dev installs only): X on a part asks the game for its words two ways, its

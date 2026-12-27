@@ -40,11 +40,11 @@ do
 	local Order = require("../mod/scripts/lib/real_garages_order")
 	local Sizes = require("../mod/scripts/lib/real_garages_sizes") :: any
 	Order.load(Sizes)
-	check(Order.size_name(0x597180F7) == "Raise 11.8 in" and Order.size_name(0x5AAC579B) == "Lower 0.4 in", "a part is called by how far it raises or lowers")
+	check(Order.size_name(0x597180F7) == "升高 11.8 英寸" and Order.size_name(0x5AAC579B) == "降低 0.4 英寸", "a part is called by how far it raises or lowers")
 	check(Order.has_air(0x2E337EAA) and Order.has_air(0x6D067DAF) and not Order.has_air(0xF865130E) and not Order.has_air(0x5AAC579B) and not Order.has_air(0),
 		"air suspension from Lower 2.0 in down, not at 1.6")
 	check(Order.size_name(0x9E590AD1) == nil, "a part without a size has no size name")
-	check(Order.size_name(0xC98DBEA6) == nil and Order.size_name(0x296A6730) ~= nil and Order.size_name(0x05F79872) == "Race Disc 4", "brake parts have a kind or a number")
+	check(Order.size_name(0xC98DBEA6) == nil and Order.size_name(0x296A6730) ~= nil and Order.size_name(0x05F79872) == "竞速刹车盘 4", "brake parts have a kind or a number")
 	local n, longest = 0, 0
 	for p, e in Sizes.parts do n += 1; longest = math.max(longest, #e[2]) end
 	check(n > 850 and longest <= 32, "sizes and kinds: " .. n .. " parts, the longest name has " .. longest .. " letters")
@@ -560,7 +560,7 @@ do
 		rich = false
 		check(ids(Messages.due(p, c)) == "free_car", "the LLC only when BuckMe has the money")
 		local fc = Messages.render({ id = "free_car", read = "u", param = "Feroci" }, c)
-		check(fc ~= nil and string.find(fc.text, "The Feroci is on file.", 1, true) == 1, "it names the car")
+		check(fc ~= nil and string.find(fc.text, "Feroci 已经建档了。", 1, true) == 1, "it names the car")
 		local co = Core.copy(p)
 		co.llc = true
 		check(string.find(ids(Messages.due(co, c)), "first_car", 1, true) ~= nil, "with the LLC first, it's company property")

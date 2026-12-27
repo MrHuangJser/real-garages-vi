@@ -308,7 +308,7 @@ local function send_home(c: Core.Car, r: Live.Run): boolean
 		r.copy, r.theirs, r.frozen, r.stopped = v, true, true, false
 	end
 	Parked.go_home(c, r, how)
-	Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is back on its space.")
+	Notices.sunshine("您的 " .. Core.short_title(Facts.car_title(c)) .. " 已停回原位。")
 	return true
 end
 

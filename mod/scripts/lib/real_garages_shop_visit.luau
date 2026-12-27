@@ -39,7 +39,7 @@ end
 function Visit.open(car: string)
 	local groups, by_group, count = Slots.build_slots(car)
 	if count == 0 then
-		Now.note("Rafi: nothing I can change on this one.")
+		Now.note("拉菲：这辆车我没什么能改的。")
 		local all, known, hidden = G.slots_of(car), 0, 0
 		for _, hash in all do
 			local si = Names.SLOT_INFO[hash]
@@ -54,7 +54,7 @@ function Visit.open(car: string)
 	local ok, cam = pcall(G.N, "CAMERA::CREATE_CAMERA_WITH_PARAMS", "u32,v3,v3,f32,b,i32->i32", Camera.CAM_HASH,
 		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0, true, Camera.ROT_ORDER)
 	if not ok or type(cam) ~= "number" or cam == 0 then
-		Now.note("Rafi: can't set up the camera.")
+		Now.note("拉菲：无法架设镜头。")
 		Now.say("camera create failed: " .. tostring(cam))
 		return
 	end
@@ -65,7 +65,7 @@ function Visit.open(car: string)
 	Prices.bring_over(papers)
 	Prices.book_carry_over(car, papers, presets, ver)
 	Now.shop = {
-		car = car, cam = cam, title = papers.title or "Vehicle",
+		car = car, cam = cam, title = papers.title or "载具",
 		class = papers.class, book_key = Prices.book_key(Sunshine.garage(car) or papers),
 		keeps = keeps,
 		free = papers.free == true, -- everything_free in the settings file
@@ -76,7 +76,7 @@ function Visit.open(car: string)
 		factory = Presets.factory_preset(papers.model_name),
 		presets = presets,
 		ver = ver, -- the version it is now: on the books, or a standout as found
-		base_title = papers.base_title or papers.title or "Vehicle",
+		base_title = papers.base_title or papers.title or "载具",
 		door = nil,
 		dev = papers.dev == true,
 		groups = groups, by_group = by_group,
@@ -180,7 +180,7 @@ function Visit.close(why: string)
 	end
 	Sunshine.hold(nil, Core.visit_parts(s.touched, gone, s.built or {}, G.TRACKERS, own, sure))
 	Now.view = nil
-	if s.bought > 0 then Now.note(string.format("Rafi: %d part%s fitted.", s.bought, if s.bought == 1 then "" else "s")) end
+	if s.bought > 0 then Now.note(string.format("拉菲：已安装 %d 件改装。", s.bought)) end
 	Now.say(string.format("closed (%s): %d bought, %d put back", why, s.bought, put_back))
 end
 

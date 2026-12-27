@@ -19,7 +19,20 @@ local PLACES: { any } = {
 	{ 0x2C29EA96, "Tires", 0x94DD81F3, key = "T", { { 0x16F1EE64 }, { 0x312FCC96 }, { 0x00FCE4AB }, { 0xA61BD29C }, { 0x6147EAC3 } } },
 	{ 0x542B6530, "Interior", 0x1296D630, key = "I", { { 0x2B2C47F5 }, { 0xFA5A1089 }, { 0x4F3402E4 }, { 0x49CA24E4 }, { 0x853BB5C3 } } },
 }
-local WORDS = { [0] = "Like New", "Good", "Used", "Worn", "Badly Worn", "Worn Out" }
+local PLACE_LABELS: { [string]: string } = {
+	["Paintwork"] = "车漆",
+	["Body Panels"] = "车身面板",
+	["Engine"] = "发动机",
+	["Exhaust"] = "排气管",
+	["Wheels"] = "轮毂",
+	["Tires"] = "轮胎",
+	["Interior"] = "内饰",
+}
+function Restore.place_label(place: string): string
+	return PLACE_LABELS[place] or place
+end
+
+local WORDS = { [0] = "全新", "良好", "轻度使用", "磨损", "严重磨损", "报废旧化" }
 
 local level_of: { [number]: number } = {}
 for _, p in PLACES do
@@ -57,7 +70,7 @@ function Restore.slots(on_car: { [number]: boolean }, takes: string?): { any }
 			-- (some levels have several parts; one each is enough to choose from)
 			local parts = { p[3] }
 			for _, same in p[4] do table.insert(parts, same[1]) end
-			table.insert(out, { hash = p[1], name = p[2] .. " Wear", place = p[2], group = Restore.GROUP, parts = parts, original = on, on = on,
+			table.insert(out, { hash = p[1], name = p[2] .. " Wear", label = Restore.place_label(p[2]) .. "损耗", place = p[2], group = Restore.GROUP, parts = parts, original = on, on = on,
 				no_stock = true, one_price = true, tried = {}, sweeps = {}, extra = false })
 		end
 	end

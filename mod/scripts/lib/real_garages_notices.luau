@@ -30,6 +30,6 @@ end
 
 function Notices.notice(line: string) card(Messages.from.name, "marv", line) end
 -- The game's notices show about 40 characters of their line and cut the rest (2026-12-18): keep each one short.
-function Notices.sunshine(line: string) card("Sunshine", "sunshine", line) end
+function Notices.sunshine(line: string) card("阳光车库", "sunshine", line) end
 
 return Notices

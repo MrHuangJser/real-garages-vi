@@ -151,13 +151,13 @@ end)
 -- Registering at Rafi's (0.11.0). offer: what Marv would charge for h and the lots it could go to. register: puts h
 -- on the books at that lot (its first free space). The shop takes the tracker out right after.
 local function rafi_offer(h: string): any
-	if not Live.state then return { why = "Sunshine isn't open: " .. tostring(Live.closed) } end
+	if not Live.state then return { why = "阳光车库尚未开放：" .. tostring(Live.closed) } end
 	local s = Live.state :: Core.State
-	if not Core.in_business(s) then return { why = "Marv: we haven't met. I'll be in touch." } end
-	if not G.exists(h) then return { why = "No car here." } end
+	if not Core.in_business(s) then return { why = "马夫：我们还没打过交道，回头联系你。" } end
+	if not G.exists(h) then return { why = "这里没有载具。" } end
 	local o = App.current_offer(s, h)
 	if o and o.registered then return { registered = o.registered } end
-	return o or { why = "No car here." }
+	return o or { why = "这里没有载具。" }
 end
 
 pcall(vise.exports.provide, "real_garages.reg_offer", function(h: string)
@@ -213,13 +213,13 @@ end)
 
 pcall(vise.exports.provide, "real_garages.reg_register", function(h: string, lot_id: string, tracker: number?)
 	local o = rafi_offer(h)
-	if o.registered then return { ok = false, why = "Already registered." } end
+	if o.registered then return { ok = false, why = "该载具已登记。" } end
 	-- tracker: Rafi takes it out once this is paid; his price, on the same bill
-	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = "Marv: take the tracker out first." } end
-	if not o.ok then return { ok = false, why = o.why or "Marv can't take this one." } end
+	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = "马夫：先把追踪器拆了再说。" } end
+	if not o.ok then return { ok = false, why = o.why or "马夫没法接这辆车。" } end
 	local pick = nil
 	for _, l in o.lots or {} do if l.id == lot_id and l.slot then pick = l end end
-	if not pick then return { ok = false, why = "No free space there." } end
+	if not pick then return { ok = false, why = "那里没有空位了。" } end
 	local ok, why = App.register_car(Live.state :: Core.State, h, Live.LOTS[pick.id], pick.slot, o, tracker)
 	if not ok then return { ok = false, why = why } end
 	return { ok = true, lot = pick.name, space = pick.space, fee = o.fee }

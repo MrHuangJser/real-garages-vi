@@ -12,10 +12,10 @@ local Lots = {}
 -- What a lot calls its spaces: its own names, else Space 1, 2, ...
 function Lots.space_name(lot: any, i: number): string
 	if lot and lot.space_names and lot.space_names[i] then return lot.space_names[i] end
-	if lot and Core.lot_takes(lot, "water") then return "Slip " .. i end
-	if lot and Core.lot_takes(lot, "plane") then return "Stand " .. i end
-	if lot and Core.lot_takes(lot, "heli") then return "Pad " .. i end
-	return "Space " .. i
+	if lot and Core.lot_takes(lot, "water") then return i .. "号泊位" end
+	if lot and Core.lot_takes(lot, "plane") then return i .. "号机位" end
+	if lot and Core.lot_takes(lot, "heli") then return i .. "号停机坪" end
+	return i .. "号车位"
 end
 
 -- Slots: the lot's data, or slots placed in game with the dev tools (kept in vise.storage while testing).
@@ -104,7 +104,7 @@ local function lot_blip_add(kind: string, name: string, x: number, y: number, z:
 	local style = (Lots.lot_styles :: { [string]: number })[kind]
 	if style then
 		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style,
-			text = if kind == "for_sale" then name .. " (for sale)" else name })
+			text = if kind == "for_sale" then name .. "（待售）" else name })
 		if ok and type(id) == "number" then return id, true end
 	end
 	local plain = (Data.blips :: any)[kind]

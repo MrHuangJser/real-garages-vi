@@ -48,7 +48,7 @@ function Old.ledger(Core: any, payload: string): (any, string?)
 	local s = Core.new()
 	local lines = string.split(payload, "\n")
 	local outs = {}
-	if lines[1] ~= "RGVI 1" then return nil, "not a Real Garages VI ledger: " .. string.sub(lines[1], 1, 20) end
+	if lines[1] ~= "RGVI 1" then return nil, "非 Real Garages VI 账本：" .. string.sub(lines[1], 1, 20) end
 	for i = 2, #lines do
 		local f = string.split(lines[i], " ")
 		local kind = f[1]
@@ -71,7 +71,7 @@ function Old.ledger(Core: any, payload: string): (any, string?)
 		elseif kind == "car" and #f >= 7 then
 			local id, slot = tonumber(f[2]), tonumber(f[5])
 			if not (id and slot and string.match(f[3], "^0x%x+$") and word_ok(f[4])) then
-				return nil, "bad car record on line " .. i
+				return nil, "第 " .. i .. " 行载具记录损坏"
 			end
 			local eng, body = nil, nil
 			if f[8] and f[8] ~= "-" then

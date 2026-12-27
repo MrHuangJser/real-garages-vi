@@ -27,7 +27,7 @@ local wreck_t = 0 -- since wrecks were last looked at
 local function pay_back(id: number): string
 	local s = Live.state :: Core.State
 	local c = Core.car(s, id)
-	local what = if c then Facts.car_title(c) else "the vehicle"
+	local what = if c then Facts.car_title(c) else "该载具"
 	if s.due then
 		local t = Core.copy(s)
 		local amount, cash = Core.take_back(t, what)
@@ -43,7 +43,7 @@ function Live.drop_delivery(why: string, line: string?)
 	Live.delivery = nil
 	if not dv or not Live.state then return end
 	Live.say("delivery of the " .. pay_back(dv.id) .. " called off: " .. why)
-	Notices.sunshine(line or "Delivery called off.")
+	Notices.sunshine(line or "派送已取消。")
 end
 
 -- Paid for in this save, and nothing is on its way: a save made while it was, loaded again, or the scripts reloaded. A save from
@@ -52,7 +52,7 @@ function Delivery.tick_lost()
 	local s, dv = Live.state :: Core.State, Live.delivery
 	if dv then
 		-- the look at the sky gives up after a while: a repair it left undone would keep every later order waiting
-		if dv.phase == "here" and not Live.sky and not Live.job then Live.drop_delivery("it didn't get done", "Called off. Try again.") end
+		if dv.phase == "here" and not Live.sky and not Live.job then Live.drop_delivery("it didn't get done", "已取消，请重试。") end
 		return
 	end
 	local due = s.due
@@ -61,7 +61,7 @@ function Delivery.tick_lost()
 	if s.story and Live.story and s.story ~= Live.story then return end
 	local free = (due :: Core.Due).free
 	Live.say("the " .. pay_back((due :: Core.Due).id) .. " was paid for and never came: " .. (if free then "the free run is back" else "money back"))
-	Notices.sunshine(if free then "Order lost. Your free run is back." else "Order lost. Money back.")
+	Notices.sunshine(if free then "订单失效，免费次数已退还。" else "订单失效，费用已退还。")
 end
 
 function Live.finish_delivery(c: Core.Car, r: Live.Run, v: string)
@@ -90,8 +90,8 @@ function Live.finish_delivery(c: Core.Car, r: Live.Run, v: string)
 	Out.sky_for_oldest()
 	-- short: the game cuts a notice's line at about 40 characters (the map marker says where it is)
 	local name = Core.short_title(Facts.car_title(c))
-	if dv and dv.phase == "here" then return Notices.sunshine("Your " .. name .. " is as good as new.") end
-	Notices.sunshine(if dv and dv.free then Data.driver.name .. " brought your " .. name .. "." else "Your " .. name .. " is here.")
+	if dv and dv.phase == "here" then return Notices.sunshine("您的 " .. name .. " 已修复如新。") end
+	Notices.sunshine(if dv and dv.free then Data.driver.name .. "已将您的 " .. name .. " 送达。" else "您的 " .. name .. " 已送达。")
 end
 
 -- A replaced wreck goes once it's off screen (and not right beside you) or far off. The game may refuse to delete a
@@ -124,7 +124,7 @@ function Delivery.tick_delivery(dt: number, inside: string?)
 	local r = Live.run(c.id)
 	dv.t += dt
 	if dv.phase ~= "wait" or dv.t < dv.eta then return end
-	if inside and r.car == inside and not G.wrecked(inside) then return Live.drop_delivery("you got to it first", "You got to it first. Money back.") end
+	if inside and r.car == inside and not G.wrecked(inside) then return Live.drop_delivery("you got to it first", "您已先找到载具，费用已退还。") end
 	local me = G.me()
 	local px, py, pz = G.pos(me)
 	local boat = Facts.is_boat(c.model)
@@ -146,7 +146,7 @@ function Delivery.tick_delivery(dt: number, inside: string?)
 			dv.ring, dv.track, dv.tries = 1, false, dv.tries + 1
 			if dv.tries >= 3 then
 				return Live.drop_delivery(if boat then "there's no open water near you we could bring it to" else "there's no road near you we could use",
-					if boat then "No open water near you." else "No road near you to bring it to.")
+					if boat then "附近没有开阔水域。" else "附近没有可供派送的道路。")
 			end
 			dv.eta = dv.t + 3 -- try again in a moment: you may be moving
 		end
@@ -243,7 +243,7 @@ function Delivery.rebuild(id: number)
 	r.car, r.copy, r.verify, r.heal, r.keep_health, r.stopped = nil, nil, nil, nil, nil, false
 	c.eng, c.body = nil, nil
 	Parked.go_home(c, r, " (rebuilt)")
-	Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is rebuilt, on its space.")
+	Notices.sunshine("您的 " .. Core.short_title(Facts.car_title(c)) .. " 已重建并停回原位。")
 	Mail.tell_marv("wreck", c)
 end
 
@@ -259,7 +259,7 @@ function Delivery.fix_here(id: number, q: any)
 		local h = if c.state == "out" then r.car else r.copy
 		if not replace then
 			if not G.exists(h) or G.wrecked(h :: string) then
-				Live.drop_delivery("it's gone or wrecked now", "Repair called off. Money back.")
+				Live.drop_delivery("it's gone or wrecked now", "维修已取消，费用已退还。")
 				return true
 			end
 			if repaired ~= h then
@@ -272,7 +272,7 @@ function Delivery.fix_here(id: number, q: any)
 			Live.delivery, (Live.state :: Core.State).due = nil, nil
 			Books.commit(Live.state :: Core.State)
 			Live.say(Facts.car_title(c) .. " repaired where it stands")
-			Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is as good as new.")
+			Notices.sunshine("您的 " .. Core.short_title(Facts.car_title(c)) .. " 已修复如新。")
 			return true
 		end
 		if c.state == "parked" then
@@ -282,13 +282,13 @@ function Delivery.fix_here(id: number, q: any)
 			Books.commit(Live.state :: Core.State)
 			Mail.tell_marv("wreck", c)
 			Live.say(Facts.car_title(c) .. " replaced on its space")
-			Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is as good as new.")
+			Notices.sunshine("您的 " .. Core.short_title(Facts.car_title(c)) .. " 已修复如新。")
 			return true
 		end
 		if Live.job then return false end -- the spawn queue is busy with a lot car
 		local x, y, z = Delivery.car_pos(c)
 		if not x then
-			Live.drop_delivery("nobody knows where the wreck is", "Called off. Money back.")
+			Live.drop_delivery("nobody knows where the wreck is", "已取消，费用已退还。")
 			return true
 		end
 		local heading = G.heading(if G.exists(h) then h :: string else G.me())

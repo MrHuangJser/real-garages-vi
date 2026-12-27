@@ -90,6 +90,7 @@ do
 		real_garages_game = { slot_of_part = function(x) return if x == TEXT then Plates.SLOT else 1 end, refund = function(n) back += n end },
 		real_garages_plates = { LETTERS = Plates.LETTERS, SLOT = Plates.SLOT, MOST = Plates.MOST, clean = Plates.clean, random = function() return "ABC1234" end,
 			stop = function() end, put = function(_, text) table.insert(put, text) end, read = function(_, _, got) answer = got end },
+		real_garages_shop_names = { group_label = function(g) return if g == "Plates" then "车牌" else g end },
 		real_garages_shop_now = { note = function(s) noted = s end, say = function() end },
 		real_garages_shop_parts = { settling = function() return false end, landed = function() return true end, settle = function() settled += 1 end },
 		real_garages_shop_prices = { plate_price = function() return 500 end, tag = function(n) return "$" .. n end, money = function(n) return "$" .. n end, book_add = function() end,
@@ -100,7 +101,7 @@ do
 	local slot = { hash = Plates.SLOT, original = TEXT, on = TEXT }
 	local s: any = { car = CAR, group = "Plates", keeps = true, level = 2, sel = {}, top = {}, base = { [TEXT] = true, [OTHER] = true }, by_group = { Plates = { slot } }, bought = 0 }
 	local function press(b: string, n: number?) for _ = 1, n or 1 do Page.press(s, { [b] = true }) end end
-	check(Page.on(s) and Page.row(s).right == "None", "plate page: on one of Sunshine's")
+	check(Page.on(s) and Page.row(s).right == "无", "plate page: on one of Sunshine's")
 	s.game = true
 	check(not Page.on(s), "plate page: not on one the game registered")
 	s.game = nil
@@ -133,7 +134,7 @@ do
 	check(kept == "8ABC123" and s.custom == kept and spent == 1000 and s.bought == 1, "plate page: bought")
 	check(slot.original == 0 and s.base[TEXT] == nil and s.base[OTHER] == true, "plate page: the game's own text is off for good")
 	Page.buy(s)
-	check(spent == 1000 and noted == "Already on.", "plate page: not twice")
+	check(spent == 1000 and noted == "已安装此车牌。", "plate page: not twice")
 	press("up")
 	Page.tick(s, 0.2)
 	put = {}

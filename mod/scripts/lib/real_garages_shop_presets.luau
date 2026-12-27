@@ -30,7 +30,7 @@ function Presets.preset_rows(name: string?): { any }
 	for _, p in v.p do
 		local named = v.n[p]
 		if not named then n += 1 end
-		table.insert(rows, { hash = p, name = named or ("Preset " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p] })
+		table.insert(rows, { hash = p, name = named or ("原厂预设 " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p] })
 	end
 	return rows
 end
@@ -81,7 +81,7 @@ function Presets.tick_preset(s: any, dt: number)
 					Presets.preset_wont[p.hash] = true
 					Now.say(string.format("preset %s (%08X%s) didn't go on: none of its %d own parts show", p.name, p.hash,
 						if p.kit then string.format(", kit %08X", p.kit) else "", #p.fp))
-					Now.note(if p.kit then "Rafi: that build needs a car fresh off the line." else "Rafi: that one won't go on this vehicle.")
+					Now.note(if p.kit then "拉菲：这套改装得用刚出厂的新车。" else "拉菲：这套没法装在这辆车上。")
 				else
 					Now.say(string.format("preset %s (%08X) on: %d of %d own parts show", p.name, p.hash, seen, #p.fp))
 				end

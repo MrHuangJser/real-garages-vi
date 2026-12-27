@@ -77,7 +77,7 @@ end
 
 -- a price on a menu row
 function Prices.tag(n: number): string
-	return if n == 0 then "FREE" else Prices.money(n)
+	return if n == 0 then "免费" else Prices.money(n)
 end
 
 function Prices.repair_price(s: any): number
@@ -160,7 +160,7 @@ end
 
 -- Pays for work that goes in his book and on the car's look: not taken when the save has no room to keep them.
 function Prices.pay_for_work(s: any, price: number): (boolean, string?, number)
-	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, "Rafi: there's no room in your save to keep it. Not taking your money.", 0 end
+	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, "拉菲：你的存档空间已满，存不下改装记录，这钱我不收。", 0 end
 	return G.pay(price)
 end
 

@@ -7,6 +7,7 @@
 
 local G = require("real_garages_game")
 local Now = require("real_garages_shop_now")
+local Names = require("real_garages_shop_names")
 local Parts = require("real_garages_shop_parts")
 
 local Perf = {}
@@ -132,12 +133,12 @@ function Perf.panel(s: any): Panel?
 		local v = tenth(now[i] * scale)
 		table.insert(bars, { name = name, value = v, change = tenth((now[i] - was[i]) * scale), stock = if stock then tenth(stock[i] * scale) else nil })
 	end
-	bar("SPEED", r.now, base.now, r.stock, 2, 1)
-	bar("ACCELERATION", r.now, base.now, r.stock, 4, 1)
-	bar("ASPHALT HANDLING", r.now, base.now, r.stock, 3, 1)
-	bar("OFF-ROAD HANDLING", r.off, base.off, r.stock_off, 3, 1)
-	bar("STRENGTH", r.now, base.now, r.stock, 6, 1000)
-	return { car = s.car, class = s.class, title = s.title, bars = bars, road = whole(r.now[1]), road_change = whole(r.now[1]) - whole(base.now[1]),
+	bar("极速", r.now, base.now, r.stock, 2, 1)
+	bar("加速", r.now, base.now, r.stock, 4, 1)
+	bar("公路操控", r.now, base.now, r.stock, 3, 1)
+	bar("越野操控", r.off, base.off, r.stock_off, 3, 1)
+	bar("车身强度", r.now, base.now, r.stock, 6, 1000)
+	return { car = s.car, class = Names.class_label(s.class), title = s.title, bars = bars, road = whole(r.now[1]), road_change = whole(r.now[1]) - whole(base.now[1]),
 		off = whole(r.off[1]), off_change = whole(r.off[1]) - whole(base.off[1]) }
 end
 

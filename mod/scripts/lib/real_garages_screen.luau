@@ -104,13 +104,13 @@ function Screen.tick_phone_host(dt: number)
 		refused.said = true
 		Live.say("VISE couldn't put Sunshine on the phone (" .. refused.why .. "): most likely another phone or picture mod, loaded before VISE, "
 			.. "changed the same part of the game. Take it out and restart the game; see \"No Sunshine app\" in the README")
-		Notices.sunshine("No app: another phone mod may be in the way. See the README.")
+		Notices.sunshine("无应用：可能与其他手机模组冲突，详见 README。")
 	end
 	if old_app.found and not old_app.said then
 		old_app.said = true
 		Live.say("an old Sunshine is still in phone-kit's folder: copy the zip's whole scripts folder, or delete "
 			.. "scripts\\phone_kit\\apps\\sunshine (only that folder); until then there are two tiles and one does nothing")
-		Notices.sunshine("Two Sunshine apps? Delete only the folder scripts\\phone_kit\\apps\\sunshine")
+		Notices.sunshine("出现两个阳光车库？请仅删除 scripts\\phone_kit\\apps\\sunshine。")
 	end
 	if pk.answered or pk.warned then return end
 	if not pk.asked then
@@ -126,12 +126,12 @@ function Screen.tick_phone_host(dt: number)
 	if got and Core.vise_too_old(v, Data.vise_abi_minor) then
 		Live.say(string.format("VISE is out of date: it refused the mod's plugins (it has ABI 1.%s, they need 1.%d). Update VISE to %s or later",
 			tostring(v.abi_minor), Data.vise_abi_minor, Data.vise_min))
-		Notices.sunshine("No app: VISE is out of date. Update it to " .. Data.vise_min .. " or later.")
+		Notices.sunshine("无应用：VISE 版本过旧，请更新至 " .. Data.vise_min .. " 或更高。")
 		return
 	end
 	Live.say("the phone host never answered: copy the zip's plugins folder too (plugins\\rgvi-phone.asi and the rgvi-phone "
 		.. "folder), not just its scripts; see the README")
-	Notices.sunshine("No app: some files are missing. Reinstall the mod.")
+	Notices.sunshine("无应用：缺少文件，请重新安装本模组。")
 end
 
 return Screen

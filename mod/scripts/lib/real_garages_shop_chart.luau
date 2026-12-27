@@ -22,8 +22,12 @@ local TAB_H = 30
 local EASE = 9 -- how fast the bars slide to a new value
 
 local function pieces(s: string): number
-	local _, spaces = string.gsub(s, " ", "")
-	return #s - spaces
+	local n = 0
+	for i = 1, #s do
+		local b = string.byte(s, i)
+		if b ~= 32 and (b < 0x80 or b >= 0xC0) then n += 1 end
+	end
+	return n
 end
 Chart.pieces = pieces
 
@@ -143,9 +147,9 @@ function Chart.draw(p: any, room: number, dt: number)
 	Kit.rect(x0, foot, W, FOOT_H, color(NAVY, 0.96))
 	local ty = foot + (FOOT_H - TAB_H) / 2
 	local xr = number(right, ty, string.format("%d", p.road), p.road_change, "%d")
-	put("ROAD", xr - 6, ty + 7, 16, "condensed", GREY, "right")
+	put("公路", xr - 6, ty + 7, 16, "condensed", GREY, "right")
 	xr = number(left + 210, ty, string.format("%d", p.off), p.off_change, "%d")
-	put("OFF-ROAD", xr - 6, ty + 7, 16, "condensed", GREY, "right")
+	put("越野", xr - 6, ty + 7, 16, "condensed", GREY, "right")
 end
 
 return Chart

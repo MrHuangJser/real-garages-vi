@@ -320,9 +320,9 @@ return {
 		},
 		{
 			id = "house",
-			name = "Jason's Place",
-			area = "Key Lento",
-			blurb = "The spot beside the house. It isn't on any lease, and Marv would know.",
+			name = "杰森的住所",
+			area = "伦托礁",
+			blurb = "房子旁边那个空位。不在任何租约上，但马夫肯定门儿清。",
 			price = 0,
 			starter = true,
 			kinds = { "land" },
@@ -334,13 +334,13 @@ return {
 		},
 		{
 			id = "gellhorn",
-			name = "Gellhorn Raceway Paddock",
-			area = "Port Gellhorn",
-			blurb = "The whole paddock, twenty-two bays in one long row, right by the track. Marv heard about it from " .. TIPSTER
-				.. ". The raceway needed cash, and nobody asked why.",
+			name = "盖尔霍恩赛道围场",
+			area = "盖尔霍恩港",
+			blurb = "整排围场，一共二十二个车位，紧挨着赛道。马夫是从 " .. TIPSTER
+				.. " 那儿听说的。赛道缺现金，没人多问为什么。",
 			-- told: Marv's own words for a new listing, in place of the usual ones; one bubble (240 characters)
-			told = "Got a tip from " .. TIPSTER .. ": {lot} is for sale, all twenty-two bays. The raceway needs cash. I didn't ask why, and neither did "
-				.. TIPSTER .. ". That's manners. Details are in the app.",
+			told = "从 " .. TIPSTER .. " 那儿得了个消息：{lot} 正在出售，整整二十二个车位。赛道急着套现。我没问为什么，"
+				.. TIPSTER .. " 也没问。这才叫懂规矩。详情看应用。",
 			price = 550000, -- $25,000 a space (user, 2026-12-25)
 			kinds = { "land" },
 			-- the row is 241 m long: register anywhere along it, counted from its middle
@@ -374,12 +374,12 @@ return {
 			},
 		},		{
 			id = "capri",
-			name = "Old Monarch Warehouse", -- the worn sign on it: "Monarch Fiber ..."
-			area = "Sweetbay Road, Capri",
-			blurb = "Five spaces outside the old Monarch Fiber building, which nobody will rent. People say it's haunted, and that you hear things at night. "
-				.. "Marv says haunted is cheap, and ghosts don't drive.",
-			told = "Another one from " .. TIPSTER .. ": {lot}. Five spaces, and nobody will rent the building because they say it's haunted. "
-				.. "Haunted is cheap, and ghosts don't drive. Details are in the app.",
+			name = "老君主仓库", -- the worn sign on it: "Monarch Fiber ..."
+			area = "甜湾路，卡普里",
+			blurb = "老君主光纤大楼外的五个车位，一直没人敢租。大伙儿都说那儿闹鬼，晚上能听见动静。"
+				.. "马夫说闹鬼才便宜，反正鬼又不开车。",
+			told = TIPSTER .. " 又透了个消息：{lot}。五个车位，都说那栋楼闹鬼所以没人肯租。"
+				.. "闹鬼才便宜，反正鬼又不开车。详情看应用。",
 			price = 75000, -- $15,000 a space
 			kinds = { "land" },
 			radius = 60,
@@ -395,10 +395,10 @@ return {
 		},
 		{
 			id = "kalaga",
-			name = "Kalaga Backwoods Camp",
-			area = "Mount Kalaga National Park, Lummox County",
-			blurb = "Four spots up in the hills, all dirt and some of it rough. Made for trucks, hunters and off-roaders. "
-				.. "Leave the sports car in the city, Marv isn't paying for the tow.",
+			name = "卡拉加荒野营地",
+			area = "卡拉加山国家公园，拉莫克斯县",
+			blurb = "山里的四个泥地车位，有些地方路况很烂。专为皮卡、猎车和越野车准备。"
+				.. "跑车还是留在城里吧，马夫可不替你付拖车费。",
 			price = 60000, -- $15,000 a space
 			kinds = { "land" },
 			radius = 60,
@@ -412,10 +412,10 @@ return {
 		},
 		{
 			id = "easttower",
-			name = "Pegassi Residences East Tower",
-			area = "Tequesta Retreat, Vice City",
-			blurb = "Three spots in the middle of the valet circle, right at the front door. The bricks might be for walking, but nobody's ever "
-				.. "seen anyone do it. Park like you own the building.",
+			name = "佩嘉西公馆东塔",
+			area = "特奎斯塔隐居地，罪恶城",
+			blurb = "正门口代客泊车环岛正中央的三个车位。地砖本来可能是给人走的，但从没人见过谁走过。"
+				.. "停得就像整栋楼都是你的一样。",
 			price = 300000, -- $100,000 a space (user, 2026-12-26)
 			kinds = { "land" },
 			after_story = true, -- hidden everywhere until the story is over (Live.lot_open)

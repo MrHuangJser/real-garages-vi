@@ -18,7 +18,7 @@ end
 
 function Facts.title(model: string): string
 	local m = Facts.info(model)
-	return if m then m[2] else "Vehicle " .. string.sub(model, -6)
+	return if m then m[2] else "载具 " .. string.sub(model, -6)
 end
 
 -- Versions (0.13.0): every model preset in the game (real_garages_versions, from the game files), the named ones being

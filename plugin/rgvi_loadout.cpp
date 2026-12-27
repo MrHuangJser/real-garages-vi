@@ -529,20 +529,20 @@ void VISE_CALL on_cars(void*, vise_str_view_t, vise_str_view_t payload)
 
 // The settings file as it ships (plugin/real-garages-vi.ini: keep the two the same).
 constexpr char kIniText[] =
-    "; Real Garages VI settings. As they are here: normal, balanced play.\r\n"
-    "; Change one, save, and restart the game. Kept in VISE's plugins folder, beside rgvi-loadout.asi.\r\n"
-    "; If this file goes missing, the mod makes a new one with everything normal.\r\n"
+    "; Real Garages VI 设置文件。以下为默认正常平衡的游戏体验配置。\r\n"
+    "; 修改后保存并重启游戏即可生效。此文件位于 VISE 的 plugins 文件夹中，与 rgvi-loadout.asi 同级。\r\n"
+    "; 如果该文件丢失，模组会自动重新生成一个默认设置文件。\r\n"
     "\r\n"
     "[settings]\r\n"
     "\r\n"
-    "; yes: Rafi also sells body armor (levels 1 to 4) and bulletproof tires and glass, for $60,000 to $150,000 each.\r\n"
-    "; No shop in the game sells these, and they're strong.\r\n"
+    "; yes：拉菲还会出售车身装甲（1 至 4 级）以及防弹轮胎和防弹玻璃，每项售价 $60,000 至 $150,000。\r\n"
+    "; 游戏内没有任何商店出售这些改装件，且效果非常强力。\r\n"
     "armored_vehicles=no\r\n"
     "\r\n"
-    "; yes: lots, registration, deliveries, repairs and everything at Rafi's cost nothing.\r\n"
+    "; yes：购买车场、车辆登记、送车、维修以及拉菲车行的所有项目全部免费。\r\n"
     "everything_free=no\r\n"
     "\r\n"
-    "; Every price times this number, 0 to 10: 0.5 is half price, 2 is double, 1 is normal.\r\n"
+    "; 所有价格乘以此倍率（范围 0 到 10）：0.5 为半价，2 为双倍，1 为原价。\r\n"
     "price_multiplier=1\r\n";
 
 // real-garages-vi.ini beside this plugin; empty when the plugin's own path can't be had.

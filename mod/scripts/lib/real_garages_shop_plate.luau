@@ -4,6 +4,7 @@
 local G = require("real_garages_game")
 local Plates = require("real_garages_plates")
 local Now = require("real_garages_shop_now")
+local Names = require("real_garages_shop_names")
 local Parts = require("real_garages_shop_parts")
 local Prices = require("real_garages_shop_prices")
 local Sunshine = require("real_garages_shop_sunshine")
@@ -11,8 +12,8 @@ local Sunshine = require("real_garages_shop_sunshine")
 local Page = {}
 
 Page.LEVEL = 7
-Page.GROUP, Page.NAME = "Plates", "Custom Plate"
-Page.HINT = "Up and down: the letter. Left and right: the place."
+Page.GROUP, Page.NAME = "Plates", "自定义车牌"
+Page.HINT = "上下键：切换字符；左右键：切换位置。"
 local LOOK = { group = "Plates", name = "Plate Text" } :: any -- where the camera looks
 local SHOW_S, ANSWER_S = 0.15, 2.0
 local LETTERS = Plates.LETTERS
@@ -20,7 +21,7 @@ local LETTERS = Plates.LETTERS
 -- Whether this car can have one: the row is on the Plates page then.
 function Page.on(s: any): boolean return s.group == Page.GROUP and s.keeps == true and not s.game end
 
-function Page.row(s: any): any return { text = Page.NAME, right = s.custom or "None" } end
+function Page.row(s: any): any return { text = Page.NAME, right = s.custom or "无" } end
 
 function Page.look(): any return LOOK end
 
@@ -65,7 +66,7 @@ function Page.rows(s: any): ({ any }, string)
 	end
 	local now = text_of(p)
 	return { { text = table.concat(out), tick = now ~= nil and now == s.custom,
-		right = if now == nil then (if s.custom then "TAKE OFF" else "") elseif now == s.custom then "OWNED" else Prices.tag(Prices.plate_price(s)) } }, Page.GROUP .. "  >  " .. Page.NAME
+		right = if now == nil then (if s.custom then "移除" else "") elseif now == s.custom then "已拥有" else Prices.tag(Prices.plate_price(s)) } }, Names.group_label(Page.GROUP) .. "  >  " .. Page.NAME
 end
 
 function Page.press(s: any, got: { [string]: boolean })
@@ -115,23 +116,23 @@ function Page.buy(s: any)
 	if not p.ready then return end
 	local text = text_of(p)
 	if Parts.settling() or s.base_t then
-		Now.note("Rafi: one second, still putting the last one back.")
+		Now.note("拉菲：稍等一下，上一个改动还在还原。")
 	elseif not text then
-		if not s.custom then Now.note("Rafi: give me a letter or two."); return end
+		if not s.custom then Now.note("拉菲：好歹给几个字母或数字吧。"); return end
 		Page.drop(s, true)
-		if s.custom then Now.note("That didn't go through."); return end
+		if s.custom then Now.note("操作未能完成。"); return end
 		p.was, p.shown, s.plate_was = s.plate_text, false, s.plate_text
 		s.bought += 1
-		Now.note("Rafi: off it comes. The state's got you a new one.")
+		Now.note("拉菲：旧牌拆掉了，州里给你换了副新的。")
 	elseif text == s.custom then
-		Now.note("Already on.")
+		Now.note("已安装此车牌。")
 	else
 		local price = Prices.plate_price(s)
 		local paid, why, cash = Prices.pay_for_work(s, price)
-		if not paid then Now.note(why or "That didn't go through."); return end
+		if not paid then Now.note(why or "操作未能完成。"); return end
 		if not Sunshine.set_plate(s.car, text) then
 			if price > 0 then G.refund(price, cash) end
-			Now.note("Sunshine couldn't write that down. Your money's back.")
+			Now.note("阳光车库未能保存车牌，费用已退还。")
 			return
 		end
 		if price > 0 then Prices.book_add(s, "Custom Plate: " .. text, price, cash) end
@@ -144,7 +145,7 @@ function Page.buy(s: any)
 		s.bought += 1
 		p.shown, p.show_t = false, nil
 		Plates.put(s.car, text, "at Rafi's")
-		Now.note("Rafi: " .. text .. ". That's you.")
+		Now.note("拉菲：" .. text .. "，专属你的车牌。")
 		Now.say(string.format("custom plate \"%s\" for %s", text, Prices.money(price)))
 	end
 end
@@ -159,7 +160,7 @@ function Page.tick(s: any, dt: number)
 	if not p.ready then
 		p.t += dt
 		if p.none or p.t > ANSWER_S then
-			Now.note(if p.none then "Rafi: there's no plate on it to put that on." else "Rafi: can't do letters on this one.")
+			Now.note(if p.none then "拉菲：这车没有车牌位置，没法刻字。" else "拉菲：这辆车没法自定义车牌文字。")
 			s.plate, s.level = nil, 2
 		end
 	elseif p.show_t and not Parts.settling() and Parts.landed() and not s.base_t then

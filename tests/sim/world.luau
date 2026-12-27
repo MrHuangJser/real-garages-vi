@@ -459,12 +459,16 @@ local function kit_piece(name: string, many: ((any) -> number)?): any
 	local f = traced(name)
 	return function(...) kit_pieces += if many then many((...)) else 1; return f(...) end
 end
-local function letters(s: string): number local _, spaces = string.gsub(s, " ", ""); return #s - spaces end
+local function letters(s: string): number
+	local n = 0
+	for i = 1, #s do local b = string.byte(s, i); if b ~= 32 and (b < 0x80 or b >= 0xC0) then n += 1 end end
+	return n
+end
 -- without the game's own button pictures the kit builds a button from pieces: a disc 2 and its letters, a pill 14 and its letters (2026-12-26)
 local BUTTON_COST: { [string]: number } = { btn_a = 3, btn_b = 3, btn_rs = 4, btn_lt = 16, btn_rt = 16 }
 local KIT = { GAME = {}, height = function() return 1080 end, width = function() return 1920 end, font_source = function() return if kit_frames > 30 then "game" else "kit" end,
 	cap_size = function(c) return c * 1.4 end, rect = kit_piece("kit.rect"), line = kit_piece("kit.line"), text = kit_piece("kit.text", letters),
-	measure = function(s, z) return #s * z * 0.5 end, line_height = function(z) return z * 1.2 end, shape = kit_piece("kit.shape"),
+	measure = function(s, z) return letters(s) * z * 0.5 end, line_height = function(z) return z * 1.2 end, shape = kit_piece("kit.shape"),
 	button_size = function(_, z) return z, z end, icon = kit_piece("kit.icon", function(name) return BUTTON_COST[name] or 1 end), icon_size = function() return nil end, count = function() return kit_pieces end,
 	backend = function() return if kit_frames < 3 then nil else "game" end,
 	begin_frame = function() kit_frames += 1; kit_pieces = 0 end,
@@ -756,7 +760,7 @@ local function rafi(pages: number)
 	do -- a page numbers its nameless parts as it opens; one with a size is still called by its size (2026-12-26)
 		local Names = scripts[2].req("real_garages_shop_names")
 		Names.preset_label[0x36061667] = "Ride Height 1"
-		if Names.part_name(0x36061667) ~= "Lower 11.8 in" then note_error("a ride height is called " .. Names.part_name(0x36061667)) end
+		if Names.part_name(0x36061667) ~= "降低 11.8 英寸" then note_error("a ride height is called " .. Names.part_name(0x36061667)) end
 	end
 	if not (Data.garage and Data.garage.door) then return end -- an old version, before there was a door
 	world.wanted, world.fade = 0, false
@@ -1210,7 +1214,7 @@ if not on_old then
 		if not told() then note_error("Marv never tells of the lot for after the story") end
 		local bought = ask("ssr.buy_lot", late.id)
 		for _ = 1, 8 do -- BuckMe is busy now and then here
-			if bought.ok or not string.find(tostring(bought.v), "busy", 1, true) then break end
+			if bought.ok or not string.find(tostring(bought.v), "繁忙", 1, true) then break end
 			bought = ask("ssr.buy_lot", late.id)
 		end
 		if not bought.ok then note_error("the lot for after the story can't be bought after the ending: " .. tostring(bought.v)) end
@@ -1397,7 +1401,7 @@ if not on_old then
 	start()
 	wait(20)
 	local Live = scripts[1].req("real_garages_live")
-	if Live.state or not string.find(Live.closed, "Other mods", 1, true) then note_error("no name left in the save, and it doesn't say so") end
+	if Live.state or not string.find(Live.closed, "其他模组", 1, true) then note_error("no name left in the save, and it doesn't say so") end
 	stop("shutdown")
 end
 -- the vehicle search: every item set given back, and never the game's own search (it hangs the game)

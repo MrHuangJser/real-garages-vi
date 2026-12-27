@@ -68,7 +68,7 @@ function Jammer.tick_jam(dt: number)
 	local v = G.current_vehicle()
 	if jam_car then
 		if v ~= jam_car or not G.exists(jam_car) or not near_rafi(jam_car, JAM_OFF_M) then
-			if v == jam_car then Now.note("Out of Rafi's range: the tracker's live again.") end
+			if v == jam_car then Now.note("已离开拉菲干扰范围：追踪器恢复工作。") end
 			send_zone(false)
 			jam_car = nil
 		elseif #G.trackers_on(jam_car) == 0 then
@@ -82,7 +82,7 @@ function Jammer.tick_jam(dt: number)
 		if not jammer_ready then
 			if not jammer_missing_said then
 				jammer_missing_said = true
-				Now.note("Rafi's jammer needs rgvi-jammer.asi in the plugins folder.")
+				Now.note("拉菲的干扰器需要将 rgvi-jammer.asi 放入 plugins 文件夹。")
 				Now.say("jammer: rgvi-jammer.asi didn't answer; no jammer")
 			end
 			return
@@ -90,7 +90,7 @@ function Jammer.tick_jam(dt: number)
 		jam_car = v
 		jam_send_t = 0
 		send_zone(true)
-		Now.note("Rafi's jammer: tracker blocked.")
+		Now.note("拉菲的干扰器：已屏蔽追踪器。")
 		Now.say(string.format("jammer: on for the %s", tostring(G.model(v))))
 	end
 end

@@ -118,7 +118,7 @@ function Swap.swap_fail(why: string)
 	else
 		Light.set_player_control(true)
 	end
-	Now.note(if w.factory then "Rafi: couldn't get a fresh one. Nothing's changed." else "Rafi: couldn't get a fresh one. Your money's back.")
+	Now.note(if w.factory then "拉菲：没法调到新车，一切保持原样。" else "拉菲：没法调到新车，钱已退还给你。")
 	Trip.fade.hold = 0.2
 end
 
@@ -283,7 +283,7 @@ function Swap.tick_swap(dt: number)
 			Now.shop.preset_browsed = true -- a free repair on the way out, like any preset visit
 		end
 		if not w.factory then Sunshine.tell_marv("preset", new) end
-		Now.note(if w.factory then "Rafi: back to how it left the factory, on a fresh car." else w.name .. ": built on a fresh car.")
+		Now.note(if w.factory then "拉菲：已换上新车，恢复出厂外观。" else w.name .. "：已在新车上装配完成。")
 		Trip.fade.hold = 0.2
 	end
 end

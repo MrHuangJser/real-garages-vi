@@ -52,7 +52,7 @@ function Session.open()
 		opening_lost += gone
 		if not done then
 			Live.state = nil
-			Live.closed = "One moment. Sunshine is reading your records."
+			Live.closed = "请稍候，阳光车库正在读取您的记录。"
 			return
 		end
 	end
@@ -68,7 +68,7 @@ function Session.open()
 	end
 	if Live.records.unread then
 		Live.say("some looks in the save couldn't be read: they're kept as they are, and come back when it's loaded again")
-		Notices.sunshine("Builds not loaded. Load your save again.")
+		Notices.sunshine("改装数据未加载，请重新读取存档。")
 	end
 	Live.pending, Live.next_msg_t = {}, Live.clock + Mail.MSG_GAP_S
 	table.clear(Mail.marv_queue)
@@ -100,12 +100,12 @@ function Session.sync()
 		Live.gen, opening = nil, nil
 		-- VISE has 16 names for all mods together: with none left, this one can't keep anything in the save
 		local taken = payload == "out_of_memory"
-		Live.closed = if taken then "Other mods use all the space VISE has in your save. Take one out and start the game again to open Sunshine."
-			else "Load a story save to open Sunshine."
+		Live.closed = if taken then "其他模组占满了 VISE 的存档空间。请移除其中一个并重启游戏以打开阳光车库。"
+			else "请加载剧情存档以打开阳光车库。"
 		if taken and not told_taken then
 			told_taken = true
 			Live.say("no name left for Sunshine's records in the save: other mods have all of VISE's")
-			Notices.sunshine("Closed. Other mods fill your save.")
+			Notices.sunshine("已关闭：其他模组占满了存档空间。")
 		end
 		return
 	end
@@ -125,11 +125,11 @@ function Session.sync()
 	Live.gen, last_gen = g, g
 	Live.settle_t, Live.settle_wait = 0, 0
 	local s, err, lost
-	if unread == "not_read" then err = "VISE couldn't read them, load the save again" -- not the same as none: never start empty
+	if unread == "not_read" then err = "VISE 未能读取存档，请重新加载" -- not the same as none: never start empty
 	else s, err, lost = Live.records.load(g, payload) end
 	if not s then
 		Live.state = nil
-		Live.closed = "Sunshine's records in this save can't be read: " .. tostring(err)
+		Live.closed = "无法读取此存档中的阳光车库记录：" .. tostring(err)
 		Live.say(Live.closed)
 		return
 	end

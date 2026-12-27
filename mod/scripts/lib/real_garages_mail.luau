@@ -143,7 +143,7 @@ end
 
 -- Which of his texts you want: "all", "some" (what matters) or "none".
 function Mail.set_texts(want: any): (boolean, string?)
-	if want ~= "all" and want ~= "some" and want ~= "none" then return false, "No such choice." end
+	if want ~= "all" and want ~= "some" and want ~= "none" then return false, "没有此选项。" end
 	local s = Live.state :: Core.State
 	if want == (s.texts or "all") then return true, nil end
 	local t = Core.copy(s)
@@ -207,7 +207,7 @@ function Mail.tick_messages()
 	msg_check_t = Live.clock + 1
 	sync_chat()
 	local did = Chat.poll()
-	if did == "read" then Mail.read_all() elseif did == "call" then Notices.notice("I don't do calls. Check your messages.") end
+	if did == "read" then Mail.read_all() elseif did == "call" then Notices.notice("我不接电话，看短信。") end
 	local due: { any } = Messages.due(Live.state :: Core.State, Mail.msg_ctx)
 	local open = {} -- "every lot" is every one this player can know of
 	for _, l in Data.lots do if Live.lot_open(l) then table.insert(open, l) end end

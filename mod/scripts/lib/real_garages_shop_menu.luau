@@ -116,10 +116,10 @@ local function check_car(s: any)
 end
 
 -- under the Presets list: a preset takes armour off (Animus, 2026-12-22), and its price stays on the book
-local PRESET_WARN = "A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. "
-	.. "Back to Factory Look still pays you back for them."
+local PRESET_WARN = "应用原厂预设可能会替换您已购买的部件，并移除防弹装甲、防弹轮胎与防弹玻璃。"
+	.. "恢复出厂外观仍会全额退还相关费用。"
 
-local PRESET_WARN_SHORT = "Takes armor and bulletproofing off." -- beside the panel: letters are counted
+local PRESET_WARN_SHORT = "会移除防弹装甲与防弹部件。" -- beside the panel: letters are counted
 
 -- the parts on the page: all of the slot's, or the family of colors that was picked
 local function list_of(s: any): { number } return s.only or s.slot.parts end
@@ -129,23 +129,23 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	if s.level == 1 then
 		for _, e in root_of(s) do
 			if e.kind == "group" and e.group == Restore.GROUP then
-				table.insert(rows, { text = e.group, right = if s.tracker then "TRACKER" elseif s.damaged then "DAMAGED" elseif PaintShop.resprayed(s) then "CHEAP PAINT" else nil })
+				table.insert(rows, { text = Names.group_label(e.group), right = if s.tracker then "追踪器" elseif s.damaged then "已受损" elseif PaintShop.resprayed(s) then "廉价喷漆" else nil })
 			elseif e.kind == "group" then
-				table.insert(rows, { text = e.group, right = if e.group == PaintShop.GROUP then nil else tostring(#s.by_group[e.group] + (if e.group == PlatePage.GROUP and s.keeps and not s.game then 1 else 0)) })
+				table.insert(rows, { text = Names.group_label(e.group), right = if e.group == PaintShop.GROUP then nil else tostring(#s.by_group[e.group] + (if e.group == PlatePage.GROUP and s.keeps and not s.game then 1 else 0)) })
 			elseif e.kind == "register" then
-				table.insert(rows, { text = if s.tracker then "Remove Tracker & Register" else "Register with Sunshine",
+				table.insert(rows, { text = if s.tracker then "拆追踪器并登记" else "登记至阳光车库",
 					right = Prices.tag(s.reg.fee + (if s.tracker then Prices.tracker_price(s) else 0)) })
 			elseif e.kind == "presets" then
-				table.insert(rows, { text = "Presets", right = tostring(#s.presets) })
-			else table.insert(rows, { text = "Leave Rafi's" }) end
+				table.insert(rows, { text = "原厂预设", right = tostring(#s.presets) })
+			else table.insert(rows, { text = "离开拉菲车行" }) end
 		end
 		return rows, s.title
 	elseif s.level == 4 then
 		-- where Marv keeps it: your lots, nearest first
 		for _, l in s.reg.lots do
-			table.insert(rows, { text = l.name, right = if l.slot then string.upper(l.space) else string.upper(l.why or "full") })
+			table.insert(rows, { text = l.name, right = if l.slot then l.space else (l.why or "已满") })
 		end
-		return rows, "Register  >  Keep it at"
+		return rows, "车辆登记  >  选择停放场地"
 	elseif s.level == 6 then
 		return PaintShop.rows(s)
 	elseif s.level == PlatePage.LEVEL then
@@ -153,17 +153,17 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	elseif s.level == 5 then
 		for _, p in s.presets do
 			table.insert(rows, { text = p.name, standout = p.standout, tick = p.hash == s.ver,
-				right = if p.hash == s.ver then "OWNED" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then "NEW CAR  " .. Prices.tag(Prices.preset_price(s, p)) else "NOT YET") elseif Presets.preset_wont[p.hash] then "WON'T FIT"
+				right = if p.hash == s.ver then "已拥有" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then "新车  " .. Prices.tag(Prices.preset_price(s, p)) else "暂不支持") elseif Presets.preset_wont[p.hash] then "不适用"
 					else Prices.tag(Prices.preset_price(s, p)) })
 		end
-		return rows, "Presets"
+		return rows, "原厂预设"
 	elseif s.level == 2 then
 		if PlatePage.on(s) then table.insert(rows, PlatePage.row(s)) end
 		for _, slot in s.by_group[s.group] do
 			local cur = slot.on
-			table.insert(rows, { text = slot.name, right = if cur ~= 0 then Names.part_name(cur) elseif Slots.shut(s.car, slot) then "LOCKED" else slot.stock or "Stock" })
+			table.insert(rows, { text = Names.slot_label(slot), right = if cur ~= 0 then Names.part_name(cur) elseif Slots.shut(s.car, slot) then "未解锁" else slot.stock or "原厂" })
 		end
-		return rows, s.group
+		return rows, Names.group_label(s.group)
 	end
 	local slot: Parts.Slot = s.slot
 	local list, off = list_of(s), if slot.no_stock then 0 else 1
@@ -172,14 +172,14 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 		rows = table.create(#list + off, BLANK)
 		from, to = math.max(1, s.sel[3] - off - NEAR), math.min(#list, s.sel[3] - off + NEAR)
 	end
-	if off == 1 then rows[1] = { text = slot.stock or "Stock", right = "FREE", tick = slot.original == 0 } end
+	if off == 1 then rows[1] = { text = slot.stock or "原厂", right = "免费", tick = slot.original == 0 } end
 	for i = from, to do
 		local p = list[i]
 		rows[i + off] = { text = Names.part_name(p), swatch = Paint.swatch(p),
-			right = if slot.original == p then "OWNED" elseif Slots.won_t_fit[p] then "WON'T FIT" else Prices.tag(Prices.price_of(s, slot, i)),
+			right = if slot.original == p then "已拥有" elseif Slots.won_t_fit[p] then "不适用" else Prices.tag(Prices.price_of(s, slot, i)),
 			tick = slot.original == p }
 	end
-	return rows, s.crumb or (s.group .. "  >  " .. slot.name)
+	return rows, s.crumb or (Names.group_label(s.group) .. "  >  " .. Names.slot_label(slot))
 end
 
 local function item_at(s: any, row: number): number
@@ -219,13 +219,13 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 	local paid, why, cash = true, nil, 0
 	if item ~= slot.original and s.keeps and price > 0 and not Slots.won_t_fit[item] then paid, why, cash = Prices.pay_for_work(s, price) end
 	if Slots.won_t_fit[item] then
-		Now.note("Rafi: that one won't go on this vehicle.")
+		Now.note("拉菲：这个部件装不上这辆车。")
 	elseif item == slot.original then
-		Now.note("Already on.")
+		Now.note("已安装此部件。")
 	elseif not s.keeps then
-		Now.note("Register this car with Sunshine to keep parts.")
+		Now.note("请先在阳光车库登记此车，才可保留改装。")
 	elseif not paid then
-		Now.note(why or "That didn't go through.")
+		Now.note(why or "操作未能完成。")
 	else
 		if price > 0 then Prices.book_add(s, slot.name .. ": " .. Names.part_name(item), price, cash) end
 		if slot.hash == Slots.ARMOR[1].slot and item ~= 0 then Sunshine.tell_marv("armor", s.car) end
@@ -246,7 +246,7 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 		s.bought += 1
 		s.kit_dirty = false
 		s.base_t = if slot.paint or done then 0.4 else 1.0 -- what's on the car a moment from now is the new "came in with"
-		Now.note(done or (if item == 0 then "Back to stock." else Names.part_name(item) .. " fitted."))
+		Now.note(done or (if item == 0 then "已恢复原厂。" else "已安装：" .. Names.part_name(item) .. "。"))
 		Now.say(string.format("bought %s: %s", slot.name, if item == 0 then "stock" else Names.part_name(item)))
 	end
 end
@@ -256,7 +256,7 @@ local function restore_paint(s: any)
 	if not PaintShop.resprayed(s) then return end
 	local price = Prices.price_of(s, PaintShop.OLD_PAINT, 1)
 	local paid, why, cash = Prices.pay_for_work(s, price)
-	if not paid then Now.note(why or "That didn't go through."); return end
+	if not paid then Now.note(why or "操作未能完成。"); return end
 	local items = {}
 	for x in s.base do table.insert(items, x) end
 	local base, color = {}, nil
@@ -271,7 +271,7 @@ local function restore_paint(s: any)
 	s.bought_slot = nil
 	Parts.settle(s)
 	s.base_t = 0.4 -- (counted once it's all on: then every page says what's on again)
-	Now.note("Rafi: your own paint's back.")
+	Now.note("拉菲：原厂车漆已经给你还原回来了。")
 	Now.say("restored the paint under a cheap respray: " .. (color or "?"))
 end
 
@@ -535,7 +535,7 @@ function Menu.tick_shop(dt: number)
 				Slots.won_t_fit[fc.item] = true
 				Now.say(string.format("won't fit: %s (%08X)", Names.part_name(fc.item), fc.item))
 				local _, aimed = aim_of(s)
-				if aimed == fc.item then Now.note("Rafi: that one won't go on this vehicle.") end
+				if aimed == fc.item then Now.note("拉菲：这个部件装不上这辆车。") end
 			end
 		end
 	end
@@ -582,11 +582,11 @@ function Menu.tick_shop(dt: number)
 			local l = s.reg.lots[s.sel[4]]
 			local total = s.reg.fee + (if s.tracker then Prices.tracker_price(s) else 0)
 			if not (l and l.slot) then
-				Now.note(string.format("Marv: %s %s.", if l then l.name else "that lot",
-					if l and l.why and l.why ~= "full" then "only " .. l.why else "is full"))
+				Now.note(string.format("马夫：%s%s。", if l then l.name else "该场地",
+					if l and l.why and l.why ~= "已满" then "仅限" .. l.why else "已满"))
 			elseif not G.can_pay(total) then
 				local _, no = G.can_pay(total)
-				Now.note(string.format("%s It's %s.", tostring(no), Prices.money(total)))
+				Now.note(string.format("%s 需要 %s。", tostring(no), Prices.money(total)))
 			else
 				-- one bill for both: two payments in a row, and the bank refuses the second (G.pay)
 				local cut = s.tracker == true
@@ -602,8 +602,8 @@ function Menu.tick_shop(dt: number)
 					s.keeps, s.reg = true, nil
 					s.book_key = Prices.book_key(papers)
 					s.level, s.sel[1], s.top[1] = 1, 1, 1
-					Now.note(string.format("Marv: on the books, kept at %s, %s. %s%s", tostring(r.lot), tostring(r.space),
-						Prices.money(r.fee or 0), if cut then " (tracker out: " .. Prices.money(Prices.tracker_price(s)) .. ")" else ""))
+					Now.note(string.format("马夫：已入账，停放于 %s %s。费用 %s%s", tostring(r.lot), tostring(r.space),
+						Prices.money(r.fee or 0), if cut then "（拆追踪器：" .. Prices.money(Prices.tracker_price(s)) .. "）" else ""))
 					Now.say(string.format("registered here at %s, %s, for %s", tostring(r.lot), tostring(r.space), Prices.money(r.fee or 0)))
 				else
 					Now.note(tostring(r.why))
@@ -617,7 +617,7 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "register" then
 			s.reg = Sunshine.reg_offer(s.car) or s.reg -- spaces may have changed since the car came in
 			if not s.reg.ok then
-				Now.note(s.reg.why or "Marv can't take this one.")
+				Now.note(s.reg.why or "马夫没法接这辆车。")
 			else
 				local first = 1
 				for i, l in s.reg.lots do if l.slot then first = i; break end end
@@ -627,11 +627,11 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "tracker" then
 			local paid, why = G.pay(Prices.tracker_price(s))
 			if not paid then
-				Now.note(why or "That didn't go through.")
+				Now.note(why or "操作未能完成。")
 			else
 				Parts.strip_tracker(s)
 				s.tracker, s.clean = false, true
-				Now.note("Rafi: tracker's out. Nobody's following this one. " .. Prices.money(Prices.tracker_price(s)))
+				Now.note("拉菲：追踪器拆干净了，没人能盯上它。" .. Prices.money(Prices.tracker_price(s)))
 				Now.say("tracker removed for " .. Prices.money(Prices.tracker_price(s)))
 				Sunshine.tell_marv("tracker", s.car)
 				check_car(s)
@@ -639,37 +639,37 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "repair" then
 			check_car(s)
 			if not s.damaged then
-				Now.note("Rafi: nothing to fix on this one.")
+				Now.note("拉菲：这车好好的，不用修。")
 			elseif Parts.at_work(s) then
-				Now.note("Rafi: let me finish this first.")
+				Now.note("拉菲：等我先把手上这活儿干完。")
 			else
 				local price = Prices.repair_price(s)
 				local paid, why = G.pay(price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or "操作未能完成。")
 				else
 					G.repair(s.car)
 					G.refit.start(s.car)
 					s.damaged = false
-					Now.note("Rafi: good as new. " .. Prices.money(price))
+					Now.note("拉菲：修得跟新的一样。" .. Prices.money(price))
 					Now.say("repaired for " .. Prices.money(price))
 					s.check_t = 1.5 -- the game takes a moment to report the new health
 					Buttons.again(s.again)
 				end
 			end
 		elseif extra == "leave" and s.preset_settle then
-			Now.note("Rafi: hang on, still putting that build on.") -- its parts would count as only looked at
+			Now.note("拉菲：稍等，还在装配刚才那套改装。") -- its parts would count as only looked at
 		elseif extra == "leave" then
 			leave()
 		elseif extra == "presets" and (s.base_t or Parts.ordered(s) or Parts.buying()) then
-			Now.note("Rafi: let me finish this first.") -- a preset looked at meanwhile would become the car's own
+			Now.note("拉菲：等我先把手上这活儿干完。") -- a preset looked at meanwhile would become the car's own
 		elseif extra == "presets" then
 			check_car(s)
 			if s.damaged then
 				-- some presets come without tyres (world-only builds): after one, the car drove on its rims (sparks,
 				-- grinding) until repaired, tyres on or not (2026-12-21). Leaving the page repairs it for free, so the
 				-- page opens only on a sound car (else it'd be a free repair).
-				Now.note("Rafi: let's fix it up first. My services, Repair Vehicle, then the presets.")
+				Now.note("拉菲：先修好车再说。去“拉菲服务”里维修载具，然后再来看预设。")
 			else
 				s.preset_browsed = true
 				s.level = 5
@@ -680,17 +680,17 @@ function Menu.tick_shop(dt: number)
 			end
 		elseif extra == "factory" then
 			if not s.keeps then
-				Now.note("Register this car with Sunshine to keep parts.")
+				Now.note("请先在阳光车库登记此车，才可保留改装。")
 			elseif not s.factory_t and Parts.at_work(s) then
 				-- Restore Everything's jobs are paid for one at a time: the rest would be charged, and go on, over the factory's
-				Now.note("Rafi: let me finish this first.")
+				Now.note("拉菲：等我先把手上这活儿干完。")
 			elseif not s.factory_t and Swap.on_other_kit(s) and s.game then
-				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
+				Now.note("拉菲：这车在州里登了记，我没法给你换新车。")
 			elseif not s.factory_t and Swap.on_other_kit(s) then
 				-- on another kit: the factory preset can't go on over it (the body goes); a fresh car from the factory, and the money
 				-- back once it's there (Swap)
 				Now.say(string.format("factory look: on another kit; preset %08X on a fresh car", s.factory))
-				Swap.start_swap(s, { hash = s.factory, name = "Factory look", factory = true }, 0, 0)
+				Swap.start_swap(s, { hash = s.factory, name = "出厂外观", factory = true }, 0, 0)
 			elseif not s.factory_t then
 				-- put back unbought previews first, then the factory preset
 				for _, slot in s.touched do Parts.set_part(s.car, slot, slot.original) end
@@ -718,9 +718,9 @@ function Menu.tick_shop(dt: number)
 						G.refund(b.spent, b.cash)
 						Now.say(string.format("factory look: refunded %s", Prices.money(b.spent)))
 						Sunshine.tell_marv("factory", s.car)
-						Now.note("Rafi: factory fresh. " .. Prices.money(b.spent) .. " back.") -- short: the first page is full of pieces already
+						Now.note("拉菲：恢复出厂状态，退还 " .. Prices.money(b.spent) .. "。") -- short: the first page is full of pieces already
 					else
-						Now.note("Rafi: back to how it left the factory.")
+						Now.note("拉菲：已恢复出厂外观。")
 					end
 					Prices.book_put(s.book_key, { spent = 0, cash = 0 })
 					Now.say(string.format("factory look: preset %08X applied", s.factory))
@@ -730,7 +730,7 @@ function Menu.tick_shop(dt: number)
 						s.title = Sunshine.set_version(s.car, 0) or s.base_title
 					end
 				else
-					Now.note("Rafi: couldn't do that one.")
+					Now.note("拉菲：这个我没法弄。")
 					Now.say("factory look failed: " .. tostring(err))
 				end
 			end
@@ -739,20 +739,20 @@ function Menu.tick_shop(dt: number)
 			if not p or s.preset_settle then
 				-- still settling from the last one
 			elseif p.hash == s.ver and not s.shown_preset then
-				Now.note("Already on.")
+				Now.note("已安装此预设。")
 			elseif Presets.preset_wont[p.hash] then
-				Now.note("Rafi: that one won't go on this vehicle.")
+				Now.note("拉菲：这套没法装在这辆车上。")
 			elseif not s.keeps then
-				Now.note("Register this car with Sunshine to keep parts.")
+				Now.note("请先在阳光车库登记此车，才可保留改装。")
 			elseif Swap.needs_new_car(s, p) and not (Swap.SWAP_READY or s.dev) then
-				Now.note("Rafi: can't build that one whole yet. Not taking your money for half a car.")
+				Now.note("拉菲：这套我现在还做不完整，不能收你钱给你拼个半成品。")
 			elseif Swap.needs_new_car(s, p) and s.game then
-				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
+				Now.note("拉菲：这车在州里登了记，我没法给你换新车。")
 			elseif Swap.needs_new_car(s, p) then
 				local price = Prices.preset_price(s, p)
 				local paid, why, cash = Prices.pay_for_work(s, price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or "操作未能完成。")
 				else
 					Prices.book_add(s, "Preset: " .. p.name, price, cash)
 					Now.say(string.format("bought preset %s (%08X) for %s: a fresh car", p.name, p.hash, Prices.money(price)))
@@ -762,7 +762,7 @@ function Menu.tick_shop(dt: number)
 				local price = Prices.preset_price(s, p)
 				local paid, why, cash = Prices.pay_for_work(s, price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or "操作未能完成。")
 				else
 					Prices.book_add(s, "Preset: " .. p.name, price, cash)
 					if not (s.pv and s.pv.p == p) and s.shown_preset ~= p.hash then Presets.start_preset(s, p) end
@@ -770,17 +770,17 @@ function Menu.tick_shop(dt: number)
 					s.title = Sunshine.set_version(s.car, p.hash) or (if p.standout then p.name else s.base_title)
 					s.bought += 1
 					s.preset_settle = 1.5
-					Now.note(p.name .. ": built.")
+					Now.note(p.name .. "：已装配。")
 					Now.say(string.format("bought preset %s (%08X) for %s", p.name, p.hash, Prices.money(price)))
 					Sunshine.tell_marv("preset", s.car)
 				end
 			end
 		elseif s.level == 1 and entry and entry.kind == "group" and s.preset_settle then
-			Now.note("Rafi: hang on, still putting that build on.") -- the pages would show the parts it had before
+			Now.note("拉菲：稍等，还在装配刚才那套改装。") -- the pages would show the parts it had before
 		elseif s.level == 1 and entry and entry.kind == "group" then
 			s.group = entry.group
 			if s.group == PaintShop.GROUP and PaintShop.resprayed(s) then
-				Now.note("Rafi: that cheap paint comes off first.")
+				Now.note("拉菲：得先把这层廉价喷漆洗掉。")
 				s.group = Restore.GROUP
 				PaintShop.open_restore(s)
 			elseif s.group == PaintShop.GROUP then
@@ -810,28 +810,28 @@ function Menu.tick_shop(dt: number)
 					s.slot = p.slot
 					if on then PaintShop.remember(s, p.slot) end
 					buy(s, p.slot, if on then p.on else PaintShop.before(p), if on then Prices.price_of(s, p.slot, table.find(p.slot.parts, p.on) or 1) else 0,
-						p.name .. (if on then ": painted." else ": back as it was."))
+						p.name .. (if on then "：已喷涂。" else "：已还原。"))
 				end)
 			elseif row and row.wear and PaintShop.restoring(s) then
 				-- a place still waiting for the last pick would end up as that one, the others as this one (user, 2026-12-26)
-				Now.note("Rafi: let me finish this first.")
+				Now.note("拉菲：等我先把手上这活儿干完。")
 			elseif row and row.wear then
 				if row.old_paint then Parts.order(s, PaintShop.OLD_PAINT :: any, function() restore_paint(s) end) end
-				if #row.wear == 0 and not row.old_paint then Now.note("Already on.") end
+				if #row.wear == 0 and not row.old_paint then Now.note("已启用此状态。") end
 				local all, level = #row.wear > 1, row.level or 0
 				for i, w in row.wear do
 					Parts.order(s, w.slot, function()
 						s.slot = w.slot
-						buy(s, w.slot, w.item, Prices.price_of(s, w.slot, 1), if not all then w.slot.place .. ": " .. string.lower(Restore.WORDS[level]) .. "."
-							elseif i < #row.wear then string.format("Rafi: working on it, %d of %d.", i, #row.wear) -- done when it's done
-							elseif level == 0 then "Rafi: it's all like new." elseif level > 2 then "Rafi: there. Looks like it's been through a war." else "Rafi: done, all of it.")
+						buy(s, w.slot, w.item, Prices.price_of(s, w.slot, 1), if not all then Restore.place_label(w.slot.place) .. "：" .. Restore.WORDS[level] .. "。"
+							elseif i < #row.wear then string.format("拉菲：施工中，进度 %d / %d。", i, #row.wear) -- done when it's done
+							elseif level == 0 then "拉菲：全车翻新如初。" elseif level > 2 then "拉菲：搞定，看着像刚从战场开回来。" else "拉菲：全部搞定。")
 					end)
 				end
 			elseif row and row.all_back then
 				for _, p in row.all_back do
 					Parts.order(s, p.slot, function()
 						s.slot = p.slot
-						buy(s, p.slot, PaintShop.before(p), 0, "Rafi: panels are back as they were.")
+						buy(s, p.slot, PaintShop.before(p), 0, "拉菲：面板已全部还原。")
 					end)
 				end
 			end
@@ -840,7 +840,7 @@ function Menu.tick_shop(dt: number)
 		elseif s.level == 2 and not PlatePage.slot_at(s, s.sel[2]) then
 			PlatePage.open(s)
 		elseif s.level == 2 and Slots.shut(s.car, PlatePage.slot_at(s, s.sel[2])) then
-			Now.note("Rafi: needs a livery that takes a second layer. Try another one first.")
+			Now.note("拉菲：需要先装一款支持双层涂装的底涂，换一个试试。")
 		elseif s.level == 2 then
 			s.slot, s.only, s.crumb, s.from = PlatePage.slot_at(s, s.sel[2]), nil, nil, 2
 			Slots.fill(s.slot, s.base)
@@ -857,7 +857,7 @@ function Menu.tick_shop(dt: number)
 			local function go() buy(s, slot, item, price) end
 			if s.keeps and not Slots.won_t_fit[item] and Parts.try_first(s, slot, item, go) then
 				if s.preview_t <= 0 and not s.fit_check then s.preview_t = 0.01 end -- not being tried yet
-				Now.note("Rafi: let me see if it goes on.")
+				Now.note("拉菲：我先试试能不能装上去。")
 			else
 				Parts.order(s, slot, go)
 			end
@@ -872,7 +872,7 @@ function Menu.tick_shop(dt: number)
 			local slot: Parts.Slot = s.slot
 			s.touched[slot.hash] = slot
 			if slot.no_stock and slot.original == 0 and s.shown and slot.on ~= 0 then
-				Now.note("Not kept: it shows until the car's put away.")
+				Now.note("未保存：此效果仅在载具停放前临时显示。")
 			end
 			if not s.base_t then Parts.settle(s, if slot.no_stock and s.shown then Slots.redraw_part(s, slot) else nil) end
 			s.preview_t = 0
@@ -911,21 +911,21 @@ function Menu.tick_shop(dt: number)
 		elseif s.level == 6 then shop_note
 		elseif s.level == PlatePage.LEVEL then PlatePage.HINT
 		elseif s.level == 3 and paint_note then paint_note
-		elseif s.level == 3 and s.slot.no_stock then (if panel then "No way back to stock here." else "No going back to stock here once changed: pick one you like.")
+		elseif s.level == 3 and s.slot.no_stock then (if panel then "改完后无法在此恢复原厂。" else "更改后无法在此直接恢复原厂，请挑选满意的款式。")
 		elseif s.level == 5 and s.presets[s.sel[5]] and s.presets[s.sel[5]].kit then
-			(if not (Swap.SWAP_READY or s.dev) then "Rafi can't build this one whole yet: it comes out with no body."
-				elseif panel then "A fresh car: same papers, none of this car's parts."
-				else "Rafi swaps in a fresh car for this build: same papers, none of this car's parts.")
-		elseif s.level == 5 and not panel then "A preset is a whole build: paint, parts and livery."
+			(if not (Swap.SWAP_READY or s.dev) then "拉菲目前还无法完整装配此套件：车身会缺失。"
+				elseif panel then "换用新车：保留原登记信息，不保留当前改装件。"
+				else "拉菲会换用新车装配此预设：保留原登记信息，不保留当前改装件。")
+		elseif s.level == 5 and not panel then "原厂预设包含整车喷漆、部件与涂装。"
 		elseif s.level == 2 and about then about
 		elseif air then air
-		elseif s.level == 3 and #list > LONG_PAGE then "Left and right: 10 at a time."
+		elseif s.level == 3 and #list > LONG_PAGE then "左右键：一次翻 10 项。"
 		elseif s.level == 3 then (if panel then nil else Names.gain_line(s.slot, item_at(s, s.sel[3]))) or Names.also_line(s.slot)
 		else nil
 	-- (the longest notice the page can have: it changes with the row, and the rows shouldn't)
-	local foot = if s.level == 5 and not s.keeps then "A fresh car: same papers, none of this car's parts."
+	local foot = if s.level == 5 and not s.keeps then "换用新车：保留原登记信息，不保留当前改装件。"
 		elseif s.level == 2 and (s.group == "Wheels & Tires" or s.group == "Performance") then Names.ABOUT_MOST
-		else warn or (if s.level == 1 and not s.keeps then "Not registered: look all you like, Sunshine cars keep parts." else "")
+		else warn or (if s.level == 1 and not s.keeps then "未登记：可随意预览，阳光车库车辆可保留改装。" else "")
 	if panel and s.level == 2 then
 		-- what's fitted, on the highlighted row only: with it on all of them 3 of Body's 22 rows fitted (user, 2026-12-25)
 		for i, r in list do if i ~= s.sel[2] then r.right = nil end end
@@ -936,7 +936,7 @@ function Menu.tick_shop(dt: number)
 	s.top[s.level] = math.clamp(math.max(s.top[s.level], at - shown + 1), 1, last_top)
 	-- the heading, as the game's shops have it: where you came from in grey, where you are in white
 	local parent, here = string.match(crumb, "^(.-)  >  (.+)$")
-	if s.level == 1 then parent, here = nil, "Rafi's Garage" elseif not parent then parent, here = "Rafi's Garage", crumb end
+	if s.level == 1 then parent, here = nil, "拉菲车行" elseif not parent then parent, here = "拉菲车行", crumb end
 	Now.view = { title = string.upper(here), parent = if parent then string.upper(parent) else nil,
 		sub = if s.level == 1 then string.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], shown = shown, panel = panel, keeps = s.keeps, level = s.level,

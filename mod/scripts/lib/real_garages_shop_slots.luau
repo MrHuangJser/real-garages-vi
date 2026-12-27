@@ -48,7 +48,8 @@ end
 -- "Front Bumper"), in the group its name points to. nil when it offers nothing.
 local BODY_WORDS = { "bumper", "skirt", "diffuser", "spoiler", "wing", "hood", "bonnet", "grille", "grill", "fender",
 	"splitter", "roof", "mirror", "exhaust", "intake", "scoop", "vent", "arch", "door", "trunk", "boot", "bar", "rack",
-	"bed", "panel", "lip", "canard", "louver", "louvre", "cage", "chassis", "bodywork", "kit" }
+	"bed", "panel", "lip", "canard", "louver", "louvre", "cage", "chassis", "bodywork", "kit",
+	"保险杠", "侧裙", "扩散器", "尾翼", "引擎盖", "格栅", "翼子板", "车顶", "后视镜", "排气", "进气", "车门", "后备箱", "防撞", "货斗", "车身", "材质", "漆面" }
 local unnamed_cache: { [number]: any } = {}
 
 local function slot_label(name: string): string
@@ -64,70 +65,70 @@ end
 -- names for them say nothing, so they're Load 1, Load 2...
 local CARGO = G.CARGO_SLOT
 local MORE_SLOTS: { [number]: { string } } = {
-	[0xF225A922] = { "Body", "Loose Cargo" }, -- (CARGO; gen_kitparts reads the number)
-	[0x5FBD8E4D] = { "Wheels & Tires", "Rims" },
-	[0x84FC20A8] = { "Windows & Interior", "Window Tint" },
-	[0xE6190438] = { "Plates", "Plate Mount" },
+	[0xF225A922] = { "Body", "Loose Cargo", "零散货物" }, -- (CARGO; gen_kitparts reads the number)
+	[0x5FBD8E4D] = { "Wheels & Tires", "Rims", "轮毂" },
+	[0x84FC20A8] = { "Windows & Interior", "Window Tint", "车窗贴膜" },
+	[0xE6190438] = { "Plates", "Plate Mount", "车牌支架" },
 	-- named in game by the user, or plain from their parts (2026-12-19, a Vitello)
-	[0x0796D948] = { "Body", "Hood Catches" },
-	[0xFEE28844] = { "Windows & Interior", "Interior Trim" },
-	[0x3997FAD5] = { "Windows & Interior", "Shifter Head" },
-	[0x07E6C5F6] = { "Windows & Interior", "Seat Material" },
-	[0x2E3ACCE1] = { "Windows & Interior", "Upholstery Coverage" },
-	[0xA239AC32] = { "Plates", "Plate Style" },
-	[0xDBA01671] = { "Lights", "Light Bulbs" },
+	[0x0796D948] = { "Body", "Hood Catches", "引擎盖锁扣" },
+	[0xFEE28844] = { "Windows & Interior", "Interior Trim", "内饰饰条" },
+	[0x3997FAD5] = { "Windows & Interior", "Shifter Head", "换挡杆头" },
+	[0x07E6C5F6] = { "Windows & Interior", "Seat Material", "座椅材质" },
+	[0x2E3ACCE1] = { "Windows & Interior", "Upholstery Coverage", "内饰包覆范围" },
+	[0xA239AC32] = { "Plates", "Plate Style", "车牌样式" },
+	[0xDBA01671] = { "Lights", "Light Bulbs", "车灯灯泡" },
 	-- body panel materials (Painted, Black Plastic, carbon weaves...), named in game by the user
-	[0x0C11AE5A] = { "Body", "Front Bumper Material" },
-	[0x18EC47FB] = { "Body", "Rear Bumper Material" },
-	[0x0D18AAB9] = { "Body", "Mirror Material" },
-	[0x138DFF3F] = { "Body", "Roof Material" },
-	[0x1B5879F1] = { "Body", "Spoiler Material" },
-	[0x2D2757FB] = { "Body", "Exterior Trim Material" },
-	[0xAD04B881] = { "Body", "Hood Material" },
-	[0x1713BFAF] = { "Wheels & Tires", "Brake Caliper Color" },
-	[0x9BBFB64C] = { "Paint & Wraps", "Preset Looks" }, -- the whole-build Presets have their own page (0.13.0)
+	[0x0C11AE5A] = { "Body", "Front Bumper Material", "前保险杠材质" },
+	[0x18EC47FB] = { "Body", "Rear Bumper Material", "后保险杠材质" },
+	[0x0D18AAB9] = { "Body", "Mirror Material", "后视镜材质" },
+	[0x138DFF3F] = { "Body", "Roof Material", "车顶材质" },
+	[0x1B5879F1] = { "Body", "Spoiler Material", "尾翼材质" },
+	[0x2D2757FB] = { "Body", "Exterior Trim Material", "外饰条材质" },
+	[0xAD04B881] = { "Body", "Hood Material", "引擎盖材质" },
+	[0x1713BFAF] = { "Wheels & Tires", "Brake Caliper Color", "刹车卡钳配色" },
+	[0x9BBFB64C] = { "Paint & Wraps", "Preset Looks", "预设外观" }, -- the whole-build Presets have their own page (0.13.0)
 	-- body parts, named in game by the user
-	[0x473DDC0C] = { "Body", "Front Splitter" },
-	[0x5A4394AB] = { "Body", "Side Skirts" },
-	[0x75705483] = { "Windows & Interior", "Roll Cage" },
-	[0xA44B452A] = { "Body", "Roof Scoop" },
-	[0xB32AEA33] = { "Body", "Canards" },
-	[0xE646752C] = { "Body", "Rear Diffuser" },
-	[0xFF4FB4A6] = { "Body", "Roof Attachments" },
+	[0x473DDC0C] = { "Body", "Front Splitter", "前唇分流器" },
+	[0x5A4394AB] = { "Body", "Side Skirts", "侧裙" },
+	[0x75705483] = { "Windows & Interior", "Roll Cage", "防滚架" },
+	[0xA44B452A] = { "Body", "Roof Scoop", "车顶进气口" },
+	[0xB32AEA33] = { "Body", "Canards", "风刀" },
+	[0xE646752C] = { "Body", "Rear Diffuser", "后扩散器" },
+	[0xFF4FB4A6] = { "Body", "Roof Attachments", "车顶配件" },
 	-- underglow colours (Blue / Cyan / Gold...), placed by the user; underglow itself isn't switched on from here yet
-	[0x15CEB2AA] = { "Lights", "Rear Underglow Color" },
-	[0x52B492A1] = { "Lights", "Front Underglow Color" },
-	[0xD0A6F538] = { "Lights", "Side Underglow Color" },
+	[0x15CEB2AA] = { "Lights", "Rear Underglow Color", "后底盘灯配色" },
+	[0x52B492A1] = { "Lights", "Front Underglow Color", "前底盘灯配色" },
+	[0xD0A6F538] = { "Lights", "Side Underglow Color", "侧底盘灯配色" },
 	-- named in game by the user on a Stockade (2026-12-22)
-	[0x58EBCB76] = { "Paint & Wraps", "Frame Color" },
-	[0xD0FABDA3] = { "Lights", "Turn Signal Tint" },
-	[0xA4148D12] = { "Body", "Exhaust Tip Color" }, -- named in game by the user on a Shifter (2026-12-22)
+	[0x58EBCB76] = { "Paint & Wraps", "Frame Color", "车架配色" },
+	[0xD0FABDA3] = { "Lights", "Turn Signal Tint", "转向灯熏黑" },
+	[0xA4148D12] = { "Body", "Exhaust Tip Color", "排气尾嘴配色" }, -- named in game by the user on a Shifter (2026-12-22)
 	-- from the names of their parts, for every page the game's shops list (2026-12-25)
-	[0x47F5FA25] = { "Body", "Side Steps" }, [0x86795AFC] = { "Body", "Bed Cage" }, [0x731D1927] = { "Body", "Skid Plate" },
-	[0x2012E970] = { "Body", "Wheelie Bar" }, [0x170C3D78] = { "Body", "Mirrors" }, [0x5B2D3E8A] = { "Body", "Handguards" },
-	[0xF8B27977] = { "Body", "Front Mudguard" }, [0x487B1907] = { "Body", "Rear Mudguard" }, [0xF9CD9857] = { "Body", "Sprocket" },
-	[0x278DD8A3] = { "Body", "Tank Cap" }, [0xEFB569F5] = { "Plates", "Plate Position" }, [0x626A2997] = { "Body", "Spare Wheel Mount" },
-	[0x11480FE5] = { "Body", "Sump Guard" }, [0x0B6BE600] = { "Body", "Forks" }, [0x06DEF7CD] = { "Body", "Windshield" },
-	[0xF28477CE] = { "Body", "Handlebars" }, [0x7BD41E6F] = { "Body", "Sissy Bar" }, [0x983BA8FD] = { "Body", "Rear Extras" },
-	[0x11E06EAD] = { "Body", "Drag Chute" }, [0x25A87527] = { "Windows & Interior", "Stitching Color" },
-	[0x1FA08033] = { "Body", "Fork & Handlebar Color" }, [0x977B3A4E] = { "Body", "Factory Fork Color" }, [0x2D2F5CAB] = { "Body", "Tow Charm (Front)" },
-	[0x54376A3C] = { "Body", "Rear Fairing" }, [0x2C78798F] = { "Body", "Front Fairing" }, [0x050257B2] = { "Body", "Truck Nuts" },
-	[0x4E618BCE] = { "Body", "Nerf Bars" }, [0x7570E9F7] = { "Body", "Mast" }, [0x315DDFC7] = { "Body", "Exterior Finish" },
-	[0xAE729CC4] = { "Wheels & Tires", "Aero Cover Kit" }, [0x924525B6] = { "Windows & Interior", "Engine Bay Finish" },
-	[0xF0C79F47] = { "Windows & Interior", "Engine Finish" },
+	[0x47F5FA25] = { "Body", "Side Steps", "侧踏板" }, [0x86795AFC] = { "Body", "Bed Cage", "货斗防滚架" }, [0x731D1927] = { "Body", "Skid Plate", "底盘护板" },
+	[0x2012E970] = { "Body", "Wheelie Bar", "防抬头杆" }, [0x170C3D78] = { "Body", "Mirrors", "后视镜" }, [0x5B2D3E8A] = { "Body", "Handguards", "护手罩" },
+	[0xF8B27977] = { "Body", "Front Mudguard", "前挡泥板" }, [0x487B1907] = { "Body", "Rear Mudguard", "后挡泥板" }, [0xF9CD9857] = { "Body", "Sprocket", "链轮" },
+	[0x278DD8A3] = { "Body", "Tank Cap", "油箱盖" }, [0xEFB569F5] = { "Plates", "Plate Position", "车牌位置" }, [0x626A2997] = { "Body", "Spare Wheel Mount", "备胎架" },
+	[0x11480FE5] = { "Body", "Sump Guard", "油底壳护板" }, [0x0B6BE600] = { "Body", "Forks", "前叉" }, [0x06DEF7CD] = { "Body", "Windshield", "挡风玻璃" },
+	[0xF28477CE] = { "Body", "Handlebars", "车把" }, [0x7BD41E6F] = { "Body", "Sissy Bar", "靠背架" }, [0x983BA8FD] = { "Body", "Rear Extras", "尾部配件" },
+	[0x11E06EAD] = { "Body", "Drag Chute", "减速伞" }, [0x25A87527] = { "Windows & Interior", "Stitching Color", "缝线配色" },
+	[0x1FA08033] = { "Body", "Fork & Handlebar Color", "前叉与车把配色" }, [0x977B3A4E] = { "Body", "Factory Fork Color", "原厂前叉配色" }, [0x2D2F5CAB] = { "Body", "Tow Charm (Front)", "前拖车挂饰" },
+	[0x54376A3C] = { "Body", "Rear Fairing", "后整流罩" }, [0x2C78798F] = { "Body", "Front Fairing", "前整流罩" }, [0x050257B2] = { "Body", "Truck Nuts", "车尾挂饰" },
+	[0x4E618BCE] = { "Body", "Nerf Bars", "防撞踏杆" }, [0x7570E9F7] = { "Body", "Mast", "桅杆" }, [0x315DDFC7] = { "Body", "Exterior Finish", "外观表面质感" },
+	[0xAE729CC4] = { "Wheels & Tires", "Aero Cover Kit", "气动轮罩套件" }, [0x924525B6] = { "Windows & Interior", "Engine Bay Finish", "机舱表面质感" },
+	[0xF0C79F47] = { "Windows & Interior", "Engine Finish", "发动机表面质感" },
 	-- pages no shop has at all, named after their parts (2026-12-25: Rafi sells whatever a vehicle takes)
-	[0x5BF3AA11] = { "Windows & Interior", "Left Front Seat" }, [0xB05E2751] = { "Windows & Interior", "Right Front Seat" },
-	[0xD628C6AD] = { "Windows & Interior", "Interior Fittings" }, [0x41842DC9] = { "Windows & Interior", "Center Console" },
-	[0xBE7E6E4D] = { "Body", "Outboard Motor" }, [0xF7DF3BD4] = { "Body", "Grille" }, [0x707A6C65] = { "Body", "Utility Rack" },
-	[0xE07D65E0] = { "Body", "Mudflaps" }, [0xBA841972] = { "Body", "Other Mudflaps" }, [0x9233BA5E] = { "Body", "Aerial Mount" },
-	[0xE8EA14FC] = { "Body", "Truck Bed Fittings" }, [0x6C83DBDB] = { "Body", "Other Bed Fittings" }, [0x6E5E9918] = { "Body", "Roof Extension" },
-	[0x18729F39] = { "Body", "Rear Box" }, [0xC62A212A] = { "Body", "Wheel Arches" }, [0x8D0CF489] = { "Body", "Rear Intake" },
-	[0x794FFFD3] = { "Wheels & Tires", "Front Aero Cover" }, [0x9E5F49F1] = { "Wheels & Tires", "Rear Aero Cover" },
-	[0x428C78D4] = { "Paint & Wraps", "Truck Back Graffiti" }, [0xF77D2A3E] = { "Police & Emergency", "Turret" },
-	[0xDAF5042E] = { "Police & Emergency", "Utility Mount" }, [0x3B15E7E2] = { "Police & Emergency", "Siren Bar" },
-	[0x85BE39BE] = { "Wheels & Tires", "Tire Look" }, [0xC98DBEA6] = { "Wheels & Tires", "Calipers (Rear)" },
-	[0x98B9B49A] = { "Wheels & Tires", "Calipers (Front)" }, [0xEE557CC2] = { "Wheels & Tires", "Brake Discs (Rear)" }, [0xD76A707F] = { "Body", "Shock Reservoir Color" },
-	[0x3932473B] = { "Police & Emergency", "Plate Reader" }, [0xF1EA1F74] = { "Police & Emergency", "Siren Lights" },
+	[0x5BF3AA11] = { "Windows & Interior", "Left Front Seat", "左前座椅" }, [0xB05E2751] = { "Windows & Interior", "Right Front Seat", "右前座椅" },
+	[0xD628C6AD] = { "Windows & Interior", "Interior Fittings", "内饰配件" }, [0x41842DC9] = { "Windows & Interior", "Center Console", "中控台" },
+	[0xBE7E6E4D] = { "Body", "Outboard Motor", "舷外机" }, [0xF7DF3BD4] = { "Body", "Grille", "进气格栅" }, [0x707A6C65] = { "Body", "Utility Rack", "多功能置物架" },
+	[0xE07D65E0] = { "Body", "Mudflaps", "挡泥板" }, [0xBA841972] = { "Body", "Other Mudflaps", "其他挡泥板" }, [0x9233BA5E] = { "Body", "Aerial Mount", "天线底座" },
+	[0xE8EA14FC] = { "Body", "Truck Bed Fittings", "货斗配件" }, [0x6C83DBDB] = { "Body", "Other Bed Fittings", "其他货斗配件" }, [0x6E5E9918] = { "Body", "Roof Extension", "车顶延伸件" },
+	[0x18729F39] = { "Body", "Rear Box", "车尾货箱" }, [0xC62A212A] = { "Body", "Wheel Arches", "轮眉" }, [0x8D0CF489] = { "Body", "Rear Intake", "后进气口" },
+	[0x794FFFD3] = { "Wheels & Tires", "Front Aero Cover", "前气动轮罩" }, [0x9E5F49F1] = { "Wheels & Tires", "Rear Aero Cover", "后气动轮罩" },
+	[0x428C78D4] = { "Paint & Wraps", "Truck Back Graffiti", "卡车车尾涂鸦" }, [0xF77D2A3E] = { "Police & Emergency", "Turret", "车载炮塔" },
+	[0xDAF5042E] = { "Police & Emergency", "Utility Mount", "多功能挂载架" }, [0x3B15E7E2] = { "Police & Emergency", "Siren Bar", "警灯条" },
+	[0x85BE39BE] = { "Wheels & Tires", "Tire Look", "轮胎外观" }, [0xC98DBEA6] = { "Wheels & Tires", "Calipers (Rear)", "后刹车卡钳" },
+	[0x98B9B49A] = { "Wheels & Tires", "Calipers (Front)", "前刹车卡钳" }, [0xEE557CC2] = { "Wheels & Tires", "Brake Discs (Rear)", "后刹车盘" }, [0xD76A707F] = { "Body", "Shock Reservoir Color", "减震副油壶配色" },
+	[0x3932473B] = { "Police & Emergency", "Plate Reader", "车牌识别仪" }, [0xF1EA1F74] = { "Police & Emergency", "Siren Lights", "警灯" },
 }
 
 -- Slots never shown: 9BBFB64C is a preset system (27 unnamed parts): each one repaints the car and swaps its suspension
@@ -151,16 +152,16 @@ local function unnamed_slot(car: string, hash: number, takes: boolean): any
 			return nil
 		end
 	end
-	if known then return { group = known[1], name = known[2], found = true } end
-	local label = string.format("Unnamed %04X: ", hash // 65536) .. slot_label(Names.part_name(parts[1]))
-		.. (if #parts > 1 then ", ..." else "")
-	if string.sub(Names.part_name(parts[1]), 1, 5) == "Part " then label = string.format("Unnamed slot %08X", hash) end
+	if known then return { group = known[1], name = known[2], label = known[3] or known[2], found = true } end
+	local label = string.format("未命名 %04X：", hash // 65536) .. slot_label(Names.part_name(parts[1]))
+		.. (if #parts > 1 then " 等" else "")
+	if Names.nameless(parts[1]) then label = string.format("未命名槽位 %08X", hash) end
 	local low, group = string.lower(label), "More Parts"
 	for _, w in BODY_WORDS do
 		if string.find(low, w, 1, true) then group = "Body"; break end
 	end
 	if string.find(low, "material", 1, true) or string.find(low, "finish", 1, true) then group = "Body" end
-	local si = { group = group, name = label, found = true }
+	local si = { group = group, name = label, label = label, found = true }
 	if not unnamed_cache[hash] then
 		unnamed_cache[hash] = si
 		local some = {}
@@ -212,14 +213,14 @@ end
 local ENGINE_SLOT, GEARBOX_SLOT = 0x1324C9DA, 0x03BC4FB4
 local ENGINE_STAGES = { 0x13910C13, 0x21D5A89C, 0xEAB2BA57, 0x390A5705 }
 local GEARBOX_LEVELS = { 0xFB581211, 0x31CA7EF5, 0x20D4DD0A }
-for i, x in ENGINE_STAGES do Names.preset_label[x] = "Engine Upgrade Stage " .. i end
+for i, x in ENGINE_STAGES do Names.preset_label[x] = "发动机升级 " .. i .. " 级" end
 -- Armor (2026-12-22): the game's own armour parts, which no shop lists; plain parts, so they're saved and refunded like
 -- any other. Only with armored_vehicles=yes in the settings file: strong, and not something the game sells. For land vehicles; a motorcycle has no panels or glass to speak of, only tires.
 Slots.ARMOR = {
-	{ slot = 0x76694229, name = "Body Armor", parts = { 0xCDFB47AB, 0xDB37E224, 0xF9951EE2, 0x06F8B9A9 },
-		labels = { "Armor Level 1", "Armor Level 2", "Armor Level 3", "Armor Level 4" } },
-	{ slot = 0xC496B855, name = "Bulletproof Tires", parts = { 0x814A5969 }, labels = { "Bulletproof Tires" }, bikes = true },
-	{ slot = 0xBF7DCC43, name = "Bulletproof Glass", parts = { 0xB8F23806 }, labels = { "Bulletproof Glass" } },
+	{ slot = 0x76694229, name = "Body Armor", label = "车身装甲", parts = { 0xCDFB47AB, 0xDB37E224, 0xF9951EE2, 0x06F8B9A9 },
+		labels = { "车身装甲 1 级", "车身装甲 2 级", "车身装甲 3 级", "车身装甲 4 级" } },
+	{ slot = 0xC496B855, name = "Bulletproof Tires", label = "防弹轮胎", parts = { 0x814A5969 }, labels = { "防弹轮胎" }, bikes = true },
+	{ slot = 0xBF7DCC43, name = "Bulletproof Glass", label = "防弹玻璃", parts = { 0xB8F23806 }, labels = { "防弹玻璃" } },
 }
 Slots.armor_price = {} :: { [number]: number } -- by part: flat prices, whatever the car
 do
@@ -231,7 +232,7 @@ local NO_ARMOR = { ["Boats"] = true, ["Planes"] = true, ["Helicopters"] = true, 
 local armor_slot: { [number]: any } = {}
 for _, a in Slots.ARMOR do
 	armor_slot[a.slot] = a
-	Names.SLOT_INFO[a.slot] = { group = "Armor", name = a.name }
+	Names.SLOT_INFO[a.slot] = { group = "Armor", name = a.name, label = a.label }
 	for i, x in a.parts do Names.preset_label[x] = a.labels[i] end
 end
 
@@ -241,8 +242,8 @@ local function armor_for(class: string?, hash: number): any
 	return a
 end
 
--- slots whose nameless parts are numbered ("Livery 12") rather than shown by hash
-local NUMBERED: { [number]: string } = { [0x805D8F10] = "Livery", [0x46268FEE] = "Livery", [0xD0FABDA3] = "Turn Signal Tint", [CARGO] = "Load" }
+-- slots whose nameless parts are numbered ("涂装 12") rather than shown by hash
+local NUMBERED: { [number]: string } = { [0x805D8F10] = "涂装", [0x46268FEE] = "涂装", [0xD0FABDA3] = "转向灯熏黑", [CARGO] = "货物" }
 -- Of the parts the model's looks use on any of its kits, only those with a name: the others may be another kit's. What its own
 -- kit takes is all listed, named or not (Slots.fill).
 local function worth_it(hash: number, x: number): boolean
@@ -310,7 +311,7 @@ function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 		end
 	end
 	for _, x in parts do have[x] = true end
-	local was, label = #parts, NUMBERED[slot.hash] or one_of(slot.name)
+	local was, label = #parts, NUMBERED[slot.hash] or one_of(Names.slot_label(slot))
 	for pass = 1, 2 do -- those with a name first
 		for _, list in kit do
 			local dash = string.find(list, "-", 1, true) or #list + 1
@@ -338,9 +339,9 @@ end
 local PLATE_POSITION, PLATE_STYLE, PLATE_MOUNT, MIRRORS = 0xEFB569F5, 0xA239AC32, 0xE6190438, 0x170C3D78
 Slots.NO_PLATE, Slots.NO_MOUNT, Slots.NO_MIRRORS = 0xFE83473C, 0x20D7CFAA, 0xEAB1EA41
 Slots.NO_TAIL = 0x91532B00
-Names.preset_label[Slots.NO_PLATE], Names.preset_label[Slots.NO_MOUNT] = "No Plate Holder", "No Mount"
-Names.preset_label[Slots.NO_MIRRORS] = "No Mirrors"
-Names.preset_label[0xBCBD9F97], Names.preset_label[0x92514AA7] = "No Left Mirror", "No Right Mirror"
+Names.preset_label[Slots.NO_PLATE], Names.preset_label[Slots.NO_MOUNT] = "无车牌支架", "无支架"
+Names.preset_label[Slots.NO_MIRRORS] = "无后视镜"
+Names.preset_label[0xBCBD9F97], Names.preset_label[0x92514AA7] = "无左后视镜", "无右后视镜"
 
 local function without(slot: any, class: string?)
 	if class ~= "Motorcycles & Bicycles" then return end
@@ -355,7 +356,7 @@ local function without(slot: any, class: string?)
 	if slot.hash == PLATE_POSITION then
 		slot.with = { item = Slots.NO_PLATE, part = Slots.NO_TAIL, clears = { [PLATE_STYLE] = true, [PLATE_MOUNT] = true } }
 	elseif slot.hash == PLATE_STYLE then
-		slot.stock = "No Plate"
+		slot.stock = "无车牌"
 	end
 end
 
@@ -415,7 +416,7 @@ local function paint_slot(car: string, hash: number, on_car: { [number]: boolean
 		table.insert(list, original)
 	end
 	if original == 0 then return nil end -- no such paint on this vehicle
-	return { hash = page.hash, name = page.name, group = "Paint & Wraps", parts = list, original = original, on = original,
+	return { hash = page.hash, name = page.name, label = page.label, group = "Paint & Wraps", parts = list, original = original, on = original,
 		no_stock = true, tried = {}, sweeps = {}, extra = true, one_price = page.kind ~= "finish", paint = page }
 end
 
@@ -486,30 +487,33 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			parts = Paint.wheel_parts(hash, parts)
 			if hash == Names.SETUP_SLOT then parts = Names.sort_setups(parts) end
 			parts, kit = Order.worth_selling(parts, kit, fitted[hash] or 0)
-			local title = si.name
+			local title, label_zh = si.name, si.label or si.name
 			if hash == Names.TOWING_SLOT then
 				-- a truck's page has its winch too, and that's at the front
 				local winch = false
-				for _, x in parts do if string.find(Names.part_name(x), "Winch", 1, true) then winch = true; break end end
-				if not winch then title = "Towing (Rear)" end
+				for _, x in parts do
+					local pn = Names.part_name(x)
+					if string.find(pn, "绞盘", 1, true) or string.find(pn, "Winch", 1, true) then winch = true; break end
+				end
+				if not winch then title, label_zh = "Towing (Rear)", "拖车钩（后）" end
 			end
 			if #parts > 0 or kit or loaded then
 				if hash == Parts.PRESET_SLOT then
 					for i, x in parts do
-						if string.sub(Names.part_name(x), 1, 5) == "Part " then Names.preset_label[x] = "Preset Look " .. i end
+						if Names.nameless(x) then Names.preset_label[x] = "预设外观 " .. i end
 					end
 				end
 				local label = NUMBERED[hash]
 				if label then
 					for i, x in parts do
-						if string.sub(Names.part_name(x), 1, 5) == "Part " then Names.preset_label[x] = label .. " " .. i end
+						if Names.nameless(x) then Names.preset_label[x] = label .. " " .. i end
 					end
 				end
 				-- (the wheels' colors are sold in the paint shop, and still count as wheels: the camera goes there)
 				local under = if Paint.on_wheels(hash) then "Paint & Wraps" else si.group
 				local list = by_group[under]
 				if not list then list = {}; by_group[under] = list end
-				table.insert(list, { hash = hash, name = title, group = si.group, parts = parts,
+				table.insert(list, { hash = hash, name = title, label = label_zh, group = si.group, parts = parts,
 					original = fitted[hash] or G.part_in(car, hash), on = 0, no_stock = false, tried = {}, sweeps = {},
 					extra = extra, kit = kit })
 				-- the slot's own list says best which of the car's parts sits here (the item->slot native's answers
@@ -527,11 +531,11 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 					made.original, made.one_price = Paint.on(hash, on_car), hash ~= PAINT_TYPE and hash ~= Paint.RIM_TYPE and hash ~= Paint.RIM_LAYOUT
 					made.extra = not Paint.on_wheels(hash) -- (the game's own list for the wheels: all of it fits)
 				end
-				if made.original ~= 0 and Names.nameless(made.original) then Names.preset_label[made.original] = "Its own" end
+				if made.original ~= 0 and Names.nameless(made.original) then Names.preset_label[made.original] = "原车自带" end
 				without(made, papers.class)
 				if hash == CARGO then
-					made.stock, made.one_price = "Empty", true
-					if made.original ~= 0 then Names.preset_label[made.original] = "Loaded" end -- (its number comes as the page opens)
+					made.stock, made.one_price = "清空", true
+					if made.original ~= 0 then Names.preset_label[made.original] = "已装载" end -- (its number comes as the page opens)
 				end
 				made.on = made.original
 				made.no_stock = Paint.is_bundle(hash) or (made.original == 0 and looks_only(made))

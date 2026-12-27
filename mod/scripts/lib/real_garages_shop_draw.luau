@@ -45,11 +45,11 @@ function BUCKME.release()
 end
 local STANDOUT = { 0.878, 0.271, 0.482 } -- standouts: the Sunshine app's pink (#E0457B), never the highlight's orange
 
-local KEYS = { { { "btn_a" }, "Select" }, { { "btn_b" }, "Back" }, { { "btn_rs" }, "Turn" }, { { "btn_lt", "btn_rt" }, "Zoom" } }
+local KEYS = { { { "btn_a" }, "选择" }, { { "btn_b" }, "返回" }, { { "btn_rs" }, "旋转" }, { { "btn_lt", "btn_rt" }, "缩放" } }
 -- the hints for the page: B leaves from the first one, the right trigger revs on the engine's
-local REV_KEY, EXIT_KEY = { { "btn_rt" }, "Rev" }, { { "btn_b" }, "Hold to exit" }
-local PLATE_KEYS = { { { "btn_a" }, "Buy" }, { { "btn_b" }, "Back" }, { { "btn_rs" }, "Turn" }, { { "btn_lt", "btn_rt" }, "Zoom" } }
-local LOOK_KEY = { { "btn_rs" }, "Look" } -- inside the car
+local REV_KEY, EXIT_KEY = { { "btn_rt" }, "轰油门" }, { { "btn_b" }, "长按退出" }
+local PLATE_KEYS = { { { "btn_a" }, "购买" }, { { "btn_b" }, "返回" }, { { "btn_rs" }, "旋转" }, { { "btn_lt", "btn_rt" }, "缩放" } }
+local LOOK_KEY = { { "btn_rs" }, "环顾" } -- inside the car
 local function keys_now(): { any }
 	local s = Now.shop
 	if s and s.level == 7 then return PLATE_KEYS end
@@ -64,7 +64,10 @@ do
 	function OVERLAY.fonts(h: number): any
 		if fonts and fonts.h == h then return fonts end
 		local function load(px: number): any
-			local ok, f = pcall(vise.ui.load_font, "fonts/rg_bahnschrift.ttf", math.clamp(math.floor(px), 8, 128))
+			local sz = math.clamp(math.floor(px), 8, 128)
+			local ok, f = pcall(vise.ui.load_font, "fonts/rg_cjk.ttf", sz)
+			if ok and f then return { id = f } end
+			ok, f = pcall(vise.ui.load_font, "fonts/rg_bahnschrift.ttf", sz)
 			return { id = if ok then f else nil }
 		end
 		fonts = { h = h, title = load(h * 0.036), row = load(h * 0.023), small = load(h * 0.018), money = load(h * 0.030) }
@@ -93,7 +96,7 @@ do
 	function OVERLAY.measure(s: string, f: any): (number, number) return vise.ui.measure_text(s, f.id) end
 	function OVERLAY.keys(W: number, H: number, pad: number)
 		local F = OVERLAY.fonts(H)
-		local keys = (if Now.shop and Now.shop.level == 7 then "A  Buy     " else "A  Select     ") .. (if Now.shop and Now.shop.level == 1 then "Hold B  Exit" else "B  Back") .. "     Right stick  " .. (if Now.shop and Now.shop.inside then "Look" else "Turn") .. "     " .. (if Now.shop and Now.shop.rev then "RT  Rev" else "LT / RT  Zoom")
+		local keys = (if Now.shop and Now.shop.level == 7 then "A 购买   " else "A 选择   ") .. (if Now.shop and Now.shop.level == 1 then "长按 B 退出" else "B 返回") .. "   右摇杆 " .. (if Now.shop and Now.shop.inside then "环顾" else "旋转") .. "   " .. (if Now.shop and Now.shop.rev then "RT 轰油门" else "LT / RT 缩放")
 		local kw, kh = OVERLAY.measure(keys, F.small)
 		local kx, ky = W - kw - W * 0.03, H * 0.93
 		OVERLAY.rect(kx - pad, ky - pad * 0.6, kw + pad * 2, kh + pad * 1.2, 0, 0, 0, 0.6, 4)
@@ -211,6 +214,14 @@ local function text_right(xr: number, y: number, s: string, r: number, g: number
 	P.text(xr - P.measure(s, f), y, s, r, g, b, a, f)
 end
 
+-- UTF-8 safe single-character chop from the end of a string.
+local function utf8_chop(s: string): string
+	local i = #s
+	if i <= 0 then return "" end
+	while i > 1 and bit32.band(string.byte(s, i), 0xC0) == 0x80 do i -= 1 end
+	return string.sub(s, 1, i - 1)
+end
+
 -- s, cut to max_w. What was cut is kept: the same rows are drawn every frame, and measuring costs steps.
 local cuts: { [string]: string } = {}
 local cuts_n = 0
@@ -220,28 +231,48 @@ local function fit(s: string, max_w: number, f: any): string
 	local key = string.format("%s|%d|%s", s, max_w, tostring(f))
 	if cuts[key] then return cuts[key] end
 	local cut = s
-	while #cut > 1 and P.measure(cut .. "...", f) > max_w do cut = string.sub(cut, 1, #cut - 1) end
+	while #cut > 0 and P.measure(cut .. "...", f) > max_w do cut = utf8_chop(cut) end
 	if cuts_n > 200 then forget_cuts() end
 	cuts[key] = cut .. "..."
 	cuts_n += 1
 	return cuts[key]
 end
 
--- A notice in as many lines as it needs, broken between words. The last one is kept: it's drawn every frame.
+-- A notice in as many lines as it needs, broken between words and CJK characters. The last one is kept: it's drawn every frame.
 local wrapped = { s = "", w = 0, f = nil :: any, lines = {} :: { string } }
 local function wrap(s: string, max_w: number, f: any): { string }
 	if wrapped.s == s and wrapped.w == max_w and wrapped.f == f then return wrapped.lines end
-	local lines, line = {}, ""
-	for word in string.gmatch(s, "%S+") do
-		local longer = if line == "" then word else line .. " " .. word
-		if line ~= "" and P.measure(longer, f) > max_w then
+	local lines, line, i, n = {}, "", 1, #s
+	while i <= n do
+		local b = string.byte(s, i)
+		local tok: string
+		if b == 32 then
+			tok = " "
+			i += 1
+		elseif b >= 0x80 then
+			local len = if b >= 0xF0 then 4 elseif b >= 0xE0 then 3 elseif b >= 0xC0 then 2 else 1
+			tok = string.sub(s, i, math.min(n, i + len - 1))
+			i += len
+		else
+			local j = i + 1
+			while j <= n do
+				local bj = string.byte(s, j)
+				if bj == 32 or bj >= 0x80 then break end
+				j += 1
+			end
+			tok = string.sub(s, i, j - 1)
+			i = j
+		end
+		if tok == " " and line == "" then continue end
+		local longer = line .. tok
+		if line ~= "" and tok ~= " " and P.measure(longer, f) > max_w then
 			table.insert(lines, line)
-			line = word
+			line = tok
 		else
 			line = longer
 		end
 	end
-	table.insert(lines, line)
+	if line ~= "" or #lines == 0 then table.insert(lines, line) end
 	wrapped = { s = s, w = max_w, f = f, lines = lines }
 	return lines
 end
@@ -267,7 +298,7 @@ local function draw_all(W: number, H: number, dt: number)
 
 	if not v then return end
 	if v.prompt then
-		local s = "Rafi's Garage    [D-pad right]"
+		local s = "拉菲车行    [十字键右]"
 		local tw, th = P.measure(s, F.row)
 		local x, y = (W - tw) / 2, H * 0.86
 		P.rect(x - H * 0.02, y - H * 0.01, tw + H * 0.04, th + H * 0.02, 0, 0, 0, 0.7, 4)
@@ -366,8 +397,8 @@ local function draw_all(W: number, H: number, dt: number)
 	if not (Now.toast and v.panel and P == NATIVE and Kit.count() + Menu.HINTS + Chart.needs(v.panel) > Menu.MOST_PIECES) then P.keys(W, H, pad) end
 	-- after the rows and the hints, in what's left of the pieces, less what the notice needs (it waits while a message is up)
 	-- (beside the chart only a warning is worth its letters, and the first page's "Not registered")
-	local foot: string? = v.warn or (if not v.keeps then "Not registered: look all you like, Sunshine cars keep parts."
-		elseif v.panel then nil else "Registered: Rafi's work stays on this car.")
+	local foot: string? = v.warn or (if not v.keeps then "未登记：可随意预览，阳光车库车辆可保留改装。"
+		elseif v.panel then nil else "已登记：拉菲的改装将保留在此车上。")
 	if v.panel and not v.warn and v.level ~= 1 then foot = nil end
 	if Now.toast and P ~= OVERLAY then foot = nil end
 	if v.panel and P == NATIVE then Chart.draw(v.panel, Menu.MOST_PIECES - Kit.count() - (if foot then Chart.pieces(foot) + 1 else 0), dt) end

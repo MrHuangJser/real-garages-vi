@@ -64,7 +64,7 @@ local function no_menu()
 	Now.say("not opening: neither the game nor VISE's overlay is drawing for us (frame_gen_compat in vise.ini)")
 	-- the game's own notice: ours (note) needs one of the two
 	pcall(function()
-		vise.gameui.notice("tip", "", "Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart.", nil, 10)
+		vise.gameui.notice("tip", "", "拉菲车行无法显示菜单。请更新 VISE，或在 vise.ini 中将 frame_gen_compat 设为 off 后重启游戏。", nil, 10)
 	end)
 end
 

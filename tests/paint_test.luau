@@ -28,7 +28,7 @@ do
 	check(factory ~= 0 and PAINT.main(factory) == 0x2D25E1B9, "a Factory Paint is on when its three colors are")
 	lemon[0x2A66BB19] = nil
 	check(PAINT.on(0x45080836, lemon) == 0, "not with another second paint")
-	check(names[0x0AFF3F59] == "Cheap Respray" and names[0xC925E032] == "Cheap Respray" and PAINT.on(0x1B060A0C, { [0xC925E032] = true, [0xC2F7B9F7] = true, [0xEF776D46] = true }) == 0x0AFF3F59, "the game's cheap paint job has a name")
+	check(names[0x0AFF3F59] == "廉价喷漆" and names[0xC925E032] == "廉价喷漆" and PAINT.on(0x1B060A0C, { [0xC925E032] = true, [0xC2F7B9F7] = true, [0xEF776D46] = true }) == 0x0AFF3F59, "the game's cheap paint job has a name")
 	-- the wheels: which color, finish and layout is on, from the parts those put there
 	local function on_after(slot: number, item: number): number
 		local set = {}
@@ -59,9 +59,9 @@ do
 	check(blossom == 1, "one factory paint brings Blossom's three colors and shifts")
 	check(#PAINT.brings(0x1B060A0C, 0x0A79A368) == 3 and brings(0x1B060A0C, 0x0A79A368, 0xC66B774D, 0x9B841B5B, 0x807D555D) == 3, "a paint type brings its three finishes")
 	check(#PAINT.brings(0xAD04B881, 0xA2D740C5) == 0 and #PAINT.brings(0x1B060A0C, 0) == 0, "a material, or nothing, brings nothing")
-	check(names[0x9B841B5B] == "Flip" and names[0xC66B774D] == "Flip", "a finish has the name the shops sell it by")
-	check(names[0x9CAF0498] == "Sour Lemon" and names[0xC3837B48] == "Absinthe's Shift", "the fourth paint and the shifts have names")
-	check(names[0x2276EB8B] == "In the Secondary Paint" and names[0x8F6C99F0] == "In the Primary Paint", "a panel's material says which paint it takes")
+	check(names[0x9B841B5B] == "变色龙" and names[0xC66B774D] == "变色龙", "a finish has the name the shops sell it by")
+	check(names[0x9CAF0498] == "酸爽柠檬黄" and names[0xC3837B48] == "苦艾绿变色", "the fourth paint and the shifts have names")
+	check(names[0x2276EB8B] == "采用副喷漆" and names[0x8F6C99F0] == "采用主喷漆", "a panel's material says which paint it takes")
 	-- a car with a second and a third paint, in the hood's page: only those two are offered, after the first
 	local two = { [0x2A66BB19] = true, [0xFB481C27] = true }
 	local hood = { 0x11111111, 0x8F6C99F0, 0x22222222 }
@@ -71,7 +71,7 @@ do
 	local pearl = { [0x84E6741C] = true }
 	check(PAINT.on(0x1B060A0C, pearl) == 0, "a Paint Type is on when all three finishes are")
 	for own, page in PAINT.PAGES do
-		if page.kind == "finish" then for _, x in PAINT.list(page) do if names[x] == "Chrome" then pearl[x] = true end end end
+		if page.kind == "finish" then for _, x in PAINT.list(page) do if names[x] == "镀铬" then pearl[x] = true end end end
 	end
 	pearl[0x84E6741C] = nil
 	check(PAINT.on(0x1B060A0C, pearl) == 0xD6911BC0, "Chrome is known from its finishes")

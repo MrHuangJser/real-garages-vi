@@ -132,7 +132,7 @@ function Parked.tick_spawn(dt: number)
 				Live.say(Facts.car_title(c) .. ": the model didn't load; not shown on the lot this time")
 				local d = Live.job.deliver
 				r.stopped = true; G.model_done(Live.job.model); Live.job = nil
-				if d then Live.drop_delivery("the model didn't load", "Called off. Try again.") end
+				if d then Live.drop_delivery("the model didn't load", "已取消，请重试。") end
 			end
 			return
 		end
@@ -153,7 +153,7 @@ function Parked.tick_spawn(dt: number)
 			Live.say(Facts.car_title(c) .. ": the game refused to create it (" .. tostring(why) .. ")")
 			local d = Live.job.deliver
 			r.stopped = true; G.model_done(Live.job.model); Live.job = nil
-			if d then Live.drop_delivery("the game refused to create it", "Called off. Try again.") end
+			if d then Live.drop_delivery("the game refused to create it", "已取消，请重试。") end
 			return
 		end
 		Live.job.phase, Live.job.t = "find", 0
@@ -200,7 +200,7 @@ function Parked.tick_spawn(dt: number)
 		elseif Live.job.t > (if Live.job.build == "built" then BUILT_WAIT_S else FIND_WAIT_S) then
 			if Live.job.deliver then
 				G.model_done(Live.job.model); Live.job = nil
-				Live.drop_delivery("the car was made but not found", "Delivery called off. Try again.")
+				Live.drop_delivery("the car was made but not found", "派送已取消，请重试。")
 				return
 			end
 			Live.say(Facts.car_title(c) .. ": created, but not found on its spot")

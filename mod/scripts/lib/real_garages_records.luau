@@ -36,9 +36,9 @@ Records.PAGES = 12 -- blobs of looks at most: with the first full of vehicles, t
 Records.MARK, Records.PAGE_MARK, Records.EMPTY = "RGVI 2\n", "RGVL 1\n", "-"
 Records.ROOM = 1000 -- with less room left than this, the next blob is asked for: first asked for later, it can be refused until the next load
 Records.BACK = 600 -- the looks come back into the first blob when there's this much room to spare, so they don't go to and fro
-Records.NEWER = "they're from a newer version of the mod"
-Records.FULL = "Sunshine's records are full."
-Records.TAKEN = "No save space left: other mods use it."
+Records.NEWER = "存档来自更新版本的模组"
+Records.FULL = "阳光车库记录空间已满。"
+Records.TAKEN = "存档空间不足：已被其他模组占满。"
 
 local COMPANY, CARS, LOOKS, MAIL, SPENDING, OTHERS, PLATES, DUE, TEXTS = 1, 2, 3, 4, 5, 6, 7, 8, 9
 local LETTERS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" -- of a plate, 6 bits each
@@ -507,7 +507,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 	local function read(text: string): any
 		local at = #Records.MARK
 		local b = buffer.fromstring(text)
-		if #text < at + 4 or buffer.readu32(b, at) ~= check_of(text, at + 5) then error("they're damaged", 0) end
+		if #text < at + 4 or buffer.readu32(b, at) ~= check_of(text, at + 5) then error("数据已损坏", 0) end
 		local s, parts = Core.new(), {}
 		at += 4
 		while at < #text do
@@ -560,7 +560,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 			return s, nil, 0
 		end
 		if string.sub(text, 1, #Records.MARK) ~= Records.MARK then
-			return nil, if string.match(text, "^RGVI %d+\n") then Records.NEWER else "they aren't Sunshine's", 0
+			return nil, if string.match(text, "^RGVI %d+\n") then Records.NEWER else "并非阳光车库的记录", 0
 		end
 		local ok, s = pcall(read, text)
 		if not ok then return nil, tostring(s), 0 end
@@ -699,7 +699,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 		local text = Records.MARK .. string.pack("<I4", check_of(rest, 1)) .. rest
 		if text ~= text_now then
 			local ok, why = set("", gen, text)
-			if not ok then return false, "Couldn't write Sunshine's records (" .. tostring(why) .. ")." end
+			if not ok then return false, "无法写入阳光车库记录（" .. tostring(why) .. "）。" end
 		end
 		text_now, named, used, self.old = text, want, count, false
 

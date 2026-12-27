@@ -18,10 +18,10 @@ end
 
 -- tracker: Rafi's price for taking the tracker out, paid together with the fee (nil: there is none).
 function Sunshine.reg_register(h: string, lot_id: string, tracker: number?): any
-	if not vise.exports.has("real_garages.reg_register") then return { ok = false, why = "Sunshine isn't running." } end
+	if not vise.exports.has("real_garages.reg_register") then return { ok = false, why = "阳光车库未运行。" } end
 	local ok, r = pcall(vise.exports.call, "real_garages.reg_register", h, lot_id, tracker)
 	if ok and type(r) == "table" then return r end
-	return { ok = false, why = "Sunshine couldn't answer: " .. tostring(r) }
+	return { ok = false, why = "阳光车库无法响应：" .. tostring(r) }
 end
 
 -- Presets (0.13.0): tells Sunshine the car was made into a version (0 = back to factory); returns its name now
