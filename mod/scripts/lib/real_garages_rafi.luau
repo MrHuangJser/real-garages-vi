@@ -28,7 +28,7 @@ pcall(vise.exports.provide, "real_garages.garage", function(h: string?)
 	local out: any = { name = Data.garage.name, x = b[1], y = b[2], z = b[3], heading = b[4], radius = garage_radius(),
 		dev = App.DEV, open = Live.gen ~= nil, inside = Data.garage.inside, inside_max = Data.garage.inside_max,
 		long_exit = Data.garage.long_exit, long_min = Data.garage.long_min,
-		door = Data.garage.door, gen = Live.gen, free = Live.options.free, armor = Live.options.armor, book = if Live.state then (Live.state :: Core.State).book else nil,
+		door = Data.garage.door, gen = Live.gen, free = Live.options.free, times = Live.options.times, armor = Live.options.armor, book = if Live.state then (Live.state :: Core.State).book else nil,
 		receipts_in = Live.state ~= nil and (Live.state :: Core.State).receipts_in == true }
 	if h and G.exists(h) then
 		out.title = Facts.title(G.model(h))

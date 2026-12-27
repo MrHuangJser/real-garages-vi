@@ -14,8 +14,8 @@
 //                            store these when you leave one, so it puts no copy of it back (2.3.0)
 //   rgvi.loadout.hello  in   any: answered with rgvi.loadout.ready
 //   rgvi.loadout.ready  out  {"version":"..","on":true|false,"parts":true|false,"armored_vehicles":true|false,
-//                            "everything_free":true|false,"keeps":true|false}: the two before the last from
-//                            real-garages-vi.ini (2.2.0); keeps: rgvi.own works (2.3.0)
+//                            "everything_free":true|false,"price_multiplier":n,"keeps":true|false}: the three before the
+//                            last from real-garages-vi.ini (2.2.0, the multiplier 2.9.0); keeps: rgvi.own works (2.3.0)
 //   rgvi.create.preset  in   {"preset":"XXXXXXXX","x":..,"y":..,"z":..,"h":radians}: the game builds a car from the
 //                            preset, as its own world spawns do (its create, request byte +0x46): a build on another
 //                            mod kit than the model's comes out whole (1.5.0)
@@ -36,6 +36,7 @@
 //   rgvi.story.ask      in   any: answered with rgvi.story (2.5.0)
 //   rgvi.story          out  {"id":"<16 hex>"}: the game's own id of the story being played, zeros when there is none
 //
+// 2.9.0: price_multiplier in the settings file.
 // 2.8.0: when the last loose thing leaves a vehicle's bed by itself, the game flags the vehicle (prop-set component, fn 0x14034B9A0,
 // +0x4A9 bit 0x80; and +0x5F2 of its vehicle component, copied from there when the first is set up) and from then on neither makes
 // nor clears its cargo: old loads fill its 8 places and no new one shows (docs/research/mod-parts.md, "Loose cargo"). Both are cleared.
@@ -70,7 +71,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "2.8.0";
+constexpr const char* kVersion = "2.9.0";
 
 // fn 0x1407BA630: entity from a script handle (16 bytes), or null; checks the entity class itself.
 constexpr uint64_t kEntityFromHandleRva = 0x007BA630;
@@ -468,7 +469,7 @@ void resolve()
         g_entity = reinterpret_cast<EntityFromHandleFn*>(base + kEntityFromHandleRva);
         g_lock = reinterpret_cast<LockComponentFn*>(base + kLockComponentRva);
         g_on = true;
-        log("rgvi-loadout 2.8.0: Sunshine cars get the trunk Loadout");
+        log((std::string("rgvi-loadout ") + kVersion + ": Sunshine cars get the trunk Loadout").c_str());
     } else {
         g_api.log(VISE_LOG_WARN, "rgvi-loadout: the game's vehicle records aren't where this build expects them "
                                  "(another game version?); Loadout on Sunshine cars is off");
@@ -528,9 +529,9 @@ void VISE_CALL on_cars(void*, vise_str_view_t, vise_str_view_t payload)
 
 // The settings file as it ships (plugin/real-garages-vi.ini: keep the two the same).
 constexpr char kIniText[] =
-    "; Real Garages VI settings. Both are off (no) for normal, balanced play.\r\n"
-    "; Change no to yes, save, and restart the game. Kept in VISE's plugins folder, beside rgvi-loadout.asi.\r\n"
-    "; If this file goes missing, the mod makes a new one with everything off.\r\n"
+    "; Real Garages VI settings. As they are here: normal, balanced play.\r\n"
+    "; Change one, save, and restart the game. Kept in VISE's plugins folder, beside rgvi-loadout.asi.\r\n"
+    "; If this file goes missing, the mod makes a new one with everything normal.\r\n"
     "\r\n"
     "[settings]\r\n"
     "\r\n"
@@ -539,7 +540,10 @@ constexpr char kIniText[] =
     "armored_vehicles=no\r\n"
     "\r\n"
     "; yes: lots, registration, deliveries, repairs and everything at Rafi's cost nothing.\r\n"
-    "everything_free=no\r\n";
+    "everything_free=no\r\n"
+    "\r\n"
+    "; Every price times this number, 0 to 10: 0.5 is half price, 2 is double, 1 is normal.\r\n"
+    "price_multiplier=1\r\n";
 
 // real-garages-vi.ini beside this plugin; empty when the plugin's own path can't be had.
 std::wstring ini_path()
@@ -567,7 +571,7 @@ void make_ini(const std::wstring& path)
     DWORD wrote = 0;
     WriteFile(f, kIniText, sizeof kIniText - 1, &wrote, nullptr);
     CloseHandle(f);
-    log("rgvi-loadout: made real-garages-vi.ini, everything off");
+    log("rgvi-loadout: made real-garages-vi.ini, everything normal");
 }
 
 bool setting(const std::wstring& path, const wchar_t* key)
@@ -575,6 +579,23 @@ bool setting(const std::wstring& path, const wchar_t* key)
     wchar_t v[16] = L"";
     GetPrivateProfileStringW(L"settings", key, L"no", v, 16, path.c_str());
     return !_wcsicmp(v, L"yes") || !_wcsicmp(v, L"true") || !_wcsicmp(v, L"on") || !_wcsicmp(v, L"1");
+}
+
+// price_multiplier: a number from 0 to 10, with a point or a comma. 1 when it isn't there or is anything else ("50%" too).
+double multiplier(const std::wstring& path)
+{
+    wchar_t v[64] = L"";
+    GetPrivateProfileStringW(L"settings", L"price_multiplier", L"1", v, 64, path.c_str());
+    for (wchar_t* c = v; *c; ++c) {
+        if (*c == L',') *c = L'.';
+        if (*c == L';') { *c = 0; break; }
+    }
+    wchar_t* end = nullptr;
+    const double n = std::wcstod(v, &end);
+    bool ok = end != v && n >= 0 && n <= 10;
+    for (; ok && *end; ++end) ok = *end == L' ' || *end == L'\t';
+    if (!ok) log("rgvi-loadout: price_multiplier in real-garages-vi.ini isn't a number from 0 to 10; prices are normal");
+    return ok ? n : 1.0;
 }
 
 // fn 0x144ABDC30: stores a vehicle's state (16-byte script handle, flag) and returns its number, 0 when it can't.
@@ -640,10 +661,12 @@ void VISE_CALL on_hello(void*, vise_str_view_t, vise_str_view_t)
     if (!ini.empty()) make_ini(ini);
     const bool armored = !ini.empty() && setting(ini, L"armored_vehicles");
     const bool free = !ini.empty() && setting(ini, L"everything_free");
+    char times[32];
+    std::snprintf(times, sizeof times, "%.4f", ini.empty() ? 1.0 : multiplier(ini));
     g_api.emit_event("rgvi.loadout.ready",
                      std::string("{\"version\":\"") + kVersion + "\",\"on\":" + (g_on ? "true" : "false") +
                          ",\"parts\":" + (g_parts ? "true" : "false") + ",\"armored_vehicles\":" +
-                         (armored ? "true" : "false") + ",\"everything_free\":" + (free ? "true" : "false") + ",\"keeps\":" +
+                         (armored ? "true" : "false") + ",\"everything_free\":" + (free ? "true" : "false") + ",\"price_multiplier\":" + times + ",\"keeps\":" +
                          (g_keeps ? "true" : "false") + "}",
                      VISE_EVENT_EMIT_DEFERRED);
 }
@@ -1131,6 +1154,6 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     api.subscribe_event("rgvi.plate.ask", &on_plate_ask, nullptr, &h);
     api.subscribe_event("rgvi.story.ask", &on_story, nullptr, &h);
     on_hello(nullptr, {}, {});
-    api.log(VISE_LOG_INFO, "rgvi-loadout 2.8.0 loaded");
+    api.log(VISE_LOG_INFO, (std::string("rgvi-loadout ") + kVersion + " loaded").c_str());
     return VISE_OK;
 }

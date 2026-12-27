@@ -198,11 +198,11 @@ do
 		local rest = string.sub(text, 12) .. string.pack("<BI2", kind, #body) .. body
 		return "RGVI 2\n" .. string.pack("<I4", check_of(rest)) .. rest
 	end
-	check(with(1, "") ~= text and #with(9, "abc") == #text + 6, "(a part added to a save)")
+	check(with(1, "") ~= text and #with(100, "abc") == #text + 6, "(a part added to a save)")
 	none, why = blobs().rec.load(1, with(130, "abc"))
 	check(none == nil and why == Records.NEWER, "a part that has to be understood closes the records")
 	local c = blobs()
-	local t = c.rec.load(1, with(9, "something newer"))
+	local t = c.rec.load(1, with(100, "something newer"))
 	check(t and ledger(t) == ledger(s), "one that doesn't is passed over")
 	local changed = Core.copy(t)
 	changed.day = 77
@@ -684,6 +684,22 @@ do
 	t.cars[1].plate, t.cars[4].plate = "no\"pe", nil
 	b.rec.save(1, t)
 	check(b.rec.load(1, b.has[""]).cars[1].plate == nil, "nothing but letters, digits and spaces is written")
+end
+
+-- which of Marv's texts are wanted: nothing in the save while it's all of them
+do
+	local b = blobs()
+	local s = garage(b, 5)
+	b.rec.save(1, s)
+	local without = #b.has[""]
+	for _, want in { "some", "none" } do
+		s.texts = want
+		check(b.rec.save(1, s) and #b.has[""] == without + 4, "Marv's texts take 4 bytes: " .. want)
+		check(b.rec.load(1, b.has[""]).texts == want and Core.copy(s).texts == want, "and come back: " .. want)
+	end
+	s.texts = nil
+	b.rec.save(1, s)
+	check(#b.has[""] == without and b.rec.load(1, b.has[""]).texts == nil, "all of them again: nothing in the save")
 end
 
 -- an order that's paid for and not done yet

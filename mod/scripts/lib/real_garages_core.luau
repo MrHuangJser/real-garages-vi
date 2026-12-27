@@ -21,6 +21,7 @@ export type State = { llc: boolean, gift: boolean, lots: { [string]: boolean }, 
 	-- Rafi's, for the refund: "ss:<car id>:<model name>" (or "game:<model name>" for a car only the game registered) -> what was
 	-- spent on it and how much of that was cash. receipts_in: an older save's have been brought over (real_garages_shop_prices)
 	receipts: { [string]: Receipt }, receipts_in: boolean?,
+	texts: string?, -- which of Marv's texts you want: nil all, "some" what matters, "none"
 	due: Due?, -- what was paid for a delivery or repair that isn't done yet
 	extra: { any }? } -- what a newer version of the mod put in the save and this one doesn't know: written back as it was
 -- cash: paid in cash, not with BuckMe. free: one of Rafi's free runs
@@ -52,7 +53,7 @@ function Core.copy(s: State): State
 	for k, v in s.cost do t.cost[k] = v end
 	for _, x in s.tx do table.insert(t.tx, { day = x.day, kind = x.kind, amount = x.amount, what = x.what }) end
 	-- a receipt is never changed, only replaced
-	t.receipts, t.receipts_in, t.extra, t.due = table.clone(s.receipts), s.receipts_in, s.extra, s.due
+	t.receipts, t.receipts_in, t.extra, t.due, t.texts = table.clone(s.receipts), s.receipts_in, s.extra, s.due, s.texts
 	return t
 end
 
@@ -198,6 +199,18 @@ function Core.json(v: any): string
 		return "{" .. table.concat(out, ",") .. "}"
 	end
 	return "null"
+end
+
+-- A price with the player's price_multiplier: whole dollars, and never free unless the multiplier is 0.
+function Core.times(n: number, x: number): number
+	if x == 1 or n <= 0 then return n end
+	if x <= 0 then return 0 end
+	return math.max(1, math.floor(n * x + 0.5))
+end
+
+-- What the settings file's price_multiplier counts as: 0 to 10; anything else is 1, so a slip never charges fifty times the price.
+function Core.multiplier(v: any): number
+	return if type(v) == "number" and v >= 0 and v <= 10 then v else 1
 end
 
 -- Metres to whole feet (lengths the player reads).

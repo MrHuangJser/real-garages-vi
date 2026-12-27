@@ -102,7 +102,7 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	-- in an off-the-books category (a Cargobob, a Police Maverick), the size price times off_books_x
 	local x = if Data.off_books[o.category] then Data.off_books_x else 1
 	if x > 1 and (exact == "boat" or exact == "air") then o.off_books = true end
-	if exact == "boat" then o.boat = { feet = Core.feet(len :: number), per_foot = Data.boats.per_foot * x } end
+	if exact == "boat" then o.boat = { feet = Core.feet(len :: number), per_foot = Core.times(Data.boats.per_foot * x, Live.options.times) } end
 	if exact == "armed" then
 		-- priced by its weapons, not its size: the size line still shows what it is
 		o.air = { feet = Core.feet(len or 0), what = if kind == "heli" then "Helicopter" else "Plane" }
@@ -110,7 +110,7 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	end
 	if exact == "air" then
 		o.air = { feet = Core.feet(len :: number),
-			per_foot = Data.aircraft[if kind == "heli" then "Helicopters" else "Planes"].per_foot * x,
+			per_foot = Core.times(Data.aircraft[if kind == "heli" then "Helicopters" else "Planes"].per_foot * x, Live.options.times),
 			what = if kind == "heli" then "Helicopter" else "Plane" }
 	end
 	if rafi then
@@ -287,7 +287,7 @@ local function status(): any
 	local out = {
 		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
 		lots = pack(lots), cars = pack(cars), car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
-		from = Messages.from, messages = pack(msgs), unread = unread,
+		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all",
 		spending = pack(spending(s)),
 		driver = { name = Data.driver.name, hired = s.driver, price = Live.cost(Data.driver.price), per_day = Data.driver.free_per_day,
 			left = math.max(0, Data.driver.free_per_day - s.runs), offered = Core.msg(s, "driver") ~= nil },
@@ -518,6 +518,9 @@ function App.handle(c: any): (boolean, any)
 		Live.say(Facts.car_title(car) .. "'s registration cancelled")
 	elseif fn == "ssr.read_all" then
 		local ok, why = Mail.read_all()
+		if not ok then return false, why end
+	elseif fn == "ssr.set_texts" then
+		local ok, why = Mail.set_texts(c.args and c.args[1])
 		if not ok then return false, why end
 	elseif fn == "ssr.dev_replay_msgs" then
 		-- dev tool: forgets every message so they arrive again, with their notices

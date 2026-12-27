@@ -36,12 +36,13 @@ vise.events.on("rgvi.loadout.ready", function(p: any)
 	end
 	loadout_ready = true
 	if type(p) == "table" then
-		local armor, free = p.armored_vehicles == true, p.everything_free == true
-		if armor ~= Live.options.armor or free ~= Live.options.free then
-			vise.log(string.format("[real-garages] settings: armored_vehicles %s, everything_free %s",
-				if armor then "yes" else "no", if free then "yes" else "no"))
+		local times = Core.multiplier(p.price_multiplier)
+		local armor, free = p.armored_vehicles == true, p.everything_free == true or times == 0
+		if armor ~= Live.options.armor or free ~= Live.options.free or times ~= Live.options.times then
+			vise.log(string.format("[real-garages] settings: armored_vehicles %s, everything_free %s, price_multiplier %g",
+				if armor then "yes" else "no", if free then "yes" else "no", times))
 		end
-		Live.options.armor, Live.options.free = armor, free
+		Live.options.armor, Live.options.free, Live.options.times = armor, free, times
 		if p.keeps == true and not Live.keeps then
 			Live.keeps = true
 			vise.log("[real-garages] the game won't store Sunshine's vehicles; every one left out is held here")

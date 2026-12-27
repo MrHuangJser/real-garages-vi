@@ -7,6 +7,7 @@
   - Debit: all or nothing. The amount = taken, 0 = not enough, -1 = nothing taken: the inventory is loading, or the last debit
     isn't booked yet (2 s at most). So two payments in one frame fail on the second: one bill (Rafi's tracker + registration).
   - Credit: returns what fitted under the cap, -1 = not now. The balance reads old right after either.
+  - The bank's cap is $2 million; what goes over it is pending, as the game does it (user, 2026-12-26). Seen: a refund of $94,275 on a full account credited $54,575. Not a fault of ours.
 - **VISE `VISE::_ADD_CASH` (bucket, delta) -> balance**: books cash or bank through the game's inventory code from
   Luau; negative delta spends; -1 when the inventory isn't there (e.g. during a load). VISE also updates the HUD's
   copy of the totals. Build 1.0.2.1 only; check `vise.native.resolve("VISE::_ADD_CASH")`. First choice until 0.15.1, now for an older VISE only.

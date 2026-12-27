@@ -94,6 +94,7 @@ for round = 1, 3 do
 	s.cars[2].state, s.cars[2].pos, s.cars[2].used = "out", { 101.5, -202.3, 7.5, 2 }, 1
 	s.next = id + 1
 	s.said[1], s.said[40], s.receipts["game:tempesta"] = true, true, { spent = 900, cash = 0 }
+	s.texts = ({ "some", "none" })[round]
 	s.due = { id = 1, delivery = 55, repair = 200, cash = false, free = false }
 	for i, w in { "deliver", "register", "a word nobody has listed" } do table.insert(s.tx, { day = 30 + i, kind = w, amount = 100 * i, what = "Comet " .. i }) end
 	write(b, s)

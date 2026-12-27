@@ -69,6 +69,7 @@ function Visit.open(car: string)
 		class = papers.class, book_key = Prices.book_key(Sunshine.garage(car) or papers),
 		keeps = keeps,
 		free = papers.free == true, -- everything_free in the settings file
+		times = Core.multiplier(papers.times), -- price_multiplier
 		game = papers.game == true, -- on the state's books: never swapped for a fresh car (the game keeps that one)
 		clean = #G.trackers_on(car) == 0, -- no tracker of its own: any a preset brings comes off
 		reg = if keeps then nil else Sunshine.reg_offer(car), -- registering here: Marv's fee and your lots

@@ -48,7 +48,7 @@ if ((Test-Path $plugins) -and -not (Test-Path $ini)) {
     Copy-Item -Path (Join-Path $PSScriptRoot '..\plugin\real-garages-vi.ini') -Destination $ini
     Write-Host 'installed plugins\real-garages-vi.ini (everything off)'
 }
-$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau') | ForEach-Object { Join-Path $Scripts $_ }
+$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau', 'real_garages_partnote.luau') | ForEach-Object { Join-Path $Scripts $_ }
 # labs that are done with (2026-12-25: the paint test)
 foreach ($f in 'real_garages_paintlab.luau', 'lib\real_garages_paintlab_parts.luau', 'lib\real_garages_paintlab_steps.luau') {
     $f = Join-Path $Scripts $f

@@ -844,6 +844,7 @@ function Menu.tick_shop(dt: number)
 		elseif s.level == 2 then
 			s.slot, s.only, s.crumb, s.from = PlatePage.slot_at(s, s.sel[2]), nil, nil, 2
 			Slots.fill(s.slot, s.base)
+			Slots.arrange(s.slot)
 			enter_level(s, 3)
 		else
 			local item = item_at(s, s.sel[3])
@@ -902,6 +903,10 @@ function Menu.tick_shop(dt: number)
 	local list, crumb, shop_note = rows_of(s)
 	local panel = panel_of(s)
 	local paint_note = if s.level == 3 and s.slot.paint then Paint.note(s.slot.paint, s.base or {}, panel ~= nil) else nil
+	-- what the highlighted page is for
+	local page = if s.level == 2 then PlatePage.slot_at(s, s.sel[2]) else nil
+	local about = if page then Names.ABOUT[page.hash] else nil
+	local air = if s.level == 3 then Names.air_line(s.slot.hash, item_at(s, s.sel[3]), s.base) else nil
 	local warn = if s.level == 5 and s.keeps then (if panel then PRESET_WARN_SHORT else PRESET_WARN)
 		elseif s.level == 6 then shop_note
 		elseif s.level == PlatePage.LEVEL then PlatePage.HINT
@@ -912,11 +917,14 @@ function Menu.tick_shop(dt: number)
 				elseif panel then "A fresh car: same papers, none of this car's parts."
 				else "Rafi swaps in a fresh car for this build: same papers, none of this car's parts.")
 		elseif s.level == 5 and not panel then "A preset is a whole build: paint, parts and livery."
+		elseif s.level == 2 and about then about
+		elseif air then air
 		elseif s.level == 3 and #list > LONG_PAGE then "Left and right: 10 at a time."
-		elseif s.level == 3 and not panel then Names.gain_line(s.slot, item_at(s, s.sel[3]))
+		elseif s.level == 3 then (if panel then nil else Names.gain_line(s.slot, item_at(s, s.sel[3]))) or Names.also_line(s.slot)
 		else nil
 	-- (the longest notice the page can have: it changes with the row, and the rows shouldn't)
 	local foot = if s.level == 5 and not s.keeps then "A fresh car: same papers, none of this car's parts."
+		elseif s.level == 2 and (s.group == "Wheels & Tires" or s.group == "Performance") then Names.ABOUT_MOST
 		else warn or (if s.level == 1 and not s.keeps then "Not registered: look all you like, Sunshine cars keep parts." else "")
 	if panel and s.level == 2 then
 		-- what's fitted, on the highlighted row only: with it on all of them 3 of Body's 22 rows fitted (user, 2026-12-25)

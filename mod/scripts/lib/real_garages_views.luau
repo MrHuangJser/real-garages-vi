@@ -39,7 +39,7 @@ local WORDS: { { any } } = {
 	{ "engine bay", false }, -- the engine's page has its own camera
 	{ "factory paint", false }, { "bike ", false },
 	{ "aero cover", "wheel_front" }, { "rim light", "wheel_front" },
-	{ "handling", "wheel_front" }, { "brake", "wheel_front" }, { "caliper", "wheel_front" }, { "suspension", "wheel_front" },
+	{ "handling", "wheel_front" }, { "steering rack", "wheel_front" }, { "brake", "wheel_front" }, { "caliper", "wheel_front" }, { "suspension", "wheel_front" },
 	-- a motorcycle's, and what trucks take
 	{ "skid plate", "front" }, { "sump guard", "side" }, { "front mudguard", "wheel_front" }, { "rear mudguard", "wheel_rear" }, { "fork", "wheel_front" },
 	{ "handlebar", "windscreen" }, { "handguard", "windscreen" }, { "windshield", "windscreen" }, { "mirror", "windscreen" }, { "sprocket", "wheel_rear" },

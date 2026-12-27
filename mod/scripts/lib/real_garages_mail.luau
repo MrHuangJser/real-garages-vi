@@ -53,7 +53,7 @@ Mail.marv_queue = {} :: { any }
 
 -- what: see Marv.pick. c: the vehicle's record, or a look-alike of one ({ model, lot, ver }) when it isn't on the books.
 function Mail.tell_marv(what: string, c: any)
-	if not Live.state then return end
+	if not Live.state or Live.state.texts then return end -- only with all his texts wanted
 	local m = Facts.info(c.model)
 	if not m then return end -- a vehicle nobody knows the name of
 	local s = Live.state :: Core.State
@@ -87,8 +87,8 @@ local function subject_of(ref: string): any
 	if subjects[ref] == nil then
 		local about, model = Marv.subject(ref, Models :: any, Versions.find)
 		if about and model then
-			local ok, fee = pcall(Facts.fee_of, model) -- the price list's, whatever the settings say
-			about.fee = if ok and type(fee) == "number" then money(fee) else nil
+			local ok, fee = pcall(Facts.fee_of, model) -- the price list's, also when everything is free
+			about.fee = if ok and type(fee) == "number" then money(Core.times(fee, Live.options.times)) else nil
 		end
 		subjects[ref] = about or false
 	end
@@ -96,7 +96,10 @@ local function subject_of(ref: string): any
 end
 
 local function render(rec: Core.Msg): any?
-	if not Marv.is(rec.id) then return Messages.render(rec, Mail.msg_ctx) end
+	if not Marv.is(rec.id) then
+		Mail.msg_ctx.driver_price = money(Core.times(Data.driver.price, Live.options.times)) -- (the settings come after this script starts)
+		return Messages.render(rec, Mail.msg_ctx)
+	end
 	local lot = if rec.lot then Live.LOTS[rec.lot] else nil
 	local text = Marv.text(rec.id, if rec.param then subject_of(rec.param) else nil, if lot then lot.name else nil)
 	if not text then return nil end
@@ -118,11 +121,12 @@ function Mail.render_msg(rec: Core.Msg): any?
 	return m
 end
 
--- Marv's conversation in the phone's own Messages, kept as the ledger has it.
+-- Marv's conversation in the phone's own Messages, kept as the ledger has it. With no texts wanted he isn't in the phone at all.
 local function sync_chat()
 	local texts = {}
-	for _, rec in (Live.state :: Core.State).msgs do
-		local m = if rec.read ~= "s" then Mail.render_msg(rec) else nil
+	local s = Live.state :: Core.State
+	for _, rec in s.msgs do
+		local m = if rec.read ~= "s" and s.texts ~= "none" then Mail.render_msg(rec) else nil
 		if m then table.insert(texts, m.text) end
 	end
 	Chat.sync(Live.clock, Live.gen, texts, if #texts > 0 then Notices.picture("marv") else nil)
@@ -137,14 +141,32 @@ function Mail.read_all(): (boolean, string?)
 	return true, nil
 end
 
+-- Which of his texts you want: "all", "some" (what matters) or "none".
+function Mail.set_texts(want: any): (boolean, string?)
+	if want ~= "all" and want ~= "some" and want ~= "none" then return false, "No such choice." end
+	local s = Live.state :: Core.State
+	if want == (s.texts or "all") then return true, nil end
+	local t = Core.copy(s)
+	t.texts = if want == "all" then nil else want
+	local ok, why = Books.commit(t)
+	if not ok then return false, why end
+	table.clear(Mail.marv_queue)
+	Live.say("Marv's texts: " .. want)
+	return true, nil
+end
+
 local function deliver(d: any)
 	local s = Live.state :: Core.State
+	local as = "u"
 	local t = Core.copy(s)
 	if Marv.is(d.id) then
 		local car, lot = Marv.uses(d.id)
 		if not Core.add_text(t, d.id, Marv.number(d.id), if car then d.param else nil, if lot then d.lot else nil, Marv.KEEP) then return end
 		if not Mail.render_msg(Core.msg(t, d.id) :: Core.Msg) then return end -- something it names is missing
-	elseif not Core.add_msg(t, d.id, "u", d.param) then return end
+	else
+		as = Messages.filed_as(d.id, s.texts, Mail.msg_ctx)
+		if not Core.add_msg(t, d.id, as, d.param) then return end
+	end
 	for _, id in Messages.settles(d.id, Mail.msg_ctx) do Core.add_msg(t, id, "s", nil) end
 	Messages.grants(d.id, t, Mail.msg_ctx)
 	Messages.tidy(t)
@@ -154,8 +176,8 @@ local function deliver(d: any)
 		return
 	end
 	local m = Mail.render_msg(Core.msg(t, d.id) :: Core.Msg)
-	Live.say("message from Marv: " .. d.id)
-	if not m then return end
+	Live.say("message from Marv: " .. d.id .. (if as == "u" then "" else " (not shown)"))
+	if not m or as ~= "u" then return end
 	sync_chat() -- before the bubble: Up opens the conversation it's in
 	if not Chat.bubble(m.preview, Notices.picture("marv")) then Notices.notice(m.preview) end
 end
@@ -189,10 +211,10 @@ function Mail.tick_messages()
 	local due: { any } = Messages.due(Live.state :: Core.State, Mail.msg_ctx)
 	local open = {} -- "every lot" is every one this player can know of
 	for _, l in Data.lots do if Live.lot_open(l) then table.insert(open, l) end end
-	for _, d in Marv.due(Live.state, open, Facts.kind_of, function(model)
+	if not (Live.state :: Core.State).texts then for _, d in Marv.due(Live.state, open, Facts.kind_of, function(model)
 		local m = Facts.info(model)
 		return m ~= nil and m[3] == "Emergency & Military"
-	end) do table.insert(due, d) end
+	end) do table.insert(due, d) end end
 	local now_due = {}
 	for _, d in due do
 		now_due[d.id] = true

@@ -4,6 +4,7 @@ local G = require("real_garages_game")
 local Data = require("real_garages_data")
 local Now = require("real_garages_shop_now")
 local Names = require("real_garages_shop_names")
+local Order = require("real_garages_order")
 local Sunshine = require("real_garages_shop_sunshine")
 local Parts = require("real_garages_shop_parts")
 local Restore = require("real_garages_shop_restore")
@@ -109,7 +110,7 @@ local MORE_SLOTS: { [number]: { string } } = {
 	[0x11480FE5] = { "Body", "Sump Guard" }, [0x0B6BE600] = { "Body", "Forks" }, [0x06DEF7CD] = { "Body", "Windshield" },
 	[0xF28477CE] = { "Body", "Handlebars" }, [0x7BD41E6F] = { "Body", "Sissy Bar" }, [0x983BA8FD] = { "Body", "Rear Extras" },
 	[0x11E06EAD] = { "Body", "Drag Chute" }, [0x25A87527] = { "Windows & Interior", "Stitching Color" },
-	[0x1FA08033] = { "Body", "Fork & Handlebar Color" }, [0x977B3A4E] = { "Body", "Factory Fork Color" }, [0x2D2F5CAB] = { "Body", "Tow Charm" },
+	[0x1FA08033] = { "Body", "Fork & Handlebar Color" }, [0x977B3A4E] = { "Body", "Factory Fork Color" }, [0x2D2F5CAB] = { "Body", "Tow Charm (Front)" },
 	[0x54376A3C] = { "Body", "Rear Fairing" }, [0x2C78798F] = { "Body", "Front Fairing" }, [0x050257B2] = { "Body", "Truck Nuts" },
 	[0x4E618BCE] = { "Body", "Nerf Bars" }, [0x7570E9F7] = { "Body", "Mast" }, [0x315DDFC7] = { "Body", "Exterior Finish" },
 	[0xAE729CC4] = { "Wheels & Tires", "Aero Cover Kit" }, [0x924525B6] = { "Windows & Interior", "Engine Bay Finish" },
@@ -124,6 +125,8 @@ local MORE_SLOTS: { [number]: { string } } = {
 	[0x794FFFD3] = { "Wheels & Tires", "Front Aero Cover" }, [0x9E5F49F1] = { "Wheels & Tires", "Rear Aero Cover" },
 	[0x428C78D4] = { "Paint & Wraps", "Truck Back Graffiti" }, [0xF77D2A3E] = { "Police & Emergency", "Turret" },
 	[0xDAF5042E] = { "Police & Emergency", "Utility Mount" }, [0x3B15E7E2] = { "Police & Emergency", "Siren Bar" },
+	[0x85BE39BE] = { "Wheels & Tires", "Tire Look" }, [0xC98DBEA6] = { "Wheels & Tires", "Calipers (Rear)" },
+	[0x98B9B49A] = { "Wheels & Tires", "Calipers (Front)" }, [0xEE557CC2] = { "Wheels & Tires", "Brake Discs (Rear)" }, [0xD76A707F] = { "Body", "Shock Reservoir Color" },
 	[0x3932473B] = { "Police & Emergency", "Plate Reader" }, [0xF1EA1F74] = { "Police & Emergency", "Siren Lights" },
 }
 
@@ -278,6 +281,19 @@ local function one_of(page: string): string
 	return (string.gsub(page, "([^siu])s$", "%1"))
 end
 
+-- Puts a page in order as it's opened, once (user, 2026-12-26: the shop's order is random). Not the paints, which have pages of their
+-- own, nor pages in an order we gave them: liveries and loads by number, setups from mild to strong, armor by level, the presets.
+function Slots.arrange(slot: any)
+	if slot.arranged then return end
+	slot.arranged = true
+	if slot.one_price or slot.paint or NUMBERED[slot.hash] or slot.hash == Names.SETUP_SLOT or slot.hash == Parts.PRESET_SLOT or armor_slot[slot.hash]
+		or Paint.is_bundle(slot.hash) then return end
+	-- a size doesn't change the price: without this the last on the page would cost the most
+	if Order.arrange(slot.parts, Names.part_name, function(x) return Names.preset_label[x] ~= nil end, function(x) return x == slot.original or x == slot.on end) then
+		slot.one_price = true
+	end
+end
+
 -- The rest of a page, when it's opened: what the vehicle takes that no shop lists. on_car: to tell what's fitted among them.
 function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 	local kit = slot.kit
@@ -300,12 +316,12 @@ function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 			local dash = string.find(list, "-", 1, true) or #list + 1
 			for at = if pass == 1 then 9 else dash + 1, if pass == 1 then dash - 1 else #list, 8 do
 				local x = tonumber(string.sub(list, at, at + 7), 16)
-				if x and not have[x] then
+				if x and not have[x] and (x == slot.original or (on_car and on_car[x]) or not Order.does_nothing(x, slot.original)) then
 					have[x] = true
 					table.insert(parts, x)
 					if on_car and on_car[x] and slot.original == 0 then slot.original, slot.on, slot.no_stock = x, x, false end
 				end
-				if x and (pass == 2 or slot.hash == CARGO) then
+				if x and have[x] and (pass == 2 or slot.hash == CARGO) then
 					local i = table.find(parts, x)
 					Names.preset_label[x] = label .. " " .. tostring(i)
 				end
@@ -469,6 +485,14 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			if #parts > 0 and Paint.add_materials(hash, parts, on_car) > 0 then extra = true end
 			parts = Paint.wheel_parts(hash, parts)
 			if hash == Names.SETUP_SLOT then parts = Names.sort_setups(parts) end
+			parts, kit = Order.worth_selling(parts, kit, fitted[hash] or 0)
+			local title = si.name
+			if hash == Names.TOWING_SLOT then
+				-- a truck's page has its winch too, and that's at the front
+				local winch = false
+				for _, x in parts do if string.find(Names.part_name(x), "Winch", 1, true) then winch = true; break end end
+				if not winch then title = "Towing (Rear)" end
+			end
 			if #parts > 0 or kit or loaded then
 				if hash == Parts.PRESET_SLOT then
 					for i, x in parts do
@@ -485,7 +509,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 				local under = if Paint.on_wheels(hash) then "Paint & Wraps" else si.group
 				local list = by_group[under]
 				if not list then list = {}; by_group[under] = list end
-				table.insert(list, { hash = hash, name = si.name, group = si.group, parts = parts,
+				table.insert(list, { hash = hash, name = title, group = si.group, parts = parts,
 					original = fitted[hash] or G.part_in(car, hash), on = 0, no_stock = false, tried = {}, sweeps = {},
 					extra = extra, kit = kit })
 				-- the slot's own list says best which of the car's parts sits here (the item->slot native's answers

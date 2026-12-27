@@ -57,13 +57,14 @@ and **Back to Factory Look** (in Rafi's Services) gives back everything spent on
 Also: a paint shop with two-tone and wheels, how worn the car looks, a chart of what a part does to its performance, repairs, and
 the parts the game's shop lists leave out (a Mule's truck beds).
 
-**Settings** are in `real-garages-vi.ini`, in VISE's `plugins` folder, for players who don't mind the balance. Both are off
-(`no`); change one to `yes` and restart the game:
+**Settings** are in `real-garages-vi.ini`, in VISE's `plugins` folder, for players who don't mind the balance. As shipped,
+everything is normal; change one and restart the game:
 - `armored_vehicles`: Rafi also sells body armor in four levels ($110,000 to $150,000), and bulletproof tires and
   bulletproof glass ($150,000 each). Motorcycles only take the tires. No shop in the game sells these, and they're strong.
 - `everything_free`: lots, registration, deliveries, repairs and everything at Rafi's cost nothing.
+- `price_multiplier`: every price times this number, from 0 to 10, in whole dollars: `0.5` is half price, `2` is double. A settings file from before 0.21.0 doesn't have it: add the line `price_multiplier=0.5` at the end.
 
-The settings need `rgvi-loadout.asi`, and hold for every save. If the file goes missing the mod makes a new one, all off.
+The settings need `rgvi-loadout.asi`, and hold for every save. If the file goes missing the mod makes a new one, all normal.
 
 **Presets** are the game's own factory versions of each model, standouts first (the Valiant Tempesta, the Enforcer
 Coquette, the Peppermint Stanier...): preview any of them, buy one and the car takes its name. Police and other
@@ -87,7 +88,7 @@ built the way the game builds them, on the same papers, in a few seconds.
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.20.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.21.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -158,6 +159,8 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
   `plugins` folder (see Install), or your VISE is older than 0.7.0. A notice about a minute after a save
   loads says whether to update VISE or reinstall the mod. Check that `rgvi-phone-host.exe` is in the `rgvi-phone` folder too:
   launchers only list the `.asi` files. If it's all there, please report it with `vise.log` and `real_garages_phone.log`.
+  If the notice says another phone mod may be in the way: one that loads before VISE, from your launcher's own `mods` folder, can block the app. LARP Phone (`larp_phone_web.dll`) is known to.
+  Take it out of that folder and restart the game.
 - **The phone freezing with the app open** is fixed in 0.17.0 as far as we've seen. If it still happens, close and reopen the
   phone, or reload the save, and please report it with `vise.log` and `real_garages_phone.log`.
 - **Tried with a keyboard and a standard XInput controller.** The app takes its buttons from the game, so others should work; if one
@@ -222,6 +225,18 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.21.0:** Rafi explains himself, and the app has settings. Copy the `plugins` folder too: all the plugins are new, now built by GitHub. You can go back to 0.20.0 whenever you like.
+  - When another phone mod keeps Sunshine off the phone, a notice says so, and the mod no longer tries again every few seconds.
+  - **Ride height you can read** at Rafi's: "Raise 3.1 in" or "Lower 1.2 in" instead of "Suspension 24", from the lowest to the highest, at one price. Suspension is now called Ride Height and sits beside the front and rear
+    ones: it's the same thing for all four wheels.
+  - **Settings in the Sunshine app:** choose how much Marv texts you: everything, only what matters (deliveries, money and new lots), or nothing. You keep every offer either way. Each save has its own setting.
+  - **Set your own prices:** `price_multiplier` in `real-garages-vi.ini` makes everything cheaper or dearer.
+  - **Air suspension** at Rafi's: Ride Height says which heights come with it, from 2.0 in lower. The car drops when it stands still and rises to drive, and the vehicle menu can keep it raised.
+  - **Wheel, tire and brake parts say what they are** at Rafi's: wheel size, width and spacing in inches, rim size in percent, camber in degrees, tire grip by kind (Sport, Drag, Rally & Sand), treads and sidewalls by the tire they come from.
+    Each runs in order at one price, without the doubles, and a line under the list says what a page does, or that it's only looks.
+  - **Performance at Rafi's only has parts that change something.** Brakes, Drivetrain, Pistons, Camshafts, Cylinder Head, Valves, Exhaust Manifold, Fuel System, Ignition and Cooling are gone: in the game's own files those parts do nothing.
+    If you bought some, they stay on the car and Back to Factory Look still pays them back.
+  - Rafi's pages are in order: by name, and 2 before 10. Tow Charm says it's at the front, Towing at the rear.
 - **0.20.0:** The first full release since 0.17.2, with everything from the betas below. Copy the `plugins` folder too: `rgvi-perf.asi` is new since 0.17.2, and `rgvi-loadout.asi` changed.
   Back up your saves first: once you save with it, versions before 0.20.0 can't open Sunshine in that save.
   - **Gellhorn Raceway Paddock,** a new lot: 22 bays in one long row by the track, $550,000. benfairbrother14's idea: thank you!

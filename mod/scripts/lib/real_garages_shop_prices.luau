@@ -41,33 +41,38 @@ local function slot_base(slot: Parts.Slot): number
 	return PRICES.default
 end
 
+-- the player's price_multiplier, on a finished price: over the cap too
+local function times(s: any, n: number): number
+	return Core.times(n, s.times or 1)
+end
+
 -- index: the part's place in the slot's list (1 = first)
 function Prices.price_of(s: any, slot: Parts.Slot, index: number): number
 	if s.free then return 0 end
 	local flat = Slots.armor_price[slot.parts[index] or 0]
-	if flat then return flat end
+	if flat then return times(s, flat) end
 	local wear = PRICES.wear[(slot :: any).place or ""]
-	if wear then return wear end
+	if wear then return times(s, wear) end
 	if slot.one_price then index = 1 end -- a color costs the same whatever its name starts with
 	local step = math.min(1 + PRICES.step * (index - 1), PRICES.step_max)
 	local p = slot_base(slot) * class_mult(s) * step
 	p = math.floor(p / 50 + 0.5) * 50
-	return math.clamp(p, 50, PRICES.cap)
+	return times(s, math.clamp(p, 50, PRICES.cap))
 end
 
 -- a whole build: a flat price by the car's class, a standout more (Data.garage.prices.preset / .standout)
 function Prices.preset_price(s: any, p: any): number
 	if s.free then return 0 end
 	local base = if p.standout then (PRICES.standout or 6000) else (PRICES.preset or 4000)
-	return math.clamp(math.floor(base * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap)
+	return times(s, math.clamp(math.floor(base * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap))
 end
 
 function Prices.tracker_price(s: any): number
-	return if s.free then 0 else PRICES.tracker
+	return if s.free then 0 else times(s, PRICES.tracker)
 end
 
 function Prices.plate_price(s: any): number
-	return if s.free then 0 else PRICES.plate_text
+	return if s.free then 0 else times(s, PRICES.plate_text)
 end
 
 -- a price on a menu row
@@ -77,7 +82,7 @@ end
 
 function Prices.repair_price(s: any): number
 	if s.free then return 0 end
-	return math.clamp(math.floor(PRICES.repair * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap)
+	return times(s, math.clamp(math.floor(PRICES.repair * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap))
 end
 
 local function make_book_id(): string?

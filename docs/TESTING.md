@@ -55,11 +55,11 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82 |
 | Vehicles left in the world | 4, 26, 28, 39, 45 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
-| Phone app and buttons | 9, 33 |
-| Marv, the LLC, the starter deal | 30, 31, 49 |
-| Money and settings | 23, 29, 47, 48 |
+| Phone app and buttons | 9, 33, 91 |
+| Marv, the LLC, the starter deal | 30, 31, 49, 99 |
+| Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
-| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89 |
+| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100 |
 | Trunks and Loadout | 16, 19 |
 | After a refactor; before a release | 38; 32 |
 
@@ -268,7 +268,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     after leaving, and after a save and load. A boat has no wheels, tires or exhaust there, a bicycle no engine.
 70. **Pages with names.** At Rafi's with a motorcycle, a pickup and a sports car: no page is called "Unnamed". Performance has Handling Setup: Road setups raise the road rating and lower off-road, Off-Road
     ones the other way. Paint & Wraps, Livery & Stickers: Livery Layer 2 says LOCKED, and picking it says why; with a livery that takes a second layer (try a few) it opens and its parts go on.
-71. **Every part that fits.** A Cheetah (1995) has Windows & Interior > Roll Cage, and Performance has Pistons. Wheels & Tires > Center Caps and Livery / Wrap open without a stutter, scroll smoothly, left and right skip 10 rows, and holding down past the last
+71. **Every part that fits.** A Cheetah (1995) has Windows & Interior > Roll Cage. Wheels & Tires > Center Caps and Livery / Wrap open without a stutter, scroll smoothly, left and right skip 10 rows, and holding down past the last
     row starts over. Buy a numbered part, put the car away and bring it back: still on. The numbers of a Pistons part show on the chart, if it does anything.
 72. **No Plate Holder, No Mirrors.** On a motorcycle: Plates, Plate Position, No Plate Holder leaves no plate, bracket, plate light or rear turn signals, and the tail light stays; Body, Mirrors, No Mirrors leaves no mirrors and nothing floating or missing elsewhere. Back out of each: all of it returns. Buy both, put it away and bring it back:
     still off. Try two bikes. Then Plate Style: picking a plate brings one back.
@@ -305,5 +305,26 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 89. **A carbon preset.** Spawn a Zorrusso, register it, buy Preset 5 at Rafi's: the hood is carbon. Leave it on its space, go away and come back, and save and load: still carbon. The same with a Furia's Big Cat Furia.
 90. **Nothing cut off beside the chart.** Take an unregistered car with a long name to Rafi's: "Not registered: look all you like, Sunshine cars keep parts." is there to the last letter. LT and RT in the hints, bottom right, are light bars with dark letters and the round buttons' dark edge.
     Then Interior Colorway, or another long page with long names: the line under the list is whole. `vise.log` never says "the menu drew" more than 390.
+
+91. **Another phone mod in the way** (only with LARP Phone or another mod that blocks VISE's pictures): no Sunshine tile, one notice "No app: another phone mod may be in the way", and `vise.log` has "tile for sunshine refused" once, not every 10 s.
+    Without that mod: the tile is there and no notice comes.
+
+92. **Ride height in inches.** At Rafi's, Wheels & Tires has Ride Height, Ride Height (Front) and Ride Height (Rear) under each other. Each runs from "Lower 11.8 in" to "Raise 11.8 in", every row at the same price. Raise 3.1 in looks like about 3 inches, Lower goes
+    down; (Front) moves only the front, (Rear) only the rear. Buy one: it's OWNED, and the page opens on it the next time. Save and load: still on.
+93. **Pages in order.** A page with names (Hood, Spoiler) is by the alphabet. Presets, Handling Setup, liveries, Loose Cargo and the paint shop are as before.
+94. **Sizes on the wheel pages.** Wheel Size, Rim Size, Wheel Width, Track Width, Wheel Spacing, Rim Offset and Camber: every row says inches, percent or degrees, from least to most, at one price a page. Look at the first and the last row of each:
+    Bigger is bigger, Wider is wider, Out moves the wheel out, Lean in tips the top of the wheel towards the car. (Front) and (Rear) move only their own end. A part already on the car is on its page, marked OWNED.
+95. **Kinds, and the line under the pages.** Tire Grip says Standard, Sport, Drag and so on; Tread and Sidewall have tire names; Brake Discs and Calipers say their kind, and the line says "Only looks: braking stays the same." In Wheels & Tires and Performance a line under the list says what the highlighted page does; the number of rows doesn't
+    change as you move, and `vise.log` never says "the menu drew" more than 390.
+96. **Air suspension.** Ride Height's line in the list of pages says "Lower 2.0 in or more: air suspension." On the page, stock, "Lower 1.6 in" and every raise say "Static suspension.", "Lower 2.0 in" and everything below "Comes with air suspension." Buy 2.0: the vehicle menu has air bag, and the
+    car drops when it stands still. With 1.6 or stock it doesn't. The (Front) and (Rear) pages say "Air bags: use Ride Height." With only the rear lowered, stock on Ride Height says "Air bags from the rear." `vise.log` never says "the menu drew" more than 390. Save and load, and a delivery: still there.
+97. **Looks that change stats.** Body > Spoiler has the line "Most affect handling." and the chart's handling moves a little with some; Aero says "Some affect handling."; Exhaust says "Some add power." only on a car that has one that does. The number of rows doesn't change as you move.
+98. **Prices times a number.** `price_multiplier=0.5` in `plugins\real-garages-vi.ini`, restart: lots, the LLC, a registration, Deliver to me, Rafi's parts, presets, repairs and armor all cost half, in the app, on the row and off the bank alike; a price of $1,125 is $563. Buy a part, set it to 2,
+    restart, Back to Factory Look: it pays back what was paid. `50%` counts as normal, and `vise.log` says so. A file without the line: normal prices.
+99. **Settings, Marv's texts.** Sunshine app > Settings: All has the check mark, and the d-pad starts on it. Pick Only What Matters: register a vehicle or buy a preset, and no comment comes within two minutes; buy a lot
+    and his texts about it do. Pick None: Marv is gone from the phone's Messages and Contacts, and nothing pops up; his offers are still under Marv in the app, and Rafi can be hired. Save, load: the choice is still there; another save has its own.
+    Back to All: he's in Messages again, without a burst of old texts.
+100. **Nothing that does nothing.** At Rafi's, Performance on a Sentinel (1985) has no Brakes, Drivetrain, Pistons, Camshafts, Cylinder Head, Valves, Exhaust Manifold, Fuel System, Ignition, Cooling or Weight; Intake Manifold, Air Filter, Engine and the rest are there. Body > Weight says
+    "What it changes isn't known." Steering Rack shows only on a Walton or a Tulip (the newer one), under Performance, with two parts. A car that had Pistons from Rafi keeps its total: Back to Factory Look pays them back.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

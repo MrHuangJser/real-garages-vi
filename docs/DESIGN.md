@@ -58,6 +58,7 @@ A garage system that feels like part of the game:
    delivering one that's still out brings that very car, with whatever is in its trunk, and sends nothing home.
    After a load, one left out is there about 3 s after the loading screen goes (with `rgvi-loadout`; 20 s more without it, in case the
    game brings it back itself). Boats and aircraft take 3 s longer (0.20).
+   Bringing your last one near you after a load was considered and dropped (user, 2026-12-26): it's already where you left it.
    The save keeps the order of use and where each stands (`out` records). If the game loses one anyway, or after a load, it's
    made again on its spot when you come within 100 m, from its look: without its trunk's contents.
 5. **Vehicle kinds from day one:** `land`, `water`, `air`. A lot lists the kinds it takes; each slot has a kind.
@@ -138,7 +139,7 @@ VISE keeps named blobs of 4096 bytes in each story save, 16 names for all mods t
 All 52 spaces of today, each at its longest, take four names at most; 120 vehicles at their longest fit. The next name is asked for before it's needed (one first asked
 for late can be refused until the next load). `tests/save_test.luau` measures all of this. The format is at the top of `_records`:
 
-- The first blob is a mark, a check, and numbered parts (company, vehicles, looks, mail, spending, receipts for other cars, license plate texts, an order under way), each written in bits.
+- The first blob is a mark, a check, and numbered parts (company, vehicles, looks, mail, spending, receipts for other cars, license plate texts, an order under way, which of Marv's texts are wanted), each written in bits.
 - **What a part says never changes. Something new gets a new part, with the next number.** A version that doesn't know a part writes it back as it was. A number of 128 or more means the save makes no
   sense without it: an older version then says so and leaves the save alone. So no later version needs code for the ones between.
 - Words, models and vehicle parts are written as their place in a list (`_codes`, `_partcodes_*`). Those lists are only added to, at the end. What isn't in them is saved in full.
@@ -230,6 +231,8 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
   name and who a delivery sends home are said once. `tests/sim` fills every space and fails over 30,000 bytes (now about 25,800).
 - **No answer from the host** 45 s into a save: one notice. VISE is out of date (`vise.version()`, `Data.vise_abi_minor`; an old VISE
   refuses the plugins, GitHub issue 5, 2026-12-23), or else files are missing: reinstall the mod.
+- **VISE refuses the tile** (`not_supported`, GitHub issue 9, 2026-12-26): it stays refused until the game restarts, so the phone script asks once, sends `rgvi_phone.refused`, and the main script shows one notice: another phone mod may be in
+  the way. Other refusals are tried again every 10 s. `tests/phone_test.py`.
 - **One press, one message** (GitHub issue 4). In phone-kit the plugin sends keys and the script sends pad buttons, so where
   something plays a pad from the keyboard, a press arrives twice: rows skipped, Buy confirming itself. Reproduced in game
   with phone-kit and VISE's `vise-mnk` on, no controller plugged in (2026-12-22). Here only the script reads buttons: `lib/real_garages_buttons` takes a button as held while the
@@ -264,14 +267,16 @@ Players should be able to check where the plugins and the phone host come from w
 - The build job can't write to the repo or sign; a second job without any of our code does that. Actions are pinned by commit.
 
 ## Settings (2026-12-22)
-`plugins/real-garages-vi.ini`, two settings, both `no` by default. A file and not a page in the app: they're for players who
+`plugins/real-garages-vi.ini`, three settings, all normal by default. A file and not a page in the app: they're for players who
 don't mind the balance, and everyone else needn't see them (user). VISE scripts can't read files, so `rgvi-loadout.asi` (2.2.0)
-reads it, sends both with `rgvi.loadout.ready`, and makes the file when it's missing. Anything but yes, true, on or 1 is off,
+reads it, sends them with `rgvi.loadout.ready`, and makes the file when it's missing. Anything but yes, true, on or 1 is off,
 and so is everything without the plugin. The release includes the file; it's in the repo as `plugin/real-garages-vi.ini`, and
 the plugin holds the same text. Read when the game or the scripts start.
 - **`everything_free`:** every price Sunshine, Marv or Rafi asks is 0. One function per script decides (`cost` in
   `_live`, `s.free` in Rafi's), so prices shown and charged can't differ. Free things aren't booked, so nothing free
   is ever refunded; what was paid before still is. Rafi's free runs aren't used up.
+- **`price_multiplier`** (2026-12-26, user; plugin 2.9.0): every price times 0 to 10, on the finished price, also over Rafi's cap. `Core.times` rounds to whole dollars, at least $1; 0 is the same as `everything_free`.
+  Anything that isn't a number from 0 to 10 counts as 1. A delivery's two fees are rounded each, then added. Refunds give back what was paid. An older settings file isn't touched: the line has to be added by hand.
 - **`armored_vehicles`:** see Rafi's Garage.
 
 ## Marv and the LLC
@@ -302,6 +307,10 @@ free roam.
   one car, a registration canceled, and company milestones, once each. 40 s after the fact, 40 s apart, never in Rafi's bay.
   **He only says what the script knows:** never a livery, cargo or body type (a Boxville can be a mail truck, a Mule a
   flatbed, and liveries are only numbered). Not knowing, and not caring, is the joke.
+- **How many texts you want** (2026-12-26, asked for on GitHub, three choices by the user): the app's Settings page, kept in the save (part 9, absent for all), so every save has its own.
+  All; Only What Matters (the texts marked `matters` in `_messages`: deliveries, money, lots); None. A text that isn't wanted is still filed at its time, so what it gives or unlocks happens
+  (`Messages.filed_as`): one that matters waits in the app as read, any other is never shown. His comments about what you do aren't made at all, and he can still make them once all are wanted again.
+  With None he isn't in the phone's Messages or Contacts. Sunshine's own notices (a delivery arrived, money back) stay: they answer something you asked for.
 - **Marv's texts** live in our app's inbox and, since 0.15.1 with VISE 0.9.8+, in the phone's own Messages: a bubble when
   one comes in, Up opens his conversation, and he has a row in Contacts. VISE keeps all of it in memory, so it isn't in the
   save and is rebuilt from the ledger after each load. `VISE::_ADD_TEXT_MESSAGE` stays banned: what it writes, the save
@@ -464,6 +473,12 @@ reload. Anything he does stays a script function the app can call too.
 - **Custom Plate** (2026-12-25), first on the Plates page (last, the game's own Plate Text was taken for it): 8 characters, letter by letter, $500, the same on any vehicle. Only on Sunshine's vehicles, never one the game registered: the game would write the text in its own records (user).
   The text is in our save by the vehicle's number (part 7). The plugin puts it on (docs/research/custom-plates.md), `_plates` asks again whenever the car is made anew or has been at Rafi's. The newest choice counts: buying one of the game's Plate Texts takes ours off, a preset doesn't, and Back to Factory Look takes it off and pays it back.
 - **The car settles after every change** (2026-12-25, user): asleep, it didn't show what tires, ride height or a preset do to how it sits. Whenever its parts change it gets a tiny lift (`Parts.tick_nudge`), not on the paint, light and plate pages.
+- **Sizes and kinds** (2026-12-26, user: too many parts were only a number). Parts of the wheel, height, grip, tread, sidewall and brake pages are named and ordered by the game's own numbers (`_sizes`, from `tools/gen_sizes.py`; `_order` sorts).
+  Such a page has one price: a price by place would make the biggest the dearest. Twins and odd sizes no factory build has are only listed when fitted. Where a page's name doesn't say what it does, a line under the list does (`Names.ABOUT`); no line claims one grip is better, that isn't known.
+- **Performance is for parts that change stats** (user, 2026-12-26). Parts that are about looks and change stats too stay where the game has them, and the page says so: Spoiler and Aero (handling), some Exhausts (power). Tires and ride height stay in Wheels & Tires.
+- **Parts that do nothing aren't sold** (user, 2026-12-26: only when that's certain). 47 parts have no model and change no number (research/mod-parts.md, "Parts that do nothing"; `_sizes.nothing`, `Order.worth_selling`), and a page of nothing else is gone. A car that has one keeps it, with its receipt.
+  Steering Rack is under Performance, on the two cars that take one that works. Weight has one part left whose effect wasn't found: under Body, and the line says so. The empty Exterior Prop is only listed where it can take another one off.
+- **Air suspension** (2026-12-26) isn't a part of its own: the game gives it with a ride height of 2.0 in lower or more, on any car tried. The rear page's parts can bring it alone, so the front and rear pages send players to Ride Height for it (user). Rafi's says so in the line under the list; the rows have no letters left for it beside the chart.
 - **"Won't fit"** (2026-12-25) is for a part that brought nothing: if the part isn't listed but what it brings is on the car (a tire's tread, grip and sidewall), it can be bought, and those are what's kept. The page then says stock on the next visit: left that way, it takes a very unusual build (user).
 - **Handling Setup** (2026-12-25) is what Kerosene's list calls "Engine Tune": it's all grip and suspension. Its parts are Road, Off-Road, All-Round, Loose (less grip everywhere) or Standard by what the game's files say they do (`_setups`), numbered from mild to strong as the car has them.
   Same price as before, and no revving there.

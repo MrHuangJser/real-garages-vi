@@ -26,6 +26,84 @@ local function check(cond: boolean, what: string)
 	if cond then passed += 1 else failed += 1; print("FAIL: " .. what) end
 end
 
+-- Rafi's pages: sizes said in words, and the order of a page
+-- the settings file's price_multiplier
+do
+	local C = require("../mod/scripts/lib/real_garages_core")
+	check(C.times(25000, 0.5) == 12500 and C.times(2250, 0.5) == 1125 and C.times(400, 2) == 800 and C.times(75, 0.5) == 38, "prices times the multiplier, in whole dollars")
+	check(C.times(1150, 1) == 1150 and C.times(0, 3) == 0 and C.times(20, 0.01) == 1 and C.times(20, 0) == 0, "1 changes nothing, free stays free, and only 0 makes it free")
+	check(C.multiplier(0.5) == 0.5 and C.multiplier(0) == 0 and C.multiplier(10) == 10, "0 to 10 counts")
+	check(C.multiplier(-1) == 1 and C.multiplier(50) == 1 and C.multiplier(nil) == 1 and C.multiplier("0.5") == 1 and C.multiplier(0 / 0) == 1, "anything else is 1")
+end
+
+do
+	local Order = require("../mod/scripts/lib/real_garages_order")
+	local Sizes = require("../mod/scripts/lib/real_garages_sizes") :: any
+	Order.load(Sizes)
+	check(Order.size_name(0x597180F7) == "Raise 11.8 in" and Order.size_name(0x5AAC579B) == "Lower 0.4 in", "a part is called by how far it raises or lowers")
+	check(Order.has_air(0x2E337EAA) and Order.has_air(0x6D067DAF) and not Order.has_air(0xF865130E) and not Order.has_air(0x5AAC579B) and not Order.has_air(0),
+		"air suspension from Lower 2.0 in down, not at 1.6")
+	check(Order.size_name(0x9E590AD1) == nil, "a part without a size has no size name")
+	check(Order.size_name(0xC98DBEA6) == nil and Order.size_name(0x296A6730) ~= nil and Order.size_name(0x05F79872) == "Race Disc 4", "brake parts have a kind or a number")
+	local n, longest = 0, 0
+	for p, e in Sizes.parts do n += 1; longest = math.max(longest, #e[2]) end
+	check(n > 850 and longest <= 32, "sizes and kinds: " .. n .. " parts, the longest name has " .. longest .. " letters")
+	for p in Sizes.hide do if Sizes.parts[p] and Sizes.parts[p][1] < 1 then check(false, "a hidden part without a place") end end
+	local page_test = { 0x71A9CFC1, 0x51F996F6, 0x4E2760A3 } -- the two twins of Wheel Width, and one narrower
+	Order.arrange(page_test, function() return "" end, function() return false end, function(p) return Sizes.hide[p] == true end)
+	check(#page_test == 3 and page_test[1] == 0x4E2760A3, "a twin that's on the car stays on its page")
+	Order.arrange(page_test, function() return "" end, function() return false end)
+	check(#page_test == 2, "a twin that isn't is left out")
+
+	-- parts that do nothing aren't sold, and a page of nothing else is gone
+	do
+		local kits = require("../mod/scripts/lib/real_garages_kitparts_0") :: { string }
+		local function page_of(slot: string, on: number): (number, number)
+			local shown, gone = 0, 0
+			for _, list in kits do
+				if string.sub(list, 1, 8) == slot then
+					local _, kit = Order.worth_selling({}, { list }, on)
+					if kit then shown += 1 else gone += 1 end
+				end
+			end
+			return shown, gone
+		end
+		for _, slot in { "3A25339A", "473253EA", "2B3E2378", "3BE36A74", "895FE9CB", "EFF9F698", "8A9ADBB6", "53964537", "6D5207FA", "21637767" } do
+			local shown, gone = page_of(slot, 0)
+			check(shown == 0 and gone > 0, "no page left of " .. slot)
+		end
+		local shown, gone = page_of("4C41A65E", 0)
+		check(shown == 1 and gone == 1, "Steering Rack where one works")
+		shown, gone = page_of("845694EE", 0)
+		check(shown > 0 and gone == 0, "Intake Manifold stays")
+		local parts, kit = Order.worth_selling({ 0x831D42B5, 0x14D18E6B, 0xAE9699A7 }, nil, 0)
+		check(#parts == 2 and kit == nil, "of the racks, the two that work")
+		check(#Order.worth_selling({ 0x831D42B5, 0x14D18E6B }, nil, 0x14D18E6B) == 2, "one that's on is still listed beside them")
+		check(#Order.worth_selling({ 0x14D18E6B, 0x7F9363ED }, nil, 0x14D18E6B) == 0, "but makes no page of its own")
+		check(#Order.worth_selling({ 0x4D055823, 0xA3D0BA5D, 0xA0ED5DD8 }, nil, 0) == 2, "a Weight that isn't proven to do nothing stays")
+		check(#Order.worth_selling({ 0x5ECA4156 }, nil, 0) == 0 and #Order.worth_selling({ 0x5ECA4156 }, nil, 0x5ECA4156) == 0
+			and #Order.worth_selling({ 0x5ECA4156 }, nil, 0xB17479D5) == 1, "the empty Exterior Prop only where it can take one off")
+	end
+
+	local page = { 0x597180F7, 0x5AAC579B, 0xDEADBEEF, 0x36061667, 0xA43DC78E }
+	local one = Order.arrange(page, function() return "" end, function() return false end)
+	check(one and table.concat(page, " ") == table.concat({ 0x36061667, 0x5AAC579B, 0xA43DC78E, 0x597180F7, 0xDEADBEEF }, " "),
+		"heights run from the lowest up, one price, a part without one last")
+
+	local word = { "Grip 20", "Grip 1", "Our own", "Grip 14", "Grip 3", "Ball Hitch", "Winch" }
+	page = { 1, 2, 3, 4, 5, 6, 7 }
+	one = Order.arrange(page, function(p) return word[p] end, function(p) return p == 3 end)
+	check(not one and table.concat(page, " ") == "6 2 3 5 4 1 7", "by name, 3 before 14, ours stays in its place: " .. table.concat(page, " "))
+	word = { "Same 2", "Same 2", "9", "Same" }
+	page = { 1, 2, 3, 4 }
+	Order.arrange(page, function(p) return word[p] end, function() return false end)
+	check(table.concat(page, " ") == "3 4 1 2", "equal names keep their order, a name that's only a number works: " .. table.concat(page, " "))
+	page = table.create(601, 0)
+	for i = 1, 601 do page[i] = 602 - i end
+	Order.arrange(page, function(p) return tostring(p) end, function() return false end)
+	check(page[1] == 601, "a very long page is left as it is")
+end
+
 -- vehicles left out: the order they were used in, where they stand, and which one goes home
 do
 	local s = Core.new()
@@ -470,6 +548,10 @@ do
 		check(Messages.grants("house", p, c) and p.lots.h and p.gift and not p.lots.a and Core.in_business(p), "the text gives the space and a free registration")
 		local again = saved((Core.copy(p))) :: Core.State
 		check(again.gift and again.lots.h, "both save")
+		for id, how in { house_too = "ur", pitch = "ur", driver = "ur", rafi_garage = "ur", ["listed_" .. lots[1].id] = "ur", ["full_" .. lots[1].id] = "ur",
+			fleet5 = "ss", first_car = "ss", armed_fighter = "ss", nothing = "ss" } do
+			check(Messages.filed_as(id, nil, c) == "u" and Messages.filed_as(id, "some", c) .. Messages.filed_as(id, "none", c) == how, "Marv's texts, by the setting: " .. id)
+		end
 		rich = true
 		check(ids(Messages.due(p, c)) == "", "no pitch before the free registration is used")
 		p.gift = false
@@ -736,7 +818,7 @@ do
 	is("Body", "Front Bumper", "front"); is("Body", "Rear Bumper", "rear"); is("Body", "Aero", "front"); is("Body", "Hood", "bonnet")
 	is("Body", "Spoiler", "boot"); is("Body", "Side Skirts", "side"); is("Body", "Roof", "roof"); is("Body", "Exhaust", "exhaust")
 	is("Wheels & Tires", "Rims", "wheel_front"); is("Wheels & Tires", "Rim Size (Rear)", "wheel_rear")
-	is("Performance", "Brakes", "wheel_front"); is("Performance", "Weight", nil); is("Paint & Wraps", "Primary Paint", nil)
+	is("Performance", "Brakes", "wheel_front"); is("Performance", "Steering Rack", "wheel_front"); is("Body", "Weight", nil); is("Paint & Wraps", "Primary Paint", nil)
 	is("Paint & Wraps", "Livery / Wrap", nil); is("Lights", "Headlights", "headlights"); is("Lights", "Tail Light Tint", "rear")
 	is("Windows & Interior", "Windscreen Tint", "windscreen"); is("Windows & Interior", "Seats", "seats")
 	is("Windows & Interior", "Steering Wheel", "steering"); is("Windows & Interior", "Door Props", "door_inside"); is("Windows & Interior", "Shifter Head", "console")

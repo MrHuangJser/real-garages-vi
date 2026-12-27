@@ -16,6 +16,7 @@
 --   6  Rafi's receipts for cars that aren't Sunshine's
 --   7  the license plates with a text of their own, by the vehicle's number (its place changes when an older version takes one away)
 --   8  a delivery or repair that's paid for and not done yet: the vehicle's number, free run, in cash, the two fees
+--   9  which of Marv's texts are wanted: 1 what matters, 2 none (no part: all)
 --
 -- WHAT A PART SAYS NEVER CHANGES: something new gets a part of its own, with the next number. A version that doesn't know a part writes it
 -- back as it was, unless its number is 128 or more: that means the save makes no sense without it, and then an older version
@@ -39,9 +40,11 @@ Records.NEWER = "they're from a newer version of the mod"
 Records.FULL = "Sunshine's records are full."
 Records.TAKEN = "No save space left: other mods use it."
 
-local COMPANY, CARS, LOOKS, MAIL, SPENDING, OTHERS, PLATES, DUE = 1, 2, 3, 4, 5, 6, 7, 8
+local COMPANY, CARS, LOOKS, MAIL, SPENDING, OTHERS, PLATES, DUE, TEXTS = 1, 2, 3, 4, 5, 6, 7, 8, 9
 local LETTERS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" -- of a plate, 6 bits each
 local MUST_KNOW = 128
+local WANTED = { some = 1, none = 2 }
+local HAS_WANTED = { "some", "none" }
 local READ = { r = 0, u = 1, s = 2 }
 local HAS_READ = { [0] = "r", "u", "s" }
 
@@ -385,6 +388,17 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 		s.due = { id = id, free = free, cash = cash, delivery = delivery, repair = Bits.get_money(r) }
 	end
 
+	-- nil when all of them are
+	local function texts(s: any): string?
+		if not WANTED[s.texts or ""] then return nil end
+		local w = Bits.writer()
+		put(w, 2, WANTED[s.texts])
+		return Bits.text(w)
+	end
+	local function get_texts(text: string, s: any)
+		s.texts = HAS_WANTED[Bits.get(Bits.reader(text), 2)]
+	end
+
 	-- The looks -----------------------------------------------------------------------------------------------------
 	local items: { [string]: any } = {} -- the parts of a look, as asked for; false: it's there but can't be made out
 	local bodies: { [string]: string } = {} -- the same, packed
@@ -499,7 +513,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 		while at < #text do
 			local kind, n = buffer.readu8(b, at), buffer.readu16(b, at + 1)
 			local body = buffer.readstring(b, at + 3, n)
-			if kind >= COMPANY and kind <= DUE then parts[kind] = body
+			if kind >= COMPANY and kind <= TEXTS then parts[kind] = body
 			elseif kind >= MUST_KNOW then error(Records.NEWER, 0)
 			else
 				s.extra = s.extra or {}
@@ -522,6 +536,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 		if parts[OTHERS] then get_others(parts[OTHERS], s) end
 		if parts[PLATES] then get_plates(parts[PLATES], s) end
 		if parts[DUE] then get_due(parts[DUE], s) end
+		if parts[TEXTS] then get_texts(parts[TEXTS], s) end
 		return s
 	end
 
@@ -581,7 +596,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 	local function plan(gen: number, s: any, spare: number): (any, any, any, any)
 		local lots = lots_of(s)
 		local car_part, list = cars(s, lots)
-		local parts: { [number]: string? } = { [COMPANY] = company(s, lots), [CARS] = car_part, [MAIL] = mail(s), [SPENDING] = spending(s), [OTHERS] = others(s), [PLATES] = plates(s), [DUE] = due(s) }
+		local parts: { [number]: string? } = { [COMPANY] = company(s, lots), [CARS] = car_part, [MAIL] = mail(s), [SPENDING] = spending(s), [OTHERS] = others(s), [PLATES] = plates(s), [DUE] = due(s), [TEXTS] = texts(s) }
 		for _, p in pages do p.add = nil end
 
 		-- how big it gets with every look in it
@@ -676,7 +691,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 		for i, p in pages do for id in p.looks do if want[id] then count = math.max(count, i); break end end end
 		parts[LOOKS] = looks_part(list, inside, count)
 		local whole = {}
-		for kind = COMPANY, DUE do
+		for kind = COMPANY, TEXTS do
 			if parts[kind] then table.insert(whole, string.pack("<BI2", kind, #(parts[kind] :: string)) .. parts[kind] :: string) end
 		end
 		for _, x in s.extra or {} do table.insert(whole, string.pack("<BI2", x[1], #x[2]) .. x[2]) end

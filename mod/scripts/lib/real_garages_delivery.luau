@@ -225,7 +225,9 @@ function Delivery.quote(s: Core.State, c: Core.Car): any
 			damage = math.floor(Core.damage(c) * 100 + 0.5) }
 	end
 	local fee = Facts.fee_of(c.model) or 0
-	local total, d, rp, free = Core.delivery_cost(s, c, Data, fee, if action ~= "deliver" then nil else miles)
+	local _, d, rp, free = Core.delivery_cost(s, c, Data, fee, if action ~= "deliver" then nil else miles)
+	d, rp = Live.cost(d), Live.cost(rp)
+	local total = d + rp
 	return { action = action, total = total, delivery = d, repair = rp, free = free, miles = math.floor(miles * 10 + 0.5) / 10,
 		damage = math.floor(Core.damage(c) * 100 + 0.5) }
 end

@@ -354,7 +354,7 @@ end
 -- VISE -----------------------------------------------------------------------------------------------------------
 local listeners: { [string]: { (any) -> () } } = {}
 local later: { () -> () } = {}
-local plugin = { keeps = SEED % 2 == 0, armor = SEED % 3 == 0, free = SEED % 7 == 0, host = SEED % 5 ~= 0, chat = SEED % 4 ~= 0, kit = SEED % 6 ~= 0 }
+local plugin = { keeps = SEED % 2 == 0, armor = SEED % 3 == 0, free = SEED % 7 == 0, times = ({ 1, 0.5, 1, 2.5 })[SEED % 4 + 1], host = SEED % 5 ~= 0, chat = SEED % 4 ~= 0, kit = SEED % 6 ~= 0 }
 local function emit(name: string, p: any)
 	for _, f in listeners[name] or {} do
 		local ok, err = pcall(f, p)
@@ -366,7 +366,7 @@ local function from_script(name: string, p: any)
 	trace("emit " .. name .. " " .. fmt(p))
 	if name == "rgvi_phone.reply" then replies += 1 end
 	if name == "rgvi.loadout.hello" and clock > 103 then
-		table.insert(later, function() emit("rgvi.loadout.ready", { version = "2.3.0", on = true, keeps = plugin.keeps, armored_vehicles = plugin.armor, everything_free = plugin.free }) end)
+		table.insert(later, function() emit("rgvi.loadout.ready", { version = "2.3.0", on = true, keeps = plugin.keeps, armored_vehicles = plugin.armor, everything_free = plugin.free, price_multiplier = plugin.times }) end)
 	elseif name == "rgvi.story.ask" then
 		-- the story changes for good late in some runs: a new game
 		local id = if SEED % 3 == 1 and clock > 320 then "00000000DEADBEEF" elseif clock < 110 then "0000000000000000" else "1234567800000001"
@@ -699,6 +699,7 @@ local function act()
 	elseif r == 27 then call(pick({ "ssr.gps", "ssr.gps" }), car_id())
 	elseif r == 28 then call("ssr.gps_lot", pick(Data.lots).id)
 	elseif r == 29 then call(if rnd(3) == 1 then "ssr.unregister" else "ssr.read_all", car_id())
+	elseif r == 30 and rnd(2) == 1 then call("ssr.set_texts", pick({ "all", "all", "some", "none", "what" }))
 	elseif r == 30 then call("ssr.hire_driver")
 	elseif r <= 32 then call("ssr.status")
 	elseif r == 33 then
@@ -752,6 +753,11 @@ local DOWN, UP, ENTER, BACK = 0x28, 0x26, 0x0D, 0x08
 
 -- A visit to Rafi's: a page, a row, a look at what's there, perhaps bought; then out, one way or another
 local function rafi(pages: number)
+	do -- a page numbers its nameless parts as it opens; one with a size is still called by its size (2026-12-26)
+		local Names = scripts[2].req("real_garages_shop_names")
+		Names.preset_label[0x36061667] = "Ride Height 1"
+		if Names.part_name(0x36061667) ~= "Lower 11.8 in" then note_error("a ride height is called " .. Names.part_name(0x36061667)) end
+	end
 	if not (Data.garage and Data.garage.door) then return end -- an old version, before there was a door
 	world.wanted, world.fade = 0, false
 	local d = Data.garage.door

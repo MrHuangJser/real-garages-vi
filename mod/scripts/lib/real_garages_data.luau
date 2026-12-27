@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.20.0", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.21.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -82,6 +82,7 @@ return {
 				{ "factory rims", 500 }, -- how the color goes on a rim, not a rim
 				{ "loose cargo", 100 }, -- junk, any load
 				{ "handling", 2500 }, { "skid plate", 900 }, { "engine", 2500 }, { "turbo", 3000 }, { "transmission", 2000 },
+				{ "ride height (", 750 }, { "ride height", 1500 }, -- one end, all four wheels
 				{ "suspension", 1500 }, { "brake caliper", 400 }, { "brake", 1500 }, { "exhaust tip colo", 350 }, { "exhaust", 1000 },
 				{ "material", 400 }, { "colo", 350 }, { "tint", 250 }, { "underglow", 400 }, { "bulb", 300 },
 				{ "livery", 1500 }, { "wrap", 1500 }, { "paint", 800 }, { "plate", 150 },

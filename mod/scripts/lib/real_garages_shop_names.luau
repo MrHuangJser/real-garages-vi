@@ -2,6 +2,8 @@
 
 local G = require("real_garages_game")
 local Now = require("real_garages_shop_now")
+local Order = require("real_garages_order")
+Order.load(require("real_garages_sizes"))
 
 local Names = {}
 
@@ -18,6 +20,36 @@ for _, s in G.SLOTS do Names.SLOT_INFO[s[1]] = { group = s[2], name = s[3] } end
 -- Kerosene's "Engine Tune" changes nothing about the engine: all of it is grip and suspension (2026-12-25)
 Names.SETUP_SLOT = 0xFB1F80FF
 if Names.SLOT_INFO[Names.SETUP_SLOT] then Names.SLOT_INFO[Names.SETUP_SLOT].name = "Handling Setup" end
+
+-- "Suspension" and the two Ride Height pages do the same thing to the same field, all four wheels or one end (2026-12-26): side by side,
+-- under one name. The user, on a Jugular: the charm hangs on the front bumper, Towing is at the back.
+Names.SLOT_INFO[0xE6DE018F] = { group = "Wheels & Tires", name = "Ride Height" }
+Names.TOWING_SLOT = 0x8D608FF1
+-- Performance is for parts that change stats (user, 2026-12-26): two steering racks do, and nobody knows what the one Weight left does
+Names.SLOT_INFO[0x4C41A65E] = { group = "Performance", name = "Steering Rack" }
+Names.SLOT_INFO[0x9C0E774C] = { group = "Body", name = "Weight" }
+if Names.SLOT_INFO[0xE03DFE17] then Names.SLOT_INFO[0xE03DFE17].name = "Spring & Shock Color" end -- four paint pieces, nothing else
+
+-- What a page is for, under the list of pages, where the name doesn't say it or the car doesn't show it (user, 2026-12-26). Beside the
+-- chart letters are counted: none longer than ABOUT_MOST.
+Names.ABOUT = {} :: { [number]: string }
+Names.ABOUT_MOST = "How the tires look. Grip has its own page."
+for line, slots in {
+	["Lower 2.0 in or more: air suspension."] = { 0xE6DE018F }, ["Front only. Adds to Ride Height."] = { 0x5DABD1FE }, ["Rear only. Adds to Ride Height."] = { 0xD2BA6A19 },
+	["The whole wheel, tire included."] = { 0x70CC453C, 0x011A656D, 0xF58F0E57 }, ["How much is rim, the rest is tire."] = { 0x39D5E253, 0xC603838C, 0x8CBB1281 },
+	["How wide the wheels are."] = { 0xAFF34718, 0x5B3D6626, 0x3E67C803 },
+	["How far out the wheels sit."] = { 0x2709D15C, 0x45331854, 0x7C20A488, 0x8B99C9BC, 0xE2CC7268, 0x79259AC6 },
+	["Where the rim sits in the tire."] = { 0x6132676B, 0x53C722E4, 0x3DB98196 }, ["How far the wheels lean."] = { 0x22102152 },
+	["Front only. Adds to Camber."] = { 0xF75A745A }, ["Rear only. Adds to Camber."] = { 0x96C92330 }, -- (they stack: the user, in game)
+	["What the tires hold on. Doesn't show."] = { 0x40665BB5 }, ["The tires' pattern. Only looks."] = { 0x892F1B11 }, ["The tires' sides. Only looks."] = { 0x17937B6A },
+	[Names.ABOUT_MOST] = { 0x85BE39BE }, ["Grip and handling. Doesn't show."] = { Names.SETUP_SLOT },
+	["More power."] = { 0x1324C9DA, 0xDA2AA669, 0xBA5DEDEE, 0x3850B474 }, ["Faster gear changes."] = { 0x03BC4FB4 },
+	-- no brake part has a number for braking, and the game's own figure stays the same (research/mod-parts.md, "Brakes")
+	["Only looks: braking stays the same."] = { 0x814A6407, 0xEE557CC2, 0xE2F7859B, 0xC98DBEA6, 0x98B9B49A, 0x7280F71F },
+	["How far the wheels steer."] = { 0x4C41A65E }, ["What it changes isn't known."] = { 0x9C0E774C },
+} do
+	for _, slot in slots do Names.ABOUT[slot] = line end
+end
 
 Names.preset_label = {} :: { [number]: string } -- unnamed preset parts: "Preset Look N", set as the slot is built
 
@@ -44,7 +76,21 @@ function Names.nameless(h: number): boolean
 	return string.sub(Names.part_name(h), 1, 5) == "Part "
 end
 
+-- the line under a ride height, stock too: no longer than "10 at a time", which it replaces: the page has no letters left beside the chart
+-- on_car: every part on it, for the rear one that brings air bags on its own
+function Names.air_line(slot: number, item: number, on_car: { [number]: boolean }?): string?
+	if slot == 0x5DABD1FE or slot == 0xD2BA6A19 then return "Air bags: use Ride Height." end -- (one end doesn't always bring them: user)
+	if slot ~= 0xE6DE018F then return nil end
+	if Order.has_air(item) then return "Comes with air suspension." end
+	for x in on_car or {} do
+		if Order.has_air(x) and G.slot_of_part(x) == 0xD2BA6A19 then return "Air bags from the rear." end
+	end
+	return "Static suspension."
+end
+
 function Names.part_name(h: number): string
+	local size = Order.size_name(h) -- before our own labels: Slots.fill numbers every part without a name ("Ride Height 7")
+	if size then return size end
 	if Names.preset_label[h] then return Names.preset_label[h] end
 	local hit = name_cache[h]
 	if hit then return hit end
@@ -86,12 +132,25 @@ function Names.engine_gain(h: number): string?
 end
 
 -- the line under a slot's parts: what the one you're on adds, and what the car has now
-function Names.gain_line(slot: any, item: number): string?
+local function has_gains(slot: any): boolean
 	if slot.gains == nil then
 		slot.gains = false
 		for _, p in slot.parts do if Names.engine_gain(p) then slot.gains = true; break end end
 	end
-	if not slot.gains then return nil end
+	return slot.gains
+end
+
+-- a page for looks whose parts change stats too: it stays where the game has it and says so (user, 2026-12-26). The same line on every
+-- row, or the number of rows would change with it.
+function Names.also_line(slot: any): string?
+	if slot.hash == 0x8CB81681 then return "Most affect handling." end -- Spoiler: 387 of 395
+	if slot.hash == 0xF6A0EA1C then return "Some affect handling." end -- Aero: 3 of 7
+	if slot.hash == 0x80116E55 and has_gains(slot) then return "Some add power." end -- Exhaust: 8 of 547
+	return nil
+end
+
+function Names.gain_line(slot: any, item: number): string?
+	if not has_gains(slot) then return nil end
 	local now = if slot.original == 0 then "+0" else (Names.engine_gain(slot.original) or "+0")
 	local this = if item == 0 then "+0" else (Names.engine_gain(item) or "+0")
 	return if item == slot.original then "Engine " .. this .. ", fitted now." else string.format("Engine %s. Fitted now: %s.", this, now)

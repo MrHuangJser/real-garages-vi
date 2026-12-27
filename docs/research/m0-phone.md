@@ -40,6 +40,8 @@ Notes
 - **The icon case, seen in a player's log (2026-12-25, VISE 0.9.10):** `phone=ready (verified 14 of 14)`, but `picture asset override not installed: inline hook target prologue does not match
   expected bytes` and `pictures=... override=symbols_ok`. VISE hooks three functions for it: 0x144037A10 (picture lookup), 0x1413B8A20 (loaded test), 0x1415BE960 (size). It checks the start of the last
   two just before, and they passed, so the first is the likely one: something changed it before VISE got there. The log doesn't name it.
+- **That player's cause, confirmed by a second log (2026-12-25): LARP Phone** (`larp_phone_web.dll`, in the launcher's `mods\`) changes 0x144037A10 and loads first. Without it the tile is there. VISE 1.0.0 still refuses the icon (read in its source).
+  Since 0.21.0 the mod stops asking after `not_supported` (it loaded the icon again every 10 s) and tells the player once.
 - VISE does this before it loads `plugins\`, so look for mods loaded earlier, by the game's launcher from its `mods\` folder: they aren't in `vise.log`. Known to use 0x144037A10: ViceHook, custom radio and phone video mods.
 - Ruled out by its source: `vi_radio.asi` (Spotify radio) hooks only 0x1413B8A20 and 0x144F66960, and waits for the radio stations first. `attached ViceHook compatibility bridge` is VISE's own bridge, not the ViceHook mod.
 - The same `not_supported` also comes from `inline hook could not suspend process threads` (another mod's report, gta6-lastfm issue 6): chance, a restart helps.

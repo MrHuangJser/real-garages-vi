@@ -77,9 +77,10 @@ function Live.say(s: string)
 end
 
 -- The player's settings, from plugins\real-garages-vi.ini: rgvi-loadout.asi reads it (scripts can't read files) and sends
--- them when either of us starts. Both are off without the plugin or the file. free (everything_free): nothing Sunshine,
+-- them when either of us starts. All are as normal without the plugin or the file. free (everything_free): nothing Sunshine,
 -- Marv or Rafi does costs anything. armor (armored_vehicles): Rafi sells armour, which no game shop does.
-Live.options = { free = false, armor = false }
+-- times (price_multiplier): every price times this.
+Live.options = { free = false, armor = false, times = 1 }
 
 -- The story being played, as rgvi-loadout last answered (Core.story_id), and how many answers there have been
 Live.story = nil :: string?
@@ -87,7 +88,7 @@ Live.story_n = 0
 
 -- What something costs with the settings as they are.
 function Live.cost(n: number): number
-	return if Live.options.free then 0 else n
+	return if Live.options.free then 0 else Core.times(n, Live.options.times)
 end
 
 -- The vehicle of each kind you used last (real_garages_facts, is_last), and whether the plugin keeps the game from storing ours

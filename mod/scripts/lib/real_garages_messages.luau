@@ -8,7 +8,7 @@
 -- Each message: id (one word; per-lot ones end in _<lot id>), delay in seconds, preview (the notice's line and the
 -- inbox's preview), text (the whole message), link (a screen of the app: "market", "lot/<lot id>", "car/<id>",
 -- "letter", "driver"). {lot}, {car} and {blurb} are filled in from the message's parameter or its lot; {price} is
--- the driver's price (ctx.driver_price).
+-- the driver's price (ctx.driver_price). matters: still comes with "Only what matters" picked in Settings.
 
 local Messages = {}
 
@@ -48,7 +48,7 @@ end
 local FIXED = {
 	{
 		-- the starter deal (2026-12-23): a free space and one free registration, before any LLC. Arriving gives them (grants).
-		id = "house", delay = 8,
+		id = "house", matters = true, delay = 8,
 		when = function(s, ctx) return not s.llc and not starter_owned(s, ctx) end,
 		preview = "Marv Tolliver, attorney. I handle Brian's paperwork.",
 		text = "Marv Tolliver, attorney. I handle Brian's paperwork, which is a full-time job and a cry for help. There's a "
@@ -57,7 +57,7 @@ local FIXED = {
 		link = "lot/house",
 	},
 	{
-		id = "house_too", delay = 30, -- the same space for a company from before the starter deal
+		id = "house_too", matters = true, delay = 30, -- the same space for a company from before the starter deal
 		when = function(s, ctx) return s.llc and not starter_owned(s, ctx) end,
 		preview = "Found you a parking space.",
 		text = "Found you a parking space. It's at the house in Key Lento, it isn't on any lease, and I'd know, I do Brian's "
@@ -75,7 +75,7 @@ local FIXED = {
 			.. "lawyer, so frame it. The next one costs what the state charges, and I take BuckMe.",
 	},
 	{
-		id = "pitch", delay = 30, -- the LLC, once the free registration is used and BuckMe can pay for it
+		id = "pitch", matters = true, delay = 30, -- the LLC, once the free registration is used and BuckMe can pay for it
 		when = function(s, ctx)
 			return not s.llc and not s.gift and starter_owned(s, ctx) and ctx.can_form ~= nil and ctx.can_form()
 		end,
@@ -85,14 +85,14 @@ local FIXED = {
 		link = "letter",
 	},
 	{
-		id = "intro", delay = 8, -- the first text up to 0.17: only shown in saves that have it
+		id = "intro", matters = true, delay = 8, -- the first text up to 0.17: only shown in saves that have it
 		when = function(_s, _ctx) return false end,
 		preview = "Got a business idea for you. My letter's in the Sunshine app.",
 		text = "Got a business idea for you. Read my letter in the Sunshine app, then we talk money.",
 		link = "letter",
 	},
 	{
-		id = "llc", delay = 20,
+		id = "llc", matters = true, delay = 20,
 		when = function(s, _ctx) return s.llc end,
 		preview = "Paperwork's filed. You're a corporation now.",
 		text = "Paperwork's filed. Congratulations, you're a corporation. Corporations need real estate, so I "
@@ -100,7 +100,7 @@ local FIXED = {
 		link = "market",
 	},
 	{
-		id = "first_lot", delay = 25, param_lot = true, -- the parameter is the lot's id
+		id = "first_lot", matters = true, delay = 25, param_lot = true, -- the parameter is the lot's id
 		when = function(s, ctx)
 			local l = first_owned(s, ctx)
 			return l ~= nil, if l then l.id else nil
@@ -122,7 +122,7 @@ local FIXED = {
 			.. "ask, you've never heard of me.",
 	},
 	{
-		id = "driver", delay = 45, -- the personal driver & mechanic offer, once you own land
+		id = "driver", matters = true, delay = 45, -- the personal driver & mechanic offer, once you own land
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil and not s.driver end,
 		preview = "About who's been bringing your cars around.",
 		text = "About deliveries. The guy who's been bringing your cars around is a cousin of a client. $20 "
@@ -142,7 +142,7 @@ local FIXED = {
 			.. "anything. Exactly how I like my employees.",
 	},
 	{
-		id = "rafi_garage", delay = 90, -- Rafi's Garage, once you own land (its map marker shows from then too)
+		id = "rafi_garage", matters = true, delay = 90, -- Rafi's Garage, once you own land (its map marker shows from then too)
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil end,
 		preview = "Rafi has a side business. I know nothing about it.",
 		text = "Rafi has a side business I'm professionally obligated to know nothing about. Nights and weekends he "
@@ -203,7 +203,7 @@ end
 local function per_lot(lot: any)
 	return {
 		{
-			id = "listed_" .. lot.id, delay = 15, lot = lot,
+			id = "listed_" .. lot.id, matters = true, delay = 15, lot = lot,
 			when = function(s, ctx) return s.llc and not s.lots[lot.id] and open(lot, ctx) end,
 			preview = "New listing: {lot}.",
 			text = if lot.told then lot.told elseif lot.after_story then "Been holding this one back till you were ready for it: {lot}. Prime spots, right at the front door. It's in the app, and I'm not telling anyone else." -- one bubble
@@ -211,7 +211,7 @@ local function per_lot(lot: any)
 			link = "market",
 		},
 		{
-			id = "full_" .. lot.id, delay = 20, lot = lot,
+			id = "full_" .. lot.id, matters = true, delay = 20, lot = lot,
 			when = function(s, ctx)
 				local n = ctx.slots(lot)
 				return s.lots[lot.id] and n > 0 and used(s, lot.id) >= n
@@ -266,6 +266,16 @@ function Messages.grants(id: string, s: any, ctx: Ctx): boolean
 	for _, l in ctx.lots do if l.starter then s.lots[l.id] = true end end
 	if id == "house" then s.gift = true end
 	return true
+end
+
+-- How a text is filed, by what the player picked on the app's Settings page (State.texts): "u" comes in with a bubble, "r" only
+-- waits in the app, "s" is never shown. It's filed either way: what a text gives or unlocks doesn't depend on seeing it.
+-- matters: deliveries, money and lots. His comments (real_garages_marv) aren't sent at all unless all are wanted.
+function Messages.filed_as(id: string, texts: string?, ctx: Ctx): string
+	if not texts then return "u" end
+	local m = find(ctx, id)
+	if not (m and m.matters) then return "s" end
+	return if texts == "none" then "r" else "u"
 end
 
 -- What arriving does to the ledger beyond the message itself: forming the LLC settles every listing already on

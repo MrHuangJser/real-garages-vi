@@ -64,6 +64,64 @@ shop in mod-shop-door.md.
   So a longer list is two writes. `rgvi-loadout` does it to `91532B00` (Windows, hides `windscreen_r`, in no kit).
 - On a motorcycle Plate Style empty = no plate, Plate Mount empty = no frame (user).
 
+## Sizes (2026-12-26)
+- **Suspension (`E6DE018F`) and Ride Height front (`5DABD1FE`) and rear (`D2BA6A19`) are the same 60 steps**, on the same fields: `72D22009` from -0.30 to +0.30 by 0.01 without a gap, `4E8CB375` always its opposite. Taken to be metres, minus is lower: to check in game.
+  Lowered ones also change `8594ABE3` (3% a step, 12% at most), `4A8380AE` (twice that) and `47B8BA84` (up to +0.05, +0.1 for Suspension's lowest): likely stiffer springs and dampers, a guess. `tools/gen_sizes.py`.
+- Three more slots raise a vehicle, in no shop and not at Rafi's: `33F08F0E` and `0CF69C88`, five parts each, +0.01 to +0.05 (153 models), and Allander's `6D90BF73` in `6DDF749B`, -0.10.
+- **Tow Charm `2D2F5CAB` hangs on the front bumper, Towing `8D608FF1` is at the back** (user, a Jugular). A truck's Towing also has the winch, which is taken to be at the front.
+- **The other wheel pages carry numbers too** (from the files, 2026-12-26; the unit is nowhere stated, taken to be metres; by eye the inches look right in game (user), nothing was measured):
+
+| Page | Field | Values | Meaning |
+| --- | --- | --- | --- |
+| Wheel Size | `50A76E0E` | -0.1 to +0.1875 by 0.0125 | change from stock; radius or diameter not known |
+| Rim Size | `3D37E0DF` | 0.50 to 0.90 | taken to be the rim's share of the whole wheel: three slots the developers call "UNIFIER FOR SIDEWALL HEIGHTS" lower the same field |
+| Wheel Width | `width` | -0.18 to +0.30 | change from stock |
+| Track Width | `161B797E` ("spacing") and `534C819F` | -0.04 to +0.10; -0.04 to +0.30 | how the two differ isn't known; the names at Rafi's go by the second |
+| Wheel Spacing | `534C819F` | -0.05 to +0.30 | |
+| Rim Offset | `44028028` | 0.02, 0.04, 0.06 either way | the rim's place across the tire; plus is in (user, in game) |
+| Camber | `9C11C059` | -0.3 to +0.3 | taken to be radians; plus leans in, as in the "Cambered Stance" kits (+0.09) |
+
+- Hidden at Rafi's unless fitted: twins with the same numbers, cambers that change nothing, and parts that look like a size of their own instead of a change (Wheel Size 0.6, 0.8, 1.2; Wheel Width 0.4, 0.6, 1; three Rim Sizes on `AF61C6DA`), in no preset.
+- **Tire Grip (`40665BB5`) parts only set a tire type**, 15 of them over 32 parts. The shop's ready-made tires that bring each one say the kind (standard, sport, drag, rally...). How much each grips wasn't found, so nothing may rank them.
+- **Tread, Sidewall and "Tyres" (`85BE39BE`) are looks only**, as far as the records show. Rafi's calls treads and sidewalls after a ready-made tire that has them.
+- `E03DFE17` ("Factory Suspension") is four paint pieces a part, `D76A707F` the shock reservoir's paint.
+
+- **All-wheel and one-end parts add up** for Ride Height and Camber (user, in game): the one end makes it steeper or cancels it out. Not tried for the other sizes.
+
+**Brakes and Drivetrain change nothing** (from the files, 2026-12-26).
+- Brake Discs (`814A6407`), Discs rear (`EE557CC2`), Calipers (`E2F7859B`), rear (`C98DBEA6`), front (`98B9B49A`) and Brake Sets (`7280F71F`) carry models, colors and materials, no handling change. In game the braking figure stayed the same with three discs and a set tried on; no caliper was compared.
+- Discs also have a record of type `67D46F2F` (750, 1000, 250, 800...), nearly the same for all kinds: heat and glow ("Parts that do nothing", below).
+- Performance's Brakes (`3A25339A`): 8 parts, six change a field by 0 and two are empty. Drivetrain (`473253EA`, "Drive Bias" to the developers): one part, empty.
+- Seen to move the game's braking figure: ride height, by 1 to 3 points (626 to 629, Jugular). Camber didn't; tire grip and ready-made tires weren't compared.
+
+- Neither has a model, so they aren't hidden visual parts either.
+
+**Engine internals** (from the files, 2026-12-26). None has a model: nothing to see, also not under the hood. 19 kits or so have them.
+- Change nothing: Pistons (`2B3E2378`), Camshafts (`3BE36A74`), Cylinder Head (`895FE9CB`) and Valves (`EFF9F698`) add 0%; Exhaust Manifold (`8A9ADBB6`), Fuel System (`53964537`), Ignition (`6D5207FA`) and Cooling (`21637767`) are empty; Weight (`9C0E774C`) is 0% or empty.
+- Work: Intake Manifold (`845694EE`, +20 on the engine field), Air Filter (`235E97C9`, +15), and two of the eight Steering Racks (`4C41A65E`: `831D42B5` 0.95, `AE9699A7` 1.31; the steering angle, by the slot's text).
+- **Exterior Props `5ECA4156`** is all that 182 models have on that page: no model, no effect. Real ones are for single models.
+- **Utility Rack `70086C90`** (21 models, the Jugular too) only names a prop set of the game's; nothing shows on a Jugular (user). Tourist and Retro Luggage are made the same way; what the set holds wasn't found.
+
+**Parts that do nothing** (files and decompiled code, 2026-12-26; not measured in game). 47 parts: all of Brakes, Drivetrain, Pistons, Camshafts, Cylinder Head, Valves, Exhaust Manifold, Fuel System, Ignition and Cooling, eight Weights and six Steering Racks.
+- Each has no element or model and one effect, a handling modifier that is empty or adds 0. Every modifier is defined once (`data.rpf/ffa84d3f6db63be3.zmt`); nothing else in the files scanned names or replaces them. The exe holds none of the part, effect or modifier hashes.
+- 0x143D3B740 applies modifiers: it passes over an empty one, and one that adds 0 leaves the value as it was (0x140FAE7C0) and has the derived values computed again.
+- **They aren't free of side effects:** a car has room for 16 modifiers (0x141E3A2B0 gives 0x140F3FA20 a list of 16) and any more are dropped without a word, empty ones counted. By its pages `stanierg2` could have 17. From the code, not seen in game.
+- Not proven: Weight `A3D0BA5D` and `A0ED5DD8` (their effects `87E09FC4`, `6D4BE242` weren't found in any file scanned), Utility Rack `70086C90` (key `D94C289C` of its prop set found nowhere else; in game `_GET_VEHICLE_PROP_SET` and `_GET_ENTITIES_FROM_PROP_SET` would tell),
+  Exterior Props `5ECA4156` (nothing of its own, but it should take off what's in its slot).
+- Brake discs' `67D46F2F` is heat: 0x144F53A20 heats and cools the wheel, 0x1407B64D0 makes it glow, 0x140959880 starts an effect above a temperature. No braking force found. Not searched: models, textures, animations, `audio.rpf`, `shaders.rpf`.
+
+**Which pages carry handling changes** (from the files, 2026-12-26; parts with one that isn't zero).
+- Performance: Air Filter 3 of 3, Air Intakes 211 of 211 (205 have a model too), Engine 45 of 51, Handling Setup 58 of 63, Induction 181 of 183, Intake Manifold 3 of 3, Nitrous 2 of 2, Performance Exhaust 3 of 3, Transmission 3 of 3. Pro Builds and Race Prep bring other parts.
+- Elsewhere: Spoiler 387 of 395 (`DD3CD3C9` up by a share, 0.4 on one, likely downforce; `864AAADD` 2%; handling moves mildly in game, user), Aero 3 of 7 (the same fields), Exhaust 8 of 547 (+15 on the engine field), Truck Bed 3 of 133, Steering Rack 2 of 8, Tire Grip 32 of 32, Ride Height all.
+
+**Air suspension comes with ride height** (user, in game, 2026-12-26). A standout, Bloodless Jugular (`81836FD3`), has it: the vehicle menu says "air bag (automatic)", and "raised" stops it lowering when it stands still (user).
+- Ruled out: `27796115`. Its slot is "Tow Strap" to the developers, no preset lists it, and a stock Jugular refused it twice. The "Hydraulics" slot `553ABCDC` has no parts.
+- All 15 Jugular presets use one kit (`F5CC1166`) and one handling id, so neither tells the Bloodless apart.
+- "Air Bag Suspension" is text `9AFC2A54`, found only in the vehicle menu script's action table (`e8bbb61c255327b4.zscript`, 0x14F7CB).
+- On the Bloodless: its own `E46BEB24` (-0.09, "Lower 3.5 in") has it; stock and `5AAC579B` (-0.01) don't; `6D067DAF` (-0.10) has it again.
+- **The cutoff is -0.05, on a Jugular and a Caracara alike** (user, in game): `F865130E` (-0.04, "Lower 1.6 in") doesn't have it, `2E337EAA` (-0.05, "Lower 2.0 in") does. That is where field `47B8BA84` starts: it's on every part from there down and on none above,
+  so that field is very likely what brings it. The front and rear parts have it from -0.05 down too. On the Caracara the rear part alone (-0.06) brings it too. The front part alone wasn't tried: the log shows it was only looked at. It stays through a save and load (user, Caracara).
+
 ## Fitting and removing
 - **The fit native has no kit check** (read from the game, 2026-12-22): `_ADD_MOD_ITEM_TO_VEHICLE` (`0x144A7E390` ->
   `0x144ABE000`) calls the add by hash `0x143D1E490`, which looks the part up and hands it to `0x143D1E560`: the slot's part

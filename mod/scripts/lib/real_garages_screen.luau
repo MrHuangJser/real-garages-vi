@@ -92,7 +92,20 @@ vise.events.on("phone_kit.host", function(msg)
 	for _, a in msg.list do if type(a) == "table" and a.id == "sunshine" then old_app.found = true end end
 end)
 
+-- VISE refused the tile for good (docs/research/m0-phone.md, "When VISE refuses the tile"): most likely another mod changed the same
+-- piece of the game first (GitHub issue 9, LARP Phone). One notice a session.
+local refused = { why = nil :: string?, said = false }
+vise.events.on("rgvi_phone.refused", function(msg)
+	if type(msg) == "table" then refused.why = tostring(msg.why) end
+end)
+
 function Screen.tick_phone_host(dt: number)
+	if refused.why and not refused.said then
+		refused.said = true
+		Live.say("VISE couldn't put Sunshine on the phone (" .. refused.why .. "): most likely another phone or picture mod, loaded before VISE, "
+			.. "changed the same part of the game. Take it out and restart the game; see \"No Sunshine app\" in the README")
+		Notices.sunshine("No app: another phone mod may be in the way. See the README.")
+	end
 	if old_app.found and not old_app.said then
 		old_app.said = true
 		Live.say("an old Sunshine is still in phone-kit's folder: copy the zip's whole scripts folder, or delete "
