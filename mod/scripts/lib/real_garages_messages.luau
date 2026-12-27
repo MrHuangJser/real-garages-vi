@@ -8,7 +8,7 @@
 -- Each message: id (one word; per-lot ones end in _<lot id>), delay in seconds, preview (the notice's line and the
 -- inbox's preview), text (the whole message), link (a screen of the app: "market", "lot/<lot id>", "car/<id>",
 -- "letter", "driver"). {lot}, {car} and {blurb} are filled in from the message's parameter or its lot; {price} is
--- the driver's price (ctx.driver_price).
+-- the driver's price (ctx.driver_price). matters: still comes with "Only what matters" picked in Settings.
 
 local Messages = {}
 
@@ -18,8 +18,10 @@ Messages.from = { name = "马夫·托利弗", firm = "托利弗律师事务所" 
 export type Ctx = {
 	lots: { any }, -- the data file's lots
 	slots: (lot: any) -> number, -- spaces on a lot
+	open: ((lot: any) -> boolean)?, -- whether a lot with after_story is there for this player yet
 	title: (model: string) -> string, -- a vehicle's display name
 	driver_price: string?, -- "$25,000"
+	can_form: (() -> boolean)?, -- whether BuckMe has the LLC's fee
 	armed: ((model: string) -> string?)?, -- an aircraft's weapons class (data.armed), or nil
 }
 
@@ -31,29 +33,68 @@ local function used(s: any, lot: string): number
 	return n
 end
 
+local function starter_owned(s: any, ctx: Ctx): boolean
+	for _, l in ctx.lots do if l.starter and s.lots[l.id] then return true end end
+	return false
+end
+
+-- The first lot you bought (not the free space).
 local function first_owned(s: any, ctx: Ctx): any?
-	for _, l in ctx.lots do if s.lots[l.id] then return l end end
+	for _, l in ctx.lots do if s.lots[l.id] and not l.starter then return l end end
 	return nil
 end
 
 -- The messages, in the order a new player meets them.
 local FIXED = {
 	{
-		id = "intro", delay = 8,
-		when = function(_s, _ctx) return true end,
+		-- the starter deal (2026-12-23): a free space and one free registration, before any LLC. Arriving gives them (grants).
+		id = "house", matters = true, delay = 8,
+		when = function(s, ctx) return not s.llc and not starter_owned(s, ctx) end,
+		preview = "马夫·托利弗，律师。布莱恩的文书都是我在办。",
+		text = "我是律师马夫·托利弗，专门帮布莱恩办文书，这活简直跟全职求救差不多。莱恩托礁那栋房子旁边有个车位没写进任何租约里。免费归你用。开辆车停上去，第一辆我免费帮你建档。布莱恩说你靠得住。虽然他对谁都这么说，但我这人向来乐观。",
+		link = "lot/house",
+	},
+	{
+		id = "house_too", matters = true, delay = 30, -- the same space for a company from before the starter deal
+		when = function(s, ctx) return s.llc and not starter_owned(s, ctx) end,
+		preview = "给你找了个免费车位。",
+		text = "给你找了个车位。就在莱恩托礁那栋房子边上，没写进任何租约——我最清楚，布莱恩的文书都是我经手的。现在归公司了，不收钱。但别养成白嫖的习惯。",
+		link = "lot/house",
+	},
+	{
+		id = "free_car", delay = 30, -- the free registration, used (instead of first_car: a car gets one of the two)
+		when = function(s, ctx)
+			local c = s.cars[1]
+			return not s.llc and not s.gift and c ~= nil and starter_owned(s, ctx), if c then ctx.title(c.model) else nil
+		end,
+		preview = "{car} 已建档。",
+		text = "{car} 已经建档了。谁要问起来，就说你一直拥有这辆车。这是你这辈子最后一次从律师手里白拿好处，裱起来留作纪念吧。下一辆就得按州里标准收费了，我收 BuckMe。",
+	},
+	{
+		id = "pitch", matters = true, delay = 30, -- the LLC, once the free registration is used and BuckMe can pay for it
+		when = function(s, ctx)
+			return not s.llc and not s.gift and starter_owned(s, ctx) and ctx.can_form ~= nil and ctx.can_form()
+		end,
+		preview = "还记得那个免费车位吗？那是交个朋友。",
+		text = "还记得那个免费车位吗？那只是交个朋友。现在轮到谈正经律师生意了。布莱恩家那条车道已经装不下你了。我的信放在阳光车库应用里。",
+		link = "letter",
+	},
+	{
+		id = "intro", matters = true, delay = 8, -- the first text up to 0.17: only shown in saves that have it
+		when = function(_s, _ctx) return false end,
 		preview = "有个生意想跟你谈。我的信放在阳光车库应用里了。",
 		text = "有个生意想跟你谈。先去阳光车库应用里把我的信看完，然后咱们再聊钱的事。",
 		link = "letter",
 	},
 	{
-		id = "llc", delay = 20,
+		id = "llc", matters = true, delay = 20,
 		when = function(s, _ctx) return s.llc end,
 		preview = "文件已递交。你现在是公司老板了。",
-		text = "文件已递交。恭喜，你现在是个公司法人了。公司得有不动产，所以我自作主张帮你看了看：挂牌房源都在应用里。卖家偏好现金。大家都偏好现金。",
+		text = "文件已递交。恭喜，你现在是个公司法人了。公司得有不动产，所以我自作主张帮你看了看：挂牌房源都在应用里。卖家收 BuckMe。大家都收 BuckMe。",
 		link = "market",
 	},
 	{
-		id = "first_lot", delay = 25, param_lot = true, -- the parameter is the lot's id
+		id = "first_lot", matters = true, delay = 25, param_lot = true, -- the parameter is the lot's id
 		when = function(s, ctx)
 			local l = first_owned(s, ctx)
 			return l ~= nil, if l then l.id else nil
@@ -66,16 +107,17 @@ local FIXED = {
 		id = "first_car", delay = 40,
 		when = function(s, ctx)
 			local c = s.cars[1]
-			return c ~= nil, if c then ctx.title(c.model) else nil
+			for _, m in s.msgs do if m.id == "free_car" then return false, nil end end
+			return s.llc and c ~= nil, if c then ctx.title(c.model) else nil
 		end,
 		preview = "{car} 现在归公司所有了。",
 		text = "{car} 现在正式属于公司财产。谁要问起来，这就是经营成本。条子要问起来，你压根没听说过我。",
 	},
 	{
-		id = "driver", delay = 45, -- the personal driver & mechanic offer, once you own land
+		id = "driver", matters = true, delay = 45, -- the personal driver & mechanic offer, once you own land
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil and not s.driver end,
 		preview = "说说一直帮你送车的那个人。",
-		text = "说说送车的事。之前一直给你送车那哥们，是某个客户的堂弟。收现金，每英里二三十块，不开票，浑身一股保龄球馆味。你肯出零件钱、不打听零件打哪来的，他也能帮你敲敲凹痕。但你现在是公司了，公司得有正式员工。一次性付 {price}，我把拉菲聘下来当专属顾问：兼职司机和技师，每天五趟免费取送，每辆车开回来都跟展厅里新提的一样。而且万一你的哪辆车停在了案发现场，拉菲会在拖车之前赶到。不扣车，不留公司名下的记录。你就当给有限责任公司买了份保险。",
+		text = "说说送车的事。之前一直给你送车那哥们，是某个客户的堂弟。起步 $20 加每英里 $30，现金不够也能走 BuckMe，转账备注还写“披萨”，浑身一股保龄球馆味。你肯出零件钱、不打听零件打哪来的，他也能帮你敲敲凹痕。但你现在是公司了，公司得有正式员工。一次性付 {price}，我把拉菲聘下来当专属顾问：兼职司机和技师，每天五趟免费取送，每辆车开回来都跟展厅里新提的一样。而且万一你的哪辆车停在了案发现场，拉菲会在拖车之前赶到。不扣车，不留公司名下的记录。你就当给有限责任公司买了份保险。",
 		link = "driver",
 	},
 	{
@@ -85,7 +127,7 @@ local FIXED = {
 		text = "拉菲已经在发薪名单上了。每天五趟，路上顺手就给你修好。他话不多，而且什么都没看见。我最喜欢这种员工。",
 	},
 	{
-		id = "rafi_garage", delay = 90, -- Rafi's Garage, once you own land (its map marker shows from then too)
+		id = "rafi_garage", matters = true, delay = 90, -- Rafi's Garage, once you own land (its map marker shows from then too)
 		when = function(s, ctx) return first_owned(s, ctx) ~= nil end,
 		preview = "拉菲有个副业。我对此一无所知。",
 		text = "拉菲有个副业，按职业操守我对此必须一无所知。晚上和周末他会借用欧形汽修的一个工位，带轮子的什么都拆，连正规车行不敢碰的车他也接。开到后门，他会给你挪到楼上光线好的地方。看方案免费，但只有私下登记在册的车他才肯动扳手。而且要是他搞砸了，他会帮你恢复出厂外观，钱也如数退给你。后半句别说是我讲的，坏生意规矩。",
@@ -128,18 +170,24 @@ local ARMED = {
 }
 for _, m in ARMED do table.insert(FIXED, m) end
 
+-- A lot that waits for the end of the story isn't announced, nor taken for known, before that.
+local function open(lot: any, ctx: Ctx): boolean
+	return not lot.after_story or (ctx.open ~= nil and ctx.open(lot))
+end
+
 -- Per lot: a new listing (a lot that came on the market after the LLC was formed) and a full lot.
 local function per_lot(lot: any)
 	return {
 		{
-			id = "listed_" .. lot.id, delay = 15, lot = lot,
-			when = function(s, _ctx) return s.llc and not s.lots[lot.id] end,
+			id = "listed_" .. lot.id, matters = true, delay = 15, lot = lot,
+			when = function(s, ctx) return s.llc and not s.lots[lot.id] and open(lot, ctx) end,
 			preview = "新房源：{lot}。",
-			text = "我桌上刚收到一份新挂牌：{lot}。{blurb} 详情在应用里看。",
+			text = if lot.told then lot.told elseif lot.after_story then "这一处我一直给你留着，就等你准备好了再拿出来：{lot}。黄金车位，就在大门口。已经在应用里挂出来了，我没告诉别人。" -- one bubble
+				else "我桌上刚收到一份新挂牌：{lot}。{blurb} 详情在应用里看。",
 			link = "market",
 		},
 		{
-			id = "full_" .. lot.id, delay = 20, lot = lot,
+			id = "full_" .. lot.id, matters = true, delay = 20, lot = lot,
 			when = function(s, ctx)
 				local n = ctx.slots(lot)
 				return s.lots[lot.id] and n > 0 and used(s, lot.id) >= n
@@ -153,7 +201,9 @@ end
 
 local function all(ctx: Ctx): { any }
 	local out = table.clone(FIXED)
-	for _, l in ctx.lots do for _, m in per_lot(l) do table.insert(out, m) end end
+	for _, l in ctx.lots do
+		if not l.starter then for _, m in per_lot(l) do table.insert(out, m) end end
+	end
 	return out
 end
 
@@ -176,24 +226,57 @@ function Messages.due(s: any, ctx: Ctx): { Due }
 	return out
 end
 
+-- Up to 0.17 Marv opened with his business idea (intro). Now he introduces himself first (house), and the LLC comes later
+-- (pitch): a save that has both loses the old one. True if it did.
+function Messages.tidy(s: any): boolean
+	local intro, house = nil, false
+	for i, m in s.msgs do if m.id == "intro" then intro = i elseif m.id == "house" then house = true end end
+	if not (intro and house) then return false end
+	table.remove(s.msgs, intro)
+	return true
+end
+
+-- The texts that come with the starter space: what they change in the ledger. True if this is one.
+function Messages.grants(id: string, s: any, ctx: Ctx): boolean
+	if id ~= "house" and id ~= "house_too" then return false end
+	for _, l in ctx.lots do if l.starter then s.lots[l.id] = true end end
+	if id == "house" then s.gift = true end
+	return true
+end
+
+-- How a text is filed, by what the player picked on the app's Settings page (State.texts): "u" comes in with a bubble, "r" only
+-- waits in the app, "s" is never shown. It's filed either way: what a text gives or unlocks doesn't depend on seeing it.
+-- matters: deliveries, money and lots. His comments (real_garages_marv) aren't sent at all unless all are wanted.
+function Messages.filed_as(id: string, texts: string?, ctx: Ctx): string
+	if not texts then return "u" end
+	local m = find(ctx, id)
+	if not (m and m.matters) then return "s" end
+	return if texts == "none" then "r" else "u"
+end
+
 -- What arriving does to the ledger beyond the message itself: forming the LLC settles every listing already on
 -- the market, so only lots added later are announced as new.
 function Messages.settles(id: string, ctx: Ctx): { string }
 	local out = {}
 	if id == "llc" then
-		for _, l in ctx.lots do table.insert(out, "listed_" .. l.id) end
+		for _, l in ctx.lots do if not l.starter and open(l, ctx) then table.insert(out, "listed_" .. l.id) end end
 	end
 	return out
 end
 
+-- gsub costs a step of VISE's 120,000 a frame for every character it goes through, a plain find costs none: look first.
+function Messages.put(text: string, what: string, with: string): string
+	if not string.find(text, what, 1, true) then return text end
+	return (string.gsub(text, what, function() return with end))
+end
+
 local function fill(text: string, param: string?, lot: any?, ctx: Ctx?): string
-	text = string.gsub(text, "{price}", function() return (ctx and ctx.driver_price) or "手续费" end)
-	local name = (lot and lot.name) or param or ""
-	text = string.gsub(text, "{lot}", function() return name end)
-	text = string.gsub(text, "{id}", function() return (lot and lot.id) or "" end)
-	text = string.gsub(text, "{car}", function() return param or "载具" end)
-	text = string.gsub(text, "{blurb}", function() return (lot and lot.blurb) or "" end)
-	text = string.gsub(text, "  +", " ")
+	text = Messages.put(text, "{price}", (ctx and ctx.driver_price) or "手续费")
+	text = Messages.put(text, "{lot}", (lot and lot.name) or param or "")
+	text = Messages.put(text, "{id}", (lot and lot.id) or "")
+	text = Messages.put(text, "{car}", param or "载具")
+	text = Messages.put(text, "{blurb}", (lot and lot.blurb) or "")
+	if string.find(text, "  ", 1, true) then text = string.gsub(text, "  +", " ") end
 	return text
 end
 

@@ -1,0 +1,107 @@
+# Builds the plugins, the phone host and the release zip from this repo's source.
+# A version tag: the zip and every newly built file get GitHub's attestation (proof of which commit and run made them), and the zip
+# goes in a draft release for the maintainer to check and publish.
+# A push that touches what the files are built from: the same build, as a test. Nothing is attested or released.
+# Files whose source didn't change are taken over from an earlier release, not built again: tools/binaries.py.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main, beta]
+    paths: ['plugin/**', 'phone/host/**', 'tools/binaries.py', 'tools/package.ps1', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: rgvi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: rgvi
+          persist-credentials: false
+      - name: The tag is the version
+        if: github.ref_type == 'tag'
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if ($env:GITHUB_REF_NAME -ne "v$v") { throw "The tag is $env:GITHUB_REF_NAME, VERSION says $v" }
+      - name: Take over what didn't change
+        id: plan
+        run: python tools/binaries.py plan
+      - name: The pinned tools
+        id: tools
+        run: |
+          foreach ($line in Get-Content plugin/toolchain.txt) {
+            if ($line -match '^(vise|rust) (\S+)$') { "$($Matches[1])=$($Matches[2])" >> $env:GITHUB_OUTPUT }
+          }
+      - name: The VISE SDK, beside this repo
+        if: steps.plan.outputs.plugins == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: letilav0/VISE
+          ref: ${{ steps.tools.outputs.vise }}
+          path: VISE
+          persist-credentials: false
+      - name: Build the plugins
+        if: steps.plan.outputs.plugins == 'true'
+        shell: cmd
+        run: call plugin\build.cmd plugins
+      - name: Build the phone host
+        if: steps.plan.outputs.host == 'true'
+        shell: cmd
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.tools.outputs.rust }}
+        run: |
+          rustup toolchain install %RUSTUP_TOOLCHAIN% --profile minimal --no-self-update || exit /b 1
+          call plugin\build.cmd host
+      - name: Write down what was built from what
+        run: python tools/binaries.py record
+      - name: Make the zip
+        run: |
+          ./tools/package.ps1
+          Copy-Item dist/*.zip plugin/build/new
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: rgvi/plugin/build/new
+          if-no-files-found: error
+          retention-days: 14
+
+  # Apart from the build, so nothing that runs while building can write to the repo or sign anything
+  draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: files
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: files/*
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          pre=(); case "$TAG" in *-*) pre=(--prerelease);; esac
+          gh release create "$TAG" files/*.zip --draft --verify-tag --title "Real Garages VI ${TAG#v}" --notes "Not published yet." "${pre[@]}"

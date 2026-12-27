@@ -66,6 +66,7 @@
   .row .d { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
   .row .chev { color: var(--muted); }
   .row .chev svg { width: 18px; height: 18px; }
+  .row .tick { color: var(--navy); width: 22px; flex: none; }
   .row.static { border-style: dashed; background: transparent; }
   /* a standout (Valiant Tempesta, Drifter Elegy...): framed in pink; the orange focus ring still goes round it */
   .row.standout { border: 2.5px solid var(--pink); box-shadow: inset 0 0 0 1px rgba(224,69,123,.25); }
@@ -246,7 +247,7 @@
     <div class="gap"></div>
     <div class="paper">
       <div class="lh"><div class="firm">托利弗律师事务所</div><div class="what">执业律师 · 公司设立 · 保密代理</div></div>
-      <p>听说你手头的车比车位还多。在雷奥尼达这可是个麻烦：罚单、拖车、扣押场，还有把这些事当回事的车辆管理局。</p>
+      <p>你的车很快就会比车位还多。在雷奥尼达这可是个麻烦：罚单、拖车、扣押场，还有把这些事当回事的车辆管理局。</p>
       <p>我有个主意。我们注册一家公司：<b>阳光仓储与登记处有限责任公司</b>。用公司名义买下车场，用公司名义登记车辆。等州里来查账的时候，他们查的只是我办公室里的一个文件柜。</p>
       <p>代办手续费是一次性 <b class="llc-fee">$25,000</b>。办完之后，你就可以开张了。</p>
       <div class="sign">马夫</div>
@@ -274,6 +275,8 @@
 
     <div class="section">阳光车库</div>
     <div class="stack">
+      <button class="row" id="to-letter" hidden><span class="ic sun"><span data-svg="store"></span></span>
+        <div class="tx"><div class="t">设立有限责任公司</div><div class="d">马夫的信函 · <span class="llc-fee">$25,000</span></div></div><span class="chev" data-svg="chev"></span></button>
       <button class="row" id="to-market"><span class="ic sun"><span data-svg="store"></span></span>
         <div class="tx"><div class="t">在售车场</div><div class="d" id="market-d"></div></div><span class="chev" data-svg="chev"></span></button>
       <button class="row" id="to-mail"><span class="ic"><img src="marv.png" alt=""></span>
@@ -281,11 +284,14 @@
       <button class="row" id="to-driver" hidden><span class="ic sun"><span data-svg="key"></span></span>
         <div class="tx"><div class="t" id="driver-t">雇佣司机</div><div class="d" id="driver-d"></div></div><span class="chev" id="driver-chev" data-svg="chev"></span></button>
       <button class="row" id="to-spend"><span class="ic sun"><span data-svg="receipt"></span></span>
+      <button class="row" id="to-spend"><span class="ic sun"><span data-svg="receipt"></span></span>
         <div class="tx"><div class="t">消费账单</div><div class="d" id="spend-d"></div></div><span class="chev" data-svg="chev"></span></button>
+      <button class="row" id="to-settings"><span class="ic"><span data-svg="gear"></span></span>
+        <div class="tx"><div class="t">设置</div><div class="d" id="settings-d"></div></div><span class="chev" data-svg="chev"></span></button>
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">关于</div><div class="d" id="tools-d">动态记录与版本</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.17.2</div>
+    <div class="about" id="about">korpsicle/real-garages-vi v0.21.0</div>
   </section>
 
   <!-- Lots for sale -->
@@ -343,7 +349,7 @@
     <div class="stack" id="spend-recent"></div>
     <div class="row static" id="spend-empty"><span class="ic"><span data-svg="receipt"></span></span>
       <div class="tx"><div class="t">暂无记录</div><div class="d">登记费、送车费和维修费会显示在这里。</div></div></div>
-    <div class="fine">阳光车库独立记账：这些支出不会出现在银行账单记录里。总计永久保留，明细最多显示最近 20 笔。</div>
+    <div class="fine">阳光车库独立记账：这些支出不会出现在银行账单记录里。总计永久保留，明细仅保留近期记录。</div>
   </section>
 
   <!-- Marv's messages -->
@@ -351,6 +357,17 @@
     <div class="who"><img src="marv.png" alt=""><div class="n">马夫·托利弗</div><div class="f">托利弗律师事务所 · 执业律师</div></div>
     <div class="thread" id="thread"></div>
     <div class="fine" style="text-align:center">马夫发来的消息不会留在游戏自带的短信列表里。</div>
+  </section>
+
+  <!-- Settings: kept in your save -->
+  <section class="screen" id="s-settings" hidden>
+    <div class="section">马夫的短信</div>
+    <div class="stack" id="texts">
+      <button class="row" data-texts="all"><div class="tx"><div class="t">全部接收</div><div class="d">业务通知、段子和吐槽</div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-texts="some"><div class="tx"><div class="t">仅重要消息</div><div class="d">送车、财务与新房源通知</div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-texts="none"><div class="tx"><div class="t">全部关闭</div><div class="d">马夫不再往你手机发短信</div></div><span class="tick" data-svg="check"></span></button>
+    </div>
+    <div class="fine">不用担心错过功能：他的所有服务与房源始终会显示在本应用内。每个存档各自保存设置。</div>
   </section>
 
   <!-- About -->
@@ -377,7 +394,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.17.2'; // keep in step with the repo's VERSION file
+  const VERSION = '0.21.0'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
   const price = (n) => (Number(n) === 0 ? '免费' : dollars(n));
@@ -409,6 +426,8 @@
     wrench: '<svg viewBox="0 0 24 24" class="i"><path d="M21.7 6.3a6 6 0 0 1-8.2 7.1l-7.3 7.3a2.1 2.1 0 0 1-3-3l7.3-7.3a6 6 0 0 1 7.1-8.2l-3.7 3.7.6 2.9 2.9.6z"/></svg>',
     tracker: '<svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="12" r="2.8"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     chev: '<svg viewBox="0 0 24 24" class="i"><path d="M8.6 4.6 10 3.2 18.8 12 10 20.8l-1.4-1.4 7.4-7.4z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" class="i"><path d="M9.4 19.2 2.8 12.6l2.3-2.3 4.3 4.3L18.9 5l2.3 2.3z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" class="i"><path fill-rule="evenodd" d="M10 2h4l.6 2.9 1.9.8 2.5-1.6 2.8 2.8-1.6 2.5.8 1.9 2.9.6v4l-2.9.6-.8 1.9 1.6 2.5-2.8 2.8-2.5-1.6-1.9.8L14 22h-4l-.6-2.9-1.9-.8L5 19.9l-2.8-2.8 1.6-2.5-.8-1.9L.1 12V9.900l2.900-.6.8-1.900L2.200 4.900 5 4.100l2.500 1.600 1.900-.8zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"/></svg>',
     dot: '<svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="12" r="5"/></svg>',
     ruler: '<svg viewBox="0 0 24 24" class="i"><path d="M2 12l5-5v3.5h10V7l5 5-5 5v-3.5H7V17z"/></svg>',
     palm: '<svg viewBox="0 0 56 72" class="i"><path d="M29 72h-4c1-14 2-26 1-40l3 .4c1 14 1 26 0 39.6zM27 30C20 18 8 18 2 24c8-2 16 0 25 6zm0 0c-3-12-12-20-22-19 9 3 16 10 22 19zm0 0c4-12 14-18 24-15-10 2-17 7-24 15zm0 0c8-8 20-8 27-1-9-2-18-2-27 1zm0 0c1-10-2-20-8-26 3 8 6 17 8 26z"/></svg>',
@@ -480,6 +499,7 @@
   // where focus starts on a screen: the newest message in the conversation, else the first button
   function firstButton(screen) {
     if (screen.id === 's-spend') return $('spend-card');
+    if (screen.id === 's-settings') return screen.querySelector('[aria-checked="true"]');
     if (screen.id === 's-thread') { const b = screen.querySelectorAll('.bubble'); if (b.length) return b[b.length - 1]; }
     return screen.querySelector('button:not([hidden]):not([disabled])');
   }
@@ -490,12 +510,20 @@
     setText($('sh-k'), k); setText($('sh-t'), t); setText($('sh-d'), d || '');
     setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
     const bank = last && last.bank >= 0 ? last.bank : null;
+    // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (+ linked Leonida Account)
+    const cash = last && last.cash >= 0 ? last.cash : 0;
+    const useCash = amount > 0 && amount < 1000 && cash >= amount;
     const hasLa = last && typeof last.account === 'number' && last.account >= 0 && typeof last.buckme === 'number' && last.buckme >= 0;
-    const balLine = amount != null && bank != null
-      ? (hasLa
-        ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 扣款后 ${dollars(bank - amount)}`
-        : `账户余额 ${dollars(bank)} · 扣款后 ${dollars(bank - amount)}`)
-      : '';
+    let balLine = '';
+    if (amount != null) {
+      if (useCash) balLine = `现金 ${dollars(cash)} · 扣款后 ${dollars(cash - amount)}`;
+      else if (bank != null) {
+        if (bank < amount) balLine = bank ? (hasLa ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 余额不足` : `BuckMe ${dollars(bank)} · 余额不足`) : '需通过 BuckMe 支付';
+        else balLine = hasLa
+          ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 扣款后 ${dollars(bank - amount)}`
+          : `BuckMe ${dollars(bank)} · 扣款后 ${dollars(bank - amount)}`;
+      }
+    }
     setText($('sh-bal'), balLine);
     setText($('sh-yes'), yes);
     $('sh-yes').style.background = danger ? '#C62D3A' : '';
@@ -588,7 +616,14 @@
       if (typeof v === 'string') s[k] = JSON.parse(v);
       else if (v && typeof v === 'object') s[k] = JSON.parse(list(v).join(''));
     }
-    if (s && s.open) { s.lots = list(s.lots); s.cars = list(s.cars); s.notes = list(s.notes); s.messages = list(s.messages); }
+    if (s && s.open) { s.lots = list(s.lots); s.cars = list(s.cars); s.notes = list(s.notes); s.messages = list(s.messages);
+      // the fields' names come once, then each vehicle's values (false: hasn't got it)
+      s.cars = s.cars.map((v) => Object.fromEntries(s.car_fields.map((k, i) => [k, v[i]]).filter(([, x]) => x !== false)));
+      for (const c of s.cars) { // these too are said once a status
+        const l = s.lots.find((x) => x.id === c.lot);
+        c.lot_name = l ? l.name : c.lot;
+        if (c.parked && !c.air && s.sends) c.sends = s.sends[c.out] || null;
+      } }
     last = s;
     draw();
   }
@@ -598,10 +633,10 @@
     let r = route();
     let screenId;
     if (!s || !s.open) screenId = 's-closed';
-    else if (!s.llc) screenId = 's-letter';
+    else if (!s.llc && !s.lots.some((l) => l.owned)) screenId = 's-closed'; // Marv hasn't written yet
     else if (r.name === 'letter') screenId = 's-letter';
     else if (r.name === 'mail') screenId = 's-thread';
-    else if (r.name === 'market' || r.name === 'tools' || r.name === 'spend') screenId = 's-' + r.name;
+    else if (r.name === 'market' || r.name === 'tools' || r.name === 'spend' || r.name === 'settings') screenId = 's-' + r.name;
     else if (r.name === 'car' && s.cars.some((c) => String(c.id) === r.id)) screenId = 's-car';
     else if (r.name === 'lot' && s.lots.some((l) => l.id === r.id)) screenId = 's-lot';
     else {
@@ -611,14 +646,14 @@
     }
 
     if (s && s.open) fill(s, r);
-    if (!s || !s.open) setText($('closed-why'), s ? s.why : '模组脚本未运行。');
+    if (screenId === 's-closed') setText($('closed-why'), !s ? '模组脚本未运行。' : s.open ? '我们还不太认识你，很快会有人联系你。' : s.why);
 
     // the header: the wordmark at home, a title elsewhere
     const nSale = s && s.lots ? s.lots.filter((l) => !l.owned).length : 0;
-    const titles = { 's-market': `${nSale} 处待售车场`, 's-tools': '关于',
+    const titles = { 's-market': `${nSale} 处待售车场`, 's-tools': '关于', 's-settings': '设置',
       's-letter': '托利弗律师事务所', 's-thread': '消息', 's-car': '我的车辆', 's-lot': '我的车场', 's-spend': '消费账单' };
     const t = titles[screenId];
-    show($('bar-word'), !t || (screenId === 's-letter' && s && !s.llc)); show($('bar-title'), !!t && !(screenId === 's-letter' && s && !s.llc));
+    show($('bar-word'), !t); show($('bar-title'), !!t);
     setText($('bar-title'), t || '');
     if (s && s.open && s.bank >= 0) { setText($('bank'), dollars(s.bank)); show($('bank'), true); } else show($('bank'), false);
 
@@ -633,7 +668,7 @@
   function fill(s, r) {
     for (const el of document.querySelectorAll('.llc-fee')) setText(el, (el.tagName === 'B' ? dollars : price)(s.llc_fee));
     show($('paid'), !!s.llc); show($('form-llc'), !s.llc);
-    if (!s.llc) return;
+    show($('to-market'), !!s.llc); show($('to-letter'), !s.llc);
 
     // the vehicle you're sitting in
     const box = $('offer-box');
@@ -663,7 +698,7 @@
       setText(el.querySelector('.big'), o.title);
       if (kind === 'ok') {
         setText(el.querySelector('.d'), `${sizeLine(o)} · 停放于 ${o.lot}`);
-        setText(el.querySelector('.fee'), price(o.fee) + (o.estimate ? '（预估）' : ''));
+        setText(el.querySelector('.fee'), price(o.fee) + (o.gift ? ' · 马夫请客' : o.estimate ? '（预估）' : ''));
       } else if (kind === 'registered') {
         setText(el.querySelector('.k'), '已登记'); setText(el.querySelector('.d'), '此载具已在阳光车库登记。');
       } else {
@@ -802,7 +837,7 @@
             : '正停在专属车位上，随时可以去开走。',
           with_you: isAir(c) ? '将它降落在所属停机坪或机库的空闲机位即可入库；也可随处停放，地图上会保留标记。'
             : '将它开回车场的空闲车位即可入库；也可随处停放，地图上会保留标记。',
-          out: isBoat(c) || isAir(c) || isBike(c) ? `它会停在你离开的地方并在地图上标记，直到你使用名下的另一辆${isBoat(c) ? '船只' : isHeli(c) ? '直升机' : isAir(c) ? '飞机' : '摩托车'}。`
+          out: isBoat(c) || isAir(c) || isBike(c) ? `它会停在你离开的地方并在地图上标记，直到你使用名下的另一辆${isBoat(c) ? '船只' : isHeli(c) ? '直升机' : isAir(c) ? '飞机' : '摩托车'}。${isAir(c) ? '阳光车库不提供飞机/直升机配送。' : ''}`
             : `它会停在你离开的地方并在地图上标记。阳光车库最多在外面保留 ${s.keep || 2} 辆汽车：再开出一辆时，最久未使用的那辆会自动返回车位。`,
           home: '阳光车库正在把它送回车位。',
           wrecked: q.action === 'replace' ? '阳光车库可以在原地为你重置补发，保留原有喷漆和改装件。'
@@ -893,6 +928,16 @@
       call('ssr.read_all').then(take, () => {}).finally(() => { readSent = false; });
     }
 
+    // settings
+    const texts = s.texts || 'all';
+    setText($('settings-d'), '马夫的短信：' + { all: '全部接收', some: '仅重要消息', none: '全部关闭' }[texts]);
+    for (const b of document.querySelectorAll('[data-texts]')) {
+      const on = b.dataset.texts === texts;
+      b.setAttribute('role', 'radio');
+      if (b.getAttribute('aria-checked') !== String(on)) b.setAttribute('aria-checked', String(on));
+      show(b.querySelector('.tick'), on);
+    }
+
     // about & tools
     const notes = $('notes');
     const text = s.notes.join('\n');
@@ -949,7 +994,7 @@
           amount: q.total, yes: rep ? '付款并维修' : '付款并补发' });
         if (!ok) return;
       }
-      if (await act('ssr.deliver', [c.id])) phone.close(); // the phone goes away for the look at the sky
+      act('ssr.deliver', [c.id]); // the app stays open through the look at the sky (user, 2026-12-23)
       return;
     }
     if (q.action === 'rebuild') {
@@ -965,13 +1010,13 @@
       const parts = [`送车费 ${price(q.delivery)}（${q.miles} 英里）`];
       if (q.repair > 0) parts.push(`维修费 ${dollars(q.repair)}`);
       const ok = await confirmSheet({ k: '阳光送车', t: `将 ${c.title} 送到身边？`,
-        d: parts.join(' + ') + (q.total ? '。现金付给司机。送至' : '。送至') + '你附近的道路并在地图上标记。' + (c.sends ? `你的 ${c.sends} 会自动返回车位。` : ''), amount: q.total, yes: q.total ? '付款并送车' : '立即送车' });
+        d: parts.join(' + ') + '。送至你附近的道路并在地图上标记。' + (c.sends ? `你的 ${c.sends} 会自动返回车位。` : ''), amount: q.total, yes: q.total ? '付款并送车' : '立即送车' });
       if (!ok) return;
     }
     const dr = last.driver;
-    const sent = act('ssr.deliver', [c.id], q.free ? `${dr.name} 正在为你送来 ${c.title}。` : `你的 ${c.title} 正在路上。`,
+    const back = c.sends ? `你的 ${c.sends} 会自动返回车位。` : '';
+    act('ssr.deliver', [c.id], (q.free ? `${dr.name} 正在为你送来 ${c.title}。` : `你的 ${c.title} 正在路上。`) + back,
       q.free ? `${dr.name} 正在送车。` : '正在送车。');
-    if (c.sends && await sent) phone.close(); // another goes home behind the look at the sky
   });
   $('car-cancel').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
@@ -989,8 +1034,11 @@
     if (ok) act('ssr.hire_driver', [], `${dr.name} 已正式入职。`, `${dr.name} 已入职。`.slice(0, 40));
   }
   $('to-driver').addEventListener('click', () => { if (last && last.driver && !last.driver.hired) hireDriver(); });
+  $('to-letter').addEventListener('click', () => go('letter'));
   $('to-market').addEventListener('click', () => go('market'));
   $('to-mail').addEventListener('click', () => go('mail'));
+  $('to-settings').addEventListener('click', () => go('settings'));
+  for (const b of document.querySelectorAll('[data-texts]')) b.addEventListener('click', () => act('ssr.set_texts', [b.dataset.texts]));
   $('to-tools').addEventListener('click', () => go('tools'));
   $('to-spend').addEventListener('click', () => go('spend'));
 

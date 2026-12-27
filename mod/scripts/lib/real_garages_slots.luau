@@ -70,7 +70,7 @@ return {
 	{ 0x7280F71F, "Wheels & Tires", "Brake Sets", "刹车套件" },
 	{ 0xFDB508CB, "Paint & Wraps", "Primary Paint", "主喷漆" },
 	{ 0x96853611, "Paint & Wraps", "Secondary Paint", "副喷漆" },
-	{ 0x5A3D8325, "Paint & Wraps", "Pearlescent / Third Paint", "珠光 / 第三喷漆" },
+	{ 0x5A3D8325, "Paint & Wraps", "Third Paint", "第三喷漆" },
 	{ 0xE2A9482F, "Paint & Wraps", "Fourth Paint", "第四喷漆" },
 	{ 0xCA4430C4, "Paint & Wraps", "Fifth Paint", "第五喷漆" },
 	{ 0x6111A819, "Paint & Wraps", "Primary Premix", "主预调漆" },

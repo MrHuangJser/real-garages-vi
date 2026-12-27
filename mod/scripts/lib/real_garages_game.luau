@@ -1,12 +1,16 @@
 -- Real Garages VI: thin wrappers over the game's natives. Every function here must run inside vise.on_tick.
 -- What each call does and the traps found in M0 are in docs/research/m0-lot.md.
 
+local Core = require("real_garages_core")
+local Looks = require("real_garages_looks")
+local Refit = require("real_garages_refit")
+local BODY = require("real_garages_bodyparts")
 local SLOTS = require("real_garages_slots") -- every mod slot: { hash, group, name } (from Kerosene, MIT)
 
 local G = {}
 
 G.BANK = 0x545AA73A -- PATHSET_PLAYER_CURRENCY_BANK
-G.NEAREST_FLAGS = 70 -- GET_CLOSEST_VEHICLE flags that find cars we created (0 doesn't)
+G.WALLET = 0x96F2DE61 -- PATHSET_PLAYER_CURRENCY
 
 local function N(name: string, sig: string, ...: any): ...any
 	return vise.native.call(name, sig, ...)
@@ -61,39 +65,33 @@ function G.world_ready(): boolean
 	return true
 end
 
+-- Not in a mission (the game's own flag), a cutscene, a conversation or on the phone (from picking it up to putting it away).
+-- A game call that isn't there counts as no.
+function G.free_roam(): boolean
+	for _, name in { "VISE::_IS_MISSION_ACTIVE", "ANIMSCENE::_IS_CUTSCENE_PLAYING" } do
+		local ok, on = pcall(N, name, "->b")
+		if ok and on == true then return false end
+	end
+	local tok, talk = pcall(N, "AUDIO::_IS_ANY_SCRIPTED_CONVERSATION_ONGOING", "b->b", false)
+	if tok and talk == true then return false end
+	local pok, phone = pcall(N, "PED::IS_PED_RUNNING_MOBILE_PHONE_TASK", "h,b->b", G.me(), false)
+	if pok and phone == true then return false end
+	return G.world_ready()
+end
+
 function G.last_vehicle(): string?
 	local v = N("PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h")
 	return if G.exists(v) then v else nil
 end
 
--- GET_CLOSEST_VEHICLE flags that find boats (70 and 0 never return one; tested on a Shasa, 2026-12-18).
-G.BOAT_FLAGS = 12294
--- ... and aircraft: 70, 16384 for planes and 8192 for helicopters. The search's own filter (0x144AAD3A0, research/m0-lot.md)
--- lets a type through only with its flag. A Valkyrie isn't found even so (2026-12-22: another was made at each visit), so
--- an aircraft search that comes up empty looks through the game's nearby list too (near_vehicles, which reaches 50-60 m).
-G.AIR_FLAGS = 24646
-
--- Every GET_CLOSEST_VEHICLE goes through here. The game's search can fault inside itself on a vehicle that's half
--- made or half gone (a null component, on the boat and aircraft flag paths: two faults, then the game crashed at the
--- Manatee marina, 2026-12-20). A flag set that faults once isn't used again this session.
-local bad_flags: { [number]: boolean } = {}
--- A boat being made is what it faults on: twice on 2026-12-22 the search ran a frame after the create, and the game hung
--- on a black screen or crashed. So no boat or aircraft search for a moment after we make anything.
--- now: seconds, counted by the entry script (VISE gives scripts no os.clock).
-G.now, G.created_t, G.CREATE_REST_S = 0, -10, 1.0
-G.on_search_fault = nil :: ((flags: number, err: string) -> ())?
-
-local function closest(x: number, y: number, z: number, r: number, model: any, flags: number): string?
-	if bad_flags[flags] then return nil end
-	if flags >= 4096 and G.now - G.created_t < G.CREATE_REST_S then return nil end
-	local ok, v = pcall(N, "VEHICLE::GET_CLOSEST_VEHICLE", "v3,f32,u64,i32->h", x, y, z, r, model, flags)
-	if not ok then
-		bad_flags[flags] = true
-		if G.on_search_fault then pcall(G.on_search_fault :: any, flags, tostring(v)) end
-		return nil
-	end
-	return if G.exists(v) then v else nil
-end
+-- Finding vehicles near a point. Never with VEHICLE::GET_CLOSEST_VEHICLE: it looks into the seats of every vehicle in
+-- reach without checking that they're there, so one that's still streaming in makes it fault while it holds the lock all
+-- the game's calls share, and the game hangs (five times to 2026-12-24; docs/research/m0-lot.md, "Finding vehicles").
+-- ENTITY::_GET_ENTITIES_NEAR_POINT lists them without looking inside.
+G.CREATE_REST_S = 1.0 -- a boat or an aircraft just made is left alone this long
+G.on_search_fault = nil :: ((err: string) -> ())?
+local LIST_VEHICLES = 2 -- _GET_ENTITIES_NEAR_POINT's type (1 peds, 3 objects)
+local search_off = false
 
 -- Every vehicle within about 60 m of you, whatever its kind (the game's own nearby list).
 function G.near_vehicles(): { string }
@@ -113,34 +111,52 @@ function G.near_vehicles(): { string }
 	return list
 end
 
-local function nearest_listed(x: number, y: number, z: number, r: number, model: string?): string?
-	local best, best_d = nil, r
-	for _, h in G.near_vehicles() do
-		if model == nil or G.model(h) == model then
-			local vx, vy, vz = G.pos(h)
-			local d = G.dist(x, y, z, vx, vy, vz)
-			if d <= best_d then best, best_d = h, d end
+-- Every vehicle within r metres of a point, whoever's it is and whatever its kind.
+local function vehicles_at(x: number, y: number, z: number, r: number): { string }
+	if search_off then return G.near_vehicles() end
+	local out: { string } = {}
+	local ok, err = pcall(function()
+		local set = N("ITEMSETS::CREATE_ITEMSET", "b->i32", true)
+		if N("ITEMSETS::IS_ITEMSET_VALID", "i32->b", set) ~= true then return end
+		N("ENTITY::_GET_ENTITIES_NEAR_POINT", "v3,f32,i32,i32->i32", x, y, z, r, set, LIST_VEHICLES)
+		for i = 0, N("ITEMSETS::GET_ITEMSET_SIZE", "i32->i32", set) - 1 do
+			local item = N("ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "i32,i32->i32", i, set)
+			local h = if item ~= 0 then N("MISC::_GET_VEHICLE_FROM_INDEXED_ITEM", "i32->h", item) else nil
+			if G.exists(h) then table.insert(out, h) end
+		end
+		N("ITEMSETS::DESTROY_ITEMSET", "i32->", set)
+	end)
+	if not ok then
+		search_off = true
+		if G.on_search_fault then pcall(G.on_search_fault :: any, tostring(err)) end
+		return G.near_vehicles()
+	end
+	return out
+end
+
+-- The nearest of them that `fits` says yes to. Never the one you're in.
+local function nearest(x: number, y: number, z: number, r: number, fits: ((h: string) -> boolean)?): string?
+	local best, best_d, mine = nil, r, G.current_vehicle()
+	for _, h in vehicles_at(x, y, z, r) do
+		if h ~= mine then
+			local d = G.dist(x, y, z, G.pos(h))
+			if d <= best_d and (fits == nil or fits(h)) then best, best_d = h, d end
 		end
 	end
 	return best
 end
 
--- Which searches find this vehicle where it stands (dev tools): the flag sets, of a few, that return it.
-function G.found_by(h: string): string
+-- Whether the search finds this vehicle where it stands (dev tools).
+function G.found_by_search(h: string): boolean
 	local x, y, z = G.pos(h)
-	local out = {}
-	for _, flags in { 70, 71, 8262, 8263, 16454, 24646, 24647 } do
-		local ok, v = pcall(N, "VEHICLE::GET_CLOSEST_VEHICLE", "v3,f32,u64,i32->h", x, y, z, 3.0, G.model(h), flags)
-		if ok and v == h then table.insert(out, tostring(flags)) end
-	end
-	return if #out > 0 then table.concat(out, " ") else "none"
+	return table.find(vehicles_at(x, y, z, 3.0), h) ~= nil
 end
 
--- A car of this model within r metres of a point (cars we created included). flags: the search's flags (boats and
--- aircraft need their own); nil for cars.
-function G.car_at(x: number, y: number, z: number, r: number, model: string, flags: number?): string?
-	return closest(x, y, z, r, model, flags or G.NEAREST_FLAGS)
-		or (if flags == G.AIR_FLAGS then nearest_listed(x, y, z, r, model) else nil)
+-- A vehicle of this model within r metres of a point (ones we created included). Never one from the street with someone driving it.
+function G.car_at(x: number, y: number, z: number, r: number, model: string): string?
+	return nearest(x, y, z, r, function(h: string): boolean
+		return G.model(h) == model and not (G.pop_type(h) == 6 and G.ped_in_seat(h, -1) ~= nil)
+	end)
 end
 
 -- A car registered the game's way: the game sets decorator 0x05C88851 on it when it brings one out (trace,
@@ -154,29 +170,17 @@ function G.game_registered(h: string?): boolean
 	return ok2 and v == true
 end
 
--- Any vehicle near a point, whoever's it is (model 0). The flags-70 search finds cars a script made, flags 0 the
--- street's own; the nearer is returned. extra: a boat or aircraft search's flags too, only where one is expected (a
--- slip, open water, a stand): those paths are where the game's search has faulted.
-function G.any_car_at(x: number, y: number, z: number, r: number, extra: number?): string?
-	local best, best_d = nil, nil
-	local sets = { G.NEAREST_FLAGS, 0 }
-	if extra then table.insert(sets, extra) end
-	for _, flags in sets do
-		local v = closest(x, y, z, r, 0, flags)
-		if v then
-			local vx, vy, vz = G.pos(v)
-			local d = G.dist(x, y, z, vx, vy, vz)
-			if best_d == nil or d < best_d then best, best_d = v, d end
-		end
-	end
-	if not best and extra == G.AIR_FLAGS then best = nearest_listed(x, y, z, r, nil) end
-	return best
+-- The nearest vehicle to a point, whoever's it is.
+function G.any_car_at(x: number, y: number, z: number, r: number): string?
+	return nearest(x, y, z, r)
 end
 
--- The game's own nearest car at a point (the flags-0 search: street and game-placed cars, not ones a script made),
--- for a car turning up on top of one of ours.
-function G.game_car_at(x: number, y: number, z: number, r: number, flags: number?): string?
-	return closest(x, y, z, r, 0, flags or 0)
+-- The nearest of the game's own vehicles (from the street, or placed) that isn't `ours`: one turning up on top of ours.
+function G.game_car_at(x: number, y: number, z: number, r: number, ours: (h: string) -> boolean): string?
+	return nearest(x, y, z, r, function(h: string): boolean
+		local pop = G.pop_type(h)
+		return (pop == 6 or pop == 8) and not ours(h)
+	end)
 end
 
 -- The game's population type: 6 is a street car (ambient); a car you've driven reads 8. -1 if it can't be read.
@@ -188,6 +192,12 @@ end
 function G.driver_free(h: string): boolean
 	local ok, free = pcall(N, "VEHICLE::IS_VEHICLE_SEAT_FREE", "h,i32->b", h, -1)
 	return ok and free == true
+end
+
+-- who sits there (-1 the driver's seat, then 0 to 14), or nil
+function G.ped_in_seat(h: string, seat: number): string?
+	local ok, ped = pcall(N, "VEHICLE::GET_PED_IN_VEHICLE_SEAT", "h,i32->h", h, seat)
+	return if ok and G.exists(ped) then ped else nil
 end
 
 function G.on_screen(h: string): boolean
@@ -218,13 +228,30 @@ end
 -- check with exists() a second later (DOES_ENTITY_EXIST lags a frame). Never pass "h->": DELETE_ENTITY takes a
 -- pointer to the handle, and a handle faulted the game (2026-12-17).
 function G.remove(h: string)
+	if G.game_registered(h) then return end -- never one the game registered: its trunk opens the player's stash
 	pcall(N, "ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", h, true, true)
 	pcall(N, "ENTITY::DELETE_ENTITY", "buf->", buf(h))
+end
+
+-- Keeps the game making and clearing a vehicle's loose cargo (rgvi-loadout 2.8.0): once the last loose thing has left its bed by
+-- itself the game stops both, and loads neither show nor go (docs/research/mod-parts.md). For every frame it's being worked on.
+local cargo_h, cargo_hex = "", ""
+function G.cargo_again(h: string)
+	if h ~= cargo_h then cargo_h, cargo_hex = h, (string.gsub(h, ".", function(ch) return string.format("%02x", string.byte(ch)) end)) end
+	pcall(vise.events.emit, "rgvi.cargo", { car = cargo_hex })
+end
+
+-- A car the game built from a preset (rgvi-loadout): let go first, the plugin only removes one no script holds.
+function G.remove_built(h: string)
+	if G.game_registered(h) then return end -- never one the game registered: its trunk opens the player's stash
+	G.release(h)
+	pcall(vise.events.emit, "rgvi.delete", { car = (string.gsub(h, ".", function(ch) return string.format("%02x", string.byte(ch)) end)) })
 end
 
 -- The vehicle delete, for a car this mod made only: VISE's notes (entity-lifecycle) say it crashes the game on world
 -- cars and is fine on cars a script created. The fallback when G.remove doesn't take on one of our copies.
 function G.remove_own(h: string)
+	if G.game_registered(h) then return end -- never one the game registered: its trunk opens the player's stash
 	pcall(N, "ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", h, true, true)
 	pcall(N, "VEHICLE::DELETE_VEHICLE", "buf->", buf(h))
 end
@@ -255,6 +282,15 @@ function G.settle(h: string, boat: boolean?)
 	else
 		pcall(N, "VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "h,b,i32,b->b", h, true, 0, true)
 	end
+end
+
+-- A car moved to its space from afar (move): let down once the ground there is loaded. settle() alone left it hanging: on-ground says
+-- yes and does nothing, and a car let go sleeps where it is until its physics is woken (in game, 2026-12-25). False: no ground yet.
+function G.land(h: string, x: number, y: number, z: number): boolean
+	if not G.ground_z(x, y, z) then return false end
+	G.settle(h)
+	pcall(N, "PHYSICS::ACTIVATE_PHYSICS", "h->", h)
+	return true
 end
 
 -- Boats ---------------------------------------------------------------------------------------------------------
@@ -353,7 +389,7 @@ function G.water_spot(px: number, py: number, pz: number, facing: number, r: num
 		local x, y = px - math.sin(h) * r, py + math.cos(h) * r
 		local boat_h = h -- pointing away from you
 		local w = open_water(x, y, pz, boat_h, len, depth)
-		if w and not G.any_car_at(x, y, w :: number, len, G.BOAT_FLAGS) then
+		if w and not G.any_car_at(x, y, w :: number, len) then
 			if boat_h > math.pi then boat_h -= 2 * math.pi end
 			if boat_h < -math.pi then boat_h += 2 * math.pi end
 			return x, y, w, boat_h
@@ -390,7 +426,7 @@ function G.wrecked(h: string): boolean
 	return ok and drives == false
 end
 
--- A full repair: bodywork, engine, body and tank.
+-- A full repair: bodywork, engine, body and tank. A fitted part that came off needs G.refit after it.
 function G.repair(h: string)
 	pcall(N, "VEHICLE::SET_VEHICLE_FIXED", "h->", h)
 	pcall(N, "VEHICLE::SET_VEHICLE_ENGINE_HEALTH", "h,f32->", h, 1.0)
@@ -598,7 +634,6 @@ end
 
 function G.create(model: string, x: number, y: number, z: number, h: number): (string, string?)
 	local ok, taken = pcall(N, "VISE::_CREATE_VEHICLE", "u64,v3,f32->i32", model, x, y, z, h)
-	if ok and taken == 1 then G.created_t = G.now end
 	if ok and taken == 0 then return "wait", nil end
 	if ok and taken == 1 then return "asked", nil end
 	return "refused", tostring(taken)
@@ -627,6 +662,17 @@ local function la_call(name: string, ...: any): any
 	return nil
 end
 
+-- Whether the story being played is over, by the game's own story percentage: it passes 99.9995 only after the ending, the test the
+-- game's save code makes too (docs/research/story-completion.md). False when it can't be read. The id: the stat, "story", "story000".
+function G.story_over(): boolean
+	local id, out = buffer.create(16), buffer.create(16)
+	buffer.writeu32(id, 0, 0xD3526971)
+	buffer.writeu32(id, 4, 0xAE6E9C22)
+	buffer.writeu32(id, 8, 0x5B5EEFFE)
+	local ok, got = pcall(N, "STATS::STAT_ID_GET_FLOAT", "buf,buf->b", id, out)
+	return ok and got == true and buffer.readf32(out, 0) > 99.9995
+end
+
 function G.buckme_balance(): number
 	if not vise.native.resolve("VISE::_ADD_CASH") then return -1 end
 	return N("VISE::_ADD_CASH", "u32,i64->i64", G.BANK, 0)
@@ -650,6 +696,12 @@ function G.bank(): number
 	return (if bm > 1 then bm - 1 else 0) + la
 end
 
+-- What's in the pocket of whoever you're playing: -1 when it can't be read.
+function G.cash(): number
+	if not vise.native.resolve("VISE::_ADD_CASH") then return -1 end
+	return N("VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, 0)
+end
+
 -- VISE 0.9.7+ books through BuckMe's own transactions. _ADD_CASH writes the balance past the game's books, and VISE's docs
 -- say the game then refuses BuckMe (ATMs, purchases charged to it) until the next load: only for an older VISE.
 local function buckme(): boolean
@@ -658,47 +710,72 @@ local function buckme(): boolean
 	return dok and cok and debit ~= nil and debit ~= false and credit ~= nil and credit ~= false
 end
 
+-- One payment at a time: the game books a debit a moment later, and until then VISE refuses the next one (-1, nothing
+-- taken). So never pay twice in one frame; add the sums up.
+G.payments = 0 -- counts up with each one BuckMe took: the game shows its own money display then
+
+-- An account that isn't there yet (chapter 1) reads as an empty one: the words fit both.
+local function short(amount: number, bank: number): string
+	if amount < Core.CASH_BELOW then return "现金不足，且 BuckMe 余额不足。" end
+	return if bank <= 0 then "此笔费用需通过 BuckMe 支付，但账户尚未开通或余额为空。" else "BuckMe 余额不足。"
+end
+
+-- Whether G.pay would take this, and why not.
+function G.can_pay(amount: number): (boolean, string?)
+	if amount == 0 or Core.in_cash(amount, G.cash()) then return true, nil end
+	local bank = G.bank()
+	if bank < 0 then return false, "目前无法联系 BuckMe。" end
+	if amount > bank then return false, short(amount, bank) end
+	return true, nil
+end
+
 local function debit_buckme(amount: number, before: number): (boolean, string?)
 	if amount <= 0 then return true, nil end
 	if buckme() then
 		-- the balance still shows the old figure right after: only the return value counts
 		local took = N("VISE::_BANK_DEBIT", "i64->i64", amount)
-		if took == amount then return true, nil end
-		if took == 0 then return false, "银行账户余额不足。" end
+		if took == amount then G.payments += 1; return true, nil end
+		if took == 0 then return false, short(amount, before) end
 		vise.log("[real-garages] the bank didn't take $" .. amount .. " (" .. tostring(took) .. ")")
-		return false, "银行系统繁忙，请稍后再试。"
+		return false, "BuckMe 系统繁忙，请稍后再试。"
 	end
 	local after = N("VISE::_ADD_CASH", "u32,i64->i64", G.BANK, -amount)
-	if after ~= before - amount then return false, "银行未受理此笔付款。" end
+	if after ~= before - amount then return false, "BuckMe 未受理此笔付款。" end
 	return true, nil
 end
 
--- One payment at a time: the game books a debit a moment later, and until then VISE refuses the next one (-1, nothing
--- taken). So never pay twice in one frame; add the sums up.
--- With Leonida Account linked: BuckMe pays in full when it covers the price (keeping >=$1 when bank has funds);
--- otherwise BuckMe pays what it can (keeping $1) and Leonida Account covers the rest atomically.
-function G.pay(amount: number, note: string?): (boolean, string?)
-	if amount == 0 then return true, nil end -- everything_free in the settings file
+-- Small bills in cash, the rest with BuckMe (Core.in_cash) + optional linked Leonida Account.
+-- Third return value: how much of it was paid in cash, for G.refund.
+function G.pay(amount: number, note: string?): (boolean, string?, number)
+	if amount == 0 then return true, nil, 0 end -- everything_free in the settings file
+	local wallet = G.cash()
+	if Core.in_cash(amount, wallet) then
+		local left = N("VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, -amount)
+		if left == wallet - amount then return true, nil, amount end
+		vise.log("[real-garages] your pocket didn't give up $" .. amount .. " (" .. tostring(left) .. ")")
+		return false, "现金付款未成功，请稍后再试。", 0
+	end
 	local bm = G.buckme_balance()
-	if bm < 0 then return false, "目前无法联系银行。" end
+	if bm < 0 then return false, "目前无法联系 BuckMe。", 0 end
 	local la = G.leonida_balance()
 	if bm >= amount and (la == nil or la <= 0 or bm - amount >= 1) then
-		return debit_buckme(amount, bm)
+		local ok, err = debit_buckme(amount, bm)
+		return ok, err, 0
 	end
 	if la == nil then
-		return false, "银行账户余额不足。"
+		return false, short(amount, bm), 0
 	end
 	local from_bm = if bm > 1 then math.min(amount, bm - 1) else 0
 	local from_la = amount - from_bm
 	if la < from_la then
-		return false, string.format("余额不足（BuckMe %s，银行账户 %s）。", fmt_dollars(bm), fmt_dollars(la))
+		return false, string.format("余额不足（BuckMe %s，银行账户 %s）。", fmt_dollars(bm), fmt_dollars(la)), 0
 	end
 	-- Take from Leonida Account first (all-or-nothing), then BuckMe; refund Leonida Account if BuckMe fails.
 	local desc = if type(note) == "string" and note ~= "" then note else "阳光车库消费"
 	local res = la_call("leonida_account.take", from_la, desc, LA_FROM)
 	if not (res and res.ok == true and res.amount == from_la) then
 		local why = if res and type(res.error) == "string" and res.error ~= "" then res.error else "银行未响应。"
-		return false, "银行扣款失败：" .. why
+		return false, "银行扣款失败：" .. why, 0
 	end
 	if from_bm > 0 then
 		local ok_bm, err_bm = debit_buckme(from_bm, bm)
@@ -707,21 +784,25 @@ function G.pay(amount: number, note: string?): (boolean, string?)
 			if not (rb and rb.ok == true) then
 				vise.log("[real-garages] rollback to Leonida Account failed for $" .. tostring(from_la))
 			end
-			return false, err_bm
+			return false, err_bm, 0
 		end
 	end
 	vise.log(string.format("[real-garages] paid $%d (BuckMe $%d + Leonida Account $%d: %s)", amount, from_bm, from_la, desc))
-	return true, nil
+	return true, nil, 0
 end
 
 -- Refunds the bank couldn't take yet: tried again by G.pay_owed, and after OWED_MAX_S put on the balance the old way, so
 -- the money is never lost. A load drops them (G.drop_owed): the payment rolled back with the save.
 local OWED_EVERY_S, OWED_MAX_S = 0.5, 30.0
-local owed: { { amount: number, t: number, note: string? } } = {}
+local owed: { { amount: number, t: number, cash: boolean, note: string? } } = {}
 local owed_t = 0
 
 -- Pays in; true once it's settled. Any overflow above BuckMe's story cap goes to Leonida Account when linked.
-local function credit(amount: number, note: string?): boolean
+local function credit(amount: number, cash: boolean, note: string?): boolean
+	if cash then
+		local ok, now = pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, amount)
+		return ok and type(now) == "number" and now >= 0
+	end
 	local desc = if type(note) == "string" and note ~= "" then note else "阳光车库退款"
 	local ok, got = pcall(N, "VISE::_BANK_CREDIT", "i64->i64", amount)
 	if not ok or type(got) ~= "number" or got < 0 then
@@ -747,12 +828,16 @@ local function credit(amount: number, note: string?): boolean
 	return true
 end
 
-function G.refund(amount: number, note: string?)
+-- cash: how much of it was paid in cash (G.pay's third): that goes back in your pocket, the rest to BuckMe.
+function G.refund(amount: number, cash: number?, note: string?)
+	local pocket = math.clamp(cash or 0, 0, math.max(0, amount))
+	if pocket > 0 and not credit(pocket, true, note) then table.insert(owed, { amount = pocket, t = 0, cash = true, note = note }) end
+	amount -= pocket
 	if amount <= 0 then return end
 	if not buckme() then
 		pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, amount)
-	elseif not credit(amount, note) then
-		table.insert(owed, { amount = amount, t = 0, note = note })
+	elseif not credit(amount, false, note) then
+		table.insert(owed, { amount = amount, t = 0, cash = false, note = note })
 	end
 end
 
@@ -763,16 +848,21 @@ function G.pay_owed(dt: number)
 	if owed_t < OWED_EVERY_S then return end
 	owed_t = 0
 	local o = owed[1]
-	if credit(o.amount, o.note) then
+	if credit(o.amount, o.cash, o.note) then
 		table.remove(owed, 1)
 	elseif o.t >= OWED_MAX_S then
 		table.remove(owed, 1)
-		local r = la_call("leonida_account.add", o.amount, o.note or "阳光车库退款", LA_FROM)
-		if r and r.ok == true then
-			vise.log("[real-garages] refund of $" .. o.amount .. " booked into Leonida Account after BuckMe refused")
+		if o.cash then
+			pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, o.amount)
+			vise.log("[real-garages] cash refund of $" .. o.amount .. " put in wallet directly")
 		else
-			pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, o.amount)
-			vise.log("[real-garages] refund of $" .. o.amount .. " put on the balance directly: the bank kept refusing it")
+			local r = la_call("leonida_account.add", o.amount, o.note or "阳光车库退款", LA_FROM)
+			if r and r.ok == true then
+				vise.log("[real-garages] refund of $" .. o.amount .. " booked into Leonida Account after BuckMe refused")
+			else
+				pcall(N, "VISE::_ADD_CASH", "u32,i64->i64", G.BANK, o.amount)
+				vise.log("[real-garages] refund of $" .. o.amount .. " put on the balance directly: the bank kept refusing it")
+			end
 		end
 	end
 end
@@ -859,7 +949,19 @@ function G.fitted(h: string): { [number]: number }?
 	return map
 end
 
--- The look: every part on the car, as a list of part hashes (a part knows its own slot): the game's list of parts on
+local doubles_told = "" -- the last look with doubles that was logged
+
+-- Which of these parts, all for one slot, the car shows there
+local function showing(h: string, on: { [number]: boolean }): (number, { number }) -> number?
+	return function(slot, list)
+		local cur = G.part_in(h, slot)
+		if table.find(list, cur) then return cur end
+		for _, x in list do if on[x] then return x end end
+		return nil
+	end
+end
+
+-- The look: every part on the car, one a slot, as a list of part hashes (a part knows its own slot): the game's list of parts on
 -- it, and whatever the slot reader finds besides. Never a tracker (0.11.0: a tracker kept in a look came back on every
 -- delivery, and a stolen car's tracker pinged the cops after it was registered).
 function G.read_look(h: string): { number }
@@ -871,12 +973,19 @@ function G.read_look(h: string): { number }
 		local item = G.part_in(h, slot)
 		if item ~= 0 and not seen[item] and not G.is_tracker(item) then seen[item] = true; table.insert(items, item) end
 	end
+	local all = items
+	items = Looks.one_a_slot(all, G.slot_of_part, showing(h, seen))
+	local told = string.format("%s %d %d", h, #all, #items)
+	if #items < #all and told ~= doubles_told then
+		doubles_told = told
+		G.log_doubles(h, all, "a look as read")
+	end
 	table.sort(items) -- the same look always packs the same way
 	return items
 end
 
 -- Puts a look on a car: takes off every part it shouldn't have, fits the missing ones. Returns how many of the
--- look's parts are on, and how many parts are on that the look doesn't have.
+-- look's parts are on, how many parts are on that the look doesn't have, and how many should be on (no trackers, one a slot).
 -- Fits a part with _ADD_MOD_ITEM_TO_VEHICLE. The native reads a third cell, a flag the game's scripts pass as false
 -- (Kerosene calls it with four cells: vehicle, item, false); without it the flag is whatever the cell held, and a part
 -- previewed in Rafi's Garage stuck on through removes (2026-12-19). If VISE refuses the three-argument form, the old one.
@@ -891,12 +1000,37 @@ function G.add_part(h: string, item: number)
 	pcall(N, "VEHICLE::_ADD_MOD_ITEM_TO_VEHICLE", "h,u32->", h, item)
 end
 
-function G.apply_look(h: string, items: { number }): (number, number)
-	local want, kept = {}, {}
+-- For the log: the parts a look has beside another one in the same slot, and which of them the car has and shows
+function G.log_doubles(h: string, items: { number }, what: string)
+	local on, by, out = {}, {}, {}
+	for _, x in G.parts_on(h) or {} do on[x] = true end
 	for _, x in items do
-		if not G.is_tracker(x) then want[x] = true; table.insert(kept, x) end -- a look saved before 0.11.0 can hold one
+		local slot = G.slot_of_part(x)
+		if slot ~= 0 and not G.is_tracker(x) then
+			if by[slot] then table.insert(by[slot], x) else by[slot] = { x } end
+		end
 	end
-	items = kept
+	for slot, list in by do
+		if #list > 1 and #out < 16 then
+			local say = {}
+			for _, x in list do table.insert(say, string.format("%08X%s", x, if on[x] then " on" else "")) end
+			table.insert(out, string.format("%08X: %s (shows %08X)", slot, table.concat(say, ", "), G.part_in(h, slot)))
+		end
+	end
+	for i = 1, #out, 2 do -- (a longer line is cut)
+		vise.log(string.format("[real-garages] %s: two for a slot: %s", what, table.concat(out, "; ", i, math.min(i + 1, #out))))
+	end
+end
+
+G.CARGO_SLOT = 0xF225A922 -- loose cargo in a bed or trunk; not known to be among the slots the game lists for a car
+function G.apply_look(h: string, items: { number }): (number, number, number)
+	local want, kept, now = {}, {}, {}
+	for _, x in items do
+		if not G.is_tracker(x) then table.insert(kept, x) end -- a look saved before 0.11.0 can hold one
+	end
+	for _, x in G.parts_on(h) or {} do now[x] = true end
+	items = Looks.one_a_slot(kept, G.slot_of_part, showing(h, now)) -- one saved before 0.20.0-beta.4 can hold two for a slot
+	for _, x in items do want[x] = true end
 	local slots = G.slots_of(h)
 	local have = {}
 	for _, slot in slots do
@@ -905,6 +1039,9 @@ function G.apply_look(h: string, items: { number }): (number, number)
 			if want[cur] then have[cur] = true
 			else pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, cur) end
 		end
+	end
+	for x in now do -- cargo the build brought and the look doesn't have (taken out at Rafi's)
+		if not want[x] and G.slot_of_part(x) == G.CARGO_SLOT then pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, x) end
 	end
 	for _, x in items do
 		if not have[x] then G.add_part(h, x) end
@@ -917,7 +1054,7 @@ function G.apply_look(h: string, items: { number }): (number, number)
 	-- a part from outside the car's kit reads back as an empty slot, but it is on the game's list of the car's parts
 	for _, x in G.parts_on(h) or {} do on[x] = true end
 	for _, x in items do if on[x] then took += 1 end end
-	return took, extra
+	return took, extra, #items
 end
 
 -- Trackers: the five tracker parts and the slot (Kerosene's trackers.cpp, MIT: the game's scripts take them off with
@@ -966,6 +1103,13 @@ function G.slot_parts(h: string, slot: number): ({ number }?, string?)
 	return list
 end
 
+-- Whether the game keeps a slot shut until another part opens it (a second livery layer without a livery that takes one): what's
+-- fitted there is dropped without a word (docs/research/mod-parts.md, "Locked slots").
+function G.slot_locked(h: string, slot: number): boolean
+	local ok, locked = pcall(N, "VEHICLE::_GET_VEHICLE_MOD_FLAG", "h,u32->b", h, slot)
+	return ok and locked == true
+end
+
 -- Puts a part in a slot the way the mod shop does: what's there off first, then the new one on (0: stock, i.e.
 -- the slot emptied). Returns the part now in the slot (a new car can take a moment: check again later).
 function G.fit_part(h: string, slot: number, item: number): number
@@ -983,13 +1127,16 @@ G.NEEDED = {
 	"PLAYER::PLAYER_PED_ID", "PLAYER::GET_PLAYERS_LAST_VEHICLE", "ENTITY::GET_ENTITY_COORDS",
 	"ENTITY::GET_ENTITY_HEADING", "ENTITY::GET_ENTITY_MODEL", "ENTITY::DOES_ENTITY_EXIST",
 	"ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED", "ENTITY::DELETE_ENTITY",
-	"PED::IS_PED_IN_ANY_VEHICLE", "PED::GET_VEHICLE_PED_IS_USING", "VEHICLE::GET_CLOSEST_VEHICLE",
+	"PED::IS_PED_IN_ANY_VEHICLE", "PED::GET_VEHICLE_PED_IS_USING", "ENTITY::_GET_ENTITIES_NEAR_POINT",
+	"ITEMSETS::CREATE_ITEMSET", "ITEMSETS::DESTROY_ITEMSET", "ITEMSETS::IS_ITEMSET_VALID", "ITEMSETS::GET_ITEMSET_SIZE",
+	"ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "MISC::_GET_VEHICLE_FROM_INDEXED_ITEM", "PED::GET_PED_NEARBY_VEHICLES",
 	"VEHICLE::SET_VEHICLE_IS_STOLEN", "STREAMING::REQUEST_MODEL", "STREAMING::HAS_MODEL_LOADED",
 	"STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED", "VISE::_CREATE_VEHICLE", "VISE::_ADD_CASH",
 	"VEHICLE::_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE", "VEHICLE::_ADD_MOD_ITEM_TO_VEHICLE",
-	"VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "VEHICLE::_GET_MOD_SLOTS_FOR_VEHICLE", "ENTITY::IS_ENTITY_ON_SCREEN",
+	"VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "PHYSICS::ACTIVATE_PHYSICS", "VEHICLE::_GET_MOD_SLOTS_FOR_VEHICLE", "ENTITY::IS_ENTITY_ON_SCREEN",
 	"ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "ENTITY::SET_ENTITY_HEADING", "ENTITY::FREEZE_ENTITY_POSITION",
 	"VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "ENTITY::GET_ENTITY_POPULATION_TYPE", "VEHICLE::IS_VEHICLE_SEAT_FREE",
+	"VEHICLE::GET_PED_IN_VEHICLE_SEAT", "PED::SET_PED_INTO_VEHICLE", "TASK::CLEAR_PED_TASKS_IMMEDIATELY",
 	"PATH::IS_POINT_ON_ROAD", "PATH::_IS_POINT_NEAR_ROAD", "HUD::_SET_NEW_WAYPOINT_AT_COORD", "MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", "STREAMING::REQUEST_COLLISION_AT_COORD",
 	"PLAYER::GET_PLAYER_WANTED_LEVEL", "MAP::BLIP_ADD_FOR_COORDS", "MAP::SET_BLIP_COORDS", "MAP::REMOVE_BLIP",
 	"VEHICLE::SET_BOAT_ANCHOR", "WATER::GET_WATER_HEIGHT_NO_WAVES", "MISC::GET_MODEL_DIMENSIONS",
@@ -998,6 +1145,15 @@ G.NEEDED = {
 	"CAMERA::GET_GAMEPLAY_CAM_COORD", "CAMERA::GET_GAMEPLAY_CAM_ROT", "CAMERA::GET_GAMEPLAY_CAM_FOV", "ENTITY::GET_ENTITY_SPEED",
 	"CAMERA::CREATE_CAMERA_WITH_PARAMS", "CAMERA::SET_CAM_COORD", "CAMERA::SET_CAM_ROT", "CAMERA::RENDER_SCRIPT_CAMS",
 }
+
+-- Brings back fitted body parts that came off: start(car) after G.repair, tick every frame, busy(car) until it's done.
+G.refit = Refit.new({
+	exists = G.exists,
+	parts_on = G.parts_on,
+	add_part = G.add_part,
+	drop_part = function(h: string, x: number) pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, x) end,
+	say = function(line: string) vise.log("[real-garages] " .. line) end,
+}, BODY)
 
 function G.missing(): { string }
 	local list = {}

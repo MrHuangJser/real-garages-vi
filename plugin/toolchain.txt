@@ -1,0 +1,4 @@
+# What GitHub builds the release's plugins and phone host with (.github/workflows/release.yml). A change here, in plugin/build.cmd
+# or in a binary's own source is what makes the next release build it again (tools/binaries.py); the rest is taken over unchanged.
+vise 0674cd579013902af0fc9668b1a75a1f4f7d2f48
+rust 1.100.0

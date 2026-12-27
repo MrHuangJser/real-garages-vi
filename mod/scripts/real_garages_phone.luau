@@ -58,6 +58,7 @@ local apps = {} -- id -> {label, icon, tile, icon_key}
 local tile_app = {} -- tile id -> app id
 local host_ok = true
 local hello_at = -1
+local refused: string? = nil -- VISE can't put tiles on the phone this session ("not_supported"): asking again doesn't help
 
 local opened_at = 0
 local lost_at: number? = nil -- when the handset left the hand, while an app is open
@@ -300,6 +301,7 @@ end
 -- ---- tiles ----------------------------------------------------------------------------
 local function register(list)
 	for _, a in list do
+		if refused then break end
 		if type(a.id) == "string" and not apps[a.id] then
 			local count = 0
 			for _ in apps do count += 1 end
@@ -316,6 +318,7 @@ local function register(list)
 			if type(tile) ~= "number" then
 				log("tile for " .. a.id .. " refused: " .. tostring(err))
 				if icon_key then release(icon_key) end
+				if string.find(tostring(err), "not_supported", 1, true) then refused = tostring(err) end
 				continue
 			end
 			apps[a.id] = { label = tostring(a.label), tile = tile, icon_key = icon_key }
@@ -323,6 +326,8 @@ local function register(list)
 			log("app " .. a.id .. " on the home screen")
 		end
 	end
+	-- said on every list, so the main script hears it after a reload of its own too (real_garages_screen tells the player)
+	if refused then vise.events.emit("rgvi_phone.refused", { why = refused }) end
 end
 
 -- ---- events from the host and other scripts --------------------------------------------
@@ -363,7 +368,7 @@ end)
 -- ---- the tick -------------------------------------------------------------------------
 local function tick(dt: number)
 	retry_releases()
-	if hello_at < 0 or (next(apps) == nil and host_ok and vise.time.clock() - hello_at > 10) then
+	if hello_at < 0 or (next(apps) == nil and not refused and host_ok and vise.time.clock() - hello_at > 10) then
 		hello_at = vise.time.clock()
 		to_host({ t = "hello" })
 	end

@@ -10,8 +10,10 @@ local Messages = require("real_garages_messages")
 local Chat = {}
 
 local TEXT_MAX = 240 -- VISE takes 255 bytes a message
-local KEEP = 16 -- what the phone shows of a thread
-local STORE_MAX = 48 -- VISE stores 64 a thread and then refuses: start it over before that
+-- VISE shows 16 of a thread. One more takes the last one's place and is shown twice (user, 2026-12-26), so a full thread is started
+-- over. With only the newest 10, as a cleared thread keeps one of VISE's 16 places until Messages is opened: not at every text.
+local SHOWN_MAX = 16
+local KEEP = 10
 local RETRY_S = 2.0
 local BUBBLE_MS = 8000
 local SMS = 1 -- _PHONE_NOTIFY's flag for a text: the message bubble, with the phone's sound
@@ -109,7 +111,13 @@ function Chat.sync(now: number, gen: any, texts: { string }, picture: string?)
 	if not ensure_contact(now, picture) then return end
 	local at = 0 -- where the newest one filed is now
 	for i = #texts, 1, -1 do if texts[i] == last_text then at = i; break end end
-	if gen ~= built_for or #texts < filed or at == 0 or sent >= STORE_MAX then
+	local new = {}
+	if at > 0 then
+		for i = at + 1, #texts do
+			for _, line in Messages.bubbles(texts[i], TEXT_MAX) do table.insert(new, line) end
+		end
+	end
+	if gen ~= built_for or #texts < filed or at == 0 or sent + #new > SHOWN_MAX then
 		clear_thread()
 		local lines = Messages.thread(texts, TEXT_MAX, KEEP)
 		for _, line in lines do if not send(line) then return end end
@@ -117,11 +125,8 @@ function Chat.sync(now: number, gen: any, texts: { string }, picture: string?)
 		say(string.format("Marv's conversation: %d message(s) in %d bubble(s)", #texts, #lines))
 		return
 	end
-	for i = at + 1, #texts do
-		for _, line in Messages.bubbles(texts[i], TEXT_MAX) do if not send(line) then return end end
-		last_text = texts[i]
-	end
-	filed = #texts
+	for _, line in new do if not send(line) then return end end
+	filed, last_text = #texts, texts[#texts]
 end
 
 -- The bubble for a text that just came in. False if it couldn't be shown: use the card.

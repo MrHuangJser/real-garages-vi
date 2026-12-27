@@ -2,8 +2,12 @@
 -- Money is in dollars, positions in the game's metres (the app shows feet and miles), headings in radians (what
 -- ENTITY::GET_ENTITY_HEADING returns on 1.0.2.1).
 
+-- Who told us of the paddock and the warehouse (GitHub issue 8), in Marv's texts and the paddock's listing.
+-- The name they go by in the game; the README credits benfairbrother14.
+local TIPSTER = "Ben"
+
 return {
-	version = "0.17.2", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.21.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -64,12 +68,21 @@ return {
 		prices = {
 			cap = 10000, default = 750, step = 0.08, step_max = 1.6, repair = 300,
 			tracker = 1500, -- Remove Tracker: out for good (near Rafi's it's only jammed)
+			plate_text = 500, -- Custom Plate: a text of your own, the same on any vehicle
 			preset = 4000, standout = 6000, -- a whole preset build, and a named one (a standout), times the class
 			-- Armor (only with armored_vehicles=yes): flat, no class and no cap. The game's shops don't sell it, and it's strong
 			-- (user, 2026-12-22). body: levels 1 to 4.
-			armor = { body = { 60000, 90000, 120000, 150000 }, tires = 150000, glass = 150000 },
+			armor = { body = { 110000, 125000, 140000, 150000 }, tires = 150000, glass = 150000 },
+			-- how worn a place looks, better or worse, and the paint under a cheap respray: flat, about what the game's shops take
+			-- (user, 2026-12-25: bodywork $200, engine with exhaust $50, wheels $100, interior $100)
+			wear = { ["Paintwork"] = 200, ["Body Panels"] = 200, ["Engine"] = 50, ["Exhaust"] = 50, ["Wheels"] = 100, ["Tires"] = 100, ["Interior"] = 100,
+				["Restore Paint"] = 200 },
 			slots = {
-				{ "race prep", 6000 }, { "engine", 2500 }, { "turbo", 3000 }, { "transmission", 2000 },
+				{ "race prep", 6000 }, -- (first: Prices.slot_base takes it for every kit)
+				{ "factory rims", 500 }, -- how the color goes on a rim, not a rim
+				{ "loose cargo", 100 }, -- junk, any load
+				{ "handling", 2500 }, { "skid plate", 900 }, { "engine", 2500 }, { "turbo", 3000 }, { "transmission", 2000 },
+				{ "ride height (", 750 }, { "ride height", 1500 }, -- one end, all four wheels
 				{ "suspension", 1500 }, { "brake caliper", 400 }, { "brake", 1500 }, { "exhaust tip colo", 350 }, { "exhaust", 1000 },
 				{ "material", 400 }, { "colo", 350 }, { "tint", 250 }, { "underglow", 400 }, { "bulb", 300 },
 				{ "livery", 1500 }, { "wrap", 1500 }, { "paint", 800 }, { "plate", 150 },
@@ -94,6 +107,8 @@ return {
 	--   fees here: confirmed in game by us (by model name, or model key "0x..."); these win
 	--   real_garages_fees.luau: every model matched on gta6bible.com/vehicles (tools/gen_fees.py), 125 of them
 	--   category_fees: for a model with no known price; times off_books_x in the off_books categories
+	-- Jason's own car in chapter 1: the game doesn't mark it as registered, so before the LLC the model is refused.
+	story_cars = { ganado = true },
 	fees = {
 		zorrusso = 87400, -- scanned 2026-12-17, stock and modded
 		cavalcade3 = 28250, -- Cavalcade XL
@@ -161,6 +176,8 @@ return {
 			valkyrie = "attack", -- Valkyrie
 		},
 		unlisted = "gunship", -- armed (the game says so) but not in the list above
+		-- Never armed, whatever the game says: it counts the Duster's crop sprayer (user, 2026-12-23). The 300-H is its twin.
+		never = { duster = true, duster2 = true },
 	},
 
 	refused = {
@@ -168,7 +185,7 @@ return {
 	},
 
 	-- Lots. A slot is { x, y, z, heading }. Keep slots at least 3.5 m apart: a parked car is found by its slot.
-	-- radius: how close to the lot's first slot you have to be to register a car there.
+	-- radius: how close to the lot's first slot (or its marker) you have to be to register a car there.
 	-- area (optional): the neighbourhood the app shows under the name, as the game's map names it.
 	-- blurb (optional): one line for the listing.
 	-- kinds: what it takes: { "land" } for a lot, { "water" } for a marina (slips: z is the water's surface; boats
@@ -177,6 +194,7 @@ return {
 	-- space_names (optional): what each space is called in the app, in slot order (else Space 1, 2, ...).
 	-- marker (optional): { x, y, z } where the lot is: its map marker, distances, and the middle of `radius`
 	-- (else the marker is the middle of its spaces and the radius counts from its first space).
+	-- starter: Marv gives it with his first text (real_garages_messages); it's never listed or sold.
 	lots = {
 		{
 			id = "noveltease",
@@ -300,5 +318,115 @@ return {
 				{ -2776.73, -4209.84, 3.41, 3.14 }, -- Helipad
 			},
 		},
+		{
+			id = "house",
+			name = "Jason's Place",
+			area = "Key Lento",
+			blurb = "The spot beside the house. It isn't on any lease, and Marv would know.",
+			price = 0,
+			starter = true,
+			kinds = { "land" },
+			radius = 60,
+			slots = {
+				-- clear of where the game keeps Jason's own car; from the car the user parked there, 2026-12-23
+				{ -2344.71, -5544.48, 2.30, 4.51 },
+			},
+		},
+		{
+			id = "gellhorn",
+			name = "Gellhorn Raceway Paddock",
+			area = "Port Gellhorn",
+			blurb = "The whole paddock, twenty-two bays in one long row, right by the track. Marv heard about it from " .. TIPSTER
+				.. ". The raceway needed cash, and nobody asked why.",
+			-- told: Marv's own words for a new listing, in place of the usual ones; one bubble (240 characters)
+			told = "Got a tip from " .. TIPSTER .. ": {lot} is for sale, all twenty-two bays. The raceway needs cash. I didn't ask why, and neither did "
+				.. TIPSTER .. ". That's manners. Details are in the app.",
+			price = 550000, -- $25,000 a space (user, 2026-12-25)
+			kinds = { "land" },
+			-- the row is 241 m long: register anywhere along it, counted from its middle
+			radius = 135,
+			marker = { -6763.46, 2235.68, 18.61 },
+			slots = {
+				-- marked in game from a parked car 2026-12-25 (idea: GitHub issue 8), then squared up: one straight row on an even 8.04 m
+				-- step, square to it; the steps without a space have stairs and the like. No mark moved more than 0.8 m.
+				{ -6686.32, 2328.46, 18.61, 0.88 },
+				{ -6691.46, 2322.28, 18.61, 0.88 },
+				{ -6696.60, 2316.09, 18.61, 0.88 },
+				{ -6701.75, 2309.91, 18.61, 0.88 },
+				{ -6712.03, 2297.54, 18.61, 0.88 },
+				{ -6717.17, 2291.35, 18.61, 0.88 },
+				{ -6727.46, 2278.98, 18.61, 0.88 },
+				{ -6732.60, 2272.80, 18.61, 0.88 },
+				{ -6742.89, 2260.43, 18.61, 0.88 },
+				{ -6748.03, 2254.24, 18.61, 0.88 },
+				{ -6753.17, 2248.05, 18.61, 0.88 },
+				{ -6773.74, 2223.31, 18.61, 0.88 },
+				{ -6778.89, 2217.13, 18.61, 0.88 },
+				{ -6784.03, 2210.94, 18.61, 0.88 },
+				{ -6794.31, 2198.57, 18.61, 0.88 },
+				{ -6799.46, 2192.39, 18.61, 0.88 },
+				{ -6809.74, 2180.02, 18.61, 0.88 },
+				{ -6814.89, 2173.83, 18.61, 0.88 },
+				{ -6825.17, 2161.46, 18.61, 0.88 },
+				{ -6830.31, 2155.27, 18.61, 0.88 },
+				{ -6835.46, 2149.09, 18.61, 0.88 },
+				{ -6840.60, 2142.90, 18.61, 0.88 },
+			},
+		},		{
+			id = "capri",
+			name = "Old Monarch Warehouse", -- the worn sign on it: "Monarch Fiber ..."
+			area = "Sweetbay Road, Capri",
+			blurb = "Five spaces outside the old Monarch Fiber building, which nobody will rent. People say it's haunted, and that you hear things at night. "
+				.. "Marv says haunted is cheap, and ghosts don't drive.",
+			told = "Another one from " .. TIPSTER .. ": {lot}. Five spaces, and nobody will rent the building because they say it's haunted. "
+				.. "Haunted is cheap, and ghosts don't drive. Details are in the app.",
+			price = 75000, -- $15,000 a space
+			kinds = { "land" },
+			radius = 60,
+			slots = {
+				-- marked in game from a parked car 2026-12-26 (idea: GitHub issue 8), then squared up: side by side, all as far forward as the
+				-- fifth, since a sign and poles stand behind the second
+				{ -6652.44, 478.14, 10.57, 4.59 },
+				{ -6652.02, 481.61, 10.62, 4.59 },
+				{ -6651.59, 485.08, 10.66, 4.59 },
+				{ -6651.16, 488.56, 10.72, 4.59 },
+				{ -6650.73, 492.03, 10.79, 4.59 },
+			},
+		},
+		{
+			id = "kalaga",
+			name = "Kalaga Backwoods Camp",
+			area = "Mount Kalaga National Park, Lummox County",
+			blurb = "Four spots up in the hills, all dirt and some of it rough. Made for trucks, hunters and off-roaders. "
+				.. "Leave the sports car in the city, Marv isn't paying for the tow.",
+			price = 60000, -- $15,000 a space
+			kinds = { "land" },
+			radius = 60,
+			slots = {
+				-- marked in game from a parked truck 2026-12-26; left as marked: rough ground, each on its own spot
+				{ -2819.49, 7394.70, 70.82, 5.32 },
+				{ -2813.60, 7403.83, 71.36, 0.84 },
+				{ -2792.28, 7395.05, 69.61, 5.49 },
+				{ -2788.13, 7361.76, 69.49, 4.53 },
+			},
+		},
+		{
+			id = "easttower",
+			name = "Pegassi Residences East Tower",
+			area = "Tequesta Retreat, Vice City",
+			blurb = "Three spots in the middle of the valet circle, right at the front door. The bricks might be for walking, but nobody's ever "
+				.. "seen anyone do it. Park like you own the building.",
+			price = 300000, -- $100,000 a space (user, 2026-12-26)
+			kinds = { "land" },
+			after_story = true, -- hidden everywhere until the story is over (Live.lot_open)
+			radius = 60,
+			slots = {
+				-- marked in game from a parked car 2026-12-26, in the user's order; left as marked, along the circle
+				{ -74.29, -954.41, 9.74, 1.86 },
+				{ -64.74, -953.18, 9.72, 1.49 },
+				{ -54.12, -956.66, 9.73, 1.06 },
+			},
+		},
+
 	},
 }

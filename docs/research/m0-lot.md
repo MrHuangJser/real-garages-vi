@@ -39,6 +39,8 @@ the game clears the old one ("back at the lot") -> come back: one copy on the sl
 - **Don't search for a boat that's being made** (2026-12-22): `GET_CLOSEST_VEHICLE` with the boat flags a frame after
   `VISE::_CREATE_VEHICLE` faulted at 0x144AAD563 (read of 8), twice: once the screen stayed black, once the game crashed. Both
   times createwatch 1.0.0 was in, which slowed the create; without it the same steps had worked all evening.
+- **Nor right after the player is moved far** (2026-12-23): on Rafi's trip to the roof, within 2 s of the move, the same search (flags 12294) faulted again (read of 0x650) and the
+  game stayed on a black screen. Most likely a boat still streaming in; which one isn't known. After a jump, boats and aircraft are now left alone for 3 s, and all through a visit.
 - **Never call `CLEAR_LAST_DRIVEN_VEHICLE`** (0x142B2A3E0): the name is wrong. The pool it empties (0x14A922EC8) is the game's
   script instances: `SCRIPT::_IS_INSTANCE_VALID`, `ITEMDATABASE::_GET_INSTANCE_ITEMS`, `MISC::_SET_INSTANCE_STATE` and
   `SCRIPT::_TRY_BEGIN_SCRIPT_INSTANCE_FOR_GUID` all work on it. Called once in game (2026-12-22): both "last vehicle" calls
@@ -57,6 +59,17 @@ the game clears the old one ("back at the lot") -> come back: one copy on the sl
   the very last one, a street car was there on return.
 - The Comet, left at a contested place where the police turned up while the player was away, stood a little way off on return.
   The log has no move by Sunshine and the game used the same handle for it before and after: the same car. What moved it isn't known.
+- **A state stored before the car was ours** (2026-12-23: an Animus and a Rebel off the street, registered on a lot, parked, left by
+  teleport; a second one 2.2 m from ours on return, same parts, type 8). The log shows no store asked for between registering
+  and returning, so it was stored while still a street car. `_BAKE_VEHICLE_SETUP_FROM_STORED_STATE` (0x144A7F180 -> 0x144ABCCC0,
+  state number in, setup number or 0 out; 0 for an unknown number). The states: count at 0x14A4B9C2C, pointers at 0x14A4B9C30, each
+  number at +0x10. `_CREATE_VEHICLE_FROM_SETUP_ASYNC` is 0x144A80260 -> 0x144AB82C0 (a token comes back; what a refusal should
+  look like isn't known, so it's left alone). A `rgvi-loadout` 2.4.0, since taken back,
+  answered 0 to the bake for such a state. **Tried: not the cause.** For a
+  Granger the plugin found and blocked such a state, the game never asked to build from it, and the twin came all the same. The two
+  handles were consecutive: the game put its own back at the moment Sunshine made one, on arriving. What did it: Sunshine had deleted
+  the last car the player used ("if something deletes it the game puts it back", above). Now it's left standing: one truck on every return
+  (user, same day).
 - `_SET_VEHICLE_TRACKED_FOR_PLAYER` (0x144A9C040) only sets two flags on the vehicle; what reads them isn't known.
 - **Its marker** (static reading, 2026-12-22): `MAP::GET_BLIP_FROM_ENTITY` (`h,u32->i32`, impl 0x1444D1690) looks up a blip on
   an entity by style. `HUD::SET_BLIP_SCALE` (impl 0x1444F7DB0), `BLIP_ADD_MODIFIER` (0x1444F8BA0) and `_CLEAR_BLIP`
@@ -69,15 +82,23 @@ the game clears the old one ("back at the lot") -> come back: one copy on the sl
 - `DOES_ENTITY_EXIST` lags a frame after a delete: check a second later.
 
 ## Game calls (VISE 0.6.0 names)
-- `VISE::_CREATE_VEHICLE` (u64 model, v3, f32 heading in radians) gives no handle; find the car with
-  `VEHICLE::GET_CLOSEST_VEHICLE` (v3, radius, u64 model, **flags 70**; flags 0 doesn't find it).
-- `GET_CLOSEST_VEHICLE`'s flags by vehicle type (the filter, 0x144AAD3A0, reads the type at vehicle +0xFA; static reading,
-  2026-12-22): none of 0x7000 set lets through types 0, 3 and 7 (cars, bikes); 0x1000 type 5 (boats); 0x4000 type 1
-  (planes); 0x2000 types 9 to 11 (helicopters, by elimination). With any of them set, only those types: 16454 finds planes
-  only, 12294 boats and helicopters. All aircraft: 24646,
-  yet a Valkyrie on its pad wasn't found with it (in game, 2026-12-22). `PED::GET_PED_NEARBY_VEHICLES` isn't filtered.
+- `VISE::_CREATE_VEHICLE` (u64 model, v3, f32 heading in radians) gives no handle: look for the vehicle at the spot ("Finding vehicles").
 - `PED::GET_VEHICLE_PED_IS_USING` (`PED::GET_VEHICLE_PED_IS_IN` isn't in VISE's name table).
 - Model hashes are u64, returned as `"0x..."` strings. Check every native with `vise.native.resolve` at load.
+
+## Finding vehicles (static reading and a crash log, 2026-12-24)
+**Never call `VEHICLE::GET_CLOSEST_VEHICLE`** (0x144A824C0, search 0x144AB3780, filter 0x144AAD3A0).
+- For each vehicle in reach the filter fetches its seat component (0x144EB3780) and reads it (`mov rcx,[r14+8]`, 0x144AAD563) without checking for null. A vehicle
+  still streaming in has none, so it faults. `IS_VEHICLE_SEAT_FREE` and `GET_PED_IN_VEHICLE_SEAT` fetch the same component and do check.
+- The native takes the lock every game call shares (0x140004B40, given back by 0x144D9DAB0) around the search. VISE catches the fault, so the script goes on, but most likely
+  the lock is never given back: no frame after it, and the game closes itself about 20 s later (0x1429E0880, its own "stop here").
+- Seen with every flag set: boats and aircraft (2026-12-20, twice on 2026-12-22, 2026-12-23), and 70 and 0, cars, a second after a load (2026-12-24). VISE's version made no difference (0.9.8, 0.9.10).
+
+**Use `ENTITY::_GET_ENTITIES_NEAR_POINT`** (0x143C096B0, 0x141331700): `"v3,f32,i32,i32->i32"`, point, radius, item set, type (1 peds, 2 vehicles, 3 objects). It asks the same index of
+nearby things and only lists them: nothing in its path reads the seats. It stops at 256.
+- `ITEMSETS::CREATE_ITEMSET` (`b->i32`), `GET_ITEMSET_SIZE` (`i32->i32`), `GET_INDEXED_ITEM_IN_ITEMSET` (`i32,i32->i32`: index, set), `MISC::_GET_VEHICLE_FROM_INDEXED_ITEM`
+  (`i32->h`), `DESTROY_ITEMSET` (`i32->`). VISE's cookbook uses it to find a vehicle it made.
+- It gives every kind, the one you're in and ones being driven too; the old search left some of those out, so `lib/real_garages_game` does.
 
 ## The car's look: works (2026-12-17)
 - Read: `_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE` on all 196 mod slots (lib/real_garages_slots.luau, from
@@ -105,6 +126,7 @@ the game clears the old one ("back at the lot") -> come back: one copy on the sl
 - A mod shop repair swaps the car for a new one of the same model: follow it.
 - **Size:** 196 parts is ~1 KB per car even packed (5 bytes a part). The 4 KB save blob can't hold looks: they go in
   the mod's own files, keyed by save; the blob holds only what must roll back with the save (who owns what, where).
+  *(No longer so, 2026-12-24: as places in a fixed list of all parts a build is 85 bytes on average, and looks are in the save. DESIGN.md, "Data model".)*
 
 ## Not possible yet
 - Plate text: the game has no plate text setter or getter (plates are mod items; the text isn't found). `SSR ####`
