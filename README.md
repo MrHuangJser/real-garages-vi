@@ -216,6 +216,9 @@ Lots that make it in are credited in the release notes.
 - Built on [VISE](https://github.com/letilav0/VISE) by letilav0 (MIT; see [third_party/LICENSE-VISE.txt](third_party/LICENSE-VISE.txt)).
 - The Rust libraries in the phone host, with their licences: [third_party/phone-host-crates.md](third_party/phone-host-crates.md).
 
+**Pull requests:** this repository is written by our release script, so a pull request we use shows as closed, not merged.
+Its author is credited here, in the release notes and as co-author of the commit.
+
 No game files, art or fonts are included. The app's logos are drawn by `tools/gen_icon.ps1`.
 
 ## For developers
