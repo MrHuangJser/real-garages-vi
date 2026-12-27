@@ -13,6 +13,7 @@ luau tests/core_test.luau
 luau tests/save_test.luau
 python tests/swap_test.py <luau>
 python tests/sim/run.py <path to luau>
+python tests/host_test.py <rgvi-phone-host.exe> --debug <its debug build>
 python tests/sim/run.py <path to luau> --against <commit>
 python tests/sim/run.py <path to luau> --update-from <commit>
 python tests/release_line.py <luau> --base <commit>
@@ -21,7 +22,8 @@ luau-analyze mod/scripts/lib/real_garages_core.luau mod/scripts/lib/real_garages
 
 The first two must end `N passed, 0 failed`. `sim/run.py` plays the scripts in a pretend game (`tests/sim/world.luau`: vehicles,
 shops, saves and a player who does a bit of everything) and must end `no errors`; with `--against` it plays another
-version too, and a refactor must end `the same, call for call`. It says nothing about how the real game reacts. The
+version too, and a refactor must end `the same, call for call`. It says nothing about how the real game reacts.
+`host_test.py` runs the real phone host and kills its browser at bad moments (for changes to `phone/host`; needs Pillow and psutil). The
 last must report no type errors (style warnings in the tests are
 fine). What the first two cover:
 
@@ -52,10 +54,10 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Area | Steps |
 | --- | --- |
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
-| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82 |
+| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103 |
 | Vehicles left in the world | 4, 26, 28, 39, 45 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
-| Phone app and buttons | 9, 33, 91 |
+| Phone app and buttons | 9, 33, 91, 101 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
@@ -326,5 +328,14 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     Back to All: he's in Messages again, without a burst of old texts.
 100. **Nothing that does nothing.** At Rafi's, Performance on a Sentinel (1985) has no Brakes, Drivetrain, Pistons, Camshafts, Cylinder Head, Valves, Exhaust Manifold, Fuel System, Ignition, Cooling or Weight; Intake Manifold, Air Filter, Engine and the rest are there. Body > Weight says
     "What it changes isn't known." Steering Rack shows only on a Walton or a Tulip (the newer one), under Performance, with two parts. A car that had Pistons from Rafi keeps its total: Back to Factory Look pays them back.
+101. **The faster app.** Take out the phone, wait two seconds, open Sunshine: it's there at once, without a black flash. Scroll fast through a long list, on a controller and a keyboard: no missed or late row. Leave it open and still for a minute, then press: it answers. Open and close it ten times.
+    With the app open, end every `msedgewebview2.exe` under `rgvi-phone-host.exe` (Task Manager, Details): the app closes, and opens again. The same with the phone away. Then end `rgvi-phone-host.exe` itself, with the app open and with the phone away: Sunshine opens again within a few seconds.
+    Leave the app: `real_garages_phone.log` says "buttons, from one to its picture" and "(stream)". Compare the FPS with the phone out, before and after.
+102. **Scuba gear with a registration.** Bring an L35P, a Marquis and a Sea Enchantress to your marina, one at a time. The card says "can have scuba gear"; Register shows "Add scuba gear, $1,500", not checked. The d-pad reaches it, A checks it and the total goes up; again takes it off.
+    With cargo on board it says it's replaced. Pay: one payment, the gear on deck in a few seconds, `vise.log` says "scuba gear on board". Use it and dive. Leave until the boat's put away, come back; save and load: the gear is there each time and can be used again.
+    Spending has the registration and "Scuba gear". Without the check: the boat and its cargo stay as they were. A boat the game has no gear for (an airboat) and one that has it already don't offer it.
+    A registered boat without gear has **Add scuba gear** on its page: from far off "Go to your boat first.", beside it or in it the gear comes on deck and the button goes.
+103. **Put away means gone.** Fill part of a lot, best the Gellhorn paddock, and a slip with a boat. Leave by car for a mile, wait ten seconds, and look at `vise.log`: each one "put away until you're back", some with "took 5 tries, let go and the plugin's delete"; none says "the delete didn't take". Come back: each is on its space, once,
+    with its paint, parts and scuba gear. The one you used last may stay where it is.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

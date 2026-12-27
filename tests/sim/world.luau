@@ -212,7 +212,7 @@ local function delete(out: buffer)
 	local e = ents[h]
 	if not e then return end
 	e.asked = (e.asked or 0) + 1
-	if (e.stubborn and e.asked < 3) or h == inside then return end
+	if (e.stubborn and e.asked < 3) or e.stuck or h == inside then return end
 	gone(h)
 end
 N["ENTITY::DELETE_ENTITY"] = delete
@@ -408,7 +408,7 @@ local function from_script(name: string, p: any)
 		end)
 	elseif name == "rgvi.delete" then
 		local h = string.gsub(p.car, "%x%x", function(x) return string.char(tonumber(x, 16) :: number) end)
-		table.insert(later, function() if ents[h] and rnd(3) > 1 then gone(h) end end)
+		table.insert(later, function() if ents[h] and rnd(3) > 1 and not ents[h].stuck then gone(h) end end)
 	end
 	emit(name, p)
 end
@@ -697,6 +697,7 @@ local function act()
 	elseif r <= 23 then call("ssr.buy_lot", pick(Data.lots).id)
 	elseif r <= 26 then call("ssr.deliver", car_id())
 	elseif r == 27 then call(pick({ "ssr.gps", "ssr.gps" }), car_id())
+	elseif r == 28 and rnd(3) == 1 then call("ssr.add_scuba", car_id())
 	elseif r == 28 then call("ssr.gps_lot", pick(Data.lots).id)
 	elseif r == 29 then call(if rnd(3) == 1 then "ssr.unregister" else "ssr.read_all", car_id())
 	elseif r == 30 and rnd(2) == 1 then call("ssr.set_texts", pick({ "all", "all", "some", "none", "what" }))
@@ -896,8 +897,10 @@ local function make_old(lose: boolean?)
 	wait(60)
 end
 
+-- the version before the update packs its save already (0.20.0-beta.3 and later): there's no ledger in text to read or to make old
+local packed = on_old and OLD_MODULES["real_garages_records"] ~= nil
 for n = 1, 5 do
-	if n == 4 and SEED % 3 == 1 then make_old() end
+	if n == 4 and SEED % 3 == 1 and not packed then make_old() end
 	-- a registered car (or not) at Rafi's
 	bring(pick({ "tempesta", "stanier", "granger", "zorrusso", "mule", "buffalo" }), pick({ 1, 3, 4 }), 1, rnd(3) == 1)
 	if rnd(5) > 1 then call("ssr.register"); wait(3) end
@@ -936,6 +939,18 @@ local function update()
 		cars[id] = { line = line, look = if look ~= "-" and looks["look:" .. look] then look else nil }
 	end
 	local book = string.match(text, "\nbook (%x+)")
+	-- a packed one: what the old scripts themselves have on the books, taken before they stop
+	local parts_of: { [string]: { any } } = {}
+	local kept: { [string]: number } = {}
+	if packed then
+		local Was = scripts[1].req("real_garages_live")
+		for _, x in (if Was.state then Was.state.cars else {}) do
+			local items = if x.look then Was.records.look(x.look) else nil
+			cars[tostring(x.id)] = { line = "car " .. x.id .. " " .. x.model .. " " .. x.lot .. " " .. x.slot, look = if items then x.look else nil }
+			if items then parts_of[tostring(x.id)] = clone(items) end
+		end
+		for k, x in (if Was.state then Was.state.receipts else {}) do kept[k] = x.spent end
+	end
 	-- the last words of the old version aren't ours to judge
 	table.clear(errors)
 	stop("shutdown")
@@ -956,7 +971,9 @@ local function update()
 			if not now or not string.find(c.line, now.model .. " " .. now.lot .. " " .. now.slot, 1, true) then note_error("update, " .. when .. ": lost " .. c.line); continue end
 			n += 1
 			if c.look then
-				if not Live.records.look(c.look) and now.look == c.look then note_error("update, " .. when .. ": lost the look of " .. c.line) else l += 1 end
+				local had, has = parts_of[id], if now.look then Live.records.look(now.look) else nil
+				if had and (not has or fmt(has) ~= fmt(had)) then note_error("update, " .. when .. ": another look on " .. c.line)
+				elseif not had and not Live.records.look(c.look) and now.look == c.look then note_error("update, " .. when .. ": lost the look of " .. c.line) else l += 1 end
 			end
 			for key, b in receipts do
 				local k = if book and string.sub(key, 1, #book + 1) == book .. ":" then string.sub(key, #book + 2) else nil
@@ -964,6 +981,12 @@ local function update()
 					local got = s.receipts[k]
 					if not got or got.spent ~= b.spent then note_error("update, " .. when .. ": lost the receipt " .. key) else r += 1 end
 				end
+			end
+		end
+		if receipts_too then
+			for k, spent in kept do
+				local got = if s then s.receipts[k] else nil
+				if not got or got.spent ~= spent then note_error("update, " .. when .. ": lost the receipt " .. k) else r += 1 end
 			end
 		end
 		print(string.format("UPDATE %s: %d vehicle(s), %d look(s)%s", when, n, l, if receipts_too then ", " .. r .. " receipt(s)" else ""))
@@ -1296,6 +1319,154 @@ if not on_old then
 		table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], listen))
 	end
 	print("ORDERS checked")
+	-- scuba gear with a boat's registration: on the bill once and in the save with the boat; when the game won't fit it (NO), the
+	-- registration is undone and all the money back. Bought later on the boat's page: then only the gear is
+	if pcall(req, "real_garages_gear") then
+		local L, Books = req("real_garages_live"), req("real_garages_books")
+		local GEAR, CARGO, PRICE = Data.scuba.parts.marquis, 0xF225A922, Data.scuba.price
+		local WAS = 0x30000001
+		slot_of[GEAR], slot_of[WAS] = CARGO, CARGO
+		local real_add = N["VEHICLE::_ADD_MOD_ITEM_TO_VEHICLE"]
+		local lot = nil :: any
+		for _, l in Data.lots do if not lot and not l.after_story and #l.slots > 0 and Core.lot_takes(l, "water") then lot = l end end
+		for _, case in { "yes", "no gear", "NO", "later", "later NO" } do
+			local late = string.sub(case, 1, 5) == "later"
+			off(3000)
+			L.delivery, L.job, L.sky = nil, nil, nil
+			world.wanted, world.phone, world.wallet, world.bank = 0, false, 0, 5000000
+			plugin.free, L.options.free = false, false
+			for _, id in table.clone(order) do if ents[id] and ents[id].model == find_model("marquis") then gone(id) end end
+			L.R[1] = nil
+			local s = Core.new()
+			s.llc, s.receipts_in, s.book, s.next, s.story = true, true, "1a2b3c4d", 1, L.story
+			s.lots[lot.id] = true
+			if not Books.commit(s) then note_error("scuba: no records to start from") end
+			local at = lot.slots[1]
+			ents[me].x, ents[me].y, ents[me].z = at[1], at[2], at[3]
+			local boat = ent(find_model("marquis"), at[1], at[2], at[3], at[4] or 0, 8)
+			ents[boat].parts[CARGO] = WAS
+			enter(boat)
+			wait(3)
+			N["VEHICLE::_ADD_MOD_ITEM_TO_VEHICLE"] = function(h, x)
+				if x == GEAR and (case == "NO" or case == "later NO") then return end
+				if x == GEAR or x == WAS then ents[h].parts[CARGO] = x; return end
+				return real_add(h, x)
+			end
+			local kept_at = 0 -- calls that keep the game making the cargo, after the part was on
+			local count = function() if ents[boat] and ents[boat].parts[CARGO] == GEAR then kept_at += 1 end end
+			listeners["rgvi.cargo"] = listeners["rgvi.cargo"] or {}
+			table.insert(listeners["rgvi.cargo"], count)
+			local answer = nil :: any
+			local listen = function(m) if m.id == 9700 then answer = m end end
+			table.insert(listeners["rgvi_phone.reply"], listen)
+			local function order(fn: string, args: any)
+				for _ = 1, 12 do -- BuckMe is busy now and then here
+					answer = nil
+					emit("rgvi_phone.call", { id = 9700, app = "sunshine", fn = fn, args = args })
+					wait(1)
+					if answer and (answer.ok or not string.find(tostring(answer.v), "busy", 1, true)) then break end
+				end
+			end
+			order("ssr.register", if case == "no gear" or late then {} else { "scuba" })
+			if late and answer and answer.ok then
+				wait(20)
+				ents[me].x += 500
+				inside = nil
+				order("ssr.add_scuba", { 1 })
+				if not answer or answer.ok then note_error("scuba, " .. case .. ": bought from far away") end
+				ents[me].x -= 500
+				-- its build couldn't be read from the save: nothing sold, and what the save has is left alone
+				do
+					local real, look, money = L.records.look, Core.car(L.state, 1).look, world.bank
+					L.records.look = function(id) if id == look then return nil end return real(id) end
+					order("ssr.add_scuba", { 1 })
+					L.records.look = real
+					if not look then note_error("scuba, " .. case .. ": no look to lose") end
+					if not answer or answer.ok or world.bank ~= money or Core.car(L.state, 1).look ~= look then note_error("scuba, " .. case .. ": sold for a boat whose build didn't load") end
+				end
+				order("ssr.add_scuba", { 1 })
+			end
+			table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], listen))
+			if not answer or not answer.ok then
+				note_error("scuba, " .. case .. ": not registered: " .. tostring(answer and answer.v))
+			else
+				local function in_save(x: number): boolean
+					local car = Core.car(L.state, 1)
+					return car ~= nil and table.find(Books.look(car.look) or {}, x) ~= nil
+				end
+				if case ~= "no gear" and (not in_save(GEAR) or in_save(WAS)) then note_error("scuba, " .. case .. ": a save made at once hasn't the gear, or the old cargo too") end
+				wait(400)
+				if (case == "yes" or case == "later") and kept_at < 50 then note_error("scuba: the game is kept making the gear for only " .. kept_at .. " frames") end
+				local has, want = ents[boat].parts[CARGO], if case == "yes" or case == "later" then GEAR else WAS
+				if has ~= want then note_error(string.format("scuba, %s: the boat has %08X, not %08X", case, has or 0, want)) end
+				if case == "NO" then
+					if #L.state.cars > 0 or L.R[1] then note_error("scuba, NO: the boat is still registered") end
+					if (L.state.cost[1] or 0) ~= 0 then note_error("scuba, NO: the boat still has costs") end
+				elseif not in_save(want) or in_save(if want == GEAR then WAS else GEAR) then note_error("scuba, " .. case .. ": the save has the wrong cargo") end
+				local fee = select(1, req("real_garages_facts").fee_of(find_model("marquis"))) :: number
+				local due = if case == "NO" then 0 else L.cost(fee) + (if case == "yes" or case == "later" then L.cost(PRICE) else 0) -- (some sessions have a price_multiplier)
+				for _ = 1, 60 do if 5000000 - world.bank ~= due then wait(10) end end -- (a refund BuckMe is too busy for comes later)
+				if 5000000 - world.bank ~= due then note_error(string.format("scuba, %s: paid %d, not %d", case, 5000000 - world.bank, due)) end
+				if (L.state.paid.reg or 0) ~= due then note_error(string.format("scuba, %s: Spending says %d, not %d", case, L.state.paid.reg or 0, due)) end
+			end
+			table.remove(listeners["rgvi.cargo"], table.find(listeners["rgvi.cargo"], count))
+			N["VEHICLE::_ADD_MOD_ITEM_TO_VEHICLE"] = real_add
+			inside = nil
+		end
+		off(3000)
+		world.wallet, world.bank = 5000, 5000000
+		print("SCUBA checked")
+	end
+	-- a parked one of ours that no delete native takes: let go first, then the plugin's delete, and it's put away
+	do
+		local L, Books = req("real_garages_live"), req("real_garages_books")
+		local lot = nil :: any
+		for _, l in Data.lots do if not lot and not l.after_story and #l.slots > 0 and Core.lot_takes(l, "land") then lot = l end end
+		L.delivery, L.job, L.sky, L.last_id = nil, nil, nil, {}
+		local spot = lot.slots[1]
+		for _, id in table.clone(order) do -- nothing of the sessions' own may stand on the space
+			local e = ents[id]
+			if e and id ~= me and (e.model == find_model("zorrusso") or math.abs(e.x - spot[1]) + math.abs(e.y - spot[2]) < 30) then gone(id) end
+		end
+		L.R[1] = nil
+		local s = Core.new()
+		s.llc, s.receipts_in, s.book, s.next, s.story = true, true, "1a2b3c4d", 2, L.story
+		s.lots[lot.id] = true
+		s.cars = { { id = 1, model = find_model("zorrusso"), lot = lot.id, slot = 1, state = "parked" } }
+		if not Books.commit(s) then note_error("stuck: no records to start from") end
+		local at = lot.slots[1]
+		inside, last = nil, nil
+		go(at[1] + 20, at[2], at[3])
+		for _ = 1, 80 do
+			if L.R[1] and L.R[1].copy and L.R[1].made == L.R[1].copy and not L.job then break end
+			if L.R[1] and L.R[1].stopped then L.R[1] = nil end -- this world lets a create fail now and then; the mod leaves it at that
+			wait(20)
+		end
+		local copy = L.R[1] and L.R[1].copy
+		if not copy or L.R[1].made ~= copy then
+			note_error("stuck: no car of ours on the slot")
+		else
+			ents[copy].stuck = true
+			local let_go, real = -1, N["ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED"]
+			N["ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED"] = function(out)
+				if buffer.readstring(out, 0, 16) == copy and let_go < 0 then let_go = clock end
+				if real then return real(out) end
+			end
+			local function plugin_delete(p: any)
+				local h = string.gsub(p.car, "%x%x", function(x) return string.char(tonumber(x, 16) :: number) end)
+				if h == copy and ents[copy] and let_go > 0 and clock - let_go >= 0.9 then gone(copy) end
+			end
+			listeners["rgvi.delete"] = listeners["rgvi.delete"] or {}
+			table.insert(listeners["rgvi.delete"], plugin_delete)
+			go(at[1] + 3000, at[2], at[3])
+			wait(300)
+			if ents[copy] then note_error("stuck: a car the deletes don't take is still there") end
+			if L.R[1].copy or L.R[1].theirs then note_error("stuck: it isn't put away in the books") end
+			table.remove(listeners["rgvi.delete"], table.find(listeners["rgvi.delete"], plugin_delete))
+			N["ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED"] = real
+		end
+		print("STUCK checked")
+	end
 	-- parts changed by a mod shop or another mod, whoever's: in the save about a second later, and gone from it once they're put back
 	do
 		local L, Books = req("real_garages_live"), req("real_garages_books")

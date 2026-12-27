@@ -2,6 +2,10 @@
 
 Expanded garages for GTA VI, run in game by **Sunshine Storage & Registry**.
 
+> **Official downloads:** [PortWatch](https://portwatch-vi.xyz/mods/#real-garages-vi) and this project's own
+> [GitHub releases](https://github.com/korpsicle/real-garages-vi/releases), which PortWatch follows. Those are the only two this project maintains.
+> Copies on any other site weren't put there by us: they may be out of date or changed, and we can't vouch for them.
+
 ![Real Garages VI: lots, marinas, an airfield and Rafi's Garage](docs/images/hero-features.jpg)
 
 Form a company with a lawyer, buy property from a phone app, register your cars, boats and aircraft there, and they
@@ -36,7 +40,7 @@ working rear door. **Trunk storage is temporary:** see Known limits.
 
 **Marinas for your boats:** two cheap slips at the far end of Peacock Bay's Pier 2, and the Admiral's Berth at
 Manatee Harbor on Penmarch Isle, big enough for the largest ship in the game. The state doesn't register boats,
-so Marv documents them at $500 a foot. Your boat waits at anchor in its slip, and Rafi brings it round by water
+so Marv documents them at $500 a foot. For $1,500 more, 19 kinds of boat carry scuba gear, ready to dive. Your boat waits at anchor in its slip, and Rafi brings it round by water
 when you call.
 
 ![Airfield](docs/images/header-airfield.jpg)
@@ -88,7 +92,7 @@ built the way the game builds them, on the same papers, in a few seconds.
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.21.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.22.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -102,7 +106,8 @@ You don't need phone-kit any more. If you have it for other phone apps, keep it:
 
 ## Install
 
-1. Download `real-garages-vi-<version>.zip` from the releases.
+1. Download `real-garages-vi-<version>.zip` from [PortWatch](https://portwatch-vi.xyz/mods/#real-garages-vi) or the
+   [GitHub releases](https://github.com/korpsicle/real-garages-vi/releases), nowhere else.
 2. Copy what's in its `scripts` folder into the game's VISE `scripts` folder, keeping the folders, and replace any files it
    asks about.
 3. Copy everything in its `plugins` folder into VISE's `plugins` folder (updating? keep your own `real-garages-vi.ini` if you
@@ -207,6 +212,7 @@ Lots that make it in are credited in the release notes.
 - Reading buttons through the game's menu actions follows Swoy's [pull request](https://github.com/dazacode/phone-kit/pull/7) to phone-kit.
   Putting a picture on the handset was worked out by vise-trailer (bagelshootingvertigo) and
   [Palmshift](https://github.com/Piixell/Palmshift) (Piixell).
+- The app's faster pictures, and the browser that starts with the phone: [FeelFried](https://github.com/FeelFried)'s [pull request](https://github.com/korpsicle/real-garages-vi/pull/12).
 - Built on [VISE](https://github.com/letilav0/VISE) by letilav0 (MIT; see [third_party/LICENSE-VISE.txt](third_party/LICENSE-VISE.txt)).
 - The Rust libraries in the phone host, with their licences: [third_party/phone-host-crates.md](third_party/phone-host-crates.md).
 
@@ -225,6 +231,12 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.22.0:** scuba gear for your boat, and a faster Sunshine app. Copy the `plugins` folder too: the phone host is new. You can go back to 0.21.0 or 0.20.0 whenever you like.
+  - **The app answers at once:** pictures reach the phone as the page changes, and the app is ready when you take the phone out. By FeelFried.
+  - Opening Sunshine no longer takes a second or two every now and then.
+  - If the hidden browser behind the app stops, Sunshine closes and opens again, instead of staying dead until you restart the game.
+  - **Scuba gear for your boat:** add it for $1,500 as you register one of 19 kinds of boat, or later on the boat's page. It's on deck, ready to dive, and stays with the boat.
+  - Vehicles on your lots are really put away when you leave. The game could keep them there, which cost performance on a full lot.
 - **0.21.0:** Rafi explains himself, and the app has settings. Copy the `plugins` folder too: all the plugins are new, now built by GitHub. You can go back to 0.20.0 whenever you like.
   - When another phone mod keeps Sunshine off the phone, a notice says so, and the mod no longer tries again every few seconds.
   - **Ride height you can read** at Rafi's: "Raise 3.1 in" or "Lower 1.2 in" instead of "Suspension 24", from the lowest to the highest, at one price. Suspension is now called Ride Height and sits beside the front and rear

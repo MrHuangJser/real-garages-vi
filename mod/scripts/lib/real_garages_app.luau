@@ -13,6 +13,7 @@ local Mail = require("real_garages_mail")
 local Out = require("real_garages_out")
 local Delivery = require("real_garages_delivery")
 local Session = require("real_garages_session")
+local Gear = require("real_garages_gear")
 
 local App = {}
 
@@ -103,6 +104,7 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	local x = if Data.off_books[o.category] then Data.off_books_x else 1
 	if x > 1 and (exact == "boat" or exact == "air") then o.off_books = true end
 	if exact == "boat" then o.boat = { feet = Core.feet(len :: number), per_foot = Core.times(Data.boats.per_foot * x, Live.options.times) } end
+	if kind == "water" and not rafi then o.scuba = Gear.offer(v, o.model) end
 	if exact == "armed" then
 		-- priced by its weapons, not its size: the size line still shows what it is
 		o.air = { feet = Core.feet(len or 0), what = if kind == "heli" then "Helicopter" else "Plane" }
@@ -189,7 +191,7 @@ end
 
 -- A vehicle's fields as the app gets them: the names once, then each vehicle's values in this order (false: hasn't got it)
 local CAR_FIELDS = { "id", "title", "category", "standout", "parked", "state", "away", "coming", "lot", "slot", "space", "boat", "air", "kind",
-	"out", "distance", "quote", "spent" }
+	"out", "distance", "quote", "spent", "scuba" }
 
 local function status(): any
 	if not Live.state then return { open = false, why = Live.closed, version = Live.VERSION } end
@@ -263,6 +265,7 @@ local function status(): any
 			boat = if Facts.is_boat(c.model) then true else nil, air = if Facts.is_air(c.model) then true else nil, kind = Facts.kind_of(c.model), out = kind,
 			distance = if sl then math.floor(G.dist(px, py, pz, sl[1], sl[2], sl[3])) else nil,
 			quote = Delivery.quote(s, c), spent = s.cost[c.id] or 0,
+			scuba = if Facts.is_boat(c.model) and Facts.info(c.model) then Gear.state(c, (Facts.info(c.model) :: any)[1]) else nil,
 		}
 		local values = {}
 		for i, k in CAR_FIELDS do values[i] = if row[k] == nil then false else row[k] end
@@ -285,7 +288,7 @@ local function status(): any
 	-- the lists go as JSON text in pieces (see pack); the app joins and unpacks them
 	pack_total = 0
 	local out = {
-		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
+		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), scuba_price = Live.cost(Data.scuba.price), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
 		lots = pack(lots), cars = pack(cars), car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
 		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all",
 		spending = pack(spending(s)),
@@ -319,9 +322,23 @@ spending = function(s: Core.State): any
 	return { total = total, kinds = kinds, recent = recent }
 end
 
+-- One that's off the books: whatever is in the world stays as an ordinary game car.
+local function forget(id: number)
+	local r = Live.R[id]
+	if r then
+		Marks.drop_blip(r)
+		if G.exists(r.copy) then G.release(r.copy :: string) end
+		if G.exists(r.car) then G.release(r.car :: string) end
+		Live.R[id] = nil
+	end
+	Books.remember_pos(id, nil)
+end
+
 -- Puts v on the books at lot's space slot, for o.fee (o from current_offer). Shared by the app and Rafi's Garage.
 -- extra: what else is on the bill (Rafi taking the tracker out), paid in the same payment: the bank takes one at a time.
-function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: any, extra: number?): (boolean, string?)
+-- scuba: the gear in the offer is wanted too, on the same bill.
+function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: any, extra: number?, scuba: boolean?): (boolean, string?)
+	local gear = if scuba then o.scuba else nil
 	local t = Core.copy(s)
 	local car: Core.Car = { id = t.next, model = G.model(v), lot = lot.id, slot = slot, state = "out" }
 	t.next += 1
@@ -331,13 +348,18 @@ function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: a
 	Books.update_look(car, v)
 	car.ver = Facts.standout_of(car.model, G.read_look(v)) -- a standout keeps its name on the books
 	Core.charge(t, "reg", o.fee, Facts.car_title(car), car.id)
-	local ok, why = Books.pay_for(s, t, o.fee + (extra or 0))
+	if gear then
+		Gear.in_look(car, gear.part)
+		Core.charge(t, "reg", gear.price, Gear.WHAT, car.id)
+	end
+	local ok, why, cash = Books.pay_for(s, t, o.fee + (extra or 0) + (if gear then gear.price else 0))
 	if not ok then return false, why end
 	local r = Live.run(car.id)
 	r.car, r.other, r.look_t = v, false, 0
 	local eng, body = G.health(v)
 	Mail.tell_marv("reg", { id = car.id, model = car.model, lot = car.lot, ver = car.ver, eng = eng, body = body })
 	G.not_stolen(v)
+	if gear then Gear.fit(car.id, v, gear.part, gear.price, cash > 0, { fee = o.fee, forget = forget }) end
 	Live.say(string.format("%s registered at %s (slot %d) for $%d%s", Facts.car_title(car), lot.name, car.slot, o.fee,
 		if o.off_books then " (off the books; model " .. tostring(o.model) .. ")"
 			elseif o.estimate then " (estimated; model " .. tostring(o.model) .. ")" else ""))
@@ -383,9 +405,39 @@ function App.handle(c: any): (boolean, any)
 		if not o then return false, "Get in the vehicle you want to register." end
 		if o.registered then return false, "This vehicle is already registered." end
 		if not o.ok then return false, o.why end
+		local scuba = (c.args and c.args[1]) == "scuba"
+		if scuba and not o.scuba then return false, "The scuba gear doesn't go on this one any more." end
 		local v = G.current_vehicle() :: string
-		local ok, why = App.register_car(s, v, lot_here(Facts.kind_of(G.model(v))), o.slot :: number, o)
+		local ok, why = App.register_car(s, v, lot_here(Facts.kind_of(G.model(v))), o.slot :: number, o, nil, scuba)
 		if not ok then return false, why end
+	elseif fn == "ssr.add_scuba" then
+		local id = tonumber(c.args and c.args[1])
+		local car = id and Core.car(s, id :: number)
+		if not car then return false, "No such vehicle." end
+		local info = Facts.info(car.model) :: any
+		if Gear.busy(car.id) then return false, "One moment. It's being put on." end
+		if Live.delivery and Live.delivery.id == car.id then return false, "Wait until it's here." end
+		-- it's put on for real, so the boat has to be there
+		local r = Live.run(car.id)
+		local h = if car.state == "out" then r.car else r.copy
+		if not G.exists(h) then return false, "Go to your boat first." end
+		local x, y, z = G.pos(h :: string)
+		local px, py, pz = G.pos(G.me())
+		if G.dist(px, py, pz, x, y, z) > Data.scuba.near_m then return false, "Go to your boat first." end
+		if G.wrecked(h :: string) then return false, "Not on a wreck. Have it fixed first." end
+		-- its look didn't load ("Builds not loaded"): with the gear written over it, its paint and parts would be gone for good
+		if car.look and not Books.look(car.look) then return false, "Its build didn't load. Load your save again." end
+		local gear = if info then Gear.offer(h :: string, info[1]) else nil
+		if not gear then return false, "It has scuba gear, or can't have any." end
+		local t = Core.copy(s)
+		local mine = Core.car(t, car.id) :: Core.Car
+		Books.update_look(mine, h :: string)
+		Gear.in_look(mine, gear.part)
+		Core.charge(t, "reg", gear.price, Gear.WHAT, car.id)
+		local ok, why, cash = Books.pay_for(s, t, gear.price)
+		if not ok then return false, why end
+		Gear.fit(car.id, h :: string, gear.part, gear.price, cash > 0)
+		Live.say(string.format("%s: scuba gear bought for $%d", Facts.car_title(car), gear.price))
 	elseif fn == "ssr.deliver" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
@@ -505,15 +557,7 @@ function App.handle(c: any): (boolean, any)
 		Core.remove_car(t, car.id)
 		local ok, why = Books.commit(t)
 		if not ok then return false, why end
-		local r = Live.R[car.id]
-		if r then
-			Marks.drop_blip(r)
-			-- whatever is in the world stays as an ordinary game car
-			if G.exists(r.copy) then G.release(r.copy :: string) end
-			if G.exists(r.car) then G.release(r.car :: string) end
-			Live.R[car.id] = nil
-		end
-		Books.remember_pos(car.id, nil)
+		forget(car.id)
 		Mail.tell_marv("cancel", car)
 		Live.say(Facts.car_title(car) .. "'s registration cancelled")
 	elseif fn == "ssr.read_all" then

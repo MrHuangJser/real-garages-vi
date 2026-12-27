@@ -215,6 +215,10 @@
   .sheet .amount { font-size: 30px; font-weight: 800; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .sheet .bal { font-size: 13px; color: var(--muted); }
   .sheet .pair { margin-top: 14px; }
+  .sheet .row { width: 100%; margin-top: 12px; }
+  .sheet .row .t, .sheet .row .d { white-space: normal; }
+  .sheet .box { width: 24px; height: 24px; flex: none; border: 2px solid var(--muted); border-radius: 7px; display: grid; place-items: center; }
+  .sheet .box svg { width: 16px; height: 16px; }
 
   .toast { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 9; background: var(--navy); color: #fff;
     border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
@@ -292,7 +296,7 @@
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">About</div><div class="d" id="tools-d">Activity, version</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.21.0</div>
+    <div class="about" id="about">korpsicle/real-garages-vi v0.22.0</div>
   </section>
 
   <!-- Lots for sale -->
@@ -336,6 +340,7 @@
     <div class="stack">
       <button class="btn" id="car-deliver">Deliver to me</button>
       <button class="btn" id="car-gps">Set GPS</button>
+      <button class="btn" id="car-scuba">Add scuba gear</button>
       <button class="btn danger" id="car-cancel">Cancel registration</button>
     </div>
   </section>
@@ -388,6 +393,8 @@
   <div class="k" id="sh-k"></div>
   <div class="t" id="sh-t"></div>
   <div class="d" id="sh-d"></div>
+  <button class="row" id="sh-opt" role="checkbox" aria-checked="false" hidden><div class="tx"><div class="t" id="sh-opt-t"></div><div class="d" id="sh-opt-d"></div></div>
+    <span class="box"><span id="sh-opt-tick" data-svg="check" hidden></span></span></button>
   <div class="amount" id="sh-amount"></div>
   <div class="bal" id="sh-bal"></div>
   <div class="pair">
@@ -398,7 +405,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.21.0'; // keep in step with the repo's VERSION file
+  const VERSION = '0.22.0'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
   const price = (n) => (Number(n) === 0 ? 'Free' : dollars(n));
@@ -492,15 +499,19 @@
 
   // ---- the confirm sheet ------------------------------------------------------------------------------------
   let sheetDone = null;
-  function confirmSheet({ k, t, d, amount, yes, danger }) {
+  // extra: something to add to it ({ t, d, amount }), off until it's picked; the sheet then answers 'extra' instead of true
+  let sheetExtra = null;
+  function confirmSheet({ k, t, d, amount, yes, danger, extra }) {
     setText($('sh-k'), k); setText($('sh-t'), t); setText($('sh-d'), d || '');
-    setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
-    const bank = last && last.bank >= 0 ? last.bank : null;
-    // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (Core.in_cash)
-    const cash = last && last.cash >= 0 ? last.cash : 0;
-    const from = amount > 0 && amount < 1000 && cash >= amount ? ['Cash', cash] : ['BuckMe', bank];
-    setText($('sh-bal'), amount == null || from[1] == null ? '' : from[1] < amount ? from[1] ? `BuckMe ${dollars(from[1])} · not enough` : 'This takes BuckMe'
-      : `${from[0]} ${dollars(from[1])} · after ${dollars(from[1] - amount)}`);
+    show($('sh-opt'), !!extra);
+    if (extra) { setText($('sh-opt-t'), extra.t); setText($('sh-opt-d'), extra.d); }
+    sheetExtra = extra ? () => {
+      const on = $('sh-opt').getAttribute('aria-checked') !== 'true';
+      $('sh-opt').setAttribute('aria-checked', String(on)); show($('sh-opt-tick'), on);
+      sheetBill(amount + (on ? extra.amount : 0));
+    } : null;
+    $('sh-opt').setAttribute('aria-checked', 'false'); show($('sh-opt-tick'), false);
+    sheetBill(amount);
     setText($('sh-yes'), yes);
     $('sh-yes').style.background = danger ? '#C62D3A' : '';
     const opener = focused;
@@ -509,10 +520,23 @@
       // while the sheet is open, focus stays inside it and starts on the sheet's own autofocus button
       setAutofocus(opener);
       const inside = danger ? $('sh-no') : $('sh-yes');
-      sheetDone = (ok) => { sheetDone = null; inside.removeAttribute('autofocus'); $('sheet').close(); resolve(ok); };
+      sheetDone = (ok) => {
+        sheetDone = null; inside.removeAttribute('autofocus'); $('sheet').close();
+        resolve(ok && extra && $('sh-opt').getAttribute('aria-checked') === 'true' ? 'extra' : ok);
+      };
       inside.setAttribute('autofocus', '');
       $('sheet').showModal();
     });
+  }
+  $('sh-opt').addEventListener('click', () => sheetExtra && sheetExtra());
+  function sheetBill(amount) {
+    setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
+    const bank = last && last.bank >= 0 ? last.bank : null;
+    // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (Core.in_cash)
+    const cash = last && last.cash >= 0 ? last.cash : 0;
+    const from = amount > 0 && amount < 1000 && cash >= amount ? ['Cash', cash] : ['BuckMe', bank];
+    setText($('sh-bal'), amount == null || from[1] == null ? '' : from[1] < amount ? from[1] ? `BuckMe ${dollars(from[1])} · not enough` : 'This takes BuckMe'
+      : `${from[0]} ${dollars(from[1])} · after ${dollars(from[1] - amount)}`);
   }
   $('sh-yes').addEventListener('click', () => sheetDone && sheetDone(true));
   $('sh-no').addEventListener('click', () => sheetDone && sheetDone(false));
@@ -673,7 +697,7 @@
       const el = box.firstChild;
       setText(el.querySelector('.big'), o.title);
       if (kind === 'ok') {
-        setText(el.querySelector('.d'), `${sizeLine(o)} · kept at ${o.lot}`);
+        setText(el.querySelector('.d'), `${sizeLine(o)} · kept at ${o.lot}${o.scuba ? ' · can have scuba gear' : ''}`);
         setText(el.querySelector('.fee'), price(o.fee) + (o.gift ? ' · on Marv' : o.estimate ? ' est.' : ''));
       } else if (kind === 'registered') {
         setText(el.querySelector('.k'), 'On file'); setText(el.querySelector('.d'), 'This vehicle is registered with Sunshine.');
@@ -806,6 +830,8 @@
         show($('car-deliver'), !!q.action && c.coming == null && !(q.action === 'deliver' && c.state === 'with_you'));
         setText($('car-gps'), c.state === 'parked' ? `Set GPS to ${c.space || 'its space'}` : 'Set GPS to it');
         show($('car-gps'), c.state !== 'with_you' && c.coming == null);
+        setText($('car-scuba'), `Add scuba gear · ${price(s.scuba_price)}`);
+        show($('car-scuba'), (c.scuba === 'add' || c.scuba === 'swap') && c.coming == null && c.state !== 'wrecked');
         if (c.coming != null) setText($('car-hint'), isBoat(c) ? 'Sunshine is bringing it round by water, as close as it can get to you. It\'ll be marked on your map.' : 'Sunshine is bringing it to a road near you. It\'ll be marked on your map.');
         else setText($('car-hint'), {
           delivered: 'Waiting for you nearby, marked on your map.',
@@ -928,8 +954,11 @@
     const o = last && last.current;
     if (!o || !o.ok) return;
     const ok = await confirmSheet({ k: 'Sunshine Registry', t: `Register the ${o.title}?`,
-      d: `It's kept at ${o.lot}.${o.boat ? ` The state doesn't register boats, so Marv documents it his way: $${o.boat.per_foot} a foot, ${o.boat.feet} ft.` : o.armed ? ` That's a ${o.armed.label.toLowerCase()}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country. Sunshine doesn't deliver aircraft.` : o.air ? ` Marv files aircraft his way, by size: $${o.air.per_foot.toLocaleString('en-US')} a foot, ${o.air.feet} ft.${o.off_books ? ' Military hardware goes on the books at triple.' : ''} Sunshine doesn't deliver aircraft.` : o.off_books ? " The state won't register this one, so Marv files it his way. That costs extra." : o.estimate ? ' The fee is an estimate for this model.' : ''}`, amount: o.fee, yes: 'Pay & Register' });
-    if (ok) act('ssr.register', [], o.boat ? 'Registered. Tie it up in a free slip to keep it there.'
+      d: `It's kept at ${o.lot}.${o.boat ? ` The state doesn't register boats, so Marv documents it his way: $${o.boat.per_foot} a foot, ${o.boat.feet} ft.` : o.armed ? ` That's a ${o.armed.label.toLowerCase()}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country. Sunshine doesn't deliver aircraft.` : o.air ? ` Marv files aircraft his way, by size: $${o.air.per_foot.toLocaleString('en-US')} a foot, ${o.air.feet} ft.${o.off_books ? ' Military hardware goes on the books at triple.' : ''} Sunshine doesn't deliver aircraft.` : o.off_books ? " The state won't register this one, so Marv files it his way. That costs extra." : o.estimate ? ' The fee is an estimate for this model.' : ''}`, amount: o.fee, yes: 'Pay & Register',
+      extra: o.scuba && { t: `Add scuba gear, ${price(o.scuba.price)}`, amount: o.scuba.price,
+        d: `On deck, ready to dive.${o.scuba.swaps ? ' Replaces the cargo on board now.' : ''}` } });
+    if (ok) act('ssr.register', ok === 'extra' ? ['scuba'] : [], ok === 'extra' ? 'Registered, with scuba gear on deck. Tie it up in a free slip to keep it there.'
+      : o.boat ? 'Registered. Tie it up in a free slip to keep it there.'
       : o.air ? 'Registered. Set it down on a free spot there to keep it there.'
       : 'Registered. Leave it on a free space at the lot to park it.', 'Registered.');
   }
@@ -993,6 +1022,13 @@
     const back = c.sends ? ` Your ${c.sends} goes back to its space.` : '';
     act('ssr.deliver', [c.id], (q.free ? `${dr.name} is bringing your ${c.title}.` : `Your ${c.title} is on its way.`) + back,
       q.free ? `${dr.name} is on the way.` : 'Delivery on its way.');
+  });
+  $('car-scuba').addEventListener('click', async () => {
+    const c = last && last.cars.find((x) => String(x.id) === route().id);
+    if (!c) return;
+    const ok = await confirmSheet({ k: 'Sunshine Marine', t: `Scuba gear for the ${c.title}?`,
+      d: `On deck, ready to dive. You have to be at the boat.${c.scuba === 'swap' ? ' Replaces the cargo on board now.' : ''}`, amount: last.scuba_price, yes: 'Pay & Add' });
+    if (ok) act('ssr.add_scuba', [c.id], 'Scuba gear is going on deck.');
   });
   $('car-cancel').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);

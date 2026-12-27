@@ -9,6 +9,7 @@ How Real Garages VI works now, and why. Decisions carry their date and who made 
 
 ## Names
 - **Real Garages VI**: the mod's name (repo, release zip, mod sites such as PortWatch). Descriptive, easy to find.
+  Official downloads are PortWatch and the GitHub releases only; the README says so at the top, since other sites carry copies (2026-12-27).
 - **Sunshine Storage & Registry**: the in-game brand. The phone app, Marv's messages, the game notices and the lot
   markers all carry it. Inside the game the mod never says "mod"; it's a business you deal with.
 
@@ -244,6 +245,14 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
   each is allowed, read and blocked again in one go (from phone-kit's PR #7, by Swoy). Tried on one layer so far. The game's own
   on-screen hint for Back showed R whatever was bound; it isn't ours.
   Rafi's menu reads up, down, A and B the same way, through the same file. Not its camera keys, nor G at his door.
+- **Pictures as the page changes** (2026-12-27, from FeelFried's pull request 12 on GitHub). The browser sends a JPEG when the page has changed (`stream.rs`, the DevTools protocol's screencast, inside the process: no port is opened);
+  before, the host captured the page every 33 ms. Outside the game, from a button to its picture: 7 ms, was 55. The stream starts when the app's page takes the place of the blank one, not when it has loaded: that event can come two seconds after the page shows.
+  A still page sends nothing, and neither does a stream that has died, so a quiet one is started again after 2 s (0.4 s after a button), which always brings a picture. If it doesn't, the captures take over until the host ends.
+- **The browser starts when the phone comes out** (`warm`), not with the first app, so its memory is used from then on. It draws without the graphics card, which the game keeps busy. In game the FPS is the same with the app open and closed (user, 2026-12-27);
+  the game turns frame generation off by itself while the phone is out, so compare with the phone out both times.
+- **Opening took a second or two, one time in three** (2026-12-27, up to 0.21.0): the browser looked up `app.rgvi-phone`, a name that doesn't exist, before it took the page from its folder. `--host-resolver-rules` answers that at once: 13 slow openings of 36 before, none of 36 after.
+- **When something dies** (2026-12-27): the browser or the page's process gone closes the app, and the next opening gets a new browser (before, the app stayed dead until the game restarted). The host itself gone with no app open: the script
+  asks for it again after 2 s, three times a session at most, and at each press on the tile; the early start is then left out. `tests/host_test.py` kills each of them on purpose.
 - While an app is open the script claims the phone's home screen with VISE's `overlay_set`, so other phone mods can tell.
 - **0.16.0's app folder in phone-kit's** would give a second, dead Sunshine tile. The zip carries an `app.json` for it without a
   label, which phone-kit skips (user's idea, 2026-12-23; tried on phone-kit 0.3.0's host): updating switches the old app off,
@@ -252,7 +261,7 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
 - Budgets shared with other mods: 32 added tiles (8 before VISE 0.6.0), 16 VISE pictures. Memory measured with phone-kit's
   host (2026-12-22): about 80 MB in use, 200 MB reserved, from the first time an app is opened until the game ends.
 - Testable without the game: `rgvi-phone-host.exe --vise <folder>` takes the script's JSON lines on stdin
-  (`{"t":"open","app":"sunshine"}`, `pad`, `reply`); `--render <app> --demo --pad "down,a"` writes frames to disk.
+  (`{"t":"open","app":"sunshine"}`, `pad`, `reply`); `--render <app> --demo --pad "down,a"` writes frames to disk (with captures, not the stream).
 
 ## Release files (2026-12-26)
 
@@ -331,6 +340,7 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | --- | --- |
 | Work vehicles the game won't register (Emergency & Military, Police & Service, Industrial & Utility, no known price) | Off the books: 3x the category's fee |
 | Boats (0.7.0): the state doesn't register them, so Marv documents them | $500 a foot, rounded to $50, at least $2,500 |
+| Scuba gear, as a boat is registered or later on its page (next version) | $1,500, on the same bill |
 | Helicopters (0.9.0) | $1,000 a foot, at least $10,000 |
 | Planes (0.9.0) | $750 a foot, at least $10,000 |
 | Military aircraft, unarmed | 3x that |
@@ -338,6 +348,10 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | Trailers and trains | Refused |
 
 - Lengths are the game's own (`GET_MODEL_DIMENSIONS`, measured into `lib/real_garages_boats.luau` and `_aircraft`); a boat missing there is measured when registered.
+- **Scuba gear** (user, 2026-12-27; a player asked): the registration prompt offers it, off until picked, for the 19 boats the game has a part for ([boat-gear.md](research/boat-gear.md)). It's an ordinary part, so the boat's look
+  keeps it and the save's format doesn't change (`lib/real_garages_gear`). On most boats it takes the place of the loose cargo on board, and the prompt says so. It's in the look before the payment, put on the boat after it; not on after 6 s: the registration is undone and all of it paid back (user), so it can be registered without.
+  **Add scuba gear** on a registered boat's page does the same later, for who had the boat already: you have to be within 60 m, and only the gear is paid back if it fails.
+  A boat workshop comes later: the gear is a cargo load, so there it's one of the choices under Cargo.
 - The game says what is a helicopter, plane or boat (`IS_THIS_MODEL_A_*`), since some sit in other categories.
 - Research, later and carefully (a wrong call can fault the game): the scanner probably reads the vehicle item's cost from the game's item database
   (`ITEMDATABASE::_ITEMDATABASE_GET_ITEM_SHOP_COST` and the acquire-cost natives; their arguments are only guessed so far). That would give every model's real fee.
@@ -389,8 +403,9 @@ In since v0.6.0 (passed in game 2026-12-17).
 - Boats are put on the water's surface (`GET_WATER_HEIGHT_NO_WAVES`) and anchored in their
   slips (`SET_BOAT_ANCHOR`), the anchor up when you take one out.
 - Never a car made on top of you; wrecks on a space aren't replaced that session.
-- Deleting a copy we made often fails after you've driven off, with DELETE_ENTITY and DELETE_VEHICLE alike (no
-  crash); such a copy is handed back to the game and reused when you're back. Untried: `_DELETE_ENTITY_DEFERRED`.
+- Deleting a copy we made often fails after you've driven off, with DELETE_ENTITY and DELETE_VEHICLE alike (no crash). After three
+  tries it's let go, and a second later deleted by `rgvi-loadout` (`rgvi.delete`), which only takes a vehicle no script holds
+  (2026-12-27: a full paddock, 21 of 21). Without the plugin, or if that fails too, it's handed back to the game and reused when you're back.
 
 ### No attendant (2026-12-17)
 

@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.21.0", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.22.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -145,6 +145,40 @@ return {
 	-- per_foot dollars a foot (lengths in real_garages_boats.luau), rounded to $50, never under min_fee. unknown: a
 	-- boat whose length the game won't give. A price in `fees` above wins.
 	boats = { per_foot = 500, min_fee = 2500, unknown = 15000 },
+
+	-- Scuba gear, offered as a boat is registered: the part that puts usable gear on deck, for each boat that has one, one without a
+	-- lockbox to rob where there's a choice (docs/research/boat-gear.md). others: parts that bring it too, so it isn't sold twice;
+	-- not the ones whose gear the files flag as C0213A93's is: that one isn't always there.
+	scuba = {
+		price = 1500,
+		near_m = 60, -- how close you must be to a boat of yours to have it put on
+		parts = {
+			bombora = 0x16D76531,
+			calder = 0xEE44D1E3,
+			clarion = 0x2E12E63E,
+			dibnah = 0x5D07DE0C,
+			dinghy = 0x2249F1DB,
+			fortune = 0x4C62F0A8,
+			hemming = 0x6ED42DF3,
+			lurepredator = 0xF6FC814A,
+			marquis = 0x8D77E025,
+			nepa = 0x125B2DAB,
+			rhode = 0x7B9F883B,
+			seaenchantress = 0xE226E309, -- not C0213A93: its usable gear isn't always there (in game, 2026-12-27)
+			shasa = 0x998FBFE4,
+			skivvy = 0xBD1A39B0,
+			speeder700gt = 0x92E9EF26,
+			squalo = 0x663A971A,
+			tao = 0xD5FB47D8,
+			torlan = 0xDA58C4A8,
+			yakuruna = 0x4B907B2D,
+		} :: { [string]: number },
+		others = {
+			[0x3970AD1B] = true, [0x8BF46C7B] = true, [0xEB7DC93A] = true,
+			[0x07AE7C46] = true, [0x6D08E7FC] = true, [0x27C16F4A] = true, [0xAFEAB9F3] = true,
+			[0x151A7914] = true,
+		} :: { [number]: boolean },
+	},
 
 	-- Delivery by water: a boat is brought to open water near you, at least depth_m deep, with nothing within its
 	-- own length; searched from min_m out to max_m.

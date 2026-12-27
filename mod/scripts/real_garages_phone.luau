@@ -58,6 +58,9 @@ local apps = {} -- id -> {label, icon, tile, icon_key}
 local tile_app = {} -- tile id -> app id
 local host_ok = true
 local hello_at = -1
+local warmed = false -- the host was told that the phone came out
+local again_at: number? = nil -- when a host that stopped with no app open is started again
+local restarts = 0 -- how often that was done
 local refused: string? = nil -- VISE can't put tiles on the phone this session ("not_supported"): asking again doesn't help
 
 local opened_at = 0
@@ -255,6 +258,7 @@ local function open(id: string)
 	if open_app == id then return end
 	if open_app then close("another app") end
 	if not host_ok then
+		to_host({ t = "hello" }) -- so it may be back for the next try
 		pcall(vise.gameui.notice, "tip", "Sunshine", "The phone app isn't running. See real_garages_phone.log.", nil, 5)
 		return
 	end
@@ -348,6 +352,13 @@ vise.events.on("rgvi_phone.host", function(msg)
 		vise.events.emit("rgvi_phone.app", { app = msg.app, name = msg.name, v = msg.v })
 	elseif t == "gone" then
 		host_ok = false
+		-- Any message starts the host again, and closing an app sends one. With none open it may have been the browser's
+		-- early start that failed: it's left out from then on, and the host is asked for after a moment, a few times at most.
+		warmed = open_app == nil
+		if not open_app and restarts < 3 then
+			restarts += 1
+			again_at = vise.time.clock() + 2
+		end
 		close("the web host stopped")
 		log("the web host stopped; see real_garages_phone.log")
 	end
@@ -371,6 +382,9 @@ local function tick(dt: number)
 	if hello_at < 0 or (next(apps) == nil and not refused and host_ok and vise.time.clock() - hello_at > 10) then
 		hello_at = vise.time.clock()
 		to_host({ t = "hello" })
+	elseif again_at and vise.time.clock() >= again_at then
+		again_at = nil
+		to_host({ t = "hello" })
 	end
 	if not N.available() then
 		if open_app then close("game not available") end
@@ -392,6 +406,11 @@ local function tick(dt: number)
 		return
 	end
 	if phone.is_open() then
+		-- The host's browser takes a second to start: it does that while the player looks at the home screen.
+		if not warmed and host_ok and next(apps) ~= nil then
+			warmed = true
+			to_host({ t = "warm" })
+		end
 		for id in polled do open(id) break end
 	end
 	if not open_app then return end

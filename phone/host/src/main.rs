@@ -5,16 +5,18 @@
 //! stdout, its own log on stderr (the plugin sends that to real_garages_phone.log).
 //!
 //! One hidden WebView2 renders the open app at 690 x 1206 (a 345 x 603 CSS viewport at 2x).
-//! While an app is open the page is captured as a JPEG up to 30 times a second; a capture that
-//! differs from the last one is written to `scripts/real_garages_phone/frames/` and announced with
-//! `{"t":"frame",...}`, so a still page costs the game nothing. WebView2 itself is only created
-//! when the first app opens; until then the host is a few megabytes.
+//! While an app is open the browser sends a JPEG each time the page has changed (stream.rs); it is
+//! written to `scripts/real_garages_phone/frames/` and announced with `{"t":"frame",...}`, so a
+//! still page costs the game nothing. If no picture comes that way, the page is captured up to 30
+//! times a second as before (capture.rs). WebView2 itself is only created when the phone comes out
+//! ("warm") or the first app opens; until then the host is a few megabytes.
 //!
 //! `--render <app> --frames <n>` renders an app without the game (for tests) and exits.
 #![windows_subsystem = "windows"]
 
 mod apps;
 mod capture;
+mod stream;
 
 use std::cell::RefCell;
 use std::collections::hash_map::DefaultHasher;
@@ -29,7 +31,8 @@ use webview2_com::Microsoft::Web::WebView2::Win32::*;
 use webview2_com::{
     AddScriptToExecuteOnDocumentCreatedCompletedHandler, CoTaskMemPWSTR, CoreWebView2EnvironmentOptions,
     CreateCoreWebView2ControllerCompletedHandler, CreateCoreWebView2EnvironmentCompletedHandler,
-    NavigationStartingEventHandler, NewWindowRequestedEventHandler, WebMessageReceivedEventHandler,
+    ContentLoadingEventHandler, NavigationStartingEventHandler, NewWindowRequestedEventHandler, ProcessFailedEventHandler,
+    WebMessageReceivedEventHandler,
 };
 use windows::core::{w, Interface, PWSTR};
 use windows::Win32::Foundation::*;
@@ -45,6 +48,18 @@ pub const H: i32 = 1206;
 const ZOOM: f64 = 2.0;
 const FRAME_SLOTS: u64 = 8;
 const CAPTURE_EVERY: Duration = Duration::from_millis(33);
+/// Pictures of the stream reach the game at most this often: each is a new texture there.
+const PICTURE_EVERY: Duration = Duration::from_millis(24);
+/// Started, the stream sends the page as it is. Without that picture for this long, it's given up for the captures.
+const STREAM_PATIENCE: Duration = Duration::from_millis(1500);
+/// A still page sends nothing, and so does a stream that has stopped: after this long the stream is started again to tell.
+const STREAM_QUIET: Duration = Duration::from_millis(2000);
+/// The same after a button, which nearly always changes the page.
+const BUTTON_QUIET: Duration = Duration::from_millis(400);
+/// A page that isn't there by then is captured, whatever it shows.
+const LOAD_PATIENCE: Duration = Duration::from_millis(5000);
+/// Posted when a command has come in.
+const WM_COMMANDS: u32 = WM_APP + 1;
 const HOST_NAME: &str = "app.rgvi-phone";
 
 /// Prints one message line on stdout (the plugin turns it into a Luau event).
@@ -107,6 +122,17 @@ struct Host {
     last_hash: u64,
     last_capture: Instant,
     capturing: bool,
+    streaming: bool,          // pictures come by themselves (else the timer captures)
+    opened: Instant,
+    there: bool,              // the app's page is: until then a picture is of the page before it
+    asked: Option<Instant>,   // when the stream was started, until its first picture
+    heard: Instant,           // the stream's last picture
+    broken: bool,             // the browser or the page's process is gone
+    seen: u32,                // pictures of the stream since the app opened
+    waiting: Option<Vec<u8>>, // the newest picture, not sent yet
+    sent: Instant,
+    pressed: Option<Instant>, // when the last button was given to the page, until a picture follows
+    times: Vec<u32>,          // from a button to its picture, ms, for the log
     render: Option<(u32, u32)>, // (frames wanted, frames written) in --render mode
     pad: std::collections::VecDeque<String>, // --pad: buttons pressed one by one in --render mode
     next_pad: Instant,
@@ -156,7 +182,13 @@ fn run(a: Args) -> Result<(), String> {
         let _ = std::fs::remove_file(e.path());
     }
 
-    // stdin lines go to the UI thread through a channel; the timer drains it.
+    // stdin lines go to the UI thread through a channel; a message wakes it for each, and the timer
+    // takes what came while WebView2 was starting.
+    let hwnd = create_window()?;
+    let window = hwnd.0 as isize;
+    let wake = move || unsafe {
+        let _ = PostMessageW(Some(HWND(window as *mut _)), WM_COMMANDS, WPARAM(0), LPARAM(0));
+    };
     let (tx, rx) = mpsc::channel::<String>();
     if a.render.is_none() {
         std::thread::spawn(move || {
@@ -165,13 +197,14 @@ fn run(a: Args) -> Result<(), String> {
                 if tx.send(line).is_err() {
                     break;
                 }
+                wake();
             }
             let _ = tx.send(r#"{"t":"quit"}"#.into());
+            wake();
         });
     }
 
     let game = a.pid.and_then(|pid| unsafe { OpenProcess(PROCESS_SYNCHRONIZE, false, pid).ok() });
-    let hwnd = create_window()?;
     let host = Host {
         hwnd,
         root: root.clone(),
@@ -185,6 +218,17 @@ fn run(a: Args) -> Result<(), String> {
         last_hash: 0,
         last_capture: Instant::now(),
         capturing: false,
+        streaming: a.render.is_none(), // --render counts pictures of a still page too, so it captures
+        opened: Instant::now(),
+        there: false,
+        asked: None,
+        heard: Instant::now(),
+        broken: false,
+        seen: 0,
+        waiting: None,
+        sent: Instant::now(),
+        pressed: None,
+        times: Vec::new(),
         render: a.render.as_ref().map(|_| (a.frames, 0)),
         pad: a.pad.into_iter().collect(),
         next_pad: Instant::now() + Duration::from_millis(1500),
@@ -258,11 +302,15 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         tick();
         return LRESULT(0);
     }
+    if msg == WM_COMMANDS {
+        commands();
+        return LRESULT(0);
+    }
     unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
 }
 
-/// Every 16 ms: commands, the game's health, and a capture when one is due.
-fn tick() {
+/// What came in on stdin.
+fn commands() {
     if STARTING.with(|s| s.get()) {
         return;
     }
@@ -273,6 +321,14 @@ fn tick() {
             Err(e) => log(format!("bad command ({e}): {line}")),
         }
     }
+}
+
+/// Every 16 ms: commands, the game's health, a picture that waits, and a capture when one is due.
+fn tick() {
+    if STARTING.with(|s| s.get()) {
+        return;
+    }
+    commands();
     let game_gone = with_host(|h| {
         h.game.is_some_and(|g| unsafe { WaitForSingleObject(g, 0) } == WAIT_OBJECT_0)
     })
@@ -295,8 +351,12 @@ fn tick() {
         log(format!("pad {b}"));
         post_to_page(&json!({"t": "pad", "b": b}));
     }
+    clear_broken();
+    show_waiting();
+    with_host(watch_stream);
     let due = with_host(|h| {
-        h.view.is_some() && h.app.is_some() && !h.capturing && h.last_capture.elapsed() >= CAPTURE_EVERY
+        !h.streaming
+            && h.view.is_some() && h.app.is_some() && !h.capturing && h.last_capture.elapsed() >= CAPTURE_EVERY
     })
     .unwrap_or(false);
     if due {
@@ -316,6 +376,14 @@ fn command(v: &Value) {
                 open(app);
             }
         }
+        // The phone is out: the browser starts now, so the app opens at once when it is chosen.
+        "warm" => {
+            if with_host(|h| h.view.is_none()).unwrap_or(false) {
+                if let Err(e) = make_view() {
+                    log(format!("WebView2 could not start yet: {e}"));
+                }
+            }
+        }
         "close" => close(),
         "quit" => {
             close();
@@ -323,7 +391,12 @@ fn command(v: &Value) {
             unsafe { PostQuitMessage(0) };
         }
         // Everything else is for the page: buttons, replies to calls, events.
-        "pad" | "reply" | "event" => post_to_page(v),
+        "pad" | "reply" | "event" => {
+            if t == "pad" {
+                with_host(|h| h.pressed = Some(Instant::now()));
+            }
+            post_to_page(v)
+        }
         other => log(format!("unknown command {other}")),
     }
 }
@@ -342,6 +415,15 @@ fn post_to_page(v: &Value) {
     });
 }
 
+fn make_view() -> Result<(), String> {
+    STARTING.with(|s| s.set(true));
+    let made = create_view();
+    STARTING.with(|s| s.set(false));
+    made.map(|view| {
+        with_host(|h| h.view = Some(view));
+    })
+}
+
 fn open(app: &str) {
     let Some(root) = with_host(|h| h.root.clone()) else { return };
     let Some(entry) = apps::entry(&root, app) else {
@@ -350,23 +432,21 @@ fn open(app: &str) {
         return;
     };
     if with_host(|h| h.view.is_none()).unwrap_or(false) {
-        STARTING.with(|s| s.set(true));
-        let made = create_view();
-        STARTING.with(|s| s.set(false));
-        match made {
-            Ok(view) => {
-                with_host(|h| h.view = Some(view));
-            }
-            Err(e) => {
-                log(format!("WebView2 could not start: {e}"));
-                send(json!({"t": "exit", "app": app, "why": "webview2"}));
-                return;
-            }
+        if let Err(e) = make_view() {
+            log(format!("WebView2 could not start: {e}"));
+            send(json!({"t": "exit", "app": app, "why": "webview2"}));
+            return;
         }
     }
     with_host(|h| {
         h.app = Some(app.to_string());
         h.last_hash = 0;
+        h.opened = Instant::now();
+        h.there = false;
+        h.asked = None;
+        h.seen = 0;
+        h.waiting = None;
+        h.pressed = None;
         let view = h.view.as_ref().unwrap();
         let url = format!("https://{HOST_NAME}/apps/{app}/{entry}");
         let url = CoTaskMemPWSTR::from(url.as_str());
@@ -385,7 +465,22 @@ fn open(app: &str) {
 fn close() {
     with_host(|h| {
         if h.app.take().is_some() {
+            h.waiting = None;
+            if !h.times.is_empty() {
+                h.times.sort_unstable();
+                log(format!(
+                    "{} buttons, from one to its picture: {} ms as a rule, {} at most ({})",
+                    h.times.len(),
+                    h.times[h.times.len() / 2],
+                    h.times[h.times.len() - 1],
+                    if h.streaming { "stream" } else { "captures" }
+                ));
+                h.times.clear();
+            }
             if let Some(view) = &h.view {
+                if h.streaming {
+                    stream::stop(&view.webview);
+                }
                 unsafe {
                     if let Ok(w8) = view.webview.cast::<ICoreWebView2_8>() {
                         let _ = w8.SetIsMuted(true);
@@ -408,12 +503,16 @@ fn create_view() -> Result<View, String> {
         .join(if render { "WebView2-render" } else { "WebView2" });
     let data_w = CoTaskMemPWSTR::from(data.to_string_lossy().as_ref());
     let options = CoreWebView2EnvironmentOptions::default();
+    // Our pages come from a folder, but the browser looks their made-up host name up first: one opening in three waited a
+    // second or two for that to fail. The rule answers it at once; nothing is ever sent there.
+    // Without the graphics card: the game keeps it busy, and each picture would wait there behind the game's frames. A
+    // page this small is drawn by the processor in a few milliseconds.
     unsafe {
-        options.set_additional_browser_arguments(
+        options.set_additional_browser_arguments(format!(
             "--disable-background-timer-throttling --disable-renderer-backgrounding \
-             --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required"
-                .to_string(),
-        );
+             --disable-backgrounding-occluded-windows --disable-gpu --autoplay-policy=no-user-gesture-required \
+             --host-resolver-rules=\"MAP {HOST_NAME} 127.0.0.1\""
+        ));
     }
     let options: ICoreWebView2EnvironmentOptions = options.into();
 
@@ -549,6 +648,46 @@ fn create_view() -> Result<View, String> {
             )
             .map_err(|e| e.to_string())?;
     }
+    unsafe {
+        let mut token = 0i64;
+        webview
+            .add_ContentLoading(
+                &ContentLoadingEventHandler::create(Box::new(|wv, _args| {
+                    let Some(wv) = wv else { return Ok(()) };
+                    let mut source = PWSTR::null();
+                    wv.Source(&mut source)?;
+                    let source = CoTaskMemPWSTR::from(source).to_string();
+                    if source.starts_with(&format!("https://{HOST_NAME}/")) {
+                        with_host(page_there);
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )
+            .map_err(|e| e.to_string())?;
+        webview
+            .add_ProcessFailed(
+                &ProcessFailedEventHandler::create(Box::new(|_wv, args| {
+                    let Some(args) = args else { return Ok(()) };
+                    let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+                    args.ProcessFailedKind(&mut kind)?;
+                    log(format!("a process of the browser failed (kind {})", kind.0));
+                    // The others (graphics, sound) the browser starts again by itself.
+                    if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED
+                        || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                    {
+                        with_host(|h| h.broken = true);
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )
+            .map_err(|e| e.to_string())?;
+    }
+    if let Err(e) = stream::listen(&webview, picture) {
+        log(format!("the page's stream cannot be heard: {e}"));
+        with_host(|h| h.streaming = false);
+    }
     log("WebView2 started");
     Ok(View { controller, webview })
 }
@@ -576,6 +715,139 @@ fn demo_reply(v: &Value) -> Value {
     json!({"t": "reply", "id": v["id"], "ok": true, "v": null})
 }
 
+/// The app's page has taken the place of the one before it: the stream starts now. Not when it has loaded: that can be
+/// two seconds after it shows. (The first picture can still be black, as the phone's screen is until then.)
+fn page_there(h: &mut Host) {
+    if h.app.is_none() {
+        return;
+    }
+    h.there = true;
+    if h.streaming {
+        start_stream(h);
+    }
+}
+
+fn start_stream(h: &mut Host) {
+    let Some(view) = &h.view else { return };
+    stream::stop(&view.webview);
+    if let Err(e) = stream::start(&view.webview) {
+        log(format!("the page's stream did not start: {e}"));
+        h.streaming = false;
+        return;
+    }
+    h.asked = Some(Instant::now());
+}
+
+/// Starts a quiet stream again, and gives it up when that brings no picture either.
+fn watch_stream(h: &mut Host) {
+    if !h.streaming || h.app.is_none() || h.view.is_none() {
+        return;
+    }
+    if !h.there {
+        if h.opened.elapsed() > LOAD_PATIENCE {
+            log("the page is slow to load; capturing it instead");
+            give_up_stream(h);
+        }
+    } else if let Some(at) = h.asked {
+        if at.elapsed() > STREAM_PATIENCE {
+            log("no picture came by itself; capturing the page instead");
+            give_up_stream(h);
+        }
+    } else if h.heard.elapsed() > STREAM_QUIET || h.pressed.is_some_and(|at| at.elapsed() > BUTTON_QUIET) {
+        h.pressed = None;
+        start_stream(h);
+    }
+}
+
+/// The browser or the page's process died: the app closes, and the next one opened gets a new browser.
+fn clear_broken() {
+    let gone = with_host(|h| {
+        if !std::mem::take(&mut h.broken) {
+            return None;
+        }
+        h.capturing = false;
+        h.waiting = None;
+        h.asked = None;
+        Some((h.view.take(), h.app.take()))
+    })
+    .flatten();
+    let Some((view, app)) = gone else { return };
+    if let Some(view) = view {
+        unsafe {
+            let _ = view.controller.Close();
+        }
+    }
+    if let Some(app) = app {
+        send(json!({"t": "exit", "app": app, "why": "the browser stopped"}));
+    }
+}
+
+/// Debug builds only, for tests/host_test.py: RGVI_FAULT makes the stream fail. "never": no picture at all;
+/// "stall": none after the third; "hiccup": none after the third until it's started again.
+#[cfg(debug_assertions)]
+fn lost(h: &Host) -> bool {
+    match std::env::var("RGVI_FAULT").as_deref() {
+        Ok("never") => true,
+        Ok("stall") => h.seen >= 3,
+        Ok("hiccup") => h.seen == 3 && h.asked.is_none(),
+        _ => false,
+    }
+}
+#[cfg(not(debug_assertions))]
+fn lost(_: &Host) -> bool {
+    false
+}
+
+/// Captures from here on, for as long as the host runs.
+fn give_up_stream(h: &mut Host) {
+    h.streaming = false;
+    h.waiting = None;
+    if let Some(view) = &h.view {
+        stream::stop(&view.webview);
+    }
+}
+
+/// A picture of the stream. One that differs from the last goes to the game, now or as soon as it may.
+fn picture(bytes: Vec<u8>) {
+    let good = with_host(|h| {
+        if h.app.is_none() || !h.streaming || !h.there || lost(h) {
+            return false;
+        }
+        h.asked = None;
+        h.heard = Instant::now();
+        h.seen += 1;
+        if h.seen == 1 {
+            let size = stream::size(&bytes);
+            log(format!("first picture after {} ms, {size:?}", h.opened.elapsed().as_millis()));
+            if size.is_some_and(|(w, _)| w < W as u32) {
+                log("it is too small; capturing the page instead");
+                give_up_stream(h);
+                return false;
+            }
+        }
+        h.waiting = Some(bytes);
+        true
+    })
+    .unwrap_or(false);
+    if good {
+        show_waiting();
+    }
+}
+
+fn show_waiting() {
+    let bytes = with_host(|h| {
+        if h.waiting.is_none() || h.sent.elapsed() < PICTURE_EVERY {
+            return None;
+        }
+        h.sent = Instant::now();
+        h.waiting.take()
+    })
+    .flatten();
+    if bytes.is_some() {
+        done_picture(bytes);
+    }
+}
+
 fn start_capture() {
     let started = with_host(|h| {
         let view = h.view.as_ref()?;
@@ -593,8 +865,12 @@ fn start_capture() {
 }
 
 fn done_capture(bytes: Option<Vec<u8>>) {
+    with_host(|h| h.capturing = false);
+    done_picture(bytes);
+}
+
+fn done_picture(bytes: Option<Vec<u8>>) {
     let next = with_host(|h| {
-        h.capturing = false;
         let bytes = bytes?;
         h.app.as_ref()?;
         let mut hasher = DefaultHasher::new();
@@ -604,6 +880,9 @@ fn done_capture(bytes: Option<Vec<u8>>) {
             return None;
         }
         h.last_hash = hash;
+        if let Some(at) = h.pressed.take() {
+            h.times.push(at.elapsed().as_millis() as u32);
+        }
         h.seq += 1;
         let name = format!("f{}.jpg", h.seq % FRAME_SLOTS);
         Some((h.frames.clone(), name, bytes, h.seq))

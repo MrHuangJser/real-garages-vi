@@ -320,13 +320,17 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 			-- again, three times in all, before the car is left to the game
 			r.verify.tries = (r.verify.tries or 1)
 			-- never a car registered the game's way: its trunk opens the player's stash, and the game keeps it
-			if G.exists(r.verify.h) and r.verify.tries < 3 and G.last_vehicle() ~= r.verify.h
+			-- One we made that's still there after that: let go, and the plugin's delete a moment later, which only takes one no
+			-- script holds (in game 2026-12-27: a boat the three tries had left went at once).
+			if G.exists(r.verify.h) and r.verify.tries < (if r.made == r.verify.h then 5 else 3) and G.last_vehicle() ~= r.verify.h
 				and not G.game_registered(r.verify.h) then
 				r.verify.tries += 1
 				r.verify.t = 0
 				if Facts.is_boat(c.model) then G.anchor(r.verify.h, false) end -- an anchored boat may not let go
 				-- a copy we made: the vehicle delete (never on a car the game made: that crashes it)
-				if r.built == r.verify.h and r.verify.tries == 3 then
+				if r.verify.tries == 4 then
+					G.release(r.verify.h)
+				elseif r.verify.tries == 5 or (r.built == r.verify.h and r.verify.tries == 3) then
 					G.remove_built(r.verify.h)
 				elseif r.made == r.verify.h then
 					r.verify.own = true
@@ -351,7 +355,7 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 				r.copy = nil
 				Live.say(Facts.car_title(c) .. ": you left; put away until you're back" ..
 					(if (r.verify.tries or 1) > 1 then string.format(" (took %d tries%s)", r.verify.tries,
-						if r.verify.own then ", the vehicle delete" else "") else ""))
+						if r.verify.tries == 5 then ", let go and the plugin's delete" elseif r.verify.own then ", the vehicle delete" else "") else ""))
 			end
 			r.verify = nil
 		end

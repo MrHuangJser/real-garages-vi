@@ -35,6 +35,7 @@ local App = require("real_garages_app")
 local Screen = require("real_garages_screen")
 local Loadout = require("real_garages_loadout")
 local Plates = require("real_garages_plates")
+local Gear = require("real_garages_gear")
 require("real_garages_rafi") -- answers Rafi's script; nothing here calls it
 
 local world_dt = 0 -- frame time the world hasn't been given yet (see on_tick)
@@ -153,6 +154,8 @@ vise.on_tick(function(dt: number)
 		Live.say("sky failed: " .. tostring(serr))
 		pcall(Sky.sky_end)
 	end
+	local gok, gerr = pcall(Gear.tick, dt)
+	if not gok then Live.say("scuba gear failed: " .. tostring(gerr)) end
 	if answered then return end
 	local wdt = world_dt
 	world_dt = 0
