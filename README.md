@@ -9,7 +9,8 @@ Expanded garages for GTA VI, run in game by **Sunshine Storage & Registry**.
 ![Real Garages VI: lots, marinas, an airfield and Rafi's Garage](docs/images/hero-features.jpg)
 
 Form a company with a lawyer, buy property from a phone app, register your cars, boats and aircraft there, and they
-stay parked for real: walk up and drive one away, or have it brought to you, fixed up, by Rafi.
+stay parked for real: walk up and drive one away, or have it brought to you, fixed up, by Rafi. He also modifies them: cars in town, and
+cars, boats, planes and helicopters at Wild Hog Point.
 
 - **Marv Tolliver**, attorney at law, sets up your LLC and keeps you posted. He texts you about
   what you register, in the Sunshine app and, with VISE 0.9.8 or later, in the phone's own Messages. Nothing goes in your save's messages.
@@ -52,9 +53,6 @@ delivered: you fly them in and out.
 
 ![Rafi's Garage](docs/images/header-rafis-garage.jpg)
 
-**Boats, planes and helicopters** go to Rafi's place at Wild Hog Point: his Dock and his Airstrip, both on the map. Beside them, Rafi's Workshop
-does anything on wheels for 20% less than in town.
-
 **Rafi's Garage:** Rafi works out of Euroform Automotive's back door and can part almost anything, including the
 cars the game's own mod shops turn away. It's marked on the map from the start. Stop at the door, press D-pad
 right (G on a keyboard), and he takes the car up to the roof of the car park nearby to work on it in good light.
@@ -77,6 +75,20 @@ The settings need `rgvi-loadout.asi`, and hold for every save. If the file goes 
 Coquette, the Peppermint Stanier...): preview any of them, buy one and the car takes its name. Police and other
 builds on a model's second kit can't go on a car that already exists, so for those Rafi swaps in a fresh car
 built the way the game builds them, on the same papers, in a few seconds.
+
+![Rafi's Workshop at Wild Hog Point, at night](docs/images/release-0.23-workshop.jpg)
+
+**Rafi at Wild Hog Point:** out here Rafi works on boats and aircraft too. Three places, each on the map:
+- **Rafi's Workshop**, for cars, bikes, trucks and buses: everything his garage in town does, for **20% less**, beside a shelter full of tools.
+- **Rafi's Dock**, for boats: tie up at the floating platform for paint, liveries, interiors, presets and more. Scuba gear is under Loose Cargo.
+- **Rafi's Airstrip**, for planes and helicopters: land and stop at the marker. Presets with guns come on a fresh aircraft, on the same papers, and
+  on an unarmed one cost the difference up to the armed registration price.
+
+Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform and the shelter away; Rafi still works there.
+
+| ![A speedboat at Rafi's Dock](docs/images/release-0.23-dock.jpg) | ![An armed Buzzard at Rafi's Airstrip](docs/images/release-0.23-airstrip.jpg) |
+| --- | --- |
+| Rafi's Dock | Rafi's Airstrip |
 
 <table>
   <tr>
