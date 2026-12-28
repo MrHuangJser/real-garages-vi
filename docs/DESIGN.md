@@ -283,6 +283,8 @@ Players should be able to check where the plugins and the phone host come from w
 - `BUILDS.json`, in the zip, lists each file's SHA-256, what it was built from, the commit and the run. 0.20.0 and older have none, so the first release after it builds all five.
 - A newly built file comes from another compiler than the one on the maintainer's PC, so it's tried in game from the draft before it's published.
 - The build job can't write to the repo or sign; a second job without any of our code does that. Actions are pinned by commit.
+- **Announced on Fluxer** (2026-12-28, user): `.github/workflows/announce.yml` posts the notes with a ping to everyone when a release is published, up to 3,500 characters and a link to the rest. A plain message, not an
+  embed: Fluxer shows tables only there. Apart from the release itself, so a post that fails never holds one up. The webhook's address is a GitHub secret.
 
 ## Settings (2026-12-22)
 `plugins/real-garages-vi.ini`, three settings, all normal by default. A file and not a page in the app: they're for players who

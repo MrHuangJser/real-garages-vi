@@ -1,0 +1,43 @@
+# Posts a release's notes to the announcements channel on Fluxer when the release is published. Drafts post nothing.
+# "Run workflow" on the Actions tab posts the latest release again, for a test; it only pings everyone if asked to.
+# The webhook's address is the secret FLUXER_WEBHOOK. Anyone who has it can post there, so it's never printed or committed.
+name: Announce on Fluxer
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      everyone:
+        description: Ping @everyone
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Post the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          PING: ${{ github.event_name == 'release' || inputs.everyone }}
+          HOOK: ${{ secrets.FLUXER_WEBHOOK }}
+        # A message holds 4,000 characters: longer notes stop at the end of a line, and the link has the rest. Flag 4: no link previews.
+        run: |
+          set -euo pipefail
+          if [ -z "$HOOK" ]; then echo "::error::The secret FLUXER_WEBHOOK isn't set"; exit 1; fi
+          gh release view ${TAG:+"$TAG"} --json body,url --jq '
+            (env.PING == "true") as $ping
+            | (.body | gsub("\r"; "")) as $b
+            | (if ($b | length) > 3500 then ($b[:3500] | split("\n")[:-1] | join("\n")) + "\n…" else $b end) as $notes
+            | {content: ((if $ping then "@everyone\n" else "" end) + $notes + "\n\n[Download and full notes](\(.url))"),
+               flags: 4,
+               allowed_mentions: {parse: (if $ping then ["everyone"] else [] end)}}' > message.json
+          curl -sS --fail-with-body -o /dev/null -w 'Fluxer answered %{http_code}\n' \
+            -H 'Content-Type: application/json' --data @message.json "$HOOK?wait=true"
