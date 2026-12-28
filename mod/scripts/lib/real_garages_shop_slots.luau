@@ -243,6 +243,16 @@ local function armor_for(class: string?, hash: number): any
 end
 
 -- slots whose nameless parts are numbered ("涂装 12") rather than shown by hash
+-- A boat's loads with scuba gear you can use: Sunshine sells it too (real_garages_gear), so here it has its name and the same price (user,
+-- 2026-12-28: it was a "Load 4" at $150, and any other load took off what was paid for).
+Slots.scuba = table.clone(Data.scuba.others) :: { [number]: boolean }
+local scuba_own: { [number]: boolean } = {} -- the one of each boat that Sunshine sells
+for _, x in Data.scuba.parts do Slots.scuba[x], scuba_own[x] = true, true end
+-- on: the parts that are the vehicle's own (a set)
+function Slots.has_scuba(on: { [number]: any }?): boolean
+	for x in on or {} do if Slots.scuba[x] then return true end end
+	return false
+end
 local NUMBERED: { [number]: string } = { [0x805D8F10] = "涂装", [0x46268FEE] = "涂装", [0xD0FABDA3] = "转向灯熏黑", [CARGO] = "货物" }
 -- Of the parts the model's looks use on any of its kits, only those with a name: the others may be another kit's. What its own
 -- kit takes is all listed, named or not (Slots.fill).
@@ -324,7 +334,7 @@ function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 				end
 				if x and have[x] and (pass == 2 or slot.hash == CARGO) then
 					local i = table.find(parts, x)
-					Names.preset_label[x] = label .. " " .. tostring(i)
+					Names.preset_label[x] = if scuba_own[x] then "潜水装备" else label .. " " .. tostring(i) .. (if Slots.scuba[x] then "（含潜水装备）" else "")
 				end
 			end
 		end
@@ -438,7 +448,10 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 	end
 	if (fitted[CARGO] or takes[CARGO]) and not table.find(all, CARGO) then table.insert(all, CARGO) end
 	for own in Paint.PAGES do if not table.find(all, own) then table.insert(all, own) end end
+	local kind = G.model_type(G.model(car))
+	local flies = kind == "heli" or kind == "plane"
 	for _, hash in all do
+		if flies and (Data.armed.slots[hash] or hash == Data.armed.light) then continue end -- guns and searchlights come with a whole build, on a fresh one (Swap.needs_new_car)
 		local paint_page = paint_slot(car, hash, on_car, fitted)
 		if paint_page then
 			local list = by_group[paint_page.group]
@@ -535,7 +548,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 				without(made, papers.class)
 				if hash == CARGO then
 					made.stock, made.one_price = "清空", true
-					if made.original ~= 0 then Names.preset_label[made.original] = "已装载" end -- (its number comes as the page opens)
+					if made.original ~= 0 then Names.preset_label[made.original] = if Slots.scuba[made.original] then "潜水装备" else "已装载" end -- (its number comes as the page opens)
 				end
 				made.on = made.original
 				made.no_stock = Paint.is_bundle(hash) or (made.original == 0 and looks_only(made))

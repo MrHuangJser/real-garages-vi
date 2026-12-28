@@ -2,10 +2,15 @@
 
 Expanded garages for GTA VI, run in game by **Sunshine Storage & Registry**.
 
+> **Official downloads:** [PortWatch](https://portwatch-vi.xyz/mods/#real-garages-vi) and this project's own
+> [GitHub releases](https://github.com/korpsicle/real-garages-vi/releases), which PortWatch follows. Those are the only two this project maintains.
+> Copies on any other site weren't put there by us: they may be out of date or changed, and we can't vouch for them.
+
 ![Real Garages VI: lots, marinas, an airfield and Rafi's Garage](docs/images/hero-features.jpg)
 
 Form a company with a lawyer, buy property from a phone app, register your cars, boats and aircraft there, and they
-stay parked for real: walk up and drive one away, or have it brought to you, fixed up, by Rafi.
+stay parked for real: walk up and drive one away, or have it brought to you, fixed up, by Rafi. He also modifies them: cars in town, and
+cars, boats, planes and helicopters at Wild Hog Point.
 
 - **Marv Tolliver**, attorney at law, sets up your LLC and keeps you posted. He texts you about
   what you register, in the Sunshine app and, with VISE 0.9.8 or later, in the phone's own Messages. Nothing goes in your save's messages.
@@ -36,7 +41,7 @@ working rear door. **Trunk storage is temporary:** see Known limits.
 
 **Marinas for your boats:** two cheap slips at the far end of Peacock Bay's Pier 2, and the Admiral's Berth at
 Manatee Harbor on Penmarch Isle, big enough for the largest ship in the game. The state doesn't register boats,
-so Marv documents them at $500 a foot. Your boat waits at anchor in its slip, and Rafi brings it round by water
+so Marv documents them at $500 a foot. For $1,500 more, 19 kinds of boat carry scuba gear, ready to dive. Your boat waits at anchor in its slip, and Rafi brings it round by water
 when you call.
 
 ![Airfield](docs/images/header-airfield.jpg)
@@ -71,6 +76,20 @@ Coquette, the Peppermint Stanier...): preview any of them, buy one and the car t
 builds on a model's second kit can't go on a car that already exists, so for those Rafi swaps in a fresh car
 built the way the game builds them, on the same papers, in a few seconds.
 
+![Rafi's Workshop at Wild Hog Point, at night](docs/images/release-0.23-workshop.jpg)
+
+**Rafi at Wild Hog Point:** out here Rafi works on boats and aircraft too. Three places, each on the map:
+- **Rafi's Workshop**, for cars, bikes, trucks and buses: everything his garage in town does, for **20% less**, beside a shelter full of tools.
+- **Rafi's Dock**, for boats: tie up at the floating platform for paint, liveries, interiors, presets and more. Scuba gear is under Loose Cargo.
+- **Rafi's Airstrip**, for planes and helicopters: land and stop at the marker. Presets with guns come on a fresh aircraft, on the same papers, and
+  on an unarmed one cost the difference up to the armed registration price.
+
+Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform and the shelter away; Rafi still works there.
+
+| ![A speedboat at Rafi's Dock](docs/images/release-0.23-dock.jpg) | ![An armed Buzzard at Rafi's Airstrip](docs/images/release-0.23-airstrip.jpg) |
+| --- | --- |
+| Rafi's Dock | Rafi's Airstrip |
+
 <table>
   <tr>
     <td><img src="docs/images/app-marv-letter.jpg" alt="Marv Tolliver's letter in the Sunshine app" width="200"></td>
@@ -88,7 +107,7 @@ built the way the game builds them, on the same papers, in a few seconds.
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.21.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.23.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -102,7 +121,8 @@ You don't need phone-kit any more. If you have it for other phone apps, keep it:
 
 ## Install
 
-1. Download `real-garages-vi-<version>.zip` from the releases.
+1. Download `real-garages-vi-<version>.zip` from [PortWatch](https://portwatch-vi.xyz/mods/#real-garages-vi) or the
+   [GitHub releases](https://github.com/korpsicle/real-garages-vi/releases), nowhere else.
 2. Copy what's in its `scripts` folder into the game's VISE `scripts` folder, keeping the folders, and replace any files it
    asks about.
 3. Copy everything in its `plugins` folder into VISE's `plugins` folder (updating? keep your own `real-garages-vi.ini` if you
@@ -187,8 +207,8 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **Police and military builds are police cars to the police:** the game tags them, so getting in or driving one
   past a cop can bring a wanted level, even on Sunshine's books. Left that way on purpose.
 - **Rafi's menu font** is Windows' Bahnschrift when the install script found it; otherwise the overlay's default.
-- **Armed aircraft are priced by model,** not by what a particular one carries: every Valkyrie costs the same,
-  missiles or miniguns. A Buzzard costs the armed price only if the one you're in has weapons.
+- **Armed aircraft cost far more to register:** a Valkyrie or a Buzzard costs the armed price only if the one
+  you're in has weapons. Have Rafi arm a plain one later, and he charges the difference.
 
 ## Feedback
 
@@ -207,8 +227,12 @@ Lots that make it in are credited in the release notes.
 - Reading buttons through the game's menu actions follows Swoy's [pull request](https://github.com/dazacode/phone-kit/pull/7) to phone-kit.
   Putting a picture on the handset was worked out by vise-trailer (bagelshootingvertigo) and
   [Palmshift](https://github.com/Piixell/Palmshift) (Piixell).
+- The app's faster pictures, and the browser that starts with the phone: [FeelFried](https://github.com/FeelFried)'s [pull request](https://github.com/korpsicle/real-garages-vi/pull/12).
 - Built on [VISE](https://github.com/letilav0/VISE) by letilav0 (MIT; see [third_party/LICENSE-VISE.txt](third_party/LICENSE-VISE.txt)).
 - The Rust libraries in the phone host, with their licences: [third_party/phone-host-crates.md](third_party/phone-host-crates.md).
+
+**Pull requests:** this repository is written by our release script, so a pull request we use shows as closed, not merged.
+Its author is credited here, in the release notes and as co-author of the commit.
 
 No game files, art or fonts are included. The app's logos are drawn by `tools/gen_icon.ps1`.
 
@@ -225,6 +249,27 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.23.1:** a fix for the Sunshine app on native ports. Copy the `plugins` folder too: the phone host is new. You can go back to any version from 0.20.0 on.
+  - Fixed: on some native ports the Sunshine app could show a page you had already left, or a list that jumped back to the top, as you pressed buttons.
+  - Tried on larp-more-better 0.8.1 and 0.9.1 and on Darner Native v2026.12.27.01, with VISE 1.2.0. On Tequila's native renderer Sunshine stays closed until a later VISE release can reach the saves there.
+- **0.23.0:** Rafi works on boats, planes and helicopters at Wild Hog Point, and on cars for less. Only the `scripts` folder changed since 0.22.0. You can go back to any version from 0.20.0 on.
+  - **Rafi's Dock and Rafi's Airstrip at Wild Hog Point:** bring your boat to the one, your plane or helicopter to the other, and Rafi works on it there: paint, liveries, interiors, presets and more. His garage in town stays.
+  - **Rafi's Workshop**, by the same airstrip, does cars, bikes, trucks and buses for 20% less than in town, out in the open: a shelter full of tools, with work lights for the night.
+  - The dock has a floating platform to tie up at. Rather have it all as it was? Turn off what's built out there in the Sunshine app's Settings.
+  - **Presets with guns** come on a fresh aircraft, at the full price from the start: on an unarmed one that's the difference up to the armed price, paid back with Back to Factory Look.
+  - A passenger Valkyrie registers at the price for its size, no longer $1,000,000.
+  - Scuba gear at Rafi's Dock: it's under Loose Cargo by name, at Sunshine's price, and Rafi asks before other work takes yours off.
+  - Rafi has something to say when you pull in, in town and out there.
+  - Your helicopter is on its pad from as far off as your other vehicles, not only once you're right beside it.
+  - Fixed: a vehicle you were sitting in when you saved and quit could be out for good, nowhere to be found. Now it's back on its space shortly after you load.
+  - Fixed: a helicopter with only a searchlight was registered at the price of an armed one.
+  - Fixed: a tracker that came with a jet's preset stayed on, and Rafi couldn't take it out.
+- **0.22.0:** scuba gear for your boat, and a faster Sunshine app. Copy the `plugins` folder too: the phone host is new. You can go back to 0.21.0 or 0.20.0 whenever you like.
+  - **The app answers at once:** pictures reach the phone as the page changes, and the app is ready when you take the phone out. By FeelFried.
+  - Opening Sunshine no longer takes a second or two every now and then.
+  - If the hidden browser behind the app stops, Sunshine closes and opens again, instead of staying dead until you restart the game.
+  - **Scuba gear for your boat:** add it for $1,500 as you register one of 19 kinds of boat, or later on the boat's page. It's on deck, ready to dive, and stays with the boat.
+  - Vehicles on your lots are really put away when you leave. The game could keep them there, which cost performance on a full lot.
 - **0.21.0:** Rafi explains himself, and the app has settings. Copy the `plugins` folder too: all the plugins are new, now built by GitHub. You can go back to 0.20.0 whenever you like.
   - When another phone mod keeps Sunshine off the phone, a notice says so, and the mod no longer tries again every few seconds.
   - **Ride height you can read** at Rafi's: "Raise 3.1 in" or "Lower 1.2 in" instead of "Suspension 24", from the lowest to the highest, at one price. Suspension is now called Ride Height and sits beside the front and rear

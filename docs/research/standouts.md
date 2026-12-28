@@ -38,6 +38,7 @@ after it are the road there, kept for the record.
 - rgvi-loadout 1.9.0+ (`rgvi.delete`) reads the same check and, for a car with **no** owner extension only, runs the two
   steps the routine runs once its check passes (fn `0x140B82DB0`, then `0x1409EA7E0`). A car some script does own is
   left alone (removing it under that script could crash later). Every old car went this way in game.
+- **It works on a vehicle our script made too, once it's let go** (in game, 2026-12-27): a boat that three deletes had left there had no owner extension a second after `SET_ENTITY_AS_NO_LONGER_NEEDED`, and `rgvi.delete` removed it at once.
 
 ## What didn't work (kept so nobody tries again)
 

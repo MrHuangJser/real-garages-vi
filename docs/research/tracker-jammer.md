@@ -60,6 +60,9 @@ zone is 125 m around both points.
 slot 0x8C570222. Only 0xBCD8A25F is known to be the advanced one (the tracker HUD names it); the app counts any
 other as standard (yellow icon in game). Either stops registration with Marv until Rafi takes it out.
 
+**0x499DEBEC is one too** (in game, 2026-12-27): "Security 4", slot 0x8C570222, on the Nimbus, the Shamal and both `jet` models; the Booty Bang Nimbus preset brings it. The mod removed only the five it knew, so it stayed. Now anything the game files under that
+slot counts (`G.is_tracker`). Kerosene names 20 parts "Security N"; which of the others are trackers isn't known, and it doesn't matter to the mod.
+
 ## Open
 
 - Whether the type-77 jam also delays police calls by other means (unseen; not needed).

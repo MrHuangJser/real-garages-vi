@@ -92,6 +92,7 @@ G.CREATE_REST_S = 1.0 -- a boat or an aircraft just made is left alone this long
 G.on_search_fault = nil :: ((err: string) -> ())?
 local LIST_VEHICLES = 2 -- _GET_ENTITIES_NEAR_POINT's type (1 peds, 3 objects)
 local search_off = false
+function G.search_works(): boolean return not search_off end
 
 -- Every vehicle within about 60 m of you, whatever its kind (the game's own nearby list).
 function G.near_vehicles(): { string }
@@ -299,6 +300,12 @@ function G.anchor(h: string, on: boolean)
 	pcall(N, "VEHICLE::SET_BOAT_ANCHOR", "h,b->", h, on)
 end
 
+-- Held where it floats with you at the wheel, as the game's docks do it.
+function G.moor(h: string, on: boolean)
+	pcall(N, "VEHICLE::SET_BOAT_REMAINS_ANCHORED_WHILE_PLAYER_IS_DRIVER", "h,b,b->", h, on, false)
+	G.anchor(h, on)
+end
+
 -- The water's surface at (x, y), without waves, or nil where the game reports none. The reference height picks
 -- the body of water: tried just above hint_z, then high up (as Kerosene's water teleports do).
 function G.water_z(x: number, y: number, hint_z: number): number?
@@ -350,6 +357,23 @@ function G.model_type(model: string): string?
 	if is("VEHICLE::IS_THIS_MODEL_A_PLANE") then return "plane" end
 	if is("VEHICLE::IS_THIS_MODEL_A_BOAT") or is("VEHICLE::_IS_THIS_MODEL_A_JETSKI") then return "boat" end
 	return nil
+end
+
+-- Whether an aircraft stands on the ground: its lowest point no more than a metre over it. (Not for one on the water.)
+function G.landed(h: string): boolean
+	local x, y, z = G.pos(h)
+	local lo = G.box(G.model(h))
+	local ground = G.ground_z(x, y, z)
+	return ground ~= nil and z + (if lo then lo[3] else -2) - (ground :: number) < 1.0
+end
+
+function G.engine_on(h: string): boolean
+	local ok, on = pcall(N, "VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", h)
+	return ok and on == true
+end
+-- off: at once, and it doesn't start by itself; on: as if you started it.
+function G.engine(h: string, on: boolean)
+	pcall(N, "VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", h, on, not on, not on)
 end
 
 -- Whether this vehicle (an entity, not a model) carries weapons of its own.
@@ -1080,23 +1104,34 @@ function G.apply_look(h: string, items: { number }): (number, number, number)
 end
 
 -- Trackers: the five tracker parts and the slot (Kerosene's trackers.cpp, MIT: the game's scripts take them off with
--- _REMOVE_MOD_ITEM_FROM_VEHICLE; basic, integrated, advanced, military and one more).
-G.TRACKERS = { 0x8BC8BE8D, 0x3A402C7E, 0xBCD8A25F, 0x6CFDDD3E, 0x2147F71C }
+-- _REMOVE_MOD_ITEM_FROM_VEHICLE; basic, integrated, advanced, military and one more), and 0x499DEBEC, which business jets carry: Rafi saw
+-- it and couldn't take it off (a Nimbus's preset, 2026-12-27). Any other the game files under the tracker slot is one too, and joins the list.
+G.TRACKERS = { 0x8BC8BE8D, 0x3A402C7E, 0xBCD8A25F, 0x6CFDDD3E, 0x2147F71C, 0x499DEBEC }
 G.TRACKER_SLOT = 0x8C570222
 local tracker_set: { [number]: boolean } = {}
 for _, x in G.TRACKERS do tracker_set[x] = true end
-function G.is_tracker(item: number): boolean return tracker_set[item] == true end
+function G.is_tracker(item: number): boolean
+	if tracker_set[item] then return true end
+	if item == 0 or G.slot_of_part(item) ~= G.TRACKER_SLOT then return false end
+	tracker_set[item] = true
+	table.insert(G.TRACKERS, item)
+	return true
+end
 -- The trackers on a car (the game's list of parts, and the tracker slot), each once.
 function G.trackers_on(h: string): { number }
 	local out, seen = {}, {}
 	for _, x in G.parts_on(h) or {} do
-		if tracker_set[x] and not seen[x] then seen[x] = true; table.insert(out, x) end
+		if G.is_tracker(x) and not seen[x] then seen[x] = true; table.insert(out, x) end
 	end
 	local x = G.part_in(h, G.TRACKER_SLOT)
-	if x ~= 0 and not seen[x] then table.insert(out, x) end
+	if x ~= 0 and not seen[x] then
+		if not tracker_set[x] then tracker_set[x] = true; table.insert(G.TRACKERS, x) end
+		table.insert(out, x)
+	end
 	return out
 end
 function G.remove_trackers(h: string)
+	G.trackers_on(h) -- (one not met before joins the list)
 	for _, x in G.TRACKERS do pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, x) end
 	pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, G.TRACKER_SLOT)
 end
@@ -1161,6 +1196,7 @@ G.NEEDED = {
 	"VEHICLE::GET_PED_IN_VEHICLE_SEAT", "PED::SET_PED_INTO_VEHICLE", "TASK::CLEAR_PED_TASKS_IMMEDIATELY",
 	"PATH::IS_POINT_ON_ROAD", "PATH::_IS_POINT_NEAR_ROAD", "HUD::_SET_NEW_WAYPOINT_AT_COORD", "MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", "STREAMING::REQUEST_COLLISION_AT_COORD",
 	"PLAYER::GET_PLAYER_WANTED_LEVEL", "MAP::BLIP_ADD_FOR_COORDS", "MAP::SET_BLIP_COORDS", "MAP::REMOVE_BLIP",
+	"VISE::_CREATE_OBJECT", "OBJECT::DELETE_OBJECT", "VEHICLE::SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME", "VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "VEHICLE::SET_VEHICLE_ENGINE_ON", "ENTITY::SET_ENTITY_LOD_DIST", "PHYSICS::SET_DISABLE_BREAKING", "PHYSICS::SET_DISABLE_FRAG_DAMAGE", "MISC::_GET_OBJECT_FROM_INDEXED_ITEM", "VEHICLE::SET_BOAT_REMAINS_ANCHORED_WHILE_PLAYER_IS_DRIVER",
 	"VEHICLE::SET_BOAT_ANCHOR", "WATER::GET_WATER_HEIGHT_NO_WAVES", "MISC::GET_MODEL_DIMENSIONS",
 	"VEHICLE::IS_THIS_MODEL_A_HELI", "VEHICLE::IS_THIS_MODEL_A_PLANE", "VEHICLE::IS_THIS_MODEL_A_BOAT",
 	"VEHICLE::_IS_THIS_MODEL_A_JETSKI", "VEHICLE::DOES_VEHICLE_HAVE_WEAPONS", "VEHICLE::_GET_MOD_ITEMS_FOR_SLOT", "VEHICLE::_GET_MOD_ITEMS_ON_VEHICLE",

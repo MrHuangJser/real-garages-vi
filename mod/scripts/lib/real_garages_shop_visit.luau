@@ -1,6 +1,7 @@
 -- Real Garages VI: opening Rafi's shop on a car, and closing it.
 
 local Core = require("real_garages_core")
+local Data = require("real_garages_data")
 local G = require("real_garages_game")
 local Now = require("real_garages_shop_now")
 local Names = require("real_garages_shop_names")
@@ -15,8 +16,18 @@ local Presets = require("real_garages_shop_presets")
 local Slots = require("real_garages_shop_slots")
 local Prices = require("real_garages_shop_prices")
 local Trip = require("real_garages_shop_trip")
+local Lines = require("real_garages_shop_lines")
 
 local Visit = {}
+
+-- Rafi says something as his shop opens, never at the prompt: that comes up again on the way out (user, 2026-12-27). Asked before the shop sets the clock.
+Visit.clock = 0 -- seconds, counted by the script's tick
+function Visit.greet(car: string, hog: boolean)
+	local hour = G.clock_hour()
+	if not hour then return end
+	local line = Lines.greet(hog, hour :: number, G.model_type(G.model(car)) or "land", Visit.clock, function(n: number): number return math.random(n) end)
+	if line then Now.toast = { text = line, t = 4.0 } end
+end
 
 -- Opening and closing ---------------------------------------------------------------------------------------------
 -- The game's own shop drives a car that comes in (its drive-in: the player's ped is given the driving): if it got hold
@@ -60,20 +71,42 @@ function Visit.open(car: string)
 	end
 	local papers = Sunshine.garage(car) or {}
 	local keeps = papers.sunshine ~= nil or papers.game == true
-	local presets = Presets.preset_rows(papers.model_name)
+	local kind = G.model_type(model)
+	local boat = kind == "boat"
+	local flies = kind == "heli" or kind == "plane"
+	local on_it = if flies then G.fitted(car) or {} else {}
+	local guns = flies and Core.has_guns(Data, G.has_weapons(car), on_it)
+	local presets, factory = Presets.preset_rows(papers.model_name), Presets.factory_preset(papers.model_name)
+	-- on the water none that need a fresh car (one with a build on another kit): it's set on the ground, here the seabed. The others are
+	-- fine on a boat (in game, 2026-12-27: outboard motors and back)
+	if boat or papers.water == true then
+		for _, p in presets do
+			if p.kit then presets, factory = {}, nil; break end
+		end
+	end
 	local ver = papers.ver or papers.found_ver
+	Visit.greet(car, papers.hog == true)
 	Prices.bring_over(papers)
 	Prices.book_carry_over(car, papers, presets, ver)
 	Now.shop = {
 		car = car, cam = cam, title = papers.title or "载具",
+		place = papers.name, -- which of his places this is, on top of the menu
 		class = papers.class, book_key = Prices.book_key(Sunshine.garage(car) or papers),
 		keeps = keeps,
 		free = papers.free == true, -- everything_free in the settings file
-		times = Core.multiplier(papers.times), -- price_multiplier
+		times = Core.multiplier(papers.times) * (papers.rate or 1), -- price_multiplier, and what this place of his charges
+		off = if papers.rate and papers.rate < 1 and papers.free ~= true then math.floor((1 - papers.rate) * 100 + 0.5) else nil, -- percent less than in town
 		game = papers.game == true, -- on the state's books: never swapped for a fresh car (the game keeps that one)
-		clean = #G.trackers_on(car) == 0, -- no tracker of its own: any a preset brings comes off
+		clean = papers.sunshine ~= nil or #G.trackers_on(car) == 0, -- no tracker of its own (Marv takes none with one): any a preset brings comes off
 		reg = if keeps then nil else Sunshine.reg_offer(car), -- registering here: Marv's fee and your lots
-		factory = Presets.factory_preset(papers.model_name),
+		factory = factory,
+		boat = boat,
+		arm_fee = papers.arm_fee or 0, -- what guns add (Prices.build_price)
+		flies = flies,
+		stuck = guns or on_it[Data.armed.light] ~= nil, -- guns or a searchlight on it now: they never quite come off this one (Swap.needs_new_car)
+		-- paid for: it came in armed, or he was paid for them
+		armed = flies and (guns or ((papers.arm_fee or 0) > 0 and Prices.book_get(Prices.book_key(papers)).spent >= papers.arm_fee)),
+		engine = flies and G.engine_on(car), -- running as it came in: off while he works (user, 2026-12-27), started again as you leave
 		presets = presets,
 		ver = ver, -- the version it is now: on the books, or a standout as found
 		base_title = papers.base_title or papers.title or "载具",
@@ -91,6 +124,8 @@ function Visit.open(car: string)
 	-- held by the handbrake, not frozen: a frozen car can't settle, and a suspension or Race Prep change only shows when
 	-- the car sits on its own weight (the player's controls are off meanwhile, so it doesn't drive off)
 	pcall(G.N, "VEHICLE::SET_VEHICLE_HANDBRAKE", "h,b->", car, true)
+	if flies then G.engine(car, false) end
+	if boat then G.moor(car, true) end -- (which doesn't hold a boat)
 	-- B is also the game's open-door / hit-a-ped button, and a script can't keep a pad button from the game (VISE has
 	-- no input block for Luau; no control name we tried stopped it): locked doors, so it opens nothing
 	local lk_ok, lk = pcall(G.N, "VEHICLE::GET_VEHICLE_DOOR_LOCK_STATUS", "h->i32", car)
@@ -142,6 +177,8 @@ function Visit.close(why: string)
 		if s.preset_browsed then G.repair(s.car) end -- presets seen: no driving off on its rims
 		-- a tracker stays on unless Rafi was paid to take it out (Remove Tracker); previews never touch the tracker slot
 		pcall(G.N, "VEHICLE::SET_VEHICLE_HANDBRAKE", "h,b->", s.car, false)
+		if s.boat then G.moor(s.car, false) end
+		if s.engine then G.engine(s.car, true) end
 		pcall(G.N, "ENTITY::FREEZE_ENTITY_POSITION", "h,b->", s.car, false)
 		-- back at Euroform's back door: held while it loads on a normal leave (the fade lets it go), else let go now
 		if s.door and why ~= "swap" then Trip.put_car(s.car, s.door, why == "left") end

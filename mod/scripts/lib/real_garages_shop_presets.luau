@@ -1,6 +1,7 @@
 -- Real Garages VI: putting a preset on the car at Rafi's.
 
 local G = require("real_garages_game")
+local Data = require("real_garages_data")
 local Versions = require("real_garages_versionlist")
 local Now = require("real_garages_shop_now")
 local Parts = require("real_garages_shop_parts")
@@ -30,7 +31,7 @@ function Presets.preset_rows(name: string?): { any }
 	for _, p in v.p do
 		local named = v.n[p]
 		if not named then n += 1 end
-		table.insert(rows, { hash = p, name = named or ("原厂预设 " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p] })
+		table.insert(rows, { hash = p, name = named or ("原厂预设 " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p], armed = Data.armed.builds[p] == true, lit = Data.armed.lit[p] == true })
 	end
 	return rows
 end

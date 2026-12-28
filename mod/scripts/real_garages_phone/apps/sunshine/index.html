@@ -220,6 +220,10 @@
   .sheet .amount { font-size: 30px; font-weight: 800; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .sheet .bal { font-size: 13px; color: var(--muted); }
   .sheet .pair { margin-top: 14px; }
+  .sheet .row { width: 100%; margin-top: 12px; }
+  .sheet .row .t, .sheet .row .d { white-space: normal; }
+  .sheet .box { width: 24px; height: 24px; flex: none; border: 2px solid var(--muted); border-radius: 7px; display: grid; place-items: center; }
+  .sheet .box svg { width: 16px; height: 16px; }
 
   .toast { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 9; background: var(--navy); color: #fff;
     border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
@@ -299,7 +303,7 @@
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">关于</div><div class="d" id="tools-d">动态记录与版本</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.21.0</div>
+    <div class="about" id="about">korpsicle/real-garages-vi v0.23.1</div>
   </section>
 
   <!-- Lots for sale -->
@@ -343,6 +347,7 @@
     <div class="stack">
       <button class="btn" id="car-deliver">送到身边</button>
       <button class="btn" id="car-gps">设为导航目的地</button>
+      <button class="btn" id="car-scuba">加装潜水装备</button>
       <button class="btn danger" id="car-cancel">注销登记</button>
     </div>
   </section>
@@ -376,6 +381,12 @@
       <button class="row" data-texts="none"><div class="tx"><div class="t">全部关闭</div><div class="d">马夫不再往你手机发短信</div></div><span class="tick" data-svg="check"></span></button>
     </div>
     <div class="fine">不用担心错过功能：他的所有服务与房源始终会显示在本应用内。每个存档各自保存设置。</div>
+    <div class="section">野猪角的拉菲据点</div>
+    <div class="stack">
+      <button class="row" data-platform="true"><div class="tx"><div class="t">搭建配套设施</div><div class="d">船坞浮台、工坊雨棚与照明灯光</div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-platform="false"><div class="tx"><div class="t">保持原貌</div><div class="d">不搭建额外设施，拉菲照常营业。</div></div><span class="tick" data-svg="check"></span></button>
+    </div>
+    <div class="fine">该设置对所有存档通用。</div>
   </section>
 
   <!-- About -->
@@ -392,6 +403,8 @@
   <div class="k" id="sh-k"></div>
   <div class="t" id="sh-t"></div>
   <div class="d" id="sh-d"></div>
+  <button class="row" id="sh-opt" role="checkbox" aria-checked="false" hidden><div class="tx"><div class="t" id="sh-opt-t"></div><div class="d" id="sh-opt-d"></div></div>
+    <span class="box"><span id="sh-opt-tick" data-svg="check" hidden></span></span></button>
   <div class="amount" id="sh-amount"></div>
   <div class="bal" id="sh-bal"></div>
   <div class="pair">
@@ -402,7 +415,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.21.0'; // keep in step with the repo's VERSION file
+  const VERSION = '0.23.1'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
   const price = (n) => (Number(n) === 0 ? '免费' : dollars(n));
@@ -515,41 +528,19 @@
 
   // ---- the confirm sheet ------------------------------------------------------------------------------------
   let sheetDone = null;
-  function confirmSheet({ k, t, d, amount, yes, danger }) {
+  // extra: something to add to it ({ t, d, amount }), off until it's picked; the sheet then answers 'extra' instead of true
+  let sheetExtra = null;
+  function confirmSheet({ k, t, d, amount, yes, danger, extra }) {
     setText($('sh-k'), k); setText($('sh-t'), t); setText($('sh-d'), d || '');
-    setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
-    const cash = last && typeof last.cash === 'number' && last.cash >= 0 ? last.cash : null;
-    const bm = last && typeof last.buckme === 'number' && last.buckme >= 0 ? last.buckme : (last && typeof last.bank === 'number' && last.bank >= 0 ? last.bank : null);
-    const la = last && typeof last.account === 'number' && last.account >= 0 ? last.account : null;
-    const hasLa = la != null;
-    // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (+ linked Leonida Account)
-    const useCash = amount > 0 && amount < 1000 && cash != null && cash >= amount;
-    let balLine = '';
-    if (amount != null && amount > 0) {
-      if (useCash) {
-        balLine = `支付方式：现金（余额 ${dollars(cash)} · 扣款后 ${dollars(cash - amount)}）`;
-      } else if (bm != null) {
-        const bmOnly = bm >= amount && (!hasLa || la <= 0 || bm - amount >= 1);
-        if (bmOnly) {
-          balLine = `支付方式：BuckMe（扣款后 ${dollars(bm - amount)}）` + (hasLa ? ` · 银行账户 ${dollars(la)}` : '');
-        } else if (hasLa) {
-          const fromBm = bm > 1 ? Math.min(amount, bm - 1) : 0;
-          const fromLa = amount - fromBm;
-          if (la >= fromLa) {
-            balLine = fromBm > 0
-              ? `扣款方式：BuckMe ${dollars(fromBm)} + 银行账户 ${dollars(fromLa)}（银行扣款后 ${dollars(la - fromLa)}）`
-              : `支付方式：银行账户（余额 ${dollars(la)} · 扣款后 ${dollars(la - fromLa)}）`;
-          } else {
-            balLine = `余额不足：${amount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)} · 银行账户 ${dollars(la)}`;
-          }
-        } else {
-          balLine = bm > 0
-            ? `余额不足：${amount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)}`
-            : '需通过 BuckMe 支付';
-        }
-      }
-    }
-    setText($('sh-bal'), balLine);
+    show($('sh-opt'), !!extra);
+    if (extra) { setText($('sh-opt-t'), extra.t); setText($('sh-opt-d'), extra.d); }
+    sheetExtra = extra ? () => {
+      const on = $('sh-opt').getAttribute('aria-checked') !== 'true';
+      $('sh-opt').setAttribute('aria-checked', String(on)); show($('sh-opt-tick'), on);
+      sheetBill(amount + (on ? extra.amount : 0));
+    } : null;
+    $('sh-opt').setAttribute('aria-checked', 'false'); show($('sh-opt-tick'), false);
+    sheetBill(amount);
     setText($('sh-yes'), yes);
     $('sh-yes').style.background = danger ? '#C62D3A' : '';
     const opener = focused;
@@ -558,10 +549,49 @@
       // while the sheet is open, focus stays inside it and starts on the sheet's own autofocus button
       setAutofocus(opener);
       const inside = danger ? $('sh-no') : $('sh-yes');
-      sheetDone = (ok) => { sheetDone = null; inside.removeAttribute('autofocus'); $('sheet').close(); resolve(ok); };
+      sheetDone = (ok) => {
+        sheetDone = null; inside.removeAttribute('autofocus'); $('sheet').close();
+        resolve(ok && extra && $('sh-opt').getAttribute('aria-checked') === 'true' ? 'extra' : ok);
+      };
       inside.setAttribute('autofocus', '');
       $('sheet').showModal();
     });
+  }
+  $('sh-opt').addEventListener('click', () => sheetExtra && sheetExtra());
+  function sheetBill(billAmount) {
+    setText($('sh-amount'), billAmount == null ? '' : price(billAmount)); show($('sh-amount'), billAmount != null);
+    const cash = last && typeof last.cash === 'number' && last.cash >= 0 ? last.cash : null;
+    const bm = last && typeof last.buckme === 'number' && last.buckme >= 0 ? last.buckme : (last && typeof last.bank === 'number' && last.bank >= 0 ? last.bank : null);
+    const la = last && typeof last.account === 'number' && last.account >= 0 ? last.account : null;
+    const hasLa = la != null;
+    // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (+ linked Leonida Account)
+    const useCash = billAmount > 0 && billAmount < 1000 && cash != null && cash >= billAmount;
+    let balLine = '';
+    if (billAmount != null && billAmount > 0) {
+      if (useCash) {
+        balLine = `支付方式：现金（余额 ${dollars(cash)} · 扣款后 ${dollars(cash - billAmount)}）`;
+      } else if (bm != null) {
+        const bmOnly = bm >= billAmount && (!hasLa || la <= 0 || bm - billAmount >= 1);
+        if (bmOnly) {
+          balLine = `支付方式：BuckMe（扣款后 ${dollars(bm - billAmount)}）` + (hasLa ? ` · 银行账户 ${dollars(la)}` : '');
+        } else if (hasLa) {
+          const fromBm = bm > 1 ? Math.min(billAmount, bm - 1) : 0;
+          const fromLa = billAmount - fromBm;
+          if (la >= fromLa) {
+            balLine = fromBm > 0
+              ? `扣款方式：BuckMe ${dollars(fromBm)} + 银行账户 ${dollars(fromLa)}（银行扣款后 ${dollars(la - fromLa)}）`
+              : `支付方式：银行账户（余额 ${dollars(la)} · 扣款后 ${dollars(la - fromLa)}）`;
+          } else {
+            balLine = `余额不足：${billAmount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)} · 银行账户 ${dollars(la)}`;
+          }
+        } else {
+          balLine = bm > 0
+            ? `余额不足：${billAmount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)}`
+            : '需通过 BuckMe 支付';
+        }
+      }
+    }
+    setText($('sh-bal'), balLine);
   }
   $('sh-yes').addEventListener('click', () => sheetDone && sheetDone(true));
   $('sh-no').addEventListener('click', () => sheetDone && sheetDone(false));
@@ -734,7 +764,7 @@
       const el = box.firstChild;
       setText(el.querySelector('.big'), o.title);
       if (kind === 'ok') {
-        setText(el.querySelector('.d'), `${sizeLine(o)} · 停放于 ${o.lot}`);
+        setText(el.querySelector('.d'), `${sizeLine(o)} · 停放于 ${o.lot}${o.scuba ? ' · 可加装潜水装备' : ''}`);
         setText(el.querySelector('.fee'), price(o.fee) + (o.gift ? ' · 马夫请客' : o.estimate ? '（预估）' : ''));
       } else if (kind === 'registered') {
         setText(el.querySelector('.k'), '已登记'); setText(el.querySelector('.d'), '此载具已在阳光车库登记。');
@@ -867,6 +897,8 @@
         show($('car-deliver'), !!q.action && c.coming == null && !(q.action === 'deliver' && c.state === 'with_you'));
         setText($('car-gps'), c.state === 'parked' ? `导航至${c.space || '车位'}` : '导航至该载具');
         show($('car-gps'), c.state !== 'with_you' && c.coming == null);
+        setText($('car-scuba'), `加装潜水装备 · ${price(s.scuba_price)}`);
+        show($('car-scuba'), (c.scuba === 'add' || c.scuba === 'swap') && c.coming == null && c.state !== 'wrecked');
         if (c.coming != null) setText($('car-hint'), isBoat(c) ? '阳光车库正在从水路把船开过来，尽量停靠在离你最近的位置，地图上会有标记。' : '阳光车库正在把车送到你附近的道路上，地图上会有标记。');
         else setText($('car-hint'), {
           delivered: '已送到你附近，地图上已标出位置。',
@@ -975,6 +1007,13 @@
       show(b.querySelector('.tick'), on);
     }
 
+    for (const b of document.querySelectorAll('[data-platform]')) {
+      const on = b.dataset.platform === String(s.platform !== false);
+      b.setAttribute('role', 'radio');
+      if (b.getAttribute('aria-checked') !== String(on)) b.setAttribute('aria-checked', String(on));
+      show(b.querySelector('.tick'), on);
+    }
+
     // about & tools
     const notes = $('notes');
     const text = s.notes.join('\n');
@@ -989,8 +1028,11 @@
     const o = last && last.current;
     if (!o || !o.ok) return;
     const ok = await confirmSheet({ k: '阳光登记处', t: `登记 ${o.title}？`,
-      d: `停放于 ${o.lot}。${o.boat ? `州政府不给船只登记，所以马夫按他的办法处理：每英尺 $${o.boat.per_foot}，共 ${o.boat.feet} 英尺。` : o.armed ? `这是一架${o.armed.label}。带火力的家伙马夫不按英尺收费——这就是把它从全国所有名单上抹掉的价格。阳光车库不提供飞机/直升机配送。` : o.air ? `马夫按尺寸给航空器登记：每英尺 $${o.air.per_foot.toLocaleString('en-US')}，共 ${o.air.feet} 英尺。${o.off_books ? '军用装备私下登记按三倍收费。' : ''}阳光车库不提供飞机/直升机配送。` : o.off_books ? '州政府不给这辆车登记，所以马夫走私下登记渠道，费用会高一些。' : o.estimate ? '此车型的登记费为预估值。' : ''}`, amount: o.fee, yes: '付款并登记' });
-    if (ok) act('ssr.register', [], o.boat ? '已登记。请将它停进空闲泊位以完成入库。'
+      d: `停放于 ${o.lot}。${o.boat ? `州政府不给船只登记，所以马夫按他的办法处理：每英尺 $${o.boat.per_foot}，共 ${o.boat.feet} 英尺。` : o.armed ? `这是一架${o.armed.label}。带火力的家伙马夫不按英尺收费——这就是把它从全国所有名单上抹掉的价格。阳光车库不提供飞机/直升机配送。` : o.air ? `马夫按尺寸给航空器登记：每英尺 $${o.air.per_foot.toLocaleString('en-US')}，共 ${o.air.feet} 英尺。${o.off_books ? '军用装备私下登记按三倍收费。' : ''}阳光车库不提供飞机/直升机配送。` : o.off_books ? '州政府不给这辆车登记，所以马夫走私下登记渠道，费用会高一些。' : o.estimate ? '此车型的登记费为预估值。' : ''}`, amount: o.fee, yes: '付款并登记',
+      extra: o.scuba && { t: `加装潜水装备，${price(o.scuba.price)}`, amount: o.scuba.price,
+        d: `装在甲板上，随时可下潜。${o.scuba.swaps ? '将替换当前船上的货物。' : ''}` } });
+    if (ok) act('ssr.register', ok === 'extra' ? ['scuba'] : [], ok === 'extra' ? '已登记，并在甲板加装潜水装备。请将它停进空闲泊位以完成入库。'
+      : o.boat ? '已登记。请将它停进空闲泊位以完成入库。'
       : o.air ? '已登记。请将它停放在空闲机位或停机坪以完成入库。'
       : '已登记。请将它停放在车场的空闲车位以完成入库。', '已登记。');
   }
@@ -1055,6 +1097,13 @@
     act('ssr.deliver', [c.id], (q.free ? `${dr.name} 正在为你送来 ${c.title}。` : `你的 ${c.title} 正在路上。`) + back,
       q.free ? `${dr.name} 正在送车。` : '正在送车。');
   });
+  $('car-scuba').addEventListener('click', async () => {
+    const c = last && last.cars.find((x) => String(x.id) === route().id);
+    if (!c) return;
+    const ok = await confirmSheet({ k: '阳光海事', t: `为 ${c.title} 加装潜水装备？`,
+      d: `装在甲板上，随时可下潜。你需要在船只附近。${c.scuba === 'swap' ? '将替换当前船上的货物。' : ''}`, amount: last.scuba_price, yes: '付款并加装' });
+    if (ok) act('ssr.add_scuba', [c.id], '正在往甲板装配潜水装备。');
+  });
   $('car-cancel').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
     if (!c) return;
@@ -1076,6 +1125,7 @@
   $('to-mail').addEventListener('click', () => go('mail'));
   $('to-settings').addEventListener('click', () => go('settings'));
   for (const b of document.querySelectorAll('[data-texts]')) b.addEventListener('click', () => act('ssr.set_texts', [b.dataset.texts]));
+  for (const b of document.querySelectorAll('[data-platform]')) b.addEventListener('click', () => act('ssr.set_platform', [b.dataset.platform === 'true']));
   $('to-tools').addEventListener('click', () => go('tools'));
   $('to-spend').addEventListener('click', () => go('spend'));
 

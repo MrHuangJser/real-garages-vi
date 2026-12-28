@@ -193,6 +193,14 @@ end
 
 -- Rafi's Garage on the map, at the back door, from the start (no lot needed: anyone can use the shop).
 local function tick_garage_blip()
+	for i, w in Data.workshop.spots do
+		local key = "__workshop" .. i
+		if not Live.lot_blips[key] then
+			local id, ui = lot_blip_add("garage", w.name, w.at[1], w.at[2], w.at[3])
+			Live.lot_blips[key] = { id = id or 0, kind = "garage", ui = ui }
+			Live.say(if id then "map marker on " .. w.name else "the game refused a map marker for " .. w.name)
+		end
+	end
 	if Live.lot_blips["__garage"] then return end
 	local b = Lots.garage_bay()
 	local id, ui = lot_blip_add("garage", Data.garage.name, b[1], b[2], b[3])

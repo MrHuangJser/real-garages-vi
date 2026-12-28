@@ -11,12 +11,15 @@ local Books = require("real_garages_books")
 local Mail = require("real_garages_mail")
 local Out = require("real_garages_out")
 local App = require("real_garages_app")
+local Workshop = require("real_garages_workshop")
 
 local Rafi = {}
 
 -- Rafi's Garage ---------------------------------------------------------------------------------------------
 -- The shop is its own script (real_garages_garage.luau), so its camera and menu never share this script's step budget.
 -- It asks here where the bay is and whose car it's looking at, and tells us when to leave a car's look alone.
+
+local WORKSHOP_M = 400 -- this near to one of the workshop's spots, that's the Rafi you're coming to
 
 local function garage_radius(): number
 	local b = vise.storage.get("garage_bay")
@@ -30,9 +33,19 @@ pcall(vise.exports.provide, "real_garages.garage", function(h: string?)
 		long_exit = Data.garage.long_exit, long_min = Data.garage.long_min,
 		door = Data.garage.door, gen = Live.gen, free = Live.options.free, times = Live.options.times, armor = Live.options.armor, book = if Live.state then (Live.state :: Core.State).book else nil,
 		receipts_in = Live.state ~= nil and (Live.state :: Core.State).receipts_in == true }
+	-- out at Wild Hog Point it's one of his places there: no door, no roof, the vehicle stays where it is
+	local px, py, pz = G.pos(G.me())
+	local spot = Workshop.spot(px, py, pz, WORKSHOP_M)
+	if spot then
+		out.name, out.hog, out.water, out.takes = spot.name, true, spot.water == true, spot.takes
+		out.rate = spot.rate
+		out.x, out.y, out.z, out.heading, out.radius = spot.at[1], spot.at[2], spot.at[3], spot.at[4], spot.radius
+		out.inside, out.door, out.long_exit = nil, nil, nil
+	end
 	if h and G.exists(h) then
 		out.title = Facts.title(G.model(h))
 		out.base_title = out.title
+		out.arm_fee = Facts.arm_fee(G.model(h))
 		local mi = Facts.info(G.model(h))
 		out.model_name = if mi then string.lower(mi[1]) else nil
 		out.class = if mi then mi[3] else nil
@@ -41,6 +54,7 @@ pcall(vise.exports.provide, "real_garages.garage", function(h: string?)
 		end
 		local c = if out.sunshine and Live.state then Core.car(Live.state :: Core.State, out.sunshine) else nil
 		if c then
+			out.arm_fee = Facts.arm_fee(G.model(h), (Live.state :: Core.State).cost[c.id])
 			out.ver = c.ver
 			out.title = Facts.car_title(c)
 		else

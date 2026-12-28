@@ -328,7 +328,7 @@ local function draw_all(W: number, H: number, dt: number)
 
 	if not v then return end
 	if v.prompt then
-		local s = "拉菲车行    [十字键右]"
+		local s = (v.name or "拉菲车行") .. "    [十字键右]"
 		local tw, th = P.measure(s, F.row)
 		local x, y = (W - tw) / 2, H * 0.86
 		P.rect(x - H * 0.02, y - H * 0.01, tw + H * 0.04, th + H * 0.02, 0, 0, 0, 0.7, 4)

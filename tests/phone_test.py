@@ -1,4 +1,5 @@
-"""The phone script against a pretend VISE: a refused tile is asked for once, other refusals again.
+"""The phone script against a pretend VISE: a refused tile is asked for once, other refusals again, and the phone
+host's browser is started when the phone comes out.
 
   python tests/phone_test.py <luau>
 """
@@ -10,10 +11,14 @@ import tempfile
 root = pathlib.Path(__file__).resolve().parent.parent
 STUB = r'''
 local clock, tick, listeners, hellos, loads, adds, said, answer = 0, nil, {}, 0, 0, 0, 0, "not_supported"
+local warms, out, dead, presses, opens = 0, false, false, 0, 0
 local function emit(name, v)
 	if name == "rgvi_phone.to_host" and v.t == "hello" then
 		hellos += 1
+		if dead then return end
 		for _, f in listeners["rgvi_phone.host"] do f({ t = "apps", list = { { id = "sunshine", label = "Sunshine", icon = "x.png" } } }) end
+	elseif name == "rgvi_phone.to_host" and v.t == "warm" then warms += 1
+	elseif name == "rgvi_phone.to_host" and v.t == "open" then opens += 1
 	elseif name == "rgvi_phone.refused" then said += 1 end
 end
 local vise: any = {
@@ -22,11 +27,11 @@ local vise: any = {
 	events = { emit = emit, on = function(name, f) listeners[name] = listeners[name] or {}; table.insert(listeners[name], f) end },
 	on_tick = function(f) tick = f end, on_unload = function() end,
 	gameui = { picture_load = function() loads += 1; return "0x1" end, picture_release = function() return true end, notice = function() end,
-		phone = { is_open = function() return false end, app_poll = function() return 0 end, app_remove = function() end,
+		phone = { is_open = function() return out end, app_poll = function() local n = presses; presses = 0; return n end, app_remove = function() end,
 			app_add = function() adds += 1; if answer then return nil, answer end; return 7 end } },
 }
 local function require(name): any
-	if name == "real_garages_buttons" then return { new = function() return {} end } end
+	if name == "real_garages_buttons" then return { new = function() return { reset = function() end, step = function() return {} end } end } end
 	if name == "real_garages_input" then return { reader = function() return function() return false end end } end
 	return {}
 end
@@ -47,6 +52,45 @@ run(12)
 local n = adds
 run(60)
 assert(adds == n, "asked again after the tile was there")''',
+    "the browser starts with the phone": '''answer = nil
+run(5)
+assert(warms == 0, "started while the phone is away")
+out = true
+run(5)
+out = false
+run(5)
+out = true
+run(5)
+assert(warms == 1, `started {warms} times`)
+for _, f in listeners["rgvi_phone.host"] do f({ t = "gone" }) end
+run(5)
+assert(warms == 1, "the browser's early start was tried again after the host stopped")''',
+    "a host that stops with no app open": '''answer = nil
+out = true
+run(5)
+local function gone() for _, f in listeners["rgvi_phone.host"] do f({ t = "gone" }) end end
+local n = hellos
+gone()
+run(5)
+assert(hellos == n + 1, `asked for {hellos - n} times`)
+presses = 1
+run(0.1)
+assert(opens == 1, "the app doesn't open after the host came back")
+gone() -- with the app open, closing it brings the host back
+dead = true
+n = hellos
+for _ = 1, 10 do gone(); run(5) end
+assert(hellos - n <= 3, `a host that keeps stopping was asked for {hellos - n} times`)
+n = hellos
+presses = 1
+run(0.1)
+assert(hellos == n + 1 and opens == 1, "a press doesn't ask for the host")
+dead = false
+presses = 1
+run(0.1)
+presses = 1
+run(0.1)
+assert(opens == 2, "the app stays shut")''',
 }
 script = (root / "mod/scripts/real_garages_phone.luau").read_text(encoding="utf-8")
 failed = 0

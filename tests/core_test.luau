@@ -351,6 +351,33 @@ do
 		"a crop duster is never armed: by size")
 	for model, class in Data.armed.models do check(Data.armed.classes[class] ~= nil, model .. " has a known class") end
 	check(Data.armed.classes[Data.armed.unlisted] ~= nil, "the unlisted class exists")
+	local TURRET, LIGHT = 0xF77D2A3E, 0xA3F3538A
+	check(Core.has_guns(Data, true, { [TURRET] = 1 }) and Core.has_guns(Data, true, { [TURRET] = 1, [LIGHT] = 1 }), "a door gun, with or without a searchlight")
+	check(not Core.has_guns(Data, true, { [LIGHT] = 1 }) and not Core.has_guns(Data, false, {}), "a searchlight alone is no gun, nor is nothing")
+	check(Core.has_guns(Data, true, {}), "built-in weapons: what the game says")
+	local guns, all = 0, require("../mod/scripts/lib/real_garages_versions") :: any
+	for preset in Data.armed.builds do
+		guns += 1
+		local found = false
+		for _, m in { "buzzard", "valkyrie", "seasparrow" } do if string.find(string.split(all[m], ";")[1], string.format("%08X", preset), 1, true) then found = true end end
+		check(found, string.format("%08X is one of their presets", preset))
+	end
+	check(guns == 23 and not Data.armed.builds[0xDBC51ECB] and not Data.armed.builds[0x640B6A8B], "15 of the Buzzard's, 7 of the Valkyrie's, one Sea Sparrow; not the factory look, nor one with a searchlight")
+	for _, spot in Data.workshop.spots do check(spot.rate == (if spot.takes and spot.takes[1] == "land" then 0.8 else nil), spot.name .. ": 20% off for cars only")
+		check(not spot.water or not (table.find(spot.takes, "heli") or table.find(spot.takes, "plane")), "no aircraft on the water: a fresh one would go on the seabed") end
+	local lit = 0
+	for preset in Data.armed.lit do
+		lit += 1
+		local found = false
+		for _, m in { "buzzard", "cargobob", "polmav", "volatus", "maverick", "dzy200" } do if string.find(string.split(all[m], ";")[1], string.format("%08X", preset), 1, true) then found = true end end
+		check(found and not Data.armed.builds[preset], string.format("%08X is a preset of theirs, without guns", preset))
+	end
+	check(lit == 18 and not Data.armed.lit[0xDBC51ECB], "18 with only a searchlight; not the Buzzard's factory look")
+	local vk = { "valkyrie", "Valkyrie", "Emergency & Military" }
+	local vf, vt = Core.fee(Data, vk, nil, Fees, 13, "heli", true)
+	check(vf == 1000000 and vt == "armed", "an armed Valkyrie: an attack helicopter's fee")
+	vf, vt = Core.fee(Data, vk, nil, Fees, 13, "heli", false)
+	check(vt == "air" and (vf :: number) < 200000, "a passenger one goes by size: " .. tostring(vf))
 	-- Southpoint: a plane stand (22 m) and a helicopter-only pad
 	local sp
 	for _, lot in Data.lots do if lot.id == "southpoint" then sp = lot end end

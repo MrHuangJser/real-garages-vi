@@ -13,6 +13,7 @@ luau tests/core_test.luau
 luau tests/save_test.luau
 python tests/swap_test.py <luau>
 python tests/sim/run.py <path to luau>
+python tests/host_test.py <rgvi-phone-host.exe> --debug <its debug build>
 python tests/sim/run.py <path to luau> --against <commit>
 python tests/sim/run.py <path to luau> --update-from <commit>
 python tests/release_line.py <luau> --base <commit>
@@ -21,7 +22,8 @@ luau-analyze mod/scripts/lib/real_garages_core.luau mod/scripts/lib/real_garages
 
 The first two must end `N passed, 0 failed`. `sim/run.py` plays the scripts in a pretend game (`tests/sim/world.luau`: vehicles,
 shops, saves and a player who does a bit of everything) and must end `no errors`; with `--against` it plays another
-version too, and a refactor must end `the same, call for call`. It says nothing about how the real game reacts. The
+version too, and a refactor must end `the same, call for call`. It says nothing about how the real game reacts.
+`host_test.py` runs the real phone host and kills its browser at bad moments (for changes to `phone/host`; needs Pillow and psutil). The
 last must report no type errors (style warnings in the tests are
 fine). What the first two cover:
 
@@ -52,14 +54,14 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Area | Steps |
 | --- | --- |
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
-| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82 |
-| Vehicles left in the world | 4, 26, 28, 39, 45 |
+| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103 |
+| Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
-| Phone app and buttons | 9, 33, 91 |
+| Phone app and buttons | 9, 33, 91, 101, 110 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
-| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100 |
+| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106 |
 | Trunks and Loadout | 16, 19 |
 | After a refactor; before a release | 38; 32 |
 
@@ -326,5 +328,30 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     Back to All: he's in Messages again, without a burst of old texts.
 100. **Nothing that does nothing.** At Rafi's, Performance on a Sentinel (1985) has no Brakes, Drivetrain, Pistons, Camshafts, Cylinder Head, Valves, Exhaust Manifold, Fuel System, Ignition, Cooling or Weight; Intake Manifold, Air Filter, Engine and the rest are there. Body > Weight says
     "What it changes isn't known." Steering Rack shows only on a Walton or a Tulip (the newer one), under Performance, with two parts. A car that had Pistons from Rafi keeps its total: Back to Factory Look pays them back.
+101. **The faster app.** Take out the phone, wait two seconds, open Sunshine: it's there at once, without a black flash. Scroll fast through a long list, on a controller and a keyboard: no missed or late row. Leave it open and still for a minute, then press: it answers. Open and close it ten times.
+    With the app open, end every `msedgewebview2.exe` under `rgvi-phone-host.exe` (Task Manager, Details): the app closes, and opens again. The same with the phone away. Then end `rgvi-phone-host.exe` itself, with the app open and with the phone away: Sunshine opens again within a few seconds.
+    Leave the app: `real_garages_phone.log` says "buttons, from one to its picture" and "(stream)". Compare the FPS with the phone out, before and after.
+102. **Scuba gear with a registration.** Bring an L35P, a Marquis and a Sea Enchantress to your marina, one at a time. The card says "can have scuba gear"; Register shows "Add scuba gear, $1,500", not checked. The d-pad reaches it, A checks it and the total goes up; again takes it off.
+    With cargo on board it says it's replaced. Pay: one payment, the gear on deck in a few seconds, `vise.log` says "scuba gear on board". Use it and dive. Leave until the boat's put away, come back; save and load: the gear is there each time and can be used again.
+    Spending has the registration and "Scuba gear". Without the check: the boat and its cargo stay as they were. A boat the game has no gear for (an airboat) and one that has it already don't offer it.
+    A registered boat without gear has **Add scuba gear** on its page: from far off "Go to your boat first.", beside it or in it the gear comes on deck and the button goes.
+103. **Put away means gone.** Fill part of a lot, best the Gellhorn paddock, and a slip with a boat. Leave by car for a mile, wait ten seconds, and look at `vise.log`: each one "put away until you're back", some with "took 5 tries, let go and the plugin's delete"; none says "the delete didn't take". Come back: each is on its space, once,
+    with its paint, parts and scuba gear. The one you used last may stay where it is.
+104. **Rafi's Dock and Airstrip.** The map has both at Wild Hog Point, beside Rafi's Garage in town. Come by boat: two pontoons, a dock crane, a generator, a fuel tank, a gas pump and two mooring posts, on the water, not over it. A boat stops against the deck; you can climb on it.
+    Stop off its south-east end: "Rafi's Dock". D-pad right: the shop opens, the boat stays put. Buy a preset, then Back to Factory Look: both on the same boat, afloat. Buy a paint on a registered boat, leave: the boat drives off as usual. Leave until it's put away, come back, save and load: the paint is there.
+    By the airstrip, in a plane and in a helicopter, stopped: "Rafi's Airstrip"; in a car nothing. Stand there a few minutes: hardly any traffic on the dirt track. Paint and livery on a registered one, leave, take off; save and load: still there. Look at the camera near the rotors. The engine stops as the shop opens and starts again as you leave; hovering over the spot brings no prompt.
+    Rafi says a line as his shop opens: in town by day and by night, out there by day and by night; nothing at the prompt, nor as you leave, also after a long visit. Open it again within three minutes: nothing new.
+    Get out there: the boat doesn't drift; get in: it goes. The app, Settings, Left As It Was: the platform goes and Rafi still answers; Built Up: it's back. Leave and come back: once, not twice. Rafi's Garage in town works as before, by its back door.
+105. **Rafi's Workshop.** The map has it at Wild Hog Point, by the airstrip. A shelter with tools, three work lights, a light tower and a generator: nothing floats or pokes through, the lights shine on the parking spot at night. Stop beside the shelter in a car: "Rafi's Workshop"; the same on a bike and in a bus; in a plane or helicopter nothing.
+    The first page says 20% OFF, and everything costs 20% less than in town ($3,200 for a $4,000 preset); the Dock and the Airstrip charge what town does. Buy paint and a part, look all round: the shelter doesn't fill the view. A preset, and one that takes a new car: it stands where the old one stood. Leave: you're where you parked. Register a car there. Settings, Left As It Was, with your car beside the shelter: it all goes, the car stays put, Rafi still answers; Built Up: back once.
+    Leave a car inside the shelter's place with it switched off, switch it on: nothing is built until the car's gone.
+106. **Guns cost.** Register a plain Buzzard at Rafi's Airstrip: the price for its size. Presets: 1, 12, 17 and 22 cost the preset only and go on as you look; 16, 18, 19 and 21 (a searchlight) say NEW at the same price; the others say NEW, ARMED with the full price from the start, and nothing changes on the aircraft as you pass any of the NEW ones. No Searchlight page among the parts. Buy Preset 2: the screen goes dark, a fresh one with guns stands there, you in it, engine off, charged once.
+    The list now says NEW everywhere, armed ones at the preset's price. Preset 1: a fresh one without guns, nothing left of them to see. Preset 2 again, then Back to Factory Look: a fresh one, no guns, all the money back. Leave, fly, park it, save and load: the same aircraft, on its papers. With someone in the other seat: they come along. A passenger Valkyrie registers by its size, an armed one for $1,000,000; a helicopter with only a searchlight by its size.
+107. **Saved in it.** Sit in a helicopter of yours, save, close the game and start it again: if the game doesn't give it back to you, Sunshine says within half a minute that it's back on its space, and it's there. The same with a car.
+108. **Helicopters from afar.** Walk or drive up to a helipad with yours on it: it's there from about 390 ft, not only at 150. Leave until it's put away and come back, twice: still one, never two.
+109. **Scuba gear at Rafi's Dock.** A registered boat with the gear (a Marquis, a Torlan): Loose Cargo shows Scuba Gear, OWNED; on one without it's $1,500. Look round, leave: still there. Pick another load: Rafi warns, nothing's charged; move off the row and back: he warns again; a second press buys it, and the gear is gone. Then Scuba Gear: it's back and works. With it on, the first press on a preset and on Back to Factory Look warns too.
+    Something under Interior Props: no warning, and the gear stays. Save and load: on deck is what you left with.
+110. **The app keeps up.** On a native port above all: open Sunshine, go down the list one press at a time, open a page, go back, open another, quickly and slowly. Every press shows the right page at once, never an earlier one for a moment. Keep going for 200 presses or more: the picture sizes repeat after 165. No strip or stretched edge at the right or the bottom.
+    The page fills the phone's screen, with nothing cut off or squeezed at its right edge, and its text doesn't shift sideways from one press to the next.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

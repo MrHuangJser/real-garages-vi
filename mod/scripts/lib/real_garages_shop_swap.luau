@@ -134,8 +134,11 @@ end
 -- A build that goes on a fresh car: one on another kit than the car's factory one, or any build at all while the
 -- car is on another kit (a factory-kit preset over a police-kit Riot mixed the two, 2026-12-21). Read from the game
 -- data and the car itself, so a new car with its own kits sorts itself.
+-- And guns (user, 2026-12-27): off the game's list again, they stay on the aircraft to see, with the gunner's seat. So a build with guns
+-- never goes on one that's already made, and one that has guns only changes builds for a fresh one. A searchlight is treated the
+-- same to be safe (2026-12-28; not seen to stay).
 function Swap.needs_new_car(s: any, p: any): boolean
-	return p.kit ~= nil or Swap.on_other_kit(s)
+	return p.kit ~= nil or p.armed == true or p.lit == true or s.stuck == true or Swap.on_other_kit(s)
 end
 
 function Swap.start_swap(s: any, p: any, price: number, cash: number)
@@ -145,7 +148,7 @@ function Swap.start_swap(s: any, p: any, price: number, cash: number)
 	-- a tracker of the car's own stays (only Remove Tracker takes it out); one the build brings never does
 	local tracked = #G.trackers_on(car) > 0
 	Now.swap = { phase = "wait", t = 0, old = car, model = model, tracked = tracked, ver = p.hash, name = p.name, price = price, cash = cash, book_key = s.book_key, factory = p.factory == true, custom = s.custom ~= nil,
-		at = { x, y, z, G.heading(car) }, door = s.door, tries = 0 }
+		at = { x, y, z, G.heading(car) }, door = s.door, tries = 0, flies = s.flies == true, engine = s.engine == true }
 	-- black first; the rest happens in the dark (tick_swap), which lets the fade back in when it's done
 	Trip.fade_then(function()
 		local w = Now.swap
@@ -194,6 +197,10 @@ function Swap.tick_swap(dt: number)
 			if w.t > SWAP_WAIT_S then Swap.swap_fail("made, but not found") end
 			return
 		end
+		if w.flies then -- an aircraft just made is left alone for a moment
+			w.rest = (w.rest or 0) + dt
+			if w.rest < G.CREATE_REST_S then return end
+		end
 		w.new = v
 		-- yours, as the game makes a car it brings out for you: not stolen, no keys, no hotwiring, owned
 		G.not_stolen(v)
@@ -202,7 +209,7 @@ function Swap.tick_swap(dt: number)
 	elseif w.phase == "build" then
 		if w.t < SWAP_SETTLE_S then return end
 		if not G.exists(w.new) then Swap.swap_fail("the new car went away"); return end
-		Now.say(string.format("swap: the game built it: %d parts", #(G.parts_on(w.new) or {})))
+		Now.say(string.format("swap: the game built it: %d parts%s", #(G.parts_on(w.new) or {}), if w.flies then ", weapons " .. tostring(G.has_weapons(w.new)) else ""))
 		-- police builds fit a tracker (Kerosene's notes; the Valiant came out with one, 2026-12-21): off, as a kit's
 		if not w.tracked then
 			local had = #G.trackers_on(w.new)
@@ -218,7 +225,7 @@ function Swap.tick_swap(dt: number)
 		Trip.put_car(w.new, w.at, true)
 		Trip.put_car(w.new, w.at, false)
 		Visit.stop_game_drive(w.new)
-		pcall(G.N, "VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", w.new, true, true, false)
+		if not w.flies or w.engine then pcall(G.N, "VEHICLE::SET_VEHICLE_ENGINE_ON", "h,b,b,b->", w.new, true, true, false) end
 		Sunshine.set_version(w.new, if w.factory then 0 else w.ver)
 		w.phase, w.t = "seat", 0
 	elseif w.phase == "seat" then
@@ -283,7 +290,8 @@ function Swap.tick_swap(dt: number)
 			Now.shop.preset_browsed = true -- a free repair on the way out, like any preset visit
 		end
 		if not w.factory then Sunshine.tell_marv("preset", new) end
-		Now.note(if w.factory then "拉菲：已换上新车，恢复出厂外观。" else w.name .. "：已在新车上装配完成。")
+		Now.note(if w.factory then (if w.flies then "拉菲：已换上新机，恢复原厂出厂状态。" else "拉菲：已换上新车，恢复出厂外观。")
+			elseif w.flies then w.name .. "：已在新机上装配完成。" else w.name .. "：已在新车上装配完成。")
 		Trip.fade.hold = 0.2
 	end
 end

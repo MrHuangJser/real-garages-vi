@@ -35,6 +35,8 @@ local App = require("real_garages_app")
 local Screen = require("real_garages_screen")
 local Loadout = require("real_garages_loadout")
 local Plates = require("real_garages_plates")
+local Gear = require("real_garages_gear")
+local Workshop = require("real_garages_workshop")
 require("real_garages_rafi") -- answers Rafi's script; nothing here calls it
 
 local world_dt = 0 -- frame time the world hasn't been given yet (see on_tick)
@@ -116,6 +118,10 @@ local function tick_world(dt: number)
 		return G.refit.busy(h)
 	end)
 	tick_day()
+	if ready_t >= SEARCH_S then
+		local ok, err = pcall(Workshop.tick, dt)
+		if not ok then Live.say("workshop failed: " .. tostring(err)) end
+	end
 	Lots.tick_lot_blips(dt)
 	Lots.tick_generators(dt)
 	if ready_t >= SEARCH_S then
@@ -153,6 +159,8 @@ vise.on_tick(function(dt: number)
 		Live.say("sky failed: " .. tostring(serr))
 		pcall(Sky.sky_end)
 	end
+	local gok, gerr = pcall(Gear.tick, dt)
+	if not gok then Live.say("scuba gear failed: " .. tostring(gerr)) end
 	if answered then return end
 	local wdt = world_dt
 	world_dt = 0
@@ -181,6 +189,7 @@ vise.on_unload(function()
 	pcall(vise.exports.revoke, "real_garages.garage_hold")
 	pcall(G.refit.flush)
 	pcall(Session.forget_world)
+	pcall(Workshop.forget)
 	pcall(Chat.close)
 	pcall(Lots.generators_back_on)
 	Lots.lot_styles, Marks.mark_styles = nil, {}

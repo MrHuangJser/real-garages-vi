@@ -15,8 +15,8 @@ local LAND_S, LAND_TRIES = 1.0, 5 -- a car let down on its space: looked at afte
 local MODEL_WAIT_S, FIND_WAIT_S, VERIFY_S = 6.0, 3.0, 1.0
 local BUILD_ANSWER_S, BUILT_WAIT_S = 2.0, 8.0 -- a car built from its preset: for the plugin's answer, and for the car to be there
 Parked.GONE_S = 20.0 -- a car gone this long is made again (STAND_NEAR_M in real_garages_out says why)
--- A helicopter is made only this close: from further off the game's nearby list can't say whether one is there already
--- (and only after this long there: the list is behind for a moment when you arrive in a hurry).
+-- With the search for vehicles out of order (G.search_works), a helicopter is made only this close: from further off the game's nearby
+-- list can't say whether one is there already (and only after this long there: it's behind for a moment when you arrive in a hurry).
 local HELI_NEAR_M, HELI_WAIT_S = 45.0, 4.0
 
 -- Looks: a new car isn't ready on its first frame, so the look goes on again every 0.25 s until it all took.
@@ -290,10 +290,10 @@ function Parked.tick_heal(c: Core.Car, r: Live.Run, dt: number)
 	end
 end
 
--- Whether a vehicle may be made at a spot d metres off: anything within `reach`, a helicopter once you've been close a
--- moment, the game's last vehicle of its kind only when the game has had time to put it back itself.
+-- Whether a vehicle may be made at a spot d metres off: anything within `reach` (a helicopter without the search: once you've
+-- been close a moment), the game's last vehicle of its kind only when the game has had time to put it back itself.
 function Parked.may_make(c: Core.Car, r: Live.Run, d: number, reach: number, dt: number): boolean
-	local heli = Facts.kind_of(c.model) == "heli"
+	local heli = not G.search_works() and Facts.kind_of(c.model) == "heli"
 	r.near_t = if d < (if heli then HELI_NEAR_M else reach) then (r.near_t or 0) + dt else 0
 	return (r.near_t :: number) >= (if (if c.state == "out" then Facts.is_last(c) else Facts.used_last(c)) then Parked.GONE_S elseif heli then HELI_WAIT_S else 0) and d < reach
 end
@@ -320,13 +320,17 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 			-- again, three times in all, before the car is left to the game
 			r.verify.tries = (r.verify.tries or 1)
 			-- never a car registered the game's way: its trunk opens the player's stash, and the game keeps it
-			if G.exists(r.verify.h) and r.verify.tries < 3 and G.last_vehicle() ~= r.verify.h
+			-- One we made that's still there after that: let go, and the plugin's delete a moment later, which only takes one no
+			-- script holds (in game 2026-12-27: a boat the three tries had left went at once).
+			if G.exists(r.verify.h) and r.verify.tries < (if r.made == r.verify.h then 5 else 3) and G.last_vehicle() ~= r.verify.h
 				and not G.game_registered(r.verify.h) then
 				r.verify.tries += 1
 				r.verify.t = 0
 				if Facts.is_boat(c.model) then G.anchor(r.verify.h, false) end -- an anchored boat may not let go
 				-- a copy we made: the vehicle delete (never on a car the game made: that crashes it)
-				if r.built == r.verify.h and r.verify.tries == 3 then
+				if r.verify.tries == 4 then
+					G.release(r.verify.h)
+				elseif r.verify.tries == 5 or (r.built == r.verify.h and r.verify.tries == 3) then
 					G.remove_built(r.verify.h)
 				elseif r.made == r.verify.h then
 					r.verify.own = true
@@ -351,7 +355,7 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 				r.copy = nil
 				Live.say(Facts.car_title(c) .. ": you left; put away until you're back" ..
 					(if (r.verify.tries or 1) > 1 then string.format(" (took %d tries%s)", r.verify.tries,
-						if r.verify.own then ", the vehicle delete" else "") else ""))
+						if r.verify.tries == 5 then ", let go and the plugin's delete" elseif r.verify.own then ", the vehicle delete" else "") else ""))
 			end
 			r.verify = nil
 		end

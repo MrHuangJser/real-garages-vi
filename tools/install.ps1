@@ -1,9 +1,10 @@
 # Copies the mod into a VISE scripts folder (hot-reloads in a running game).
-#   powershell -File tools/install.ps1 -Scripts D:\path\to\game\scripts [-Dev] [-Release <folder>]
+#   powershell -File tools/install.ps1 -Scripts D:\path\to\game\scripts [-Dev [-Lab <name>]] [-Release <folder>]
 # -Release takes the plugins and the phone host from an unpacked release zip instead of plugin\build: to try the very files players get.
 # -Dev also installs dev\scripts: the dev tools app and lib/real_garages_dev.luau, which says what it shows. Without -Dev
-# both are taken out.
-param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev, [string]$Release = '')
+# both are taken out. The labs (partnote, boatlab, pierlab) share their keys, and the pier lab puts its saved build back: only the one named
+# with -Lab goes in, the others are taken out.
+param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev, [ValidateSet('', 'partnote', 'boatlab', 'pierlab')][string]$Lab = '', [string]$Release = '')
 $ErrorActionPreference = 'Stop'
 $src = Join-Path $PSScriptRoot '..\mod\scripts'
 if (-not (Test-Path $Scripts)) { throw "$Scripts isn't there" }
@@ -57,7 +58,7 @@ if ((Test-Path $plugins) -and -not (Test-Path $ini)) {
     Copy-Item -Path (Join-Path $PSScriptRoot '..\plugin\real-garages-vi.ini') -Destination $ini
     Write-Host 'installed plugins\real-garages-vi.ini (everything off)'
 }
-$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau', 'real_garages_partnote.luau') | ForEach-Object { Join-Path $Scripts $_ }
+$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau', 'real_garages_partnote.luau', 'real_garages_boatlab.luau', 'real_garages_pierlab.luau', 'lib\real_garages_pierlab_names.luau') | ForEach-Object { Join-Path $Scripts $_ }
 # labs that are done with (2026-12-25: the paint test)
 foreach ($f in 'real_garages_paintlab.luau', 'lib\real_garages_paintlab_parts.luau', 'lib\real_garages_paintlab_steps.luau') {
     $f = Join-Path $Scripts $f
@@ -65,8 +66,11 @@ foreach ($f in 'real_garages_paintlab.luau', 'lib\real_garages_paintlab_parts.lu
 }
 $devApp = Join-Path $Scripts 'real_garages_phone\apps\ssr-dev'
 if ($Dev) {
-    Copy-Item -Path (Join-Path $PSScriptRoot '..\dev\scripts\*') -Destination $Scripts -Recurse -Force
-    Write-Host 'dev tools app installed (-Dev)'
+    # (a lab that isn't asked for never gets there: a running game would start it at once)
+    $labs = 'partnote', 'boatlab', 'pierlab' | Where-Object { $_ -ne $Lab } | ForEach-Object { "real_garages_$_.luau" }
+    Copy-Item -Path (Join-Path $PSScriptRoot '..\dev\scripts\*') -Destination $Scripts -Recurse -Force -Exclude $labs
+    foreach ($l in $labs) { $l = Join-Path $Scripts $l; if (Test-Path $l) { Remove-Item $l; Write-Host "removed $(Split-Path $l -Leaf) (-Lab puts it in)" } }
+    Write-Host "dev tools app installed (-Dev)$(if ($Lab) { ", with the $Lab" })"
 } else {
     foreach ($f in $devFile) { if (Test-Path $f) { Remove-Item $f; Write-Host "removed $(Split-Path $f -Leaf) (no -Dev)" } }
     if (Test-Path $devApp) { Remove-Item $devApp -Recurse; Write-Host 'dev tools app removed (no -Dev)' }

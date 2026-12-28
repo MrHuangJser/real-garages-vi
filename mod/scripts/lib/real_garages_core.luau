@@ -291,19 +291,27 @@ end
 -- category's rates in data.aircraft, returned as (fee, "air").
 -- kind (optional): Core.kind's answer, when the game says what the model is: a helicopter or plane filed under
 -- another category is priced as an aircraft, a boat as a boat; in an off_books category, times off_books_x.
--- What an aircraft is armed with: its class id in data.armed (by model name), else data.armed.unlisted when the game
--- says it has weapons (armed_game), else nil.
+-- What an aircraft is armed with: its class id in data.armed (by model name), else, when the game says it has weapons
+-- (armed_game), its class in if_armed or data.armed.unlisted, else nil.
 function Core.armed_class(data: any, info: { string }?, armed_game: boolean?): string?
 	local a = data.armed
 	if not a then return nil end
 	local listed = info and a.models[info[1]]
 	if listed then return listed end
 	if info and a.never and a.never[info[1]] then return nil end
-	if armed_game then return a.unlisted end
+	if armed_game then return (info and a.if_armed and a.if_armed[info[1]]) or a.unlisted end
 	return nil
 end
 
--- armed_game (optional): the game says this vehicle has weapons. An armed aircraft costs its class's flat fee,
+-- Whether an aircraft carries guns: what the game says (weapons), but for a searchlight alone, which it counts as one. slots: the slots
+-- something is fitted in.
+function Core.has_guns(data: any, weapons: boolean, slots: { [number]: any }): boolean
+	if not weapons then return false end
+	for slot in data.armed.slots do if slots[slot] then return true end end
+	return slots[data.armed.light] == nil
+end
+
+-- armed_game (optional): the vehicle has guns (Core.has_guns). An armed aircraft costs its class's flat fee,
 -- returned as (fee, "armed"), over every other price.
 function Core.fee(data: any, info: { string }?, key: string?, site: { [string]: number }?, len_m: number?, kind: string?, armed_game: boolean?): (number?, boolean | string)
 	local cat = if info then info[3] else nil

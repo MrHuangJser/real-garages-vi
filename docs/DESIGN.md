@@ -9,6 +9,7 @@ How Real Garages VI works now, and why. Decisions carry their date and who made 
 
 ## Names
 - **Real Garages VI**: the mod's name (repo, release zip, mod sites such as PortWatch). Descriptive, easy to find.
+  Official downloads are PortWatch and the GitHub releases only; the README says so at the top, since other sites carry copies (2026-12-27).
 - **Sunshine Storage & Registry**: the in-game brand. The phone app, Marv's messages, the game notices and the lot
   markers all carry it. Inside the game the mod never says "mod"; it's a business you deal with.
 
@@ -61,6 +62,9 @@ A garage system that feels like part of the game:
    Bringing your last one near you after a load was considered and dropped (user, 2026-12-26): it's already where you left it.
    The save keeps the order of use and where each stands (`out` records). If the game loses one anyway, or after a load, it's
    made again on its spot when you come within 100 m, from its look: without its trunk's contents.
+   One you sit in has no spot in the save. Saved like that and quit, and not in the world 20 s after the load, it goes back to its space
+   (user, 2026-12-28: a Buzzard was out for good, and aircraft aren't delivered). Without `rgvi-loadout` only once you've used another vehicle.
+   Not brought back where it was last seen: that note isn't in the save, so it may be of a later moment, or in the air.
 5. **Vehicle kinds from day one:** `land`, `water`, `air`. A lot lists the kinds it takes; each slot has a kind.
 
 ## Units
@@ -85,9 +89,10 @@ native can do. The rest of the mod works without the plugins. `mod/scripts/` is 
 | `lib/real_garages_app.luau`, `_screen` | The app's `ssr.*` calls; the right stick and the missing-host notice. |
 | `lib/real_garages_mail.luau`, `_notices` | When Marv's messages arrive; the game's notices with our pictures. |
 | `lib/real_garages_rafi.luau`, `_loadout` | What Rafi's script asks; what `rgvi-loadout.asi` is told and tells. |
+| `lib/real_garages_workshop.luau` | Rafi's places at Wild Hog Point: the dock's platform, and boats tied up at it. |
 | `real_garages_garage.luau` | Rafi's Garage: what runs every frame. Its own script, so that work has its own step budget. The rest is in `lib/real_garages_shop_*`. |
 | `lib/real_garages_shop_now.luau` | What's going on at Rafi's right now, shared by the modules below. |
-| `lib/real_garages_shop_visit.luau`, `_door`, `_trip` | Opening and closing the shop; the back door; the black screen and moving the car. |
+| `lib/real_garages_shop_visit.luau`, `_door`, `_trip`, `_lines` | Opening and closing the shop, and what Rafi says then; the back door; the black screen and moving the car. |
 | `lib/real_garages_shop_menu.luau`, `_draw` | The menu's pages, buttons and buying; drawing them. |
 | `lib/real_garages_shop_slots.luau`, `_paint`, `_paintshop`, `_restore`, `_parts`, `_presets`, `_swap` | What can be sold for a car; paint and its shop's pages; putting parts on; presets; the fresh car for a preset of another kit. |
 | `lib/real_garages_shop_prices.luau`, `_names` | Prices and each car's book; what a part is called. |
@@ -244,6 +249,19 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
   each is allowed, read and blocked again in one go (from phone-kit's PR #7, by Swoy). Tried on one layer so far. The game's own
   on-screen hint for Back showed R whatever was bound; it isn't ours.
   Rafi's menu reads up, down, A and B the same way, through the same file. Not its camera keys, nor G at his door.
+- **Pictures as the page changes** (2026-12-27, from FeelFried's pull request 12 on GitHub). The browser sends a JPEG when the page has changed (`stream.rs`, the DevTools protocol's screencast, inside the process: no port is opened);
+  before, the host captured the page every 33 ms. Outside the game, from a button to its picture: 7 ms, was 55. The stream starts when the app's page takes the place of the blank one, not when it has loaded: that event can come two seconds after the page shows.
+  A still page sends nothing, and neither does a stream that has died, so a quiet one is started again after 2 s (0.4 s after a button), which always brings a picture. If it doesn't, the captures take over until the host ends.
+- **165 picture sizes, in turn** (2026-12-28, GitHub issue 14; seen on our own PC on Darner Native 2026.12.27.01 with 0.23.0, never on larp-more-better 0.8.1 or 0.9.1). After a press an older page showed. The game writes a picture's pixels straight
+  into texture memory (0x14193DE10, 0x1416F7100) and gives a new picture the memory of one released before. Darner Native keeps such a texture by address and description (`files.rs`, `Files::plain`): an old record of the same size is read again when the
+  object is made, most likely before the pixels are in, so it finds the old page. Its later look for changed memory skips records marked as left, so that can stay (read in its source, not proven in game). A size it hasn't had at that address has no record to mix up.
+  So the host states a size of 690 to 704 by 1206 to 1216 in the JPEG's header (`stream::enlarge`): those columns and rows are in the file anyway, as padding up to its 16-pixel blocks. The page doesn't change and nothing waits; the script draws the first 690 x 1206.
+  The widths alone (15) were not enough: on Darner it was fine at first, and by about 100 pictures the pages no longer matched. Darner forgets a record 600 frames after nothing shows it any more, so 165 should be plenty: 298 pictures in one go showed no old page (user, 2026-12-28).
+- **The browser starts when the phone comes out** (`warm`), not with the first app, so its memory is used from then on. It draws without the graphics card, which the game keeps busy. In game the FPS is the same with the app open and closed (user, 2026-12-27);
+  the game turns frame generation off by itself while the phone is out, so compare with the phone out both times.
+- **Opening took a second or two, one time in three** (2026-12-27, up to 0.21.0): the browser looked up `app.rgvi-phone`, a name that doesn't exist, before it took the page from its folder. `--host-resolver-rules` answers that at once: 13 slow openings of 36 before, none of 36 after.
+- **When something dies** (2026-12-27): the browser or the page's process gone closes the app, and the next opening gets a new browser (before, the app stayed dead until the game restarted). The host itself gone with no app open: the script
+  asks for it again after 2 s, three times a session at most, and at each press on the tile; the early start is then left out. `tests/host_test.py` kills each of them on purpose.
 - While an app is open the script claims the phone's home screen with VISE's `overlay_set`, so other phone mods can tell.
 - **0.16.0's app folder in phone-kit's** would give a second, dead Sunshine tile. The zip carries an `app.json` for it without a
   label, which phone-kit skips (user's idea, 2026-12-23; tried on phone-kit 0.3.0's host): updating switches the old app off,
@@ -252,7 +270,7 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
 - Budgets shared with other mods: 32 added tiles (8 before VISE 0.6.0), 16 VISE pictures. Memory measured with phone-kit's
   host (2026-12-22): about 80 MB in use, 200 MB reserved, from the first time an app is opened until the game ends.
 - Testable without the game: `rgvi-phone-host.exe --vise <folder>` takes the script's JSON lines on stdin
-  (`{"t":"open","app":"sunshine"}`, `pad`, `reply`); `--render <app> --demo --pad "down,a"` writes frames to disk.
+  (`{"t":"open","app":"sunshine"}`, `pad`, `reply`); `--render <app> --demo --pad "down,a"` writes frames to disk (with captures, not the stream).
 
 ## Release files (2026-12-26)
 
@@ -331,13 +349,20 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | --- | --- |
 | Work vehicles the game won't register (Emergency & Military, Police & Service, Industrial & Utility, no known price) | Off the books: 3x the category's fee |
 | Boats (0.7.0): the state doesn't register them, so Marv documents them | $500 a foot, rounded to $50, at least $2,500 |
+| Scuba gear, as a boat is registered or later on its page (next version) | $1,500, on the same bill |
 | Helicopters (0.9.0) | $1,000 a foot, at least $10,000 |
 | Planes (0.9.0) | $750 a foot, at least $10,000 |
 | Military aircraft, unarmed | 3x that |
-| Armed aircraft, by model and not by loadout ("a Valkyrie is a Valkyrie", 2026-12-19) | Fighter jet $2,000,000, attack helicopter $1,000,000, anything else the game says is armed $500,000 |
+| Armed aircraft, when the one you're in has guns, a searchlight aside (a LAZER always; a passenger Valkyrie goes by size since 2026-12-27, user) | Fighter jet $2,000,000, Valkyrie $1,000,000, anything else $500,000 |
+| A preset with guns on an unarmed aircraft | Its own price plus the difference between the two fees (`Prices.build_price`) |
 | Trailers and trains | Refused |
 
 - Lengths are the game's own (`GET_MODEL_DIMENSIONS`, measured into `lib/real_garages_boats.luau` and `_aircraft`); a boat missing there is measured when registered.
+- **Scuba gear** (user, 2026-12-27; a player asked): the registration prompt offers it, off until picked, for the 19 boats the game has a part for ([boat-gear.md](research/boat-gear.md)). It's an ordinary part, so the boat's look
+  keeps it and the save's format doesn't change (`lib/real_garages_gear`). On most boats it takes the place of the loose cargo on board, and the prompt says so. It's in the look before the payment, put on the boat after it; not on after 6 s: the registration is undone and all of it paid back (user), so it can be registered without.
+  **Add scuba gear** on a registered boat's page does the same later, for who had the boat already: you have to be within 60 m, and only the gear is paid back if it fails.
+  At Rafi's Dock it's one of the choices under Loose Cargo (`Slots.scuba`): called Scuba Gear, at Sunshine's $1,500 (a load is $150). A boat has one load, so another one, Empty, a preset or the factory look can take off gear that Sunshine was paid for and Rafi can't refund:
+  he says so on the first press and does it on the second (user, 2026-12-28; `gear_warning` in `_shop_menu`).
 - The game says what is a helicopter, plane or boat (`IS_THIS_MODEL_A_*`), since some sit in other categories.
 - Research, later and carefully (a wrong call can fault the game): the scanner probably reads the vehicle item's cost from the game's item database
   (`ITEMDATABASE::_ITEMDATABASE_GET_ITEM_SHOP_COST` and the acquire-cost natives; their arguments are only guessed so far). That would give every model's real fee.
@@ -386,11 +411,14 @@ In since v0.6.0 (passed in game 2026-12-17).
 - What a lot takes: its `kinds` (`{ "land" }`, `{ "water" }`: marinas take boats only), `max_len_m` for a slip's boat, and a space can have its own kinds and length limit (`slot_info`).
 - Vehicles near a point are found with `_GET_ENTITIES_NEAR_POINT`, never `GET_CLOSEST_VEHICLE`, which hangs the game on a vehicle still streaming in
   (2026-12-24; research/m0-lot.md, "Finding vehicles"). If it fails, the game's nearby list does, up to about 60 m.
+  Helicopters are there from as far off as anything else (user, 2026-12-28: they came so late that the pad looked empty). The 45 m they had to themselves was
+  from before this search, when none found one on its pad and they doubled; it's still the rule while the search is out of order.
 - Boats are put on the water's surface (`GET_WATER_HEIGHT_NO_WAVES`) and anchored in their
   slips (`SET_BOAT_ANCHOR`), the anchor up when you take one out.
 - Never a car made on top of you; wrecks on a space aren't replaced that session.
-- Deleting a copy we made often fails after you've driven off, with DELETE_ENTITY and DELETE_VEHICLE alike (no
-  crash); such a copy is handed back to the game and reused when you're back. Untried: `_DELETE_ENTITY_DEFERRED`.
+- Deleting a copy we made often fails after you've driven off, with DELETE_ENTITY and DELETE_VEHICLE alike (no crash). After three
+  tries it's let go, and a second later deleted by `rgvi-loadout` (`rgvi.delete`), which only takes a vehicle no script holds
+  (2026-12-27: a full paddock, 21 of 21). Without the plugin, or if that fails too, it's handed back to the game and reused when you're back.
 
 ### No attendant (2026-12-17)
 
@@ -585,6 +613,25 @@ without one, and a saved look never includes one.
   saved parts on top (2026-12-23: the preset put on a plain Tempesta left a Valiant without a body). Without the plugin, the plain way.
 - Which builds need a fresh car comes from the game's data, not a list of models, so a game update sorts itself once the
   version tables are generated again.
+
+### Rafi's Dock, Rafi's Airstrip and Rafi's Workshop (next version)
+
+- **20% less at Rafi's Workshop than in town** (user, 2026-12-28: it's his home): `rate` on its spot in `Data.workshop.spots`, multiplied into the visit's `times`, so parts, paint, presets, armor, repairs, plates and Remove Tracker, on top of `price_multiplier`. Marv's registration fee isn't his to cut. The Dock and the Airstrip are at the normal price: there's nowhere else for boats and aircraft. The receipt holds what was paid, so the factory look never pays back more. The menu's first page says 20% OFF.
+- **Rafi's Workshop** (land vehicles): you park on the bare ground beside a military shelter, its rolled-up side to the car, tools inside, work lights round it (`Data.workshop.shed`, tried out with the user 2026-12-27). No concrete base: no piece is big enough, and the ground slopes.
+  The parked vehicle stands on no piece of ours, so nothing drops when they're switched off. Set back from the pavement for wings. The pieces are drawn from 500 m, can't break (a carport tried there fell over: `SET_DISABLE_BREAKING`) and aren't made on a vehicle left there. A piece is turned before it's frozen, or a lamp's beam stays the way it was made.
+- **Three more places, at Wild Hog Point** (user, 2026-12-27), for boats, for aircraft and for everything on land; Rafi's Garage stays. Each has its own name and map marker (user: one name for all was confusing); his house and he himself come later. The same shop: `Data.workshop.spots` says where you stop, and within 400 m of one `real_garages.garage` answers
+  with that one instead of the garage (no door, no roof: a vehicle is worked on where it is). Nothing about it is in the save. Three spots, all marked by the user: beside the platform, by the airstrip for planes and helicopters only, and beside the shelter for land vehicles (`takes`): cars have the workshop. A dirt track runs through the airstrip's: no new traffic within 200 m of you there (`SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME`; `_INSERT_POP_MULTIPLIER_SPHERE` does nothing in this build).
+- **On the water** the boat is held with the anchor calls the game's docks use (`G.moor`), since the handbrake doesn't hold one. A model with a build on another kit has no Presets and no Back to Factory Look there: those can need a fresh car, and that's set on the ground, which is the seabed. Other presets are fine on a boat (in game, 2026-12-27).
+- **The platform** is made of the game's own pieces (`Data.workshop.platform`), frozen, within 900 m of you, drawn from 1,500 m (`SET_ENTITY_LOD_DIST`: by itself the game shows them only from close by), and taken away past 1,100 m, on another save and as the script stops. The deck comes first; never on top of you; a piece that's destroyed is back after you've been away.
+  It's for show and to stand on: the app's Settings turn it and the workshop's pieces off for every save (`vise.storage`, `workshop_platform_off`), and Rafi works there all the same.
+- **Planes and helicopters:** at the Airstrip only (the Dock takes none, 2026-12-28: a hovering one's engine would stop, and a fresh one be set on the seabed), once they've landed, and the engine is off while the shop is open (user, 2026-12-27); it starts again as you leave if it was running.
+- **Guns** (user, 2026-12-27: a plain Buzzard was armed for the price of a preset, and the price only showed them once a preset was on): which presets have guns is known beforehand (`Data.armed.builds`, from the game's files: 15 of the Buzzard's 23, 7 of the Valkyrie's 10, one Sea Sparrow), so the full price is on the list: the preset's own plus the difference between the two registration fees (`Prices.build_price`).
+  Once: never for one that came in armed or whose receipt holds that much. They always go on a fresh one (`Swap.needs_new_car`; the row says NEW, ARMED), as does any change of build, or the factory look, on one that has guns: taken off, guns stay on an aircraft to see ([mod-parts.md](research/mod-parts.md)). So they can't be tried on first. The slots guns sit in aren't sold as loose parts on an aircraft.
+  The same for a searchlight, to be safe (2026-12-28; `Data.armed.lit`, 18 presets of six aircraft): a fresh one, at the preset's own price, and no page of its own.
+  It goes in Rafi's book, so Back to Factory Look pays it back. One whose papers already cost as much at Sunshine as an armed one's registration never pays it (`Facts.arm_fee`, 2026-12-28): registered armed and stripped since, or a passenger Valkyrie from when every one was $1,000,000.
+- **A searchlight isn't a weapon** (2026-12-27): the game says an aircraft with one is armed; `Core.has_guns` looks at the slots. Before, a Police Maverick, Cargobob or Buzzard with only a searchlight registered at $500,000.
+- **Rafi's lines** (user, 2026-12-27; `lib/real_garages_shop_lines`): a toast as the shop opens (not at the prompt, which comes up again as you leave), by place and time of day, at most one every three minutes at each place. He works at Euroform Automotive by day (8 to 18) and his supervisor mustn't know (never Marv: it isn't his place); out here in those hours he took the day off.
+- **A boat you get out of at the spot is anchored**, and let go as you get in. The game's own Dock prompt comes from the map's data, so posts and cleats we put down can't bring it ([boat-docking.md](research/boat-docking.md)).
 
 ## Trunk Loadout (0.12.0)
 Every Sunshine car's trunk has the game's own gear crate and Loadout; motorcycles get gun swaps only, as the game's own do.

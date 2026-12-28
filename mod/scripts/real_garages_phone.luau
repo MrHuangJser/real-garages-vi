@@ -58,13 +58,16 @@ local apps = {} -- id -> {label, icon, tile, icon_key}
 local tile_app = {} -- tile id -> app id
 local host_ok = true
 local hello_at = -1
+local warmed = false -- the host was told that the phone came out
+local again_at: number? = nil -- when a host that stopped with no app open is started again
+local restarts = 0 -- how often that was done
 local refused: string? = nil -- VISE can't put tiles on the phone this session ("not_supported"): asking again doesn't help
 
 local opened_at = 0
 local lost_at: number? = nil -- when the handset left the hand, while an app is open
 local closing = false
 local block_until = 0
-local frames = {} -- loaded frames, oldest first: {key, name, seq}
+local frames = {} -- loaded frames, oldest first: {key, name, seq, w, h}
 local unreleased = {} -- picture keys VISE refused to release yet
 local newest_seq = 0
 
@@ -91,7 +94,9 @@ local function drop_frames()
 	frames = {}
 end
 
-local function on_frame(path: string, seq: number)
+-- `wide`, `high`: the picture's own size. The host changes it from one to the next (phone/host, stream.rs), with columns past W
+-- and rows past H that aren't part of the page.
+local function on_frame(path: string, seq: number, wide: number, high: number)
 	if not open_app or seq <= newest_seq then return end
 	newest_seq = seq
 	local name = "rgvi_frame_" .. seq
@@ -103,7 +108,7 @@ local function on_frame(path: string, seq: number)
 	for _, f in frames do
 		if f.key == key then return end -- VISE gave back a cached picture: keep the one we have
 	end
-	table.insert(frames, { key = key, name = name, seq = seq })
+	table.insert(frames, { key = key, name = name, seq = seq, w = wide, h = high })
 	while #frames > KEEP_FRAMES + 1 do
 		release(table.remove(frames, 1).key)
 	end
@@ -164,7 +169,7 @@ end
 local function draw_page()
 	local f = frames[#frames]
 	if f then
-		D.image(f :: any, 0, 0, D.width(), D.height())
+		D.image(f :: any, 0, 0, D.width(), D.height(), nil, { 0, 0, W / f.w, H / f.h })
 	else
 		D.rect(0, 0, D.width(), D.height(), { 11, 11, 12, 1 })
 	end
@@ -255,6 +260,7 @@ local function open(id: string)
 	if open_app == id then return end
 	if open_app then close("another app") end
 	if not host_ok then
+		to_host({ t = "hello" }) -- so it may be back for the next try
 		pcall(vise.gameui.notice, "tip", "阳光车库", "手机应用未运行，请查看 real_garages_phone.log。", nil, 5)
 		return
 	end
@@ -335,7 +341,8 @@ vise.events.on("rgvi_phone.host", function(msg)
 	if type(msg) ~= "table" then return end
 	local t = msg.t
 	if t == "frame" and type(msg.path) == "string" and type(msg.seq) == "number" then
-		on_frame(msg.path, msg.seq)
+		on_frame(msg.path, msg.seq, if type(msg.w) == "number" and msg.w >= W then msg.w else W,
+			if type(msg.h) == "number" and msg.h >= H then msg.h else H)
 	elseif t == "apps" and type(msg.list) == "table" then
 		host_ok = true
 		register(msg.list)
@@ -348,6 +355,13 @@ vise.events.on("rgvi_phone.host", function(msg)
 		vise.events.emit("rgvi_phone.app", { app = msg.app, name = msg.name, v = msg.v })
 	elseif t == "gone" then
 		host_ok = false
+		-- Any message starts the host again, and closing an app sends one. With none open it may have been the browser's
+		-- early start that failed: it's left out from then on, and the host is asked for after a moment, a few times at most.
+		warmed = open_app == nil
+		if not open_app and restarts < 3 then
+			restarts += 1
+			again_at = vise.time.clock() + 2
+		end
 		close("the web host stopped")
 		log("the web host stopped; see real_garages_phone.log")
 	end
@@ -371,6 +385,9 @@ local function tick(dt: number)
 	if hello_at < 0 or (next(apps) == nil and not refused and host_ok and vise.time.clock() - hello_at > 10) then
 		hello_at = vise.time.clock()
 		to_host({ t = "hello" })
+	elseif again_at and vise.time.clock() >= again_at then
+		again_at = nil
+		to_host({ t = "hello" })
 	end
 	if not N.available() then
 		if open_app then close("game not available") end
@@ -392,6 +409,11 @@ local function tick(dt: number)
 		return
 	end
 	if phone.is_open() then
+		-- The host's browser takes a second to start: it does that while the player looks at the home screen.
+		if not warmed and host_ok and next(apps) ~= nil then
+			warmed = true
+			to_host({ t = "warm" })
+		end
 		for id in polled do open(id) break end
 	end
 	if not open_app then return end
