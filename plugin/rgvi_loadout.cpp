@@ -33,9 +33,12 @@
 //   rgvi.plate.ask      in   {"car":"<32 hex>"}: what its plate says
 //   rgvi.plate.text     out  {"car":"<32 hex>","shown":"..","kept":".."}: as drawn, and as the vehicle keeps it
 //   rgvi.cargo          in   {"car":"<32 hex>"}: the game makes and clears that vehicle's loose cargo again (2.8.0)
+//   rgvi.item.add       in   {"inventory":"<8 hex>","parent":"<32 hex>","slot":"<8 hex>","item":"<8 hex>","quantity":"<8 hex>"}: that many of
+//                            an item into a vehicle's inventory, under another item in it (its id as the game's natives give it) (2.10.0)
 //   rgvi.story.ask      in   any: answered with rgvi.story (2.5.0)
 //   rgvi.story          out  {"id":"<16 hex>"}: the game's own id of the story being played, zeros when there is none
 //
+// 2.10.0: rgvi.item.add, for what's in the trunks: the game's own script command, called through VISE, so no address of the game's.
 // 2.9.0: price_multiplier in the settings file.
 // 2.8.0: when the last loose thing leaves a vehicle's bed by itself, the game flags the vehicle (prop-set component, fn 0x14034B9A0,
 // +0x4A9 bit 0x80; and +0x5F2 of its vehicle component, copied from there when the first is set up) and from then on neither makes
@@ -71,7 +74,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "2.9.0";
+constexpr const char* kVersion = "2.10.0";
 
 // fn 0x1407BA630: entity from a script handle (16 bytes), or null; checks the entity class itself.
 constexpr uint64_t kEntityFromHandleRva = 0x007BA630;
@@ -654,6 +657,64 @@ void VISE_CALL on_own(void*, vise_str_view_t, vise_str_view_t payload)
     }
 }
 
+// rgvi.item.add: INVENTORY::_INVENTORY_ADD_ITEM_BY_GUID with what it reads (docs/research/trunk-stash.md, "Putting a bag in a trunk"): a script
+// object, known by the number in its type. Natives may only be called from a tick; events and ticks both come on the script thread.
+constexpr uint64_t kAddItem = 0x89A26B655BE4EE2Cull;
+constexpr uint32_t kAddReason = 0x9E01FDAB; // the game's own transfer between inventories
+struct ItemType { uint64_t unknown[2]; uint64_t id; };
+struct ItemRequest {
+    const ItemType* type;
+    uint32_t reason;    // +0x08
+    uint32_t zero0[6];
+    uint32_t item;      // +0x24
+    int32_t quantity;   // +0x28
+    uint8_t parent[16]; // +0x2C
+    uint32_t slot;      // +0x3C
+    uint32_t zero1[2];
+    uint64_t extra;     // +0x48
+};
+static_assert(sizeof(ItemRequest) == 0x50 && offsetof(ItemRequest, item) == 0x24 && offsetof(ItemRequest, parent) == 0x2C && offsetof(ItemRequest, slot) == 0x3C &&
+              offsetof(ItemRequest, extra) == 0x48);
+constexpr ItemType kItemType{{0, 0}, 0xD21B3990DF027728ull};
+ItemRequest g_item{};
+uint32_t g_item_inventory = 0;
+bool g_item_waits = false;
+bool g_items = false;
+
+void VISE_CALL on_item_tick(void*, double)
+{
+    if (!g_item_waits) return;
+    g_item_waits = false;
+    vise::NativeCall call;
+    call.push_u32(g_item_inventory);
+    call.push_u64(reinterpret_cast<uint64_t>(&g_item));
+    if (g_api.invoke_native(kAddItem, call) != VISE_OK) g_api.log(VISE_LOG_WARN, "rgvi-loadout: couldn't ask the game for an item");
+}
+
+uint32_t hash_at(std::string_view j, const char* key);
+
+void VISE_CALL on_item_add(void*, vise_str_view_t, vise_str_view_t payload)
+{
+    const std::string_view j(payload.data ? payload.data : "", payload.data ? payload.len : 0);
+    ItemRequest r{};
+    const uint32_t inventory = hash_at(j, "inventory"), quantity = hash_at(j, "quantity");
+    r.type = &kItemType;
+    r.reason = kAddReason;
+    r.item = hash_at(j, "item");
+    r.slot = hash_at(j, "slot");
+    r.quantity = int32_t(quantity);
+    size_t at = j.find("\"parent\"");
+    at = at == std::string_view::npos ? at : j.find('"', at + 8);
+    const size_t q = at == std::string_view::npos ? at : j.find('"', at + 1);
+    // A2: a vehicle's inventory, never the player's
+    if (g_item_waits || (inventory >> 24) != 0xA2 || !r.item || !r.slot || quantity < 1 || quantity > 100000 || q == std::string_view::npos ||
+        !parse_hex(j.substr(at + 1, q - at - 1), r.parent, 16))
+        return;
+    g_item = r;
+    g_item_inventory = inventory;
+    g_item_waits = true;
+}
+
 void VISE_CALL on_hello(void*, vise_str_view_t, vise_str_view_t)
 {
     resolve();
@@ -667,7 +728,7 @@ void VISE_CALL on_hello(void*, vise_str_view_t, vise_str_view_t)
                      std::string("{\"version\":\"") + kVersion + "\",\"on\":" + (g_on ? "true" : "false") +
                          ",\"parts\":" + (g_parts ? "true" : "false") + ",\"armored_vehicles\":" +
                          (armored ? "true" : "false") + ",\"everything_free\":" + (free ? "true" : "false") + ",\"price_multiplier\":" + times + ",\"keeps\":" +
-                         (g_keeps ? "true" : "false") + "}",
+                         (g_keeps ? "true" : "false") + ",\"items\":" + (g_items ? "true" : "false") + "}",
                      VISE_EVENT_EMIT_DEFERRED);
 }
 
@@ -1153,6 +1214,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     api.subscribe_event("rgvi.plate", &on_plate, nullptr, &h);
     api.subscribe_event("rgvi.plate.ask", &on_plate_ask, nullptr, &h);
     api.subscribe_event("rgvi.story.ask", &on_story, nullptr, &h);
+    g_items = api.has_natives() && api.register_tick(&on_item_tick, nullptr, &h) == VISE_OK && api.subscribe_event("rgvi.item.add", &on_item_add, nullptr, &h) == VISE_OK;
     on_hello(nullptr, {}, {});
     api.log(VISE_LOG_INFO, (std::string("rgvi-loadout ") + kVersion + " loaded").c_str());
     return VISE_OK;

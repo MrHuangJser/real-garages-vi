@@ -52,6 +52,7 @@ export type Run = { copy: string?, theirs: boolean, verify: { h: string, t: numb
 	last_said: boolean?, -- logged that the game keeps it (once per time you leave it)
 	seen: boolean?, -- out, and found or made since the load
 	kept: boolean?, -- parked, you left, and it's the one you used last: left in the world
+	trunk: any, -- how far real_garages_loot is with its trunk
 	near_t: number?, -- how long you've been near a helicopter's spot (may_make)
 	keep_health: boolean?, -- made again from the books: it reads as whole, the books know better
 	out_wreck: string?, -- the car as a wreck while out (logged and booked once)
@@ -107,6 +108,7 @@ end
 Live.last_hour = nil :: number? -- the in-game hour last seen (tick_day)
 Live.lot_blips = {} :: { [string]: { id: number, kind: string, ui: boolean? } } -- map markers on the lots
 Live.lot_blip_t = 0.0
+Live.keeps_loot = false -- rgvi-loadout is in, so what the books say of the trunks is so (real_garages_trunk)
 Live.story_over = false -- the story being played is finished (G.story_over, looked at every 2 s with the lots' markers)
 
 -- Whether a lot is there for this player: one with after_story isn't, nowhere, until the story is over. Once bought it's theirs whatever

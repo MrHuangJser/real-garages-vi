@@ -54,7 +54,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Area | Steps |
 | --- | --- |
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
-| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103 |
+| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
 | Phone app and buttons | 9, 33, 91, 101, 110 |
@@ -353,5 +353,17 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     Something under Interior Props: no warning, and the gear stays. Save and load: on deck is what you left with.
 110. **The app keeps up.** On a native port above all: open Sunshine, go down the list one press at a time, open a page, go back, open another, quickly and slowly. Every press shows the right page at once, never an earlier one for a moment. Keep going for 200 presses or more: the picture sizes repeat after 165. No strip or stretched edge at the right or the bottom.
     The page fills the phone's screen, with nothing cut off or squeezed at its right edge, and its text doesn't shift sideways from one press to the next.
+111. **Your cars aren't stolen.** With people around, get into five of your cars on a lot, one after the other, and one that was delivered: nobody reacts as to a theft, no star. Load the save again and take one more. Then a street car: that still is a theft.
+    A police vehicle of yours still draws the police. Hitting someone with your own car still gets you wanted.
+112. **Loot stays in the trunk.** With a bag of loot in the trunk of a car of yours (note what the bag screen says):
+    - Leave it on the street, save, and load that save: the car is where you left it, the bag in it, the same on the bag screen.
+    - The same with the car on its space at a lot. Then drive well away and come back: still there.
+    - Take the bag out, save at once and load: it's **not** in that trunk as well. (Nor with you: the game puts a carried bag in the trunk of the character's own registered car.)
+    - Put it back, take out two more cars and leave them: the first one goes back to its space with the bag in it, and has a marker on the map there, "(loot in the trunk)", until you take the bag out.
+    - Two bags in one trunk, a load: both are back. Buy something at Rafi's that swaps the car (another version): the bags stay.
+    - Blow the car up and have it delivered: the trunk is empty, and no marker of the game's own (a car in a turquoise ring) is left pointing at the old wreck. The same with it replaced right beside you. A car the game registered keeps its own loot, once.
+    - Load, and open the pause menu for ten seconds as soon as you can move: both bags are there afterwards.
+    - Have the car repaired at one of the game's own mod shops with a bag in it: still one bag, not none and not two.
+    - Sell what came back: the buyer pays as for any other.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

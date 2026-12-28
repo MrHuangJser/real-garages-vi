@@ -4,11 +4,22 @@
 # -Dev also installs dev\scripts: the dev tools app and lib/real_garages_dev.luau, which says what it shows. Without -Dev
 # both are taken out. The labs (partnote, boatlab, pierlab) share their keys, and the pier lab puts its saved build back: only the one named
 # with -Lab goes in, the others are taken out.
-param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev, [ValidateSet('', 'partnote', 'boatlab', 'pierlab')][string]$Lab = '', [string]$Release = '')
+param([Parameter(Mandatory = $true)][string]$Scripts, [switch]$Dev, [ValidateSet('', 'partnote', 'boatlab', 'pierlab', 'theftlab', 'cargolab')][string]$Lab = '', [string]$Release = '')
 $ErrorActionPreference = 'Stop'
 $src = Join-Path $PSScriptRoot '..\mod\scripts'
 if (-not (Test-Path $Scripts)) { throw "$Scripts isn't there" }
 if ($Release -and -not (Test-Path (Join-Path $Release 'plugins'))) { throw "$Release has no plugins folder" }
+# A build older than its source brings back bugs that are fixed (2026-12-28: a phone host without the 165 picture sizes). Nothing is installed then.
+if (-not $Release) {
+    $sources = @{ 'rgvi-jammer.asi' = 'plugin\rgvi_jammer.cpp'; 'rgvi-loadout.asi' = 'plugin\rgvi_loadout.cpp'; 'rgvi-perf.asi' = 'plugin\rgvi_perf.cpp'; 'rgvi-phone.asi' = 'plugin\rgvi_phone.c'
+        'rgvi-phone-host.exe' = 'phone\host\src\*', 'phone\host\Cargo.*' }
+    $stale = foreach ($name in $sources.Keys) {
+        $built = Get-Item (Join-Path $PSScriptRoot "..\plugin\build\$name") -ErrorAction SilentlyContinue
+        $newest = $sources[$name] | ForEach-Object { Get-Item (Join-Path $PSScriptRoot "..\$_") } | Sort-Object LastWriteTime | Select-Object -Last 1
+        if ($built -and $built.LastWriteTime -lt $newest.LastWriteTime) { $name }
+    }
+    if ($stale) { throw "older than the source: $($stale -join ', '). Run plugin\build.cmd first; nothing was installed" }
+}
 # The M0 experiments answered the same app: take them out so they don't fight over the lot.
 foreach ($old in 'real_garages_lot.luau', 'real_garages_spike.luau') {
     $p = Join-Path $Scripts $old
@@ -49,7 +60,7 @@ if ((Test-Path $plugins) -and -not (Test-Path $ini)) {
     Copy-Item -Path (Join-Path $PSScriptRoot '..\plugin\real-garages-vi.ini') -Destination $ini
     Write-Host 'installed plugins\real-garages-vi.ini (everything off)'
 }
-$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau', 'real_garages_partnote.luau', 'real_garages_boatlab.luau', 'real_garages_pierlab.luau', 'lib\real_garages_pierlab_names.luau') | ForEach-Object { Join-Path $Scripts $_ }
+$devFile = @('lib\real_garages_dev.luau', 'real_garages_spotter.luau', 'real_garages_partnote.luau', 'real_garages_boatlab.luau', 'real_garages_pierlab.luau', 'real_garages_theftlab.luau', 'real_garages_cargolab.luau', 'lib\real_garages_pierlab_names.luau') | ForEach-Object { Join-Path $Scripts $_ }
 # labs that are done with (2026-12-25: the paint test)
 foreach ($f in 'real_garages_paintlab.luau', 'lib\real_garages_paintlab_parts.luau', 'lib\real_garages_paintlab_steps.luau') {
     $f = Join-Path $Scripts $f
@@ -58,7 +69,7 @@ foreach ($f in 'real_garages_paintlab.luau', 'lib\real_garages_paintlab_parts.lu
 $devApp = Join-Path $Scripts 'real_garages_phone\apps\ssr-dev'
 if ($Dev) {
     # (a lab that isn't asked for never gets there: a running game would start it at once)
-    $labs = 'partnote', 'boatlab', 'pierlab' | Where-Object { $_ -ne $Lab } | ForEach-Object { "real_garages_$_.luau" }
+    $labs = 'partnote', 'boatlab', 'pierlab', 'theftlab', 'cargolab' | Where-Object { $_ -ne $Lab } | ForEach-Object { "real_garages_$_.luau" }
     Copy-Item -Path (Join-Path $PSScriptRoot '..\dev\scripts\*') -Destination $Scripts -Recurse -Force -Exclude $labs
     foreach ($l in $labs) { $l = Join-Path $Scripts $l; if (Test-Path $l) { Remove-Item $l; Write-Host "removed $(Split-Path $l -Leaf) (-Lab puts it in)" } }
     Write-Host "dev tools app installed (-Dev)$(if ($Lab) { ", with the $Lab" })"

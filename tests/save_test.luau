@@ -686,6 +686,34 @@ do
 	check(b.rec.load(1, b.has[""]).cars[1].plate == nil, "nothing but letters, digits and spaces is written")
 end
 
+-- what's in the trunks: only when there's something, by the vehicle's number
+do
+	local b = blobs()
+	local s = garage(b, 5)
+	b.rec.save(1, s)
+	local without = #b.has[""]
+	s.cars[2].trunk = { { { 1, 5 }, { 10, 100 }, { 25, 3 } }, { { 1, 12 } } }
+	s.cars[5].trunk = { {}, { { 30, 2500 } } }
+	check(b.rec.save(1, s) and #b.has[""] <= without + 20, "four bags take little: " .. #b.has[""] - without)
+	local function same(x: any, y: any): boolean
+		if type(x) ~= "table" or type(y) ~= "table" then return x == y end
+		if #x ~= #y then return false end
+		for i, v in x do if not same(v, y[i]) then return false end end
+		return true
+	end
+	local t = b.rec.load(1, b.has[""])
+	check(same(t.cars[2].trunk, s.cars[2].trunk) and same(t.cars[5].trunk, s.cars[5].trunk) and t.cars[1].trunk == nil, "bags come back in their vehicles")
+	check(same(Core.copy(t).cars[2].trunk, s.cars[2].trunk), "and go along with a change")
+	Core.remove_car(t, 1)
+	b.rec.save(1, t)
+	t = b.rec.load(1, b.has[""])
+	check(same(t.cars[1].trunk, s.cars[2].trunk) and same(t.cars[4].trunk, s.cars[5].trunk), "also with a vehicle fewer")
+	t.cars[1].trunk, t.cars[4].trunk = nil, {}
+	b.rec.save(1, t)
+	t = b.rec.load(1, b.has[""])
+	check(t.cars[1].trunk == nil and t.cars[4].trunk == nil, "nothing when they're empty")
+end
+
 -- which of Marv's texts are wanted: nothing in the save while it's all of them
 do
 	local b = blobs()
@@ -737,7 +765,8 @@ do
 			-- 207 parts is the most seen on a car, 21 the most of them unknown
 			local parts = build(i, 21)
 			for k = 1, 207 - #parts do table.insert(parts, codec.part_at((i * 911 + k * 37) % 39450)) end
-			table.insert(s.cars, { id = 1000 + i, model = "0xE2DB600C92AC9F01", lot = at[1], slot = at[2], state = "out", look = rec.hold(parts), eng = 37, body = 54, ver = 0x1F500350, plate = "SUNSHINE" })
+			table.insert(s.cars, { id = 1000 + i, model = "0xE2DB600C92AC9F01", lot = at[1], slot = at[2], state = "out", look = rec.hold(parts), eng = 37, body = 54, ver = 0x1F500350, plate = "SUNSHINE",
+				trunk = { { { 1, 99 }, { 10, 2500 }, { 25, 99 } }, { { 2, 99 }, { 11, 198 }, { 26, 99 } } } })
 			s.cost[1000 + i] = 999999
 			s.receipts["ss:" .. 1000 + i .. ":" .. string.lower((Models :: any)["0xE2DB600C92AC9F01"][1])] = { spent = 999999, cash = 99999 }
 		end

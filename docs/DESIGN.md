@@ -144,7 +144,7 @@ VISE keeps named blobs of 4096 bytes in each story save, 16 names for all mods t
 All 52 spaces of today, each at its longest, take four names at most; 120 vehicles at their longest fit. The next name is asked for before it's needed (one first asked
 for late can be refused until the next load). `tests/save_test.luau` measures all of this. The format is at the top of `_records`:
 
-- The first blob is a mark, a check, and numbered parts (company, vehicles, looks, mail, spending, receipts for other cars, license plate texts, an order under way, which of Marv's texts are wanted), each written in bits.
+- The first blob is a mark, a check, and numbered parts (company, vehicles, looks, mail, spending, receipts for other cars, license plate texts, an order under way, which of Marv's texts are wanted, what's in the trunks), each written in bits.
 - **What a part says never changes. Something new gets a new part, with the next number.** A version that doesn't know a part writes it back as it was. A number of 128 or more means the save makes no
   sense without it: an older version then says so and leaves the save alone. So no later version needs code for the ones between.
 - Words, models and vehicle parts are written as their place in a list (`_codes`, `_partcodes_*`). Those lists are only added to, at the end. What isn't in them is saved in full.
@@ -192,6 +192,20 @@ unused otherwise.
   kept in its saves (research/m0-money-values-saves.md): `rgvi-loadout` 2.5.0 reads it (`rgvi.story.ask`, `rgvi.story`), the ledger keeps it (`story`, folded to 8 hex digits), and another
   id four answers in a row (about 8 s, world loaded) means a new game (`Session.check_story`). A ledger without an id takes the current one. Nothing else is touched: the older
   story's saves have their own records. Without the plugin there's no check.
+
+**What's in the trunks (2026-12-28, user: loot in a car of yours is never lost, over a load too, as in a car the game registered).** A Sunshine vehicle is made anew after a load, when you come back to its lot, by a
+delivery of a wreck and in Rafi's shop, and a new one's trunk is empty. So the books keep its bags of loot: which of the game's 30 kinds, and how many (what they're worth is the game's to work out). `_loot` has the rules, without game calls;
+`_trunk` reads and asks the game; `rgvi-loadout` 2.10.0 adds the items with the game's own command, called through VISE, so it holds no address of the game's.
+- A vehicle that's new to us is filled first, one item at a time, each seen in the trunk before the next is asked for, and only then watched. Within 20 m of you its trunk is looked at many times a second, and a change is on the books at the second look that
+  shows it: between taking a bag out and a save there's no time for it to be in both.
+- A trunk that can't be read is never taken for an empty one. What the game refuses (not there 5 seconds after it was asked for, a pause not counted) stays owed: on the books beside what is in the trunk, for the next time the vehicle is made.
+- A vehicle of ours that turns up empty while the books have loot is one the game made in its place (a mod shop's repair does that), and is filled too. One that turns up with bags in it is only watched.
+- A bag with anything outside the 30 in it is another mod's, and isn't kept or touched. Guns aren't in it: they're on every Loadout wheel.
+- A wrecked vehicle's loot is gone, as in the game (user, tried 2026-12-28 on a car of the game's). A vehicle the game registered has its trunk in its owner's inventory, which the game saves: left alone.
+- Without the plugin nothing is read, kept or put back; what the books have stays. The same with an older version: a vehicle made by it is empty, so nothing can be taken out of it twice.
+- A vehicle on its space with loot in it has a marker on the map, as one that's out has, named "(loot in the trunk)" (user, 2026-12-28). It goes when the trunk is empty.
+- A bag you carry when you save isn't ours: after the load the game has put it in the trunk of the character's own registered car (user, 2026-12-28).
+- At most 600 bytes of the first blob, about 40 vehicles with two full bags; past that the last vehicles' aren't kept.
 
 ## Save safety: zero footprint
 Uninstalling the mod must leave every save exactly as playable as if the mod had never been there.
@@ -458,7 +472,7 @@ reload. Anything he does stays a script function the app can call too.
   repair alone or one of Rafi's free runs; an undamaged one gets nothing. The view tilts up at the sky while it happens: our own camera, copied from the game's view each frame, not the
   game's shot (which natives it uses isn't known).
 - **Wrecks** are always replaced by a new vehicle with the same look, also on a delivery: no repair brings back a burnt-out shell. The old one goes under the ground first, since the game
-  may refuse to delete a car you've driven. A car wrecked in water is delivered instead. A wreck on a space is fully damaged on the books and not replaced that session.
+  may refuse to delete a car you've driven: a cleared wreck is looked at again a second later and, still there, goes by the plugin's delete (2026-12-28). A car wrecked in water is delivered instead. A wreck on a space is fully damaged on the books and not replaced that session.
 - **Aircraft** can be repaired and replaced; a wrecked one further off gets Rebuild, for the repair alone: back on its space (2026-12-22: a jet blew up on the runway, and only going to
   the wreck, which has no marker, brought it back).
 - **Parts that came off:** the game's repair leaves a fitted part (a bought bumper) off, so after a repair the car's body parts are taken off and fitted again
@@ -670,7 +684,8 @@ storage starts empty (seen in game on a Patriot, 2026-12-22).
 - **M5 (done):** boats (0.7.0 Peacock Bay, Pier 2; 0.8.0 Manatee Harbor) and aircraft (0.9.0 Southpoint Airfield).
 - **0.10.0:** Rafi's Garage. **0.11.0:** trackers, the jammer, registering at Rafi's. **0.12.0:** the trunk Loadout.
   **0.13.0** (2026-12-21): presets and standouts, fresh-car builds, the roller door and radio at Rafi's; cars Rafi or a
-  delivery brings you are yours to the game (no keys, no hotwiring, not stolen).
+  delivery brings you are yours to the game (no keys, no hotwiring, not stolen). Since 2026-12-28 getting into them isn't a
+  theft to the game either (`G.not_stolen`, research/car-theft.md), except for law enforcement vehicles, which still draw the police.
 
 ## Prior art to study
 - Kerosene (`research/vehicles/NOTES.md`, Saved Vehicles, `src/trackers.cpp`, `research/cash/NOTES.md`).

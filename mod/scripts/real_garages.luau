@@ -36,6 +36,7 @@ local Screen = require("real_garages_screen")
 local Loadout = require("real_garages_loadout")
 local Plates = require("real_garages_plates")
 local Gear = require("real_garages_gear")
+local Trunk = require("real_garages_trunk")
 local Workshop = require("real_garages_workshop")
 require("real_garages_rafi") -- answers Rafi's script; nothing here calls it
 
@@ -105,6 +106,7 @@ local function tick_world(dt: number)
 			-- a boat or an aircraft, just after a load or a jump, or while you're in Rafi's shop: not yet
 		elseif c.state == "parked" then
 			Parked.tick_parked(c, r, inside, px, py, pz, dt)
+			if c.state == "parked" then Marks.tick_parked(c, r, inside) end
 		elseif not (Live.job and Live.job.id == c.id and (Live.job.deliver or Live.job.stand)) then
 			-- while it's being made anew, the new one is tick_spawn's to find, not "the car where you left it"
 			Out.tick_out(c, r, inside, dt)
@@ -168,6 +170,8 @@ vise.on_tick(function(dt: number)
 	if not ok then Live.say("tick failed: " .. tostring(err)) end
 	local lok, lerr = pcall(Loadout.tick_loadout, wdt)
 	if not lok then Live.say("loadout failed: " .. tostring(lerr)) end
+	local tok, terr = pcall(Trunk.tick, wdt)
+	if not tok then Live.say("trunks failed: " .. tostring(terr)) end
 	local nok, nerr = pcall(Session.check_story)
 	if not nok then Live.say("story check failed: " .. tostring(nerr)) end
 	pcall(Mail.tick_free, wdt)

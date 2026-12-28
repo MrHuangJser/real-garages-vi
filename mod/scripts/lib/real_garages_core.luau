@@ -11,7 +11,8 @@ export type Car = { id: number, model: string, lot: string, slot: number, state:
 	eng: number?, body: number?, ver: number?,
 	used: number?, -- while out: the higher, the more recently it was used (nil: before all that have one)
 	plate: string?, -- the text on its license plate, bought at Rafi's: A-Z, 0-9 and spaces, 8 at most
-	pos: { number }? } -- while out and left standing: x, y, z, heading
+	pos: { number }?, -- while out and left standing: x, y, z, heading
+	trunk: { { { number } } }? } -- the bags in its trunk (real_garages_loot); a list is never changed, only replaced
 -- health 0-100; nil is undamaged. ver: the preset it was made into
 export type Msg = { id: string, read: string, param: string?, lot: string? }
 export type Tx = { day: number, kind: string, amount: number, what: string }
@@ -45,7 +46,7 @@ function Core.copy(s: State): State
 	for id, v in s.lots do t.lots[id] = v end
 	for _, c in s.cars do
 		table.insert(t.cars, { id = c.id, model = c.model, lot = c.lot, slot = c.slot, state = c.state, look = c.look,
-			eng = c.eng, body = c.body, ver = c.ver, plate = c.plate, used = c.used, pos = if c.pos then table.clone(c.pos) else nil })
+			eng = c.eng, body = c.body, ver = c.ver, plate = c.plate, used = c.used, trunk = c.trunk, pos = if c.pos then table.clone(c.pos) else nil })
 	end
 	for _, m in s.msgs do table.insert(t.msgs, { id = m.id, read = m.read, param = m.param, lot = m.lot }) end
 	for n in s.said do t.said[n] = true end

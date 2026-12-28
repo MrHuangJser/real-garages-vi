@@ -92,6 +92,7 @@ for round = 1, 3 do
 		end
 	end
 	s.cars[2].state, s.cars[2].pos, s.cars[2].used = "out", { 101.5, -202.3, 7.5, 2 }, 1
+	for i = 1, #s.cars, 9 do s.cars[i].trunk = { { { 1 + i % 30, 5 + i }, { 1 + (i + 9) % 30, 100 } }, if i % 2 == 0 then {} else { { 30, 2500 } } } end
 	s.next = id + 1
 	s.said[1], s.said[40], s.receipts["game:tempesta"] = true, true, { spent = 900, cash = 0 }
 	s.texts = ({ "some", "none" })[round]

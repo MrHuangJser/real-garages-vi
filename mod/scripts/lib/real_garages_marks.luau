@@ -1,4 +1,4 @@
--- Real Garages VI: the map markers on vehicles that are out.
+-- Real Garages VI: the map markers on vehicles that are out, and on those on their space with loot in the trunk.
 
 local Data = require("real_garages_data")
 local Core = require("real_garages_core")
@@ -6,6 +6,7 @@ local G = require("real_garages_game")
 local GameUI = require("game_ui") -- VISE's: map styles of our own, so the lots show on the pause map
 local Live = require("real_garages_live")
 local Facts = require("real_garages_facts")
+local Lots = require("real_garages_lots")
 
 local Marks = {}
 
@@ -36,6 +37,24 @@ local function mark_style(model: string): number?
 	end
 	local style = Marks.mark_styles[kind]
 	return if type(style) == "number" then style else nil
+end
+
+-- One on its space: marked while there's loot in its trunk, so you find it again (user, 2026-12-28).
+function Marks.tick_parked(c: Core.Car, r: Live.Run, inside: string?)
+	local loot = false
+	for _, bag in c.trunk or {} do if #bag > 0 then loot = true end end
+	local at = if loot and Live.keeps_loot and not (inside and inside == r.copy) then Lots.slot_of(c) else nil
+	if not at then return Marks.drop_blip(r) end
+	local x, y, z = at[1], at[2], at[3]
+	-- one from when it was out, or from another space
+	if r.blip and (r.blip.x ~= x or r.blip.y ~= y) then Marks.drop_blip(r) end
+	if r.blip then return end
+	local style = mark_style(c.model)
+	if style then
+		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style, text = Facts.car_title(c) .. " (loot in the trunk)" })
+		if ok and type(id) == "number" then r.blip = { id = id, ui = true, x = x, y = y }; return end
+	end
+	r.blip = { id = G.blip_add(Data.delivery.blip_style, x, y, z) or 0, ui = false, x = x, y = y }
 end
 
 function Marks.tick_mark(c: Core.Car, r: Live.Run, inside: string?)

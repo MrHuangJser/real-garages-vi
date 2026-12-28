@@ -286,8 +286,7 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 		z = if boat then (G.water_z(p[1], p[2], p[3]) or p[3]) else p[3], h = p[4] or 0, stand = true }
 end
 
--- Sends a vehicle that's out back to its space, as it is. False if it couldn't be moved. (Wanted later: what's in its
--- trunk, read here before it goes.)
+-- Sends a vehicle that's out back to its space, as it is, with what's in its trunk. False if it couldn't be moved.
 local function send_home(c: Core.Car, r: Live.Run): boolean
 	local h = r.car
 	local how = " (one more went out; it wasn't in the world)"

@@ -16,6 +16,7 @@ local Out = require("real_garages_out")
 local Delivery = {}
 
 local wreck_t = 0 -- since wrecks were last looked at
+local wreck_tries: { [string]: number } = {}
 
 -- Phone delivery ---------------------------------------------------------------------------------------------
 -- After the wait, a spot is searched ring by ring (one ring a tick), from min_m out to max_m. The real car is used
@@ -95,23 +96,32 @@ function Live.finish_delivery(c: Core.Car, r: Live.Run, v: string)
 end
 
 -- A replaced wreck goes once it's off screen (and not right beside you) or far off. The game may refuse to delete a
--- car you've driven: then it's let go, and the game clears it as it does any wreck.
+-- car you've driven, loot in it or not (a Gauntlet Hellfire and a Comet, 2026-12-28): so it's looked at again, and the plugin's delete, which took that one, comes next.
 function Delivery.tick_wrecks(dt: number, inside: string?)
 	wreck_t += dt
 	if wreck_t < 1 then return end
 	wreck_t = 0
 	for h, own in Live.wrecks do
+		local tries = wreck_tries[h] or 0
 		if not G.exists(h) then
-			Live.wrecks[h] = nil
+			if tries > 0 then Live.say("cleared the wreck a delivery replaced" .. (if tries > 1 then string.format(" (took %d tries)", tries) else "")) end
+			Live.wrecks[h], wreck_tries[h] = nil, nil
 		elseif h ~= inside then
 			local px, py, pz = G.pos(G.me())
 			local x, y, z = G.pos(h)
 			local d = G.dist(px, py, pz, x, y, z)
 			if (d > Parked.CLEAR_NEAR_M and not G.on_screen(h)) or d > Parked.CLEAR_FAR_M then
-				Live.wrecks[h] = nil
-				if own then G.remove_own(h) else G.remove(h) end
-				G.release(h)
-				Live.say("cleared the wreck a delivery replaced")
+				wreck_tries[h] = tries + 1
+				if tries == 0 then
+					if own then G.remove_own(h) else G.remove(h) end
+					G.release(h)
+				elseif tries < 3 then
+					G.remove_built(h)
+				else
+					Live.wrecks[h], wreck_tries[h] = nil, nil
+					G.release(h)
+					Live.say("the wreck a delivery replaced won't go; it's left to the game")
+				end
 			end
 		end
 	end

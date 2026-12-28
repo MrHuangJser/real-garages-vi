@@ -35,7 +35,8 @@ of its own; it's there whenever you come back.
 **Your loadout in every trunk:** each Sunshine car's trunk has the game's own gear crate and Loadout, as a car
 registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. Motorcycles get gun swaps
 at the back (no crate). Box trucks, armored trucks and SUVs the game gives no trunk get one too, if they have a
-working rear door. **Trunk storage is temporary:** see Known limits.
+working rear door. **Loot stays in the trunk:** bags you
+leave there are kept in your save, and a parked car with loot in it is marked on the map.
 
 ![Marinas](docs/images/header-marinas.jpg)
 
@@ -107,7 +108,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.23.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.24.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -167,9 +168,9 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 
 - **Marv is always last in the phone's Messages and Contacts**, not sorted in with the rest, and his conversation shows as
   unread after you load a save until you open it. VISE can't do either yet.
-- **Things you store in a Sunshine vehicle's trunk aren't saved.** Load a save and the trunk is empty. The same can
-  happen when Sunshine puts a vehicle away and brings it back. Take out anything you want to keep first. Your
-  Loadout isn't affected: it's yours, not the car's.
+- **Only the game's own loot is kept in a Sunshine vehicle's trunk.** A bag with something from another mod in it isn't saved.
+- **The game's own loot icon can be off.** After a preset at Rafi's that puts you in a new car, it can stay floating where the old
+  car was until you load a save. After a load it doesn't show on a car until you take a bag out and put it back. The loot is there either way.
 - **Some trucks have no trunk or Loadout,** such as pickups with an open bed: without a rear door that opens, there's
   nothing for the game to use.
 - **The minimap and compass stay on screen in Rafi's shop.** We haven't found a way to hide them there.
@@ -249,6 +250,12 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.24.0:** what's in the trunk stays in the trunk. Copy the `plugins` folder too. You can go back to any version from 0.20.0 on; older ones don't put loot back, but it's kept in your save.
+  - **Loot stays in your trunk.** Bags of cash, jewelry and the rest that you leave in a Sunshine vehicle are still in it after you load the game, and when you come back to its lot. A parked one with loot in it is marked on the map. Blow the vehicle up and the loot is gone.
+  - Fixed: a replaced wreck could stay behind, hidden under the ground.
+  - Fixed: when a car went back to its space, its marker could stay on the map where it had been, until the next load.
+  - Fixed: getting into your own car, on a lot or after a delivery, could be reported as a car theft. Police vehicles still draw the police.
+  - Known: the game's own loot icon can stay floating after a preset at Rafi's, until you load a save. Your loot is in the new car.
 - **0.23.1:** a fix for the Sunshine app on native ports. Copy the `plugins` folder too: the phone host is new. You can go back to any version from 0.20.0 on.
   - Fixed: on some native ports the Sunshine app could show a page you had already left, or a list that jumped back to the top, as you pressed buttons.
   - Tried on larp-more-better 0.8.1 and 0.9.1 and on Darner Native v2026.12.27.01, with VISE 1.2.0. On Tequila's native renderer Sunshine stays closed until a later VISE release can reach the saves there.

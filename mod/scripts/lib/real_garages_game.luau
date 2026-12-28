@@ -265,6 +265,10 @@ function G.not_stolen(h: string)
 	pcall(N, "VEHICLE::_SET_VEHICLE_NEEDS_KEYS", "h,b->", h, false)
 	pcall(N, "VEHICLE::SET_VEHICLE_NEEDS_TO_BE_HOTWIRED", "h,b->", h, false)
 	pcall(N, "VEHICLE::SET_VEHICLE_HAS_BEEN_OWNED_BY_PLAYER", "h,b->", h, true)
+	-- the only one the game's theft test reads (docs/research/car-theft.md): without it every car of yours was a theft (2026-12-28).
+	-- A law car still is, as before: true leaves it to the game.
+	local ok, law = pcall(N, "VEHICLE::_IS_LAW_ENFORCEMENT_VEHICLE", "h->b", h)
+	pcall(N, "VEHICLE::SET_VEHICLE_IS_WANTED", "h,b->", h, ok and law == true)
 end
 
 -- Moves a car (the real one, never a copy) to a spot. Frozen there, because the ground may not be loaded yet;
