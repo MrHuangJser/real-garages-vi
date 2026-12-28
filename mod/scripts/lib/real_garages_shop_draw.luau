@@ -17,10 +17,11 @@ local ACCENT = { 0.96, 0.65, 0.14 } -- Sunshine's orange
 -- The game's mod shops, measured on 2576x1449 screenshots (2026-12-23), in units of a screen 1080 high
 local NAVY = { 0.125, 0.125, 0.173 } -- the dark side, and the words on the highlight
 local WHITE = { 0.976, 0.976, 0.976 }
+local BANK_GOLD = { 0.96, 0.78, 0.36 } -- Leonida Account bank balance accent
 local LOOK = { x = 32, w = 488, text_x = 49, head_y = 33, head_step = 42, head_cap = 27, rows_y = 157, row_h = 62.5, rows_h = 750,
 	solid = 380, dark_w = 900, foot_pad = 14,
-	-- the balance: its right edge and the badge's middle, from the right of the screen; the middle of the line; badge size
-	money_right = 77, badge_right = 48, money_mid = 45, badge = 33, money_cap = 23 }
+	-- the balances card: top-right corner, stacked lines (Cash, BuckMe with icon, optional Leonida Account)
+	money_right = 32, money_top = 24, money_step = 30, badge = 26, money_cap = 19, money_pad_x = 14, money_pad_y = 10 }
 -- BuckMe's own app icon, drawn from the player's game (docs/research/controls.md). Not there: the balance stands alone.
 local BUCKME: any = { name = "app_icon_payment", key = nil, held = false }
 function BUCKME.draw(W: number, H: number, x: number, y: number, size: number)
@@ -70,7 +71,7 @@ do
 			ok, f = pcall(vise.ui.load_font, "fonts/rg_bahnschrift.ttf", sz)
 			return { id = if ok then f else nil }
 		end
-		fonts = { h = h, title = load(h * 0.036), row = load(h * 0.023), small = load(h * 0.018), money = load(h * 0.030) }
+		fonts = { h = h, title = load(h * 0.036), row = load(h * 0.023), small = load(h * 0.018), money = load(h * 0.023) }
 		return fonts
 	end
 	function OVERLAY.rect(...) vise.ui.draw_rect(...) end
@@ -79,12 +80,27 @@ do
 	function OVERLAY.fade(x: number, y: number, w: number, h: number, r: number, g: number, b: number, a: number)
 		for i = 0, 23 do vise.ui.draw_rect(x + w * i / 24, y, w / 24, h, r, g, b, a * (1 - (i + 0.5) / 24), 0) end
 	end
-	function OVERLAY.money(W: number, u: number, s: string)
+	function OVERLAY.money(W: number, u: number, balances: { any })
 		local f = OVERLAY.fonts(1080 * u).money
-		local w, h = OVERLAY.measure(s, f)
-		local x, y = W - LOOK.money_right * u - w, LOOK.money_mid * u - h / 2
-		OVERLAY.text(x + 2 * u, y + 2 * u, s, 0, 0, 0, 0.9, f)
-		OVERLAY.text(x, y, s, WHITE[1], WHITE[2], WHITE[3], 1, f)
+		local max_w, line_h = 0, 0
+		for _, b in balances do
+			local w, h = OVERLAY.measure(b.text, f)
+			if w > max_w then max_w = w end
+			if h > line_h then line_h = h end
+		end
+		local px, py, step = LOOK.money_pad_x * u, LOOK.money_pad_y * u, math.max(LOOK.money_step * u, line_h + 6 * u)
+		local card_w = max_w + px * 2
+		local card_h = py * 2 + step * (#balances - 1) + line_h
+		local card_x = W - LOOK.money_right * u - card_w
+		local card_y = LOOK.money_top * u
+		OVERLAY.rect(card_x, card_y, card_w, card_h, NAVY[1], NAVY[2], NAVY[3], 0.84, 4)
+		OVERLAY.rect(card_x, card_y, card_w, 3 * u, ACCENT[1], ACCENT[2], ACCENT[3], 1, 0)
+		local xr = card_x + card_w - px
+		for i, b in balances do
+			local w = OVERLAY.measure(b.text, f)
+			local c = if b.kind == "bank" then BANK_GOLD else WHITE
+			OVERLAY.text(xr - w, card_y + py + (i - 1) * step, b.text, c[1], c[2], c[3], 1, f)
+		end
 	end
 	function OVERLAY.tick(x: number, y: number, size: number)
 		vise.ui.draw_line(x + size * 0.15, y + size * 0.5, x + size * 0.4, y + size * 0.8, ACCENT[1], ACCENT[2], ACCENT[3], 1, 2.5)
@@ -136,16 +152,30 @@ if kit_ok and type(Kit) == "table" then
 	function NATIVE.fade(x: number, y: number, w: number, h: number, r: number, g: number, b: number, a: number)
 		Kit.shape("fade_right", x, y, w, h, color(r, g, b, a))
 	end
-	-- the bank balance where the game's shops have it, BuckMe's icon beside it (the face: the user's pick of the kit's four)
-	function NATIVE.money(W: number, _u: number, s: string)
+	-- Independent Cash / BuckMe / Leonida Account balances card, top-right (2 card sprites instead of per-letter shadows)
+	function NATIVE.money(W: number, _u: number, balances: { any })
 		local size = Kit.cap_size(LOOK.money_cap, "bold")
-		local x, y = W - LOOK.money_right, LOOK.money_mid - LOOK.money_cap / 2
-		local function put(dx: number, dy: number, c: any)
-			Kit.text(s, x + dx, y + dy, { size = size, face = "bold", color = c, align = "right", capline = true })
+		local max_w, has_bm = 0, false
+		for _, b in balances do
+			local w = Kit.measure(b.text, size, "bold")
+			if w > max_w then max_w = w end
+			if b.kind == "buckme" then has_bm = true end
 		end
-		if not (Now.view and Now.view.panel) then put(1.5, 1.5, color(0, 0, 0, 0.8)) end -- beside the chart letters are counted
-		put(0, 0, color(WHITE[1], WHITE[2], WHITE[3], 1))
-		BUCKME.draw(W, H, W - LOOK.badge_right, LOOK.money_mid, LOOK.badge)
+		local icon_pad = if has_bm then LOOK.badge + 10 else 0
+		local card_w = max_w + LOOK.money_pad_x * 2 + icon_pad
+		local card_h = LOOK.money_pad_y * 2 + LOOK.money_step * (#balances - 1) + LOOK.money_cap
+		local card_x = W - LOOK.money_right - card_w
+		local card_y = LOOK.money_top
+		Kit.rect(card_x, card_y, card_w, card_h, color(NAVY[1], NAVY[2], NAVY[3], 0.82))
+		Kit.rect(card_x, card_y, card_w, 3, color(ACCENT[1], ACCENT[2], ACCENT[3], 1))
+		local text_xr = card_x + card_w - LOOK.money_pad_x - icon_pad
+		local icon_x = card_x + card_w - LOOK.money_pad_x - LOOK.badge / 2
+		for i, b in balances do
+			local y = card_y + LOOK.money_pad_y + (i - 1) * LOOK.money_step
+			local c = if b.kind == "bank" then BANK_GOLD else WHITE
+			Kit.text(b.text, text_xr, y, { size = size, face = "bold", color = color(c[1], c[2], c[3], 1), align = "right", capline = true })
+			if b.kind == "buckme" then BUCKME.draw(W, H, icon_x, y + LOOK.money_cap / 2, LOOK.badge) end
+		end
 	end
 	function NATIVE.tick(x: number, y: number, size: number)
 		Kit.shape("circle", x, y, size, size, color(WHITE[1], WHITE[2], WHITE[3], 1))
@@ -322,8 +352,8 @@ local function draw_all(W: number, H: number, dt: number)
 		text(x, hy, v.title, WHITE[1], WHITE[2], WHITE[3], 1, F.title)
 		if v.sub then text(x, hy + LOOK.head_step * u, fit(v.sub, w * 1.3, F.title), 0.6, 0.6, 0.62, 1, F.title) end
 	end
-	if v.bank then
-		P.money(W, u, v.bank)
+	if v.balances and #v.balances > 0 then
+		P.money(W, u, v.balances)
 	end
 
 	local y, row_h = LOOK.rows_y * u, math.min(LOOK.row_h, LOOK.rows_h / math.min(v.shown, #v.rows)) * u

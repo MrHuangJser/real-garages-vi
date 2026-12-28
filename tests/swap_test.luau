@@ -134,4 +134,4 @@ end
 w = run({})
 check(w.refunded == 0 and w.book == 5000 and w.plate_off == nil, "a preset on a fresh car pays nothing back")
 
-print(string.format("%d passed, %d failed", passed + UNDO_PASSED + PLATES_PASSED + PAINT_PASSED, failed + UNDO_FAILED + PLATES_FAILED + PAINT_FAILED))
+print(string.format("%d passed, %d failed", passed + UNDO_PASSED + PLATES_PASSED + PAINT_PASSED + BANK_PASSED, failed + UNDO_FAILED + PLATES_FAILED + PAINT_FAILED + BANK_FAILED))

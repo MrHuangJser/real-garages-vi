@@ -132,15 +132,15 @@ function Books.update_look(c: Core.Car, h: string): boolean
 end
 
 -- Pays a fee for a change already written to the ledger; puts the ledger back if the payment fails. Third: how much was cash.
-function Books.pay_for(before: Core.State, after: Core.State, amount: number): (boolean, string?, number)
+function Books.pay_for(before: Core.State, after: Core.State, amount: number, note: string?): (boolean, string?, number, string?)
 	local ok, why = Books.commit(after)
-	if not ok then return false, why, 0 end
-	local paid, pwhy, cash = G.pay(amount)
+	if not ok then return false, why, 0, nil end
+	local paid, pwhy, cash, how = G.pay(amount, note)
 	if not paid then
 		Books.commit(before)
-		return false, pwhy, 0
+		return false, pwhy, 0, nil
 	end
-	return true, nil, cash
+	return true, nil, cash, how
 end
 
 return Books

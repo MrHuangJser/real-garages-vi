@@ -159,9 +159,9 @@ function Prices.book_put(key: string?, b: any)
 end
 
 -- Pays for work that goes in his book and on the car's look: not taken when the save has no room to keep them.
-function Prices.pay_for_work(s: any, price: number): (boolean, string?, number)
-	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, "拉菲：你的存档空间已满，存不下改装记录，这钱我不收。", 0 end
-	return G.pay(price)
+function Prices.pay_for_work(s: any, price: number, note: string?): (boolean, string?, number, string?)
+	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, "拉菲：你的存档空间已满，存不下改装记录，这钱我不收。", 0, nil end
+	return G.pay(price, note or "拉菲车行消费")
 end
 
 function Prices.book_add(s: any, what: string, price: number, cash: number)

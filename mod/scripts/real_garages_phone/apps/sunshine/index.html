@@ -29,8 +29,8 @@
   }
   [hidden] { display: none !important; }
   /* the header bar stays on top: what gets focus scrolls into view below it, never under it */
-  html { scroll-padding-top: 76px; scroll-padding-bottom: 14px; }
-  button, [tabindex] { scroll-margin-top: 76px; scroll-margin-bottom: 14px; }
+  html { scroll-padding-top: 106px; scroll-padding-bottom: 14px; }
+  button, [tabindex] { scroll-margin-top: 106px; scroll-margin-bottom: 14px; }
   .thread > .bubble:first-child { scroll-margin-top: 230px; } /* the first message brings Marv's name into view */
   button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; }
   svg.i { width: 22px; height: 22px; display: block; fill: currentColor; flex: none; }
@@ -43,8 +43,13 @@
   .bar .name { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 22px; }
   .bar .sub { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: .7; }
   .bar .title { flex: 1; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pill { background: linear-gradient(90deg, #120F2A, #3A2F7A); border: 1px solid rgba(255,255,255,.18);
-    border-radius: 99px; padding: 4px 12px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 14px 6px;
+    background: #14112B; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; line-height: 1.25; }
+  .bal-item { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .bal-item .bk { color: rgba(255,255,255,.62); font-weight: 600; }
+  .bal-item .bv { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bal-item.la .bk { color: rgba(255,182,39,.88); }
+  .bal-item.la .bv { color: #FFD166; }
   .stripe { height: 9px; background: linear-gradient(var(--sun) 0 3px, var(--orange) 3px 6px, var(--pink) 6px 9px); }
 
   main { padding: 6px 12px 18px; }
@@ -229,7 +234,11 @@
     <span class="logo" data-svg="logo"></span>
     <div class="word" id="bar-word"><div class="name">阳光车库</div><div class="sub">阳光仓储与登记处</div></div>
     <div class="title" id="bar-title" hidden></div>
-    <span class="pill" id="bank" hidden></span>
+  </div>
+  <div class="bal-bar" id="bal-bar" hidden>
+    <span class="bal-item" id="bal-cash" hidden><span class="bk">现金</span><b class="bv"></b></span>
+    <span class="bal-item" id="bal-buckme" hidden><span class="bk">BuckMe</span><b class="bv"></b></span>
+    <span class="bal-item la" id="bal-account" hidden><span class="bk">银行账户</span><b class="bv"></b></span>
   </div>
   <div class="stripe"></div>
 </header>
@@ -509,19 +518,35 @@
   function confirmSheet({ k, t, d, amount, yes, danger }) {
     setText($('sh-k'), k); setText($('sh-t'), t); setText($('sh-d'), d || '');
     setText($('sh-amount'), amount == null ? '' : price(amount)); show($('sh-amount'), amount != null);
-    const bank = last && last.bank >= 0 ? last.bank : null;
+    const cash = last && typeof last.cash === 'number' && last.cash >= 0 ? last.cash : null;
+    const bm = last && typeof last.buckme === 'number' && last.buckme >= 0 ? last.buckme : (last && typeof last.bank === 'number' && last.bank >= 0 ? last.bank : null);
+    const la = last && typeof last.account === 'number' && last.account >= 0 ? last.account : null;
+    const hasLa = la != null;
     // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (+ linked Leonida Account)
-    const cash = last && last.cash >= 0 ? last.cash : 0;
-    const useCash = amount > 0 && amount < 1000 && cash >= amount;
-    const hasLa = last && typeof last.account === 'number' && last.account >= 0 && typeof last.buckme === 'number' && last.buckme >= 0;
+    const useCash = amount > 0 && amount < 1000 && cash != null && cash >= amount;
     let balLine = '';
-    if (amount != null) {
-      if (useCash) balLine = `现金 ${dollars(cash)} · 扣款后 ${dollars(cash - amount)}`;
-      else if (bank != null) {
-        if (bank < amount) balLine = bank ? (hasLa ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 余额不足` : `BuckMe ${dollars(bank)} · 余额不足`) : '需通过 BuckMe 支付';
-        else balLine = hasLa
-          ? `可用余额 ${dollars(bank)}（BuckMe ${dollars(last.buckme)} + 银行 ${dollars(last.account)}）· 扣款后 ${dollars(bank - amount)}`
-          : `BuckMe ${dollars(bank)} · 扣款后 ${dollars(bank - amount)}`;
+    if (amount != null && amount > 0) {
+      if (useCash) {
+        balLine = `支付方式：现金（余额 ${dollars(cash)} · 扣款后 ${dollars(cash - amount)}）`;
+      } else if (bm != null) {
+        const bmOnly = bm >= amount && (!hasLa || la <= 0 || bm - amount >= 1);
+        if (bmOnly) {
+          balLine = `支付方式：BuckMe（扣款后 ${dollars(bm - amount)}）` + (hasLa ? ` · 银行账户 ${dollars(la)}` : '');
+        } else if (hasLa) {
+          const fromBm = bm > 1 ? Math.min(amount, bm - 1) : 0;
+          const fromLa = amount - fromBm;
+          if (la >= fromLa) {
+            balLine = fromBm > 0
+              ? `扣款方式：BuckMe ${dollars(fromBm)} + 银行账户 ${dollars(fromLa)}（银行扣款后 ${dollars(la - fromLa)}）`
+              : `支付方式：银行账户（余额 ${dollars(la)} · 扣款后 ${dollars(la - fromLa)}）`;
+          } else {
+            balLine = `余额不足：${amount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)} · 银行账户 ${dollars(la)}`;
+          }
+        } else {
+          balLine = bm > 0
+            ? `余额不足：${amount < 1000 && cash != null ? `现金 ${dollars(cash)} · ` : ''}BuckMe ${dollars(bm)}`
+            : '需通过 BuckMe 支付';
+        }
       }
     }
     setText($('sh-bal'), balLine);
@@ -553,9 +578,11 @@
   async function act(fn, args, done, note) {
     try {
       const s = await call(fn, ...args);
+      const how = s && typeof s.last_pay === 'string' && s.last_pay ? s.last_pay : '';
       take(s);
-      if (done) toast(done);
-      const n = note || (done && done.length <= 40 ? done : null);
+      const shown = done && how ? `${done.replace(/。$/, '')}（${how}）。` : done;
+      if (shown) toast(shown);
+      const n = note || (shown && shown.length <= 40 ? shown : null);
       if (n) call('notify', n).catch(() => {});
       return true;
     } catch (e) { toast(why(e), true); return false; }
@@ -655,7 +682,17 @@
     const t = titles[screenId];
     show($('bar-word'), !t); show($('bar-title'), !!t);
     setText($('bar-title'), t || '');
-    if (s && s.open && s.bank >= 0) { setText($('bank'), dollars(s.bank)); show($('bank'), true); } else show($('bank'), false);
+    const hasCash = s && s.open && typeof s.cash === 'number' && s.cash >= 0;
+    const bmVal = s && s.open ? (typeof s.buckme === 'number' && s.buckme >= 0 ? s.buckme : (typeof s.bank === 'number' && s.bank >= 0 ? s.bank : -1)) : -1;
+    const hasBm = bmVal >= 0;
+    const hasLa = s && s.open && typeof s.account === 'number' && s.account >= 0;
+    if (hasCash) setText($('bal-cash').querySelector('.bv'), dollars(s.cash));
+    if (hasBm) setText($('bal-buckme').querySelector('.bv'), dollars(bmVal));
+    if (hasLa) setText($('bal-account').querySelector('.bv'), dollars(s.account));
+    show($('bal-cash'), !!hasCash);
+    show($('bal-buckme'), !!hasBm);
+    show($('bal-account'), !!hasLa);
+    show($('bal-bar'), !!(hasCash || hasBm || hasLa));
 
     const screen = $(screenId);
     if (screen.hidden) {

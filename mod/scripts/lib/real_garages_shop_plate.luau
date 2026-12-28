@@ -128,10 +128,10 @@ function Page.buy(s: any)
 		Now.note("已安装此车牌。")
 	else
 		local price = Prices.plate_price(s)
-		local paid, why, cash = Prices.pay_for_work(s, price)
+		local paid, why, cash, how = Prices.pay_for_work(s, price, "拉菲车行：自定义车牌 " .. text)
 		if not paid then Now.note(why or "操作未能完成。"); return end
 		if not Sunshine.set_plate(s.car, text) then
-			if price > 0 then G.refund(price, cash) end
+			if price > 0 then G.refund(price, cash, "拉菲车行：取消自定义车牌") end
 			Now.note("阳光车库未能保存车牌，费用已退还。")
 			return
 		end
@@ -145,7 +145,8 @@ function Page.buy(s: any)
 		s.bought += 1
 		p.shown, p.show_t = false, nil
 		Plates.put(s.car, text, "at Rafi's")
-		Now.note("拉菲：" .. text .. "，专属你的车牌。")
+		local src = if how and string.find(how, "银行账户", 1, true) then "（" .. how .. "）" else ""
+		Now.note("拉菲：" .. text .. "，专属你的车牌。" .. src)
 		Now.say(string.format("custom plate \"%s\" for %s", text, Prices.money(price)))
 	end
 end

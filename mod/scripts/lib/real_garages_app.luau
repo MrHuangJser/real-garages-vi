@@ -191,7 +191,7 @@ end
 local CAR_FIELDS = { "id", "title", "category", "standout", "parked", "state", "away", "coming", "lot", "slot", "space", "boat", "air", "kind",
 	"out", "distance", "quote", "spent" }
 
-local function status(): any
+local function status(pay_how: string?): any
 	if not Live.state then return { open = false, why = Live.closed, version = Live.VERSION } end
 	local s = Live.state :: Core.State
 	local px, py, pz = G.pos(G.me())
@@ -285,7 +285,7 @@ local function status(): any
 	-- the lists go as JSON text in pieces (see pack); the app joins and unpacks them
 	pack_total = 0
 	local out = {
-		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), buckme = G.buckme_balance(), account = G.leonida_balance(), packed = true,
+		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), buckme = G.buckme_balance(), account = G.leonida_balance(), last_pay = pay_how, packed = true,
 		lots = pack(lots), cars = pack(cars), car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
 		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all",
 		spending = pack(spending(s)),
@@ -321,7 +321,7 @@ end
 
 -- Puts v on the books at lot's space slot, for o.fee (o from current_offer). Shared by the app and Rafi's Garage.
 -- extra: what else is on the bill (Rafi taking the tracker out), paid in the same payment: the bank takes one at a time.
-function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: any, extra: number?): (boolean, string?)
+function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: any, extra: number?): (boolean, string?, string?)
 	local t = Core.copy(s)
 	local car: Core.Car = { id = t.next, model = G.model(v), lot = lot.id, slot = slot, state = "out" }
 	t.next += 1
@@ -331,8 +331,8 @@ function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: a
 	Books.update_look(car, v)
 	car.ver = Facts.standout_of(car.model, G.read_look(v)) -- a standout keeps its name on the books
 	Core.charge(t, "reg", o.fee, Facts.car_title(car), car.id)
-	local ok, why = Books.pay_for(s, t, o.fee + (extra or 0))
-	if not ok then return false, why end
+	local ok, why, _, how = Books.pay_for(s, t, o.fee + (extra or 0), "阳光车库：登记 " .. Facts.car_title(car))
+	if not ok then return false, why, nil end
 	local r = Live.run(car.id)
 	r.car, r.other, r.look_t = v, false, 0
 	local eng, body = G.health(v)
@@ -341,7 +341,7 @@ function App.register_car(s: Core.State, v: string, lot: any, slot: number, o: a
 	Live.say(string.format("%s registered at %s (slot %d) for $%d%s", Facts.car_title(car), lot.name, car.slot, o.fee,
 		if o.off_books then " (off the books; model " .. tostring(o.model) .. ")"
 			elseif o.estimate then " (estimated; model " .. tostring(o.model) .. ")" else ""))
-	return true, nil
+	return true, nil, how
 end
 
 -- The app asks for its status every 1.5 s while it's open: that's how we know it's on screen (for the right stick).
@@ -358,13 +358,15 @@ function App.handle(c: any): (boolean, any)
 	if dev and not DEV_ON[DEV_TOOL[fn] or ""] then return false, "该开发工具未开启。" end
 	if not Live.state then return false, Live.closed end
 	local s = Live.state :: Core.State
+	local pay_how: string? = nil
 	if fn == "ssr.form_llc" then
 		if s.llc then return false, "您的有限责任公司已经成立。" end
 		local t = Core.copy(s)
 		t.llc = true
 		Core.charge(t, "llc", Live.cost(Data.llc_fee), "-") -- the name comes from the kind (spend_what): fewer bytes in the save
-		local ok, why = Books.pay_for(s, t, Live.cost(Data.llc_fee))
+		local ok, why, _, how = Books.pay_for(s, t, Live.cost(Data.llc_fee), "阳光车库：设立有限责任公司")
 		if not ok then return false, why end
+		pay_how = how
 		Live.say("Sunshine Storage & Registry LLC formed")
 	elseif fn == "ssr.buy_lot" then
 		local lot = Live.LOTS[tostring(c.args and c.args[1])]
@@ -374,8 +376,9 @@ function App.handle(c: any): (boolean, any)
 		local t = Core.copy(s)
 		t.lots[lot.id] = true
 		Core.charge(t, "lot", Live.cost(lot.price), lot.id) -- the lot's id; its name is looked up when shown
-		local ok, why = Books.pay_for(s, t, Live.cost(lot.price))
+		local ok, why, _, how = Books.pay_for(s, t, Live.cost(lot.price), "阳光车库：购置 " .. lot.name)
 		if not ok then return false, why end
+		pay_how = how
 		Live.say("bought " .. lot.name)
 	elseif fn == "ssr.register" then
 		if not Core.in_business(s) then return false, "您需要先拥有一处阳光车库车位。" end
@@ -384,8 +387,9 @@ function App.handle(c: any): (boolean, any)
 		if o.registered then return false, "该载具已经登记过了。" end
 		if not o.ok then return false, o.why end
 		local v = G.current_vehicle() :: string
-		local ok, why = App.register_car(s, v, lot_here(Facts.kind_of(G.model(v))), o.slot :: number, o)
+		local ok, why, how = App.register_car(s, v, lot_here(Facts.kind_of(G.model(v))), o.slot :: number, o)
 		if not ok then return false, why end
+		pay_how = how
 	elseif fn == "ssr.deliver" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
@@ -424,15 +428,16 @@ function App.handle(c: any): (boolean, any)
 			local what = Facts.car_title(car)
 			Core.charge(t, "delivery", q.delivery, what, car.id)
 			Core.charge(t, "repair", q.repair, what, car.id)
-			local ok, why = Books.pay_for(s, t, q.total)
+			local ok, why, _, how = Books.pay_for(s, t, q.total, "阳光车库：派送与维修 " .. what)
 			if not ok then return false, why end
+			pay_how = how
 		end
 		if q.action == "rebuild" then
 			Delivery.rebuild(car.id)
-			return true, status()
+			return true, status(pay_how)
 		elseif q.action ~= "deliver" then
 			Delivery.fix_here(car.id, q)
-			return true, status()
+			return true, status(pay_how)
 		end
 		-- a boat comes by water, and open water may be further off than a road
 		local reach = if Facts.is_boat(car.model) then Data.water_delivery else Data.delivery
@@ -451,8 +456,9 @@ function App.handle(c: any): (boolean, any)
 		local t = Core.copy(s)
 		t.driver, t.runs = true, 0
 		Core.charge(t, "driver", Live.cost(Data.driver.price), "-")
-		local ok, why = Books.pay_for(s, t, Live.cost(Data.driver.price))
+		local ok, why, _, how = Books.pay_for(s, t, Live.cost(Data.driver.price), "阳光车库：雇佣 " .. Data.driver.name)
 		if not ok then return false, why end
+		pay_how = how
 		Live.say(Data.driver.name .. " hired: driver & mechanic")
 	elseif fn == "ssr.dev_fire_driver" then
 		local t = Core.copy(s)
@@ -610,7 +616,7 @@ function App.handle(c: any): (boolean, any)
 		return false, "unknown call " .. tostring(fn)
 	end
 	if dev then return true, Live.notes[1] end -- the dev app shows what was just done
-	return true, status()
+	return true, status(pay_how)
 end
 
 -- Answers the app's oldest call, one a frame: VISE stops the script for good past 120,000 steps in a frame, and a status alone is a good part

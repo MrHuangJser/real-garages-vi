@@ -46,6 +46,15 @@ local function panel_of(s: any): any
 	return if Now.paint_ready() then Perf.panel(s) else nil
 end
 
+local function balances_pieces(list: { any }?): number
+	if not list or #list == 0 then return 28 end
+	local n = 2
+	for _, b in list do
+		n += Chart.pieces(b.text) + (if b.kind == "buckme" then 1 else 0)
+	end
+	return n
+end
+
 -- How many rows fit beside the chart: as many as leave room for it, the hints and the notice wherever the page is
 -- scrolled to. Worked out once a page: some have hundreds of rows.
 local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: any, foot: string): number
@@ -54,15 +63,16 @@ local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: an
 	if not panel and not services then return ROWS_SHOWN end
 	if s.level == 3 and #rows > LONG_PAGE then return ROWS_FEWEST end
 	local most_rows, fewest = if services then ROWS_SERVICES else ROWS_SHOWN, if services then ROWS_SHOWN else ROWS_FEWEST
-	local key = string.format("%d|%s|%s|%d|%d|%d", s.level, crumb, tostring(s.ver), #rows, #foot, s.bought)
+	local bp = balances_pieces(s.balances)
+	local key = string.format("%d|%s|%s|%d|%d|%d|%d", s.level, crumb, tostring(s.ver), #rows, #foot, s.bought, bp)
 	if s.rows_key == key then return s.rows_fit end
 	local cost = {}
 	for i, r in rows do
 		local right = if s.level == 2 then "" else r.right or "" -- (there only the highlighted row has it: 22, below)
 		cost[i] = 1 + math.min(Chart.pieces(r.text), 32) + math.min(Chart.pieces(right), 22) + (if r.tick then 2 else 0) + (if r.standout then 1 else 0)
 	end
-	-- the dark side 2, the highlight 2, the scroll bar 2, the count 7, the balance's icon 1; the first page's hints are 7 longer
-	local room = Menu.MOST_PIECES - 14 - (if s.level == 1 then Menu.HINTS else Menu.HINTS - 7) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else 13) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
+	-- the dark side 2, the highlight 2, the scroll bar 2, the count 7; balances_pieces includes card + BuckMe icon; the first page's hints are 7 longer
+	local room = Menu.MOST_PIECES - 13 - (if s.level == 1 then Menu.HINTS else Menu.HINTS - 7) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else 0) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else 13) - bp - Chart.pieces(foot)
 		- (if foot ~= "" then 1 else 0) -- (the strip behind the notice)
 		- (if s.level == 2 then 22 else 0)
 	local fit = fewest
@@ -215,9 +225,15 @@ local function aim_of(s: any): (Parts.Slot?, number)
 	return nil, 0
 end
 
+local function pay_tag(how: string?): string
+	return if how and string.find(how, "银行账户", 1, true) then "（" .. how .. "）" else ""
+end
+
 local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: string?)
-	local paid, why, cash = true, nil, 0
-	if item ~= slot.original and s.keeps and price > 0 and not Slots.won_t_fit[item] then paid, why, cash = Prices.pay_for_work(s, price) end
+	local paid, why, cash, how = true, nil, 0, nil
+	if item ~= slot.original and s.keeps and price > 0 and not Slots.won_t_fit[item] then
+		paid, why, cash, how = Prices.pay_for_work(s, price, "拉菲车行：" .. Names.slot_label(slot))
+	end
 	if Slots.won_t_fit[item] then
 		Now.note("拉菲：这个部件装不上这辆车。")
 	elseif item == slot.original then
@@ -246,7 +262,7 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 		s.bought += 1
 		s.kit_dirty = false
 		s.base_t = if slot.paint or done then 0.4 else 1.0 -- what's on the car a moment from now is the new "came in with"
-		Now.note(done or (if item == 0 then "已恢复原厂。" else "已安装：" .. Names.part_name(item) .. "。"))
+		Now.note((done or (if item == 0 then "已恢复原厂。" else "已安装：" .. Names.part_name(item) .. "。")) .. pay_tag(how))
 		Now.say(string.format("bought %s: %s", slot.name, if item == 0 then "stock" else Names.part_name(item)))
 	end
 end
@@ -255,7 +271,7 @@ end
 local function restore_paint(s: any)
 	if not PaintShop.resprayed(s) then return end
 	local price = Prices.price_of(s, PaintShop.OLD_PAINT, 1)
-	local paid, why, cash = Prices.pay_for_work(s, price)
+	local paid, why, cash, how = Prices.pay_for_work(s, price, "拉菲车行：恢复原厂车漆")
 	if not paid then Now.note(why or "操作未能完成。"); return end
 	local items = {}
 	for x in s.base do table.insert(items, x) end
@@ -271,7 +287,7 @@ local function restore_paint(s: any)
 	s.bought_slot = nil
 	Parts.settle(s)
 	s.base_t = 0.4 -- (counted once it's all on: then every page says what's on again)
-	Now.note("拉菲：原厂车漆已经给你还原回来了。")
+	Now.note("拉菲：原厂车漆已经给你还原回来了。" .. pay_tag(how))
 	Now.say("restored the paint under a cheap respray: " .. (color or "?"))
 end
 
@@ -369,10 +385,21 @@ function Menu.tick_shop(dt: number)
 	if s.check_t <= 0 then
 		s.check_t = Now.INFO_EVERY_S
 		check_car(s)
-		local bok, bank = pcall(G.bank)
-		local shown = if bok and type(bank) == "number" and bank >= 0 then Prices.money(bank) else nil
-		if s.bank and shown and shown ~= s.bank then s.bank_hide = Menu.BANK_HIDE_S end
-		s.bank = shown
+		local cok, cash_v = pcall(G.cash)
+		local bok, bm_v = pcall(G.buckme_balance)
+		local lok, la_v = pcall(G.leonida_balance)
+		local cash_n = if cok and type(cash_v) == "number" and cash_v >= 0 then cash_v else nil
+		local bm_n = if bok and type(bm_v) == "number" and bm_v >= 0 then bm_v else nil
+		local la_n = if lok and type(la_v) == "number" and la_v >= 0 then la_v else nil
+		if (s.cash_n ~= nil and cash_n ~= nil and cash_n ~= s.cash_n) or (s.bm_n ~= nil and bm_n ~= nil and bm_n ~= s.bm_n) then
+			s.bank_hide = Menu.BANK_HIDE_S
+		end
+		s.cash_n, s.bm_n = cash_n, bm_n
+		local list = {}
+		if cash_n then table.insert(list, { kind = "cash", text = "现金 " .. Prices.money(cash_n) }) end
+		if bm_n then table.insert(list, { kind = "buckme", text = "BuckMe " .. Prices.money(bm_n) }) end
+		if la_n then table.insert(list, { kind = "bank", text = "银行账户 " .. Prices.money(la_n) }) end
+		s.balances = if #list > 0 then list else nil
 	end
 	-- money moved: the game brings up its own display in the same corner, and two on top of each other can't be read (user,
 	-- 2026-12-23). Ours makes way for it.
@@ -625,13 +652,13 @@ function Menu.tick_shop(dt: number)
 				s.level = 4
 			end
 		elseif extra == "tracker" then
-			local paid, why = G.pay(Prices.tracker_price(s))
+			local paid, why, _, how = G.pay(Prices.tracker_price(s), "拉菲车行：拆除追踪器")
 			if not paid then
 				Now.note(why or "操作未能完成。")
 			else
 				Parts.strip_tracker(s)
 				s.tracker, s.clean = false, true
-				Now.note("拉菲：追踪器拆干净了，没人能盯上它。" .. Prices.money(Prices.tracker_price(s)))
+				Now.note("拉菲：追踪器拆干净了，没人能盯上它。" .. Prices.money(Prices.tracker_price(s)) .. pay_tag(how))
 				Now.say("tracker removed for " .. Prices.money(Prices.tracker_price(s)))
 				Sunshine.tell_marv("tracker", s.car)
 				check_car(s)
@@ -644,14 +671,14 @@ function Menu.tick_shop(dt: number)
 				Now.note("拉菲：等我先把手上这活儿干完。")
 			else
 				local price = Prices.repair_price(s)
-				local paid, why = G.pay(price)
+				local paid, why, _, how = G.pay(price, "拉菲车行：维修载具")
 				if not paid then
 					Now.note(why or "操作未能完成。")
 				else
 					G.repair(s.car)
 					G.refit.start(s.car)
 					s.damaged = false
-					Now.note("拉菲：修得跟新的一样。" .. Prices.money(price))
+					Now.note("拉菲：修得跟新的一样。" .. Prices.money(price) .. pay_tag(how))
 					Now.say("repaired for " .. Prices.money(price))
 					s.check_t = 1.5 -- the game takes a moment to report the new health
 					Buttons.again(s.again)
@@ -750,7 +777,7 @@ function Menu.tick_shop(dt: number)
 				Now.note("拉菲：这车在州里登了记，我没法给你换新车。")
 			elseif Swap.needs_new_car(s, p) then
 				local price = Prices.preset_price(s, p)
-				local paid, why, cash = Prices.pay_for_work(s, price)
+				local paid, why, cash = Prices.pay_for_work(s, price, "拉菲车行：原厂预设 " .. p.name)
 				if not paid then
 					Now.note(why or "操作未能完成。")
 				else
@@ -760,7 +787,7 @@ function Menu.tick_shop(dt: number)
 				end
 			else
 				local price = Prices.preset_price(s, p)
-				local paid, why, cash = Prices.pay_for_work(s, price)
+				local paid, why, cash, how = Prices.pay_for_work(s, price, "拉菲车行：原厂预设 " .. p.name)
 				if not paid then
 					Now.note(why or "操作未能完成。")
 				else
@@ -770,7 +797,7 @@ function Menu.tick_shop(dt: number)
 					s.title = Sunshine.set_version(s.car, p.hash) or (if p.standout then p.name else s.base_title)
 					s.bought += 1
 					s.preset_settle = 1.5
-					Now.note(p.name .. "：已装配。")
+					Now.note(p.name .. "：已装配。" .. pay_tag(how))
 					Now.say(string.format("bought preset %s (%08X) for %s", p.name, p.hash, Prices.money(price)))
 					Sunshine.tell_marv("preset", s.car)
 				end
@@ -938,7 +965,7 @@ function Menu.tick_shop(dt: number)
 	local parent, here = string.match(crumb, "^(.-)  >  (.+)$")
 	if s.level == 1 then parent, here = nil, "拉菲车行" elseif not parent then parent, here = "拉菲车行", crumb end
 	Now.view = { title = string.upper(here), parent = if parent then string.upper(parent) else nil,
-		sub = if s.level == 1 then string.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
+		sub = if s.level == 1 then string.upper(crumb) else nil, balances = if (s.bank_hide or 0) > 0 then nil else s.balances, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], shown = shown, panel = panel, keeps = s.keeps, level = s.level,
 		warn = warn }
 end

@@ -713,19 +713,34 @@ end
 -- One payment at a time: the game books a debit a moment later, and until then VISE refuses the next one (-1, nothing
 -- taken). So never pay twice in one frame; add the sums up.
 G.payments = 0 -- counts up with each one BuckMe took: the game shows its own money display then
+G.last_pay_how = nil :: string? -- human-readable deduction source from the last successful G.pay
 
 -- An account that isn't there yet (chapter 1) reads as an empty one: the words fit both.
-local function short(amount: number, bank: number): string
-	if amount < Core.CASH_BELOW then return "现金不足，且 BuckMe 余额不足。" end
-	return if bank <= 0 then "此笔费用需通过 BuckMe 支付，但账户尚未开通或余额为空。" else "BuckMe 余额不足。"
+local function short(amount: number, bm: number, la: number?, wallet: number?): string
+	if la ~= nil then
+		if amount < Core.CASH_BELOW and wallet ~= nil and wallet >= 0 then
+			return string.format("余额不足（现金 %s，BuckMe %s，银行账户 %s）。", fmt_dollars(wallet), fmt_dollars(bm), fmt_dollars(la))
+		end
+		return string.format("余额不足（BuckMe %s，银行账户 %s）。", fmt_dollars(bm), fmt_dollars(la))
+	end
+	if amount < Core.CASH_BELOW then
+		if wallet ~= nil and wallet >= 0 then
+			return string.format("余额不足（现金 %s，BuckMe %s）。", fmt_dollars(wallet), fmt_dollars(bm))
+		end
+		return "现金不足，且 BuckMe 余额不足。"
+	end
+	return if bm <= 0 then "此笔费用需通过 BuckMe 支付，但账户尚未开通或余额为空。" else "BuckMe 余额不足。"
 end
 
 -- Whether G.pay would take this, and why not.
 function G.can_pay(amount: number): (boolean, string?)
-	if amount == 0 or Core.in_cash(amount, G.cash()) then return true, nil end
-	local bank = G.bank()
-	if bank < 0 then return false, "目前无法联系 BuckMe。" end
-	if amount > bank then return false, short(amount, bank) end
+	local wallet = G.cash()
+	if amount == 0 or Core.in_cash(amount, wallet) then return true, nil end
+	local bm = G.buckme_balance()
+	if bm < 0 then return false, "目前无法联系 BuckMe。" end
+	local la = G.leonida_balance()
+	local avail = if la == nil or la <= 0 then bm else (if bm > 1 then bm - 1 else 0) + la
+	if amount > avail then return false, short(amount, bm, la, wallet) end
 	return true, nil
 end
 
@@ -735,7 +750,7 @@ local function debit_buckme(amount: number, before: number): (boolean, string?)
 		-- the balance still shows the old figure right after: only the return value counts
 		local took = N("VISE::_BANK_DEBIT", "i64->i64", amount)
 		if took == amount then G.payments += 1; return true, nil end
-		if took == 0 then return false, short(amount, before) end
+		if took == 0 then return false, short(amount, before, nil, nil) end
 		vise.log("[real-garages] the bank didn't take $" .. amount .. " (" .. tostring(took) .. ")")
 		return false, "BuckMe 系统繁忙，请稍后再试。"
 	end
@@ -745,37 +760,42 @@ local function debit_buckme(amount: number, before: number): (boolean, string?)
 end
 
 -- Small bills in cash, the rest with BuckMe (Core.in_cash) + optional linked Leonida Account.
--- Third return value: how much of it was paid in cash, for G.refund.
-function G.pay(amount: number, note: string?): (boolean, string?, number)
-	if amount == 0 then return true, nil, 0 end -- everything_free in the settings file
+-- Third return value: how much of it was paid in cash, for G.refund. Fourth: deduction source label.
+function G.pay(amount: number, note: string?): (boolean, string?, number, string?)
+	G.last_pay_how = nil
+	if amount == 0 then return true, nil, 0, nil end -- everything_free in the settings file
 	local wallet = G.cash()
 	if Core.in_cash(amount, wallet) then
 		local left = N("VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, -amount)
-		if left == wallet - amount then return true, nil, amount end
+		if left == wallet - amount then
+			G.last_pay_how = "现金"
+			return true, nil, amount, "现金"
+		end
 		vise.log("[real-garages] your pocket didn't give up $" .. amount .. " (" .. tostring(left) .. ")")
-		return false, "现金付款未成功，请稍后再试。", 0
+		return false, "现金付款未成功，请稍后再试。", 0, nil
 	end
 	local bm = G.buckme_balance()
-	if bm < 0 then return false, "目前无法联系 BuckMe。", 0 end
+	if bm < 0 then return false, "目前无法联系 BuckMe。", 0, nil end
 	local la = G.leonida_balance()
 	if bm >= amount and (la == nil or la <= 0 or bm - amount >= 1) then
 		local ok, err = debit_buckme(amount, bm)
-		return ok, err, 0
+		if ok then G.last_pay_how = "BuckMe" end
+		return ok, err, 0, if ok then "BuckMe" else nil
 	end
 	if la == nil then
-		return false, short(amount, bm), 0
+		return false, short(amount, bm, nil, wallet), 0, nil
 	end
 	local from_bm = if bm > 1 then math.min(amount, bm - 1) else 0
 	local from_la = amount - from_bm
 	if la < from_la then
-		return false, string.format("余额不足（BuckMe %s，银行账户 %s）。", fmt_dollars(bm), fmt_dollars(la)), 0
+		return false, short(amount, bm, la, wallet), 0, nil
 	end
 	-- Take from Leonida Account first (all-or-nothing), then BuckMe; refund Leonida Account if BuckMe fails.
 	local desc = if type(note) == "string" and note ~= "" then note else "阳光车库消费"
 	local res = la_call("leonida_account.take", from_la, desc, LA_FROM)
 	if not (res and res.ok == true and res.amount == from_la) then
 		local why = if res and type(res.error) == "string" and res.error ~= "" then res.error else "银行未响应。"
-		return false, "银行扣款失败：" .. why, 0
+		return false, "银行扣款失败：" .. why, 0, nil
 	end
 	if from_bm > 0 then
 		local ok_bm, err_bm = debit_buckme(from_bm, bm)
@@ -784,11 +804,13 @@ function G.pay(amount: number, note: string?): (boolean, string?, number)
 			if not (rb and rb.ok == true) then
 				vise.log("[real-garages] rollback to Leonida Account failed for $" .. tostring(from_la))
 			end
-			return false, err_bm, 0
+			return false, err_bm, 0, nil
 		end
 	end
+	local how = if from_bm > 0 then string.format("BuckMe %s + 银行账户 %s", fmt_dollars(from_bm), fmt_dollars(from_la)) else "银行账户"
+	G.last_pay_how = how
 	vise.log(string.format("[real-garages] paid $%d (BuckMe $%d + Leonida Account $%d: %s)", amount, from_bm, from_la, desc))
-	return true, nil, 0
+	return true, nil, 0, how
 end
 
 -- Refunds the bank couldn't take yet: tried again by G.pay_owed, and after OWED_MAX_S put on the balance the old way, so

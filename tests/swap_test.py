@@ -27,6 +27,8 @@ text = ('local INSIDE_TALLY = { 0, 0 }\nlocal VIEWS = (function(): any\n' + lib(
         + 'local PLATES = function(vise: any, require: any): any\n' + lib('real_garages_plates') + '\nend\n'
         + 'local PLATE_PAGE = function(require: any): any\n' + lib('real_garages_shop_plate') + '\nend\n'
         + (ROOT / 'tests/plates_test.luau').read_text(encoding='utf-8') + '\n'
+        + 'local GAME_MOD = function(vise: any, require: any): any\n' + lib('real_garages_game') + '\nend\n'
+        + (ROOT / 'tests/bank_test.luau').read_text(encoding='utf-8') + '\n'
         + 'local SWAP = function(vise: any, require: any): any\n' + swap.read_text(encoding='utf-8') + '\nend\n'
         + 'local PARTS = function(require: any): any\n' + (ROOT / 'mod/scripts/lib/real_garages_shop_parts.luau').read_text(encoding='utf-8') + '\nend\n'
         + (ROOT / 'tests/undo_test.luau').read_text(encoding='utf-8') + '\n'

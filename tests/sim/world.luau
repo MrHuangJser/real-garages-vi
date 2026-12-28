@@ -1392,6 +1392,38 @@ if not on_old then
 		inside = nil
 	end
 	print("PARTS checked")
+	-- Leonida Account linked: ssr.status exposes cash/buckme/account independently, and Rafi's 3-line balance card fits <= 390 sprites
+	do
+		local la_bal = 1234567
+		local status_reply: any = nil
+		local listen_st = function(m) if m.id == 9876 then status_reply = m end end
+		table.insert(listeners["rgvi_phone.reply"], listen_st)
+		-- without Leonida Account: account omitted
+		emit("rgvi_phone.call", { id = 9876, app = "sunshine", fn = "ssr.status", args = {} })
+		wait(3)
+		if not (status_reply and status_reply.ok and type(status_reply.v.cash) == "number" and type(status_reply.v.buckme) == "number" and status_reply.v.account == nil) then
+			note_error("ssr.status without Leonida Account missing independent cash/buckme or leaked account")
+		end
+		-- with Leonida Account: account exposed independently
+		exports["leonida_account.balance"] = function() return { ok = true, balance = la_bal } end
+		exports["leonida_account.take"] = function(n: number)
+			if la_bal < n then return { ok = false, error = "余额不足" } end
+			la_bal -= n; return { ok = true, amount = n, balance = la_bal }
+		end
+		exports["leonida_account.add"] = function(n: number) la_bal += n; return { ok = true, amount = n, balance = la_bal } end
+		status_reply = nil
+		emit("rgvi_phone.call", { id = 9876, app = "sunshine", fn = "ssr.status", args = {} })
+		wait(3)
+		if not (status_reply and status_reply.ok and status_reply.v.account == 1234567 and status_reply.v.buckme == world.bank and status_reply.v.cash == world.wallet) then
+			note_error("ssr.status with Leonida Account did not report independent cash/buckme/account")
+		end
+		-- open Rafi's Garage with 3-line balances active and verify 0 sprite overflows
+		rafi(2)
+		exports["leonida_account.balance"] = nil
+		exports["leonida_account.take"] = nil
+		exports["leonida_account.add"] = nil
+		table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], listen_st))
+	end
 end
 stop("shutdown")
 stop("reload")
