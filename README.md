@@ -107,7 +107,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.23.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.23.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -249,6 +249,9 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.23.1:** a fix for the Sunshine app on native ports. Copy the `plugins` folder too: the phone host is new. You can go back to any version from 0.20.0 on.
+  - Fixed: on some native ports the Sunshine app could show a page you had already left, or a list that jumped back to the top, as you pressed buttons.
+  - Tried on larp-more-better 0.8.1 and 0.9.1 and on Darner Native v2026.12.27.01, with VISE 1.2.0. On Tequila's native renderer Sunshine stays closed until a later VISE release can reach the saves there.
 - **0.23.0:** Rafi works on boats, planes and helicopters at Wild Hog Point, and on cars for less. Only the `scripts` folder changed since 0.22.0. You can go back to any version from 0.20.0 on.
   - **Rafi's Dock and Rafi's Airstrip at Wild Hog Point:** bring your boat to the one, your plane or helicopter to the other, and Rafi works on it there: paint, liveries, interiors, presets and more. His garage in town stays.
   - **Rafi's Workshop**, by the same airstrip, does cars, bikes, trucks and buses for 20% less than in town, out in the open: a shelter full of tools, with work lights for the night.

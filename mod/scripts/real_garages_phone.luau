@@ -67,7 +67,7 @@ local opened_at = 0
 local lost_at: number? = nil -- when the handset left the hand, while an app is open
 local closing = false
 local block_until = 0
-local frames = {} -- loaded frames, oldest first: {key, name, seq}
+local frames = {} -- loaded frames, oldest first: {key, name, seq, w, h}
 local unreleased = {} -- picture keys VISE refused to release yet
 local newest_seq = 0
 
@@ -94,7 +94,9 @@ local function drop_frames()
 	frames = {}
 end
 
-local function on_frame(path: string, seq: number)
+-- `wide`, `high`: the picture's own size. The host changes it from one to the next (phone/host, stream.rs), with columns past W
+-- and rows past H that aren't part of the page.
+local function on_frame(path: string, seq: number, wide: number, high: number)
 	if not open_app or seq <= newest_seq then return end
 	newest_seq = seq
 	local name = "rgvi_frame_" .. seq
@@ -106,7 +108,7 @@ local function on_frame(path: string, seq: number)
 	for _, f in frames do
 		if f.key == key then return end -- VISE gave back a cached picture: keep the one we have
 	end
-	table.insert(frames, { key = key, name = name, seq = seq })
+	table.insert(frames, { key = key, name = name, seq = seq, w = wide, h = high })
 	while #frames > KEEP_FRAMES + 1 do
 		release(table.remove(frames, 1).key)
 	end
@@ -167,7 +169,7 @@ end
 local function draw_page()
 	local f = frames[#frames]
 	if f then
-		D.image(f :: any, 0, 0, D.width(), D.height())
+		D.image(f :: any, 0, 0, D.width(), D.height(), nil, { 0, 0, W / f.w, H / f.h })
 	else
 		D.rect(0, 0, D.width(), D.height(), { 11, 11, 12, 1 })
 	end
@@ -339,7 +341,8 @@ vise.events.on("rgvi_phone.host", function(msg)
 	if type(msg) ~= "table" then return end
 	local t = msg.t
 	if t == "frame" and type(msg.path) == "string" and type(msg.seq) == "number" then
-		on_frame(msg.path, msg.seq)
+		on_frame(msg.path, msg.seq, if type(msg.w) == "number" and msg.w >= W then msg.w else W,
+			if type(msg.h) == "number" and msg.h >= H then msg.h else H)
 	elseif t == "apps" and type(msg.list) == "table" then
 		host_ok = true
 		register(msg.list)

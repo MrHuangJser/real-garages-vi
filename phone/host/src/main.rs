@@ -871,7 +871,7 @@ fn done_capture(bytes: Option<Vec<u8>>) {
 
 fn done_picture(bytes: Option<Vec<u8>>) {
     let next = with_host(|h| {
-        let bytes = bytes?;
+        let mut bytes = bytes?;
         h.app.as_ref()?;
         let mut hasher = DefaultHasher::new();
         bytes.hash(&mut hasher);
@@ -885,15 +885,17 @@ fn done_picture(bytes: Option<Vec<u8>>) {
         }
         h.seq += 1;
         let name = format!("f{}.jpg", h.seq % FRAME_SLOTS);
-        Some((h.frames.clone(), name, bytes, h.seq))
+        // (not in --render mode: those are pictures to look at)
+        let size = if h.render.is_none() { stream::enlarge(&mut bytes, h.seq) } else { None };
+        Some((h.frames.clone(), name, bytes, h.seq, size.unwrap_or((W as u32, H as u32))))
     })
     .flatten();
-    let Some((dir, name, bytes, seq)) = next else { return };
+    let Some((dir, name, bytes, seq, (wide, high))) = next else { return };
     if let Err(e) = write_atomic(&dir, &name, &bytes) {
         log(format!("cannot write a frame: {e}"));
         return;
     }
-    send(json!({"t": "frame", "path": format!("real_garages_phone/frames/{name}"), "seq": seq, "bytes": bytes.len()}));
+    send(json!({"t": "frame", "path": format!("real_garages_phone/frames/{name}"), "seq": seq, "bytes": bytes.len(), "w": wide, "h": high}));
     let finished = with_host(|h| {
         if let Some((want, got)) = &mut h.render {
             *got += 1;

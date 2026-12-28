@@ -59,7 +59,8 @@ class Host:
             m["at"] = time.perf_counter()
             if m["t"] == "frame":  # read at once: the host uses eight files in turn
                 try:
-                    m["color"] = color((self.scripts / m["path"]).read_bytes())
+                    data = (self.scripts / m["path"]).read_bytes()
+                    m["color"], m["size"] = color(data), Image.open(io.BytesIO(data)).size
                 except OSError:
                     m["color"] = "unread"
             self.q.put(m)
@@ -203,6 +204,20 @@ def hammered(h):
     return f"201 presses, {len(pics)} pictures, the last one right"
 
 
+def sizes(h):
+    """No picture has the size of any of the 164 before it, says its size, and is the page up to 690 x 1206 (GitHub issue 14)."""
+    h.say("open", app="probe")
+    h.wait("frame", color="red")
+    pics = []
+    for i in range(180):
+        h.say("pad", b="a")
+        pics.append(h.wait("frame", 5, "red" if i % 2 else "blue"))
+    sizes = [(m["w"], m["h"]) for m in pics]
+    assert all(m["size"] == s and 690 <= s[0] <= 704 and 1206 <= s[1] <= 1216 for m, s in zip(pics, sizes)), [(s, m["size"]) for m, s in zip(pics, sizes)]
+    assert all(s not in sizes[max(0, i - 164):i] for i, s in enumerate(sizes)), sizes
+    return f"{len(set(sizes))} sizes in turn"
+
+
 def open_and_close(h):
     for i in range(25):
         h.say("open", app="probe")
@@ -293,7 +308,7 @@ def quits(h):
 
 
 CASES = {
-    "opening": opening, "warm": warm, "hammered": hammered, "open and close": open_and_close, "a still page": still,
+    "opening": opening, "warm": warm, "hammered": hammered, "sizes": sizes, "open and close": open_and_close, "a still page": still,
     "page killed": killed("renderer", "open"), "browser killed": killed("browser", "open"),
     "graphics killed": killed("gpu-process", "open"), "browser killed, warm": killed("browser", "warm"),
     "browser killed, starting": killed("browser", "starting"), "browser killed often": killed_often,

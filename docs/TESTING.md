@@ -57,7 +57,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
-| Phone app and buttons | 9, 33, 91, 101 |
+| Phone app and buttons | 9, 33, 91, 101, 110 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
@@ -351,5 +351,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 108. **Helicopters from afar.** Walk or drive up to a helipad with yours on it: it's there from about 390 ft, not only at 150. Leave until it's put away and come back, twice: still one, never two.
 109. **Scuba gear at Rafi's Dock.** A registered boat with the gear (a Marquis, a Torlan): Loose Cargo shows Scuba Gear, OWNED; on one without it's $1,500. Look round, leave: still there. Pick another load: Rafi warns, nothing's charged; move off the row and back: he warns again; a second press buys it, and the gear is gone. Then Scuba Gear: it's back and works. With it on, the first press on a preset and on Back to Factory Look warns too.
     Something under Interior Props: no warning, and the gear stays. Save and load: on deck is what you left with.
+110. **The app keeps up.** On a native port above all: open Sunshine, go down the list one press at a time, open a page, go back, open another, quickly and slowly. Every press shows the right page at once, never an earlier one for a moment. Keep going for 200 presses or more: the picture sizes repeat after 165. No strip or stretched edge at the right or the bottom.
+    The page fills the phone's screen, with nothing cut off or squeezed at its right edge, and its text doesn't shift sideways from one press to the next.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.
