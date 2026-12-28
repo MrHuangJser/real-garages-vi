@@ -52,6 +52,9 @@ delivered: you fly them in and out.
 
 ![Rafi's Garage](docs/images/header-rafis-garage.jpg)
 
+**Boats, planes and helicopters** go to Rafi's place at Wild Hog Point: his Dock and his Airstrip, both on the map. Beside them, Rafi's Workshop
+does anything on wheels for 20% less than in town.
+
 **Rafi's Garage:** Rafi works out of Euroform Automotive's back door and can part almost anything, including the
 cars the game's own mod shops turn away. It's marked on the map from the start. Stop at the door, press D-pad
 right (G on a keyboard), and he takes the car up to the roof of the car park nearby to work on it in good light.
@@ -92,7 +95,7 @@ built the way the game builds them, on the same papers, in a few seconds.
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.22.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.23.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -192,8 +195,8 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **Police and military builds are police cars to the police:** the game tags them, so getting in or driving one
   past a cop can bring a wanted level, even on Sunshine's books. Left that way on purpose.
 - **Rafi's menu font** is Windows' Bahnschrift when the install script found it; otherwise the overlay's default.
-- **Armed aircraft are priced by model,** not by what a particular one carries: every Valkyrie costs the same,
-  missiles or miniguns. A Buzzard costs the armed price only if the one you're in has weapons.
+- **Armed aircraft cost far more to register:** a Valkyrie or a Buzzard costs the armed price only if the one
+  you're in has weapons. Have Rafi arm a plain one later, and he charges the difference.
 
 ## Feedback
 
@@ -234,6 +237,18 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.23.0:** Rafi works on boats, planes and helicopters at Wild Hog Point, and on cars for less. Only the `scripts` folder changed since 0.22.0. You can go back to any version from 0.20.0 on.
+  - **Rafi's Dock and Rafi's Airstrip at Wild Hog Point:** bring your boat to the one, your plane or helicopter to the other, and Rafi works on it there: paint, liveries, interiors, presets and more. His garage in town stays.
+  - **Rafi's Workshop**, by the same airstrip, does cars, bikes, trucks and buses for 20% less than in town, out in the open: a shelter full of tools, with work lights for the night.
+  - The dock has a floating platform to tie up at. Rather have it all as it was? Turn off what's built out there in the Sunshine app's Settings.
+  - **Presets with guns** come on a fresh aircraft, at the full price from the start: on an unarmed one that's the difference up to the armed price, paid back with Back to Factory Look.
+  - A passenger Valkyrie registers at the price for its size, no longer $1,000,000.
+  - Scuba gear at Rafi's Dock: it's under Loose Cargo by name, at Sunshine's price, and Rafi asks before other work takes yours off.
+  - Rafi has something to say when you pull in, in town and out there.
+  - Your helicopter is on its pad from as far off as your other vehicles, not only once you're right beside it.
+  - Fixed: a vehicle you were sitting in when you saved and quit could be out for good, nowhere to be found. Now it's back on its space shortly after you load.
+  - Fixed: a helicopter with only a searchlight was registered at the price of an armed one.
+  - Fixed: a tracker that came with a jet's preset stayed on, and Rafi couldn't take it out.
 - **0.22.0:** scuba gear for your boat, and a faster Sunshine app. Copy the `plugins` folder too: the phone host is new. You can go back to 0.21.0 or 0.20.0 whenever you like.
   - **The app answers at once:** pictures reach the phone as the page changes, and the app is ready when you take the phone out. By FeelFried.
   - Opening Sunshine no longer takes a second or two every now and then.

@@ -126,17 +126,18 @@ function Facts.size_of(model: string): number?
 	return nil
 end
 
--- Aircraft the game said carry weapons, this session (by model): asked of the aircraft you're in when it's offered
--- for registration, since the game answers for a vehicle, not a model.
+-- Aircraft the game said carry weapons (by model): asked of the aircraft you're in each time it's offered for registration, since the game
+-- answers for a vehicle, not a model (asked once a session, a plain Buzzard made the armed one after it cheap, until 2026-12-27).
 local armed_seen: { [string]: boolean } = {}
 function Facts.note_armed(v: string)
 	local model = G.model(v)
-	if Facts.is_air(model) and armed_seen[model] == nil then
-		armed_seen[model] = G.has_weapons(v)
-		if armed_seen[model] then
+	if Facts.is_air(model) then
+		local was = armed_seen[model]
+		armed_seen[model] = Core.has_guns(Data, G.has_weapons(v), G.fitted(v) or {})
+		if armed_seen[model] and not was then
 			local class = Core.armed_class(Data, Facts.info(model), true)
 			Live.say(string.format("%s carries weapons (%s)", Facts.title(model),
-				if Data.armed.models[(Facts.info(model) or {})[1] or ""] then "class " .. tostring(class) else "not in the armed list: charged as " .. tostring(class)))
+				if Data.armed.models[(Facts.info(model) or {})[1] or ""] or Data.armed.if_armed[(Facts.info(model) or {})[1] or ""] then "class " .. tostring(class) else "not in the armed list: charged as " .. tostring(class)))
 		end
 	end
 end
@@ -148,6 +149,19 @@ end
 function Facts.fee_of(model: string): (number?, boolean | string)
 	return Core.fee(Data, Facts.info(model), model, Fees, if Facts.is_boat(model) or Facts.is_air(model) then Facts.length_of(model) else nil,
 		Facts.kind_of(model), armed_seen[model])
+end
+
+-- What weapons on an unarmed one of these would add to its registration: Rafi charges it for work that arms one (user, 2026-12-27: a
+-- passenger helicopter registered cheap was armed for the price of a preset). 0 for anything that isn't armed, or always is.
+-- paid: what this one has cost at Sunshine so far. As much as an armed one's registration: Marv had the money for its guns, so Rafi doesn't
+-- ask for it again (registered armed and stripped since, or a passenger Valkyrie from when they were all $1,000,000).
+function Facts.arm_fee(model: string, paid: number?): number
+	if not Facts.is_air(model) then return 0 end
+	local function fee(armed: boolean): number
+		return Live.cost((Core.fee(Data, Facts.info(model), model, Fees, Facts.length_of(model), Facts.kind_of(model), armed)) or 0)
+	end
+	if paid and paid >= fee(true) then return 0 end
+	return math.max(0, fee(true) - fee(false))
 end
 
 -- How far round a space nothing else may be before a vehicle is put there: a boat's hull reaches well past the

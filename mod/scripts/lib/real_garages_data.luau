@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.22.0", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.23.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -119,6 +119,55 @@ return {
 		tempesta = 38750, -- scanned in game (the site says $38,749)
 		furia = 66250, -- scanned in game, matches the site
 	},
+	-- Rafi's places at Wild Hog Point (user, 2026-12-27): the same shop for what can't come to town, more places, not a move. Each has its own
+	-- name and map marker.
+	--   spots: where you stop { x, y, z, heading }, how near counts (to the vehicle's middle), water: you float there, takes: only these kinds (heli, plane, boat, land),
+	--     quiet: no new traffic while you're this near (a dirt track runs through it), rate: what he charges there, of his prices in town (user,
+	--     2026-12-28: 20% less at home; the Dock and the Airstrip are the only place for theirs, so those are at the normal price)
+	--   platform, shed: the game's own pieces, for show: name, x, y, the height of its bottom, turn in degrees (the platform placed in game by the
+	--     user, the workshop's shelter and tools tried out with them: spikes/workshop/deco.luau); shed_middle: what you have to be near for those
+	workshop = { middle = { -6935.5, 3305.0, 0.8 },
+		spots = {
+			{ name = "Rafi's Dock", at = { -6923.63, 3295.66, 0.55, 2.41 }, radius = 12, water = true, takes = { "boat", "land" } }, -- land: what floats and isn't a boat to the game
+			{ name = "Rafi's Airstrip", at = { -7191.88, 3463.82, 6.41, 0.754 }, radius = 15, takes = { "plane", "heli" }, quiet = 200 },
+			{ name = "Rafi's Workshop", at = { -7371.70, 3169.52, 4.94, 0.857 }, radius = 7, takes = { "land" }, rate = 0.8 }, -- beside the shelter
+		},
+		platform = {
+			{ "prefab_am_pontoon_01", -6938.6870, 3301.4265, -1.2250, -131.211 },
+			{ "prefab_am_pontoon_01", -6932.3818, 3308.6260, -1.2250, 48.789 },
+			{ "prop_am_dock_mooring_02a", -6929.4937, 3293.4285, 0.8409, 48.789 },
+			{ "prop_am_crane_dock_03a", -6935.0034, 3297.9612, 0.8408, 48.789 },
+			{ "prop_am_generator_01a", -6936.3364, 3304.2849, 0.7413, -79.814 },
+			{ "prop_am_tank_fuel_06a", -6926.0933, 3306.9031, 0.8422, -41.211 },
+			{ "prop_am_marina_gaspump_01a", -6922.8887, 3300.8157, 0.8695, 48.789 },
+			{ "prop_am_dock_mooring_06a", -6925.1987, 3298.5730, 0.8550, -131.211 },
+		},
+		shed_middle = { -7371.7, 3169.5, 4.9 },
+		shed = {
+			{ "prefab_miltary_style_shelter_001a", -7374.75, 3164.51, 5.10, 139.1 },
+			{ "prop_am_tool_bench_01a", -7380.30, 3163.87, 5.34, 139.1 },
+			{ "prop_am_shelf_tyres_02a", -7382.77, 3165.75, 5.26, 139.1 },
+			{ "prop_am_tool_topchest_01b", -7378.14, 3161.94, 5.31, 139.1 },
+			{ "prop_am_scrap_car_bumper_01e", -7379.42, 3161.53, 5.35, 49.1 },
+			{ "prop_am_scrap_car_bonnet_01b", -7380.78, 3162.71, 5.37, 49.1 },
+			{ "prop_am_scrap_car_door_01a", -7381.78, 3163.84, 5.33, 139.1 },
+			{ "prop_am_scrap_car_engine_i6_01a", -7383.21, 3164.94, 5.28, 49.1 },
+			{ "prop_am_chair_camping_01a", -7379.83, 3165.33, 5.30, 139.1 },
+			{ "prop_am_engine_hoist_02a", -7380.42, 3167.55, 5.24, 119.1 },
+			{ "prop_am_car_creeper_01a", -7377.62, 3165.13, 5.27, 84.1 },
+			{ "prop_am_car_jack_02a", -7378.18, 3166.93, 5.26, 149.1 },
+			{ "prop_am_compressor_01a", -7377.00, 3163.40, 5.25, 49.1 },
+			{ "prop_am_oil_drain_tank_01a", -7375.73, 3164.41, 5.18, 109.1 },
+			{ "prop_am_tank_welder_oxy_01a", -7382.03, 3167.36, 5.22, 49.1 },
+			{ "prop_am_worklight_02a", -7373.70, 3164.77, 5.02, 182.1 },
+			{ "prop_am_worklight_02a", -7380.73, 3170.86, 5.16, 95.1 },
+			{ "prop_am_worklight_02a", -7366.16, 3171.34, 4.68, 280.1 },
+			{ "prop_am_tool_generator_01a", -7373.81, 3163.42, 5.02, 49.1 },
+			{ "prop_am_lighttower_02b", -7372.88, 3161.29, 4.90, 49.1 },
+			{ "prop_am_rub_tyre_pile_03a", -7375.26, 3159.91, 5.06, 49.1 },
+			{ "prop_am_barrel_pile_05a", -7374.60, 3162.51, 5.07, 64.1 },
+		},
+	},
 	-- The median of the known fees in each category (2026-12-17); the last three are guesses.
 	category_fees = {
 		["Super"] = 66250,
@@ -202,12 +251,36 @@ return {
 			attack = { label = "Attack helicopter", fee = 1000000 }, -- rockets or missiles
 			gunship = { label = "Armed helicopter", fee = 500000 }, -- mounted guns only
 		},
-		-- By model, not loadout: a Valkyrie comes with missiles or miniguns (a dozen-odd versions, like trim presets),
-		-- and a Valkyrie is a Valkyrie (the user, 2026-12-19). The Buzzard isn't listed: plain ones exist, so the
-		-- game's armed check decides (armed: `unlisted`). Crake and Police Maverick carry nothing (checked in game).
+		-- By model, whatever it carries. Crake and Police Maverick carry nothing (checked in game).
 		models = {
 			lazer = "fighter", -- P-996 LAZER
-			valkyrie = "attack", -- Valkyrie
+		},
+		-- Only when the game says this one is armed: passenger Valkyries exist and go by size (user, 2026-12-27; before, any was $1,000,000)
+		if_armed = { valkyrie = "attack" },
+		-- The slots guns sit in: Turret, and one without a name. Not sold as loose parts on an aircraft, nor is a searchlight: only
+		-- whole builds bring them.
+		slots = { [0xF77D2A3E] = true, [0x9A9019BC] = true },
+		light = 0xA3F3538A, -- a searchlight, which the game counts as a weapon (2026-12-27): alone it doesn't make an aircraft armed
+		-- Presets with a part in one of those slots, from the game's files (checked against the game on all 23 of the Buzzard's).
+		builds = {
+			-- Buzzard
+			[0x063B3046] = true, [0xD7E55393] = true, [0xE9B1F72C] = true, [0x6D4AFE64] = true, [0x4010A3F0] = true,
+			[0x109AC505] = true, [0x2395EAFB] = true, [0xFB5578D8] = true, [0xE1681937] = true, [0xA9D7B3AF] = true,
+			[0x3533F849] = true, [0x6A516283] = true, [0x58913F03] = true, [0xEDACB07B] = true, [0xA462D816] = true,
+			-- Valkyrie
+			[0x84F55045] = true, [0x249FA678] = true, [0x12D602E5] = true, [0xFCCBDBF7] = true, [0xBEFF265B] = true,
+			[0xBED86654] = true, [0x539E3B95] = true,
+			-- Sea Sparrow
+			[0xEF78C8C6] = true,
+		},
+		-- Aircraft presets with a searchlight and no guns, from the same files. No extra charge, but once on it doesn't come off either.
+		lit = {
+			[0x640B6A8B] = true, [0xE51CBAFC] = true, [0x8F3F8F43] = true, [0x5630C72C] = true, -- Buzzard
+			[0x47CBC251] = true, [0xC75912B4] = true, [0xB5459413] = true, [0x5EF8F509] = true, -- Cargobob
+			[0xFE2FBD2C] = true, [0x6C9538C4] = true, [0x91367D67] = true, [0x5582EBC7] = true, -- Police Maverick
+			[0x63E99EB6] = true, [0x0DB71D5F] = true, [0x34980C21] = true, [0x7501AC20] = true, -- Volatus
+			[0x780CCCC7] = true, -- Maverick
+			[0x330E8248] = true, -- DZY 200
 		},
 		unlisted = "gunship", -- armed (the game says so) but not in the list above
 		-- Never armed, whatever the game says: it counts the Duster's crop sprayer (user, 2026-12-23). The 300-H is its twin.

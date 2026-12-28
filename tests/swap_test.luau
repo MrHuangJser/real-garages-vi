@@ -37,6 +37,8 @@ local function run(o: any): any
 			w.pos[h] = { x, y, z }
 			for _, ped in w.seats[h] or {} do w.pos[ped] = { x, y, z } end
 		end,
+		["ENTITY::FREEZE_ENTITY_POSITION"] = function(h, on) if h == "NEW" and on and not w.touched then w.touched = w.now end end,
+		["VEHICLE::SET_VEHICLE_ENGINE_ON"] = function(h, on) if h == "NEW" and on then w.started = true end end,
 		["TASK::CLEAR_PED_TASKS_IMMEDIATELY"] = function(ped) out_of(ped) end,
 	}
 	local G: any = {
@@ -47,7 +49,7 @@ local function run(o: any): any
 		heading = function() return 0 end,
 		model = function() return "M" end,
 		ped_in_seat = function(car, seat) return w.seats[car] and w.seats[car][seat] end,
-		current_vehicle = function() return car_of("ME") end,
+		current_vehicle = function() return car_of("ME") end, has_weapons = function() return false end,
 		car_at = function() return if w.pos.NEW then "NEW" else nil end,
 		cargo_again = function() end, trackers_on = function() return {} end, parts_on = function() return {} end,
 		remove = delete, model_loaded = function() return true end,
@@ -76,8 +78,9 @@ local function run(o: any): any
 		exports = { has = function() return true end, call = function() return not o.refuse end },
 	}
 	local Swap = SWAP(vise, function(name) return mods[name] end)
-	Swap.start_swap({ car = "OLD", custom = "MARV 01" }, { hash = 7, name = "P", factory = o.factory }, if o.factory then 0 else 8000, 0)
-	for _ = 1, 600 do if Now.swap then Swap.tick_swap(1 / 60) end end
+	G.CREATE_REST_S, w.now = 1.0, 0
+	Swap.start_swap({ car = "OLD", custom = "MARV 01", flies = o.flies, engine = o.engine }, { hash = 7, name = "P", factory = o.factory }, if o.factory then 0 else 8000, 0)
+	for _ = 1, 600 do if Now.swap then w.now += 1 / 60; Swap.tick_swap(1 / 60) end end
 	w.done = Now.swap == nil
 	w.car_of = car_of
 	return w
@@ -131,7 +134,12 @@ for what, o in { ["plugin says no"] = { factory = true, result = -1 }, ["books s
 	safe(w, "factory look, " .. what)
 	check(w.opened == "OLD" and w.refunded == 0 and w.book == 5000 and w.plate_off == nil, "factory look, " .. what .. ": the old car, its receipt and its plate, and no money")
 end
+w = run({ flies = true, riders = { JASON = 0 } })
+safe(w, "an aircraft")
+check(w.opened == "NEW" and w.touched >= 1 and not w.started, "an aircraft: left alone for a second once it's made, its engine as it was")
+check(run({ flies = true, engine = true }).started == true, "an aircraft that came in running")
 w = run({})
+check(w.touched < 1 and w.started == true, "a car: at once, and running")
 check(w.refunded == 0 and w.book == 5000 and w.plate_off == nil, "a preset on a fresh car pays nothing back")
 
 print(string.format("%d passed, %d failed", passed + UNDO_PASSED + PLATES_PASSED + PAINT_PASSED, failed + UNDO_FAILED + PLATES_FAILED + PAINT_FAILED))

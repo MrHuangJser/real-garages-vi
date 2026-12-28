@@ -62,6 +62,9 @@ A garage system that feels like part of the game:
    Bringing your last one near you after a load was considered and dropped (user, 2026-12-26): it's already where you left it.
    The save keeps the order of use and where each stands (`out` records). If the game loses one anyway, or after a load, it's
    made again on its spot when you come within 100 m, from its look: without its trunk's contents.
+   One you sit in has no spot in the save. Saved like that and quit, and not in the world 20 s after the load, it goes back to its space
+   (user, 2026-12-28: a Buzzard was out for good, and aircraft aren't delivered). Without `rgvi-loadout` only once you've used another vehicle.
+   Not brought back where it was last seen: that note isn't in the save, so it may be of a later moment, or in the air.
 5. **Vehicle kinds from day one:** `land`, `water`, `air`. A lot lists the kinds it takes; each slot has a kind.
 
 ## Units
@@ -86,9 +89,10 @@ native can do. The rest of the mod works without the plugins. `mod/scripts/` is 
 | `lib/real_garages_app.luau`, `_screen` | The app's `ssr.*` calls; the right stick and the missing-host notice. |
 | `lib/real_garages_mail.luau`, `_notices` | When Marv's messages arrive; the game's notices with our pictures. |
 | `lib/real_garages_rafi.luau`, `_loadout` | What Rafi's script asks; what `rgvi-loadout.asi` is told and tells. |
+| `lib/real_garages_workshop.luau` | Rafi's places at Wild Hog Point: the dock's platform, and boats tied up at it. |
 | `real_garages_garage.luau` | Rafi's Garage: what runs every frame. Its own script, so that work has its own step budget. The rest is in `lib/real_garages_shop_*`. |
 | `lib/real_garages_shop_now.luau` | What's going on at Rafi's right now, shared by the modules below. |
-| `lib/real_garages_shop_visit.luau`, `_door`, `_trip` | Opening and closing the shop; the back door; the black screen and moving the car. |
+| `lib/real_garages_shop_visit.luau`, `_door`, `_trip`, `_lines` | Opening and closing the shop, and what Rafi says then; the back door; the black screen and moving the car. |
 | `lib/real_garages_shop_menu.luau`, `_draw` | The menu's pages, buttons and buying; drawing them. |
 | `lib/real_garages_shop_slots.luau`, `_paint`, `_paintshop`, `_restore`, `_parts`, `_presets`, `_swap` | What can be sold for a car; paint and its shop's pages; putting parts on; presets; the fresh car for a preset of another kit. |
 | `lib/real_garages_shop_prices.luau`, `_names` | Prices and each car's book; what a part is called. |
@@ -344,14 +348,16 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | Helicopters (0.9.0) | $1,000 a foot, at least $10,000 |
 | Planes (0.9.0) | $750 a foot, at least $10,000 |
 | Military aircraft, unarmed | 3x that |
-| Armed aircraft, by model and not by loadout ("a Valkyrie is a Valkyrie", 2026-12-19) | Fighter jet $2,000,000, attack helicopter $1,000,000, anything else the game says is armed $500,000 |
+| Armed aircraft, when the one you're in has guns, a searchlight aside (a LAZER always; a passenger Valkyrie goes by size since 2026-12-27, user) | Fighter jet $2,000,000, Valkyrie $1,000,000, anything else $500,000 |
+| A preset with guns on an unarmed aircraft | Its own price plus the difference between the two fees (`Prices.build_price`) |
 | Trailers and trains | Refused |
 
 - Lengths are the game's own (`GET_MODEL_DIMENSIONS`, measured into `lib/real_garages_boats.luau` and `_aircraft`); a boat missing there is measured when registered.
 - **Scuba gear** (user, 2026-12-27; a player asked): the registration prompt offers it, off until picked, for the 19 boats the game has a part for ([boat-gear.md](research/boat-gear.md)). It's an ordinary part, so the boat's look
   keeps it and the save's format doesn't change (`lib/real_garages_gear`). On most boats it takes the place of the loose cargo on board, and the prompt says so. It's in the look before the payment, put on the boat after it; not on after 6 s: the registration is undone and all of it paid back (user), so it can be registered without.
   **Add scuba gear** on a registered boat's page does the same later, for who had the boat already: you have to be within 60 m, and only the gear is paid back if it fails.
-  A boat workshop comes later: the gear is a cargo load, so there it's one of the choices under Cargo.
+  At Rafi's Dock it's one of the choices under Loose Cargo (`Slots.scuba`): called Scuba Gear, at Sunshine's $1,500 (a load is $150). A boat has one load, so another one, Empty, a preset or the factory look can take off gear that Sunshine was paid for and Rafi can't refund:
+  he says so on the first press and does it on the second (user, 2026-12-28; `gear_warning` in `_shop_menu`).
 - The game says what is a helicopter, plane or boat (`IS_THIS_MODEL_A_*`), since some sit in other categories.
 - Research, later and carefully (a wrong call can fault the game): the scanner probably reads the vehicle item's cost from the game's item database
   (`ITEMDATABASE::_ITEMDATABASE_GET_ITEM_SHOP_COST` and the acquire-cost natives; their arguments are only guessed so far). That would give every model's real fee.
@@ -400,6 +406,8 @@ In since v0.6.0 (passed in game 2026-12-17).
 - What a lot takes: its `kinds` (`{ "land" }`, `{ "water" }`: marinas take boats only), `max_len_m` for a slip's boat, and a space can have its own kinds and length limit (`slot_info`).
 - Vehicles near a point are found with `_GET_ENTITIES_NEAR_POINT`, never `GET_CLOSEST_VEHICLE`, which hangs the game on a vehicle still streaming in
   (2026-12-24; research/m0-lot.md, "Finding vehicles"). If it fails, the game's nearby list does, up to about 60 m.
+  Helicopters are there from as far off as anything else (user, 2026-12-28: they came so late that the pad looked empty). The 45 m they had to themselves was
+  from before this search, when none found one on its pad and they doubled; it's still the rule while the search is out of order.
 - Boats are put on the water's surface (`GET_WATER_HEIGHT_NO_WAVES`) and anchored in their
   slips (`SET_BOAT_ANCHOR`), the anchor up when you take one out.
 - Never a car made on top of you; wrecks on a space aren't replaced that session.
@@ -600,6 +608,25 @@ without one, and a saved look never includes one.
   saved parts on top (2026-12-23: the preset put on a plain Tempesta left a Valiant without a body). Without the plugin, the plain way.
 - Which builds need a fresh car comes from the game's data, not a list of models, so a game update sorts itself once the
   version tables are generated again.
+
+### Rafi's Dock, Rafi's Airstrip and Rafi's Workshop (next version)
+
+- **20% less at Rafi's Workshop than in town** (user, 2026-12-28: it's his home): `rate` on its spot in `Data.workshop.spots`, multiplied into the visit's `times`, so parts, paint, presets, armor, repairs, plates and Remove Tracker, on top of `price_multiplier`. Marv's registration fee isn't his to cut. The Dock and the Airstrip are at the normal price: there's nowhere else for boats and aircraft. The receipt holds what was paid, so the factory look never pays back more. The menu's first page says 20% OFF.
+- **Rafi's Workshop** (land vehicles): you park on the bare ground beside a military shelter, its rolled-up side to the car, tools inside, work lights round it (`Data.workshop.shed`, tried out with the user 2026-12-27). No concrete base: no piece is big enough, and the ground slopes.
+  The parked vehicle stands on no piece of ours, so nothing drops when they're switched off. Set back from the pavement for wings. The pieces are drawn from 500 m, can't break (a carport tried there fell over: `SET_DISABLE_BREAKING`) and aren't made on a vehicle left there. A piece is turned before it's frozen, or a lamp's beam stays the way it was made.
+- **Three more places, at Wild Hog Point** (user, 2026-12-27), for boats, for aircraft and for everything on land; Rafi's Garage stays. Each has its own name and map marker (user: one name for all was confusing); his house and he himself come later. The same shop: `Data.workshop.spots` says where you stop, and within 400 m of one `real_garages.garage` answers
+  with that one instead of the garage (no door, no roof: a vehicle is worked on where it is). Nothing about it is in the save. Three spots, all marked by the user: beside the platform, by the airstrip for planes and helicopters only, and beside the shelter for land vehicles (`takes`): cars have the workshop. A dirt track runs through the airstrip's: no new traffic within 200 m of you there (`SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME`; `_INSERT_POP_MULTIPLIER_SPHERE` does nothing in this build).
+- **On the water** the boat is held with the anchor calls the game's docks use (`G.moor`), since the handbrake doesn't hold one. A model with a build on another kit has no Presets and no Back to Factory Look there: those can need a fresh car, and that's set on the ground, which is the seabed. Other presets are fine on a boat (in game, 2026-12-27).
+- **The platform** is made of the game's own pieces (`Data.workshop.platform`), frozen, within 900 m of you, drawn from 1,500 m (`SET_ENTITY_LOD_DIST`: by itself the game shows them only from close by), and taken away past 1,100 m, on another save and as the script stops. The deck comes first; never on top of you; a piece that's destroyed is back after you've been away.
+  It's for show and to stand on: the app's Settings turn it and the workshop's pieces off for every save (`vise.storage`, `workshop_platform_off`), and Rafi works there all the same.
+- **Planes and helicopters:** at the Airstrip only (the Dock takes none, 2026-12-28: a hovering one's engine would stop, and a fresh one be set on the seabed), once they've landed, and the engine is off while the shop is open (user, 2026-12-27); it starts again as you leave if it was running.
+- **Guns** (user, 2026-12-27: a plain Buzzard was armed for the price of a preset, and the price only showed them once a preset was on): which presets have guns is known beforehand (`Data.armed.builds`, from the game's files: 15 of the Buzzard's 23, 7 of the Valkyrie's 10, one Sea Sparrow), so the full price is on the list: the preset's own plus the difference between the two registration fees (`Prices.build_price`).
+  Once: never for one that came in armed or whose receipt holds that much. They always go on a fresh one (`Swap.needs_new_car`; the row says NEW, ARMED), as does any change of build, or the factory look, on one that has guns: taken off, guns stay on an aircraft to see ([mod-parts.md](research/mod-parts.md)). So they can't be tried on first. The slots guns sit in aren't sold as loose parts on an aircraft.
+  The same for a searchlight, to be safe (2026-12-28; `Data.armed.lit`, 18 presets of six aircraft): a fresh one, at the preset's own price, and no page of its own.
+  It goes in Rafi's book, so Back to Factory Look pays it back. One whose papers already cost as much at Sunshine as an armed one's registration never pays it (`Facts.arm_fee`, 2026-12-28): registered armed and stripped since, or a passenger Valkyrie from when every one was $1,000,000.
+- **A searchlight isn't a weapon** (2026-12-27): the game says an aircraft with one is armed; `Core.has_guns` looks at the slots. Before, a Police Maverick, Cargobob or Buzzard with only a searchlight registered at $500,000.
+- **Rafi's lines** (user, 2026-12-27; `lib/real_garages_shop_lines`): a toast as the shop opens (not at the prompt, which comes up again as you leave), by place and time of day, at most one every three minutes at each place. He works at Euroform Automotive by day (8 to 18) and his supervisor mustn't know (never Marv: it isn't his place); out here in those hours he took the day off.
+- **A boat you get out of at the spot is anchored**, and let go as you get in. The game's own Dock prompt comes from the map's data, so posts and cleats we put down can't bring it ([boat-docking.md](research/boat-docking.md)).
 
 ## Trunk Loadout (0.12.0)
 Every Sunshine car's trunk has the game's own gear crate and Loadout; motorcycles get gun swaps only, as the game's own do.

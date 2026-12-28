@@ -267,7 +267,7 @@ local function draw_all(W: number, H: number, dt: number)
 
 	if not v then return end
 	if v.prompt then
-		local s = "Rafi's Garage    [D-pad right]"
+		local s = (v.name or "Rafi's Garage") .. "    [D-pad right]"
 		local tw, th = P.measure(s, F.row)
 		local x, y = (W - tw) / 2, H * 0.86
 		P.rect(x - H * 0.02, y - H * 0.01, tw + H * 0.04, th + H * 0.02, 0, 0, 0, 0.7, 4)

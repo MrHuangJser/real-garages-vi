@@ -15,8 +15,8 @@ local LAND_S, LAND_TRIES = 1.0, 5 -- a car let down on its space: looked at afte
 local MODEL_WAIT_S, FIND_WAIT_S, VERIFY_S = 6.0, 3.0, 1.0
 local BUILD_ANSWER_S, BUILT_WAIT_S = 2.0, 8.0 -- a car built from its preset: for the plugin's answer, and for the car to be there
 Parked.GONE_S = 20.0 -- a car gone this long is made again (STAND_NEAR_M in real_garages_out says why)
--- A helicopter is made only this close: from further off the game's nearby list can't say whether one is there already
--- (and only after this long there: the list is behind for a moment when you arrive in a hurry).
+-- With the search for vehicles out of order (G.search_works), a helicopter is made only this close: from further off the game's nearby
+-- list can't say whether one is there already (and only after this long there: it's behind for a moment when you arrive in a hurry).
 local HELI_NEAR_M, HELI_WAIT_S = 45.0, 4.0
 
 -- Looks: a new car isn't ready on its first frame, so the look goes on again every 0.25 s until it all took.
@@ -290,10 +290,10 @@ function Parked.tick_heal(c: Core.Car, r: Live.Run, dt: number)
 	end
 end
 
--- Whether a vehicle may be made at a spot d metres off: anything within `reach`, a helicopter once you've been close a
--- moment, the game's last vehicle of its kind only when the game has had time to put it back itself.
+-- Whether a vehicle may be made at a spot d metres off: anything within `reach` (a helicopter without the search: once you've
+-- been close a moment), the game's last vehicle of its kind only when the game has had time to put it back itself.
 function Parked.may_make(c: Core.Car, r: Live.Run, d: number, reach: number, dt: number): boolean
-	local heli = Facts.kind_of(c.model) == "heli"
+	local heli = not G.search_works() and Facts.kind_of(c.model) == "heli"
 	r.near_t = if d < (if heli then HELI_NEAR_M else reach) then (r.near_t or 0) + dt else 0
 	return (r.near_t :: number) >= (if (if c.state == "out" then Facts.is_last(c) else Facts.used_last(c)) then Parked.GONE_S elseif heli then HELI_WAIT_S else 0) and d < reach
 end

@@ -130,6 +130,11 @@ shop in mod-shop-door.md.
 - A part applies a moment after the call, so read it back later.
 - **Removing a part never redraws the car** (Kerosene's shop has the same limit). So paint, colourway, tint, wheels and
   kits have no Stock row.
+- **A gun taken off stays on the aircraft** (2026-12-27, a Buzzard, `spikes/redraw`): after its Preset 2 and the factory preset, the gun part is off the list and `DOES_VEHICLE_HAVE_WEAPONS` says no, but the gun is still drawn and `IS_TURRET_SEAT` still says yes for its seat (3).
+  One made anew (a save loaded) has neither. Of no use: the factory preset twice, the gun parts off first and the preset after, `SET_VEHICLE_FIXED`, `SET_ENTITY_VISIBLE` off and on. **Taking some 45 of its 56 parts off in one frame crashed the game** (bad read at +0x377A5C9).
+  So `IS_TURRET_SEAT` only tells passengers' guns on an aircraft that hasn't had others since it was made: Preset 2 has seat 3, after Preset 3 it was 3 and 4.
+- **`DOES_VEHICLE_HAVE_WEAPONS` counts a searchlight** (`4B4B5159`, slot `A3F3538A`; 2026-12-27). Of the Buzzard's 23 presets it said armed for 19: the 15 with a part in `F77D2A3E` or `9A9019BC` and the 4 with only the light. All 23 agree with the presets' part lists in the game's files.
+- **The pod under a factory Buzzard's nose isn't the searchlight** (user, 2026-12-28): the factory preset shows it with slot `A3F3538A` empty, and still after a save and load. Whether a searchlight stays to see like a gun was never seen; it's treated as if it does.
 - **Race Prep is a kit:** it brings tyres, rim size, camber and suspension with it, and taking it off leaves them. The
   undo removes what came since a snapshot and refits only what the kit knocked off. Refitting every part (156 on a
   Patriot) on each preview crashed the game.

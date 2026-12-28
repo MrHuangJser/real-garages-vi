@@ -41,7 +41,7 @@ local function slot_base(slot: Parts.Slot): number
 	return PRICES.default
 end
 
--- the player's price_multiplier, on a finished price: over the cap too
+-- the player's price_multiplier and the place's own rate, on a finished price: over the cap too
 local function times(s: any, n: number): number
 	return Core.times(n, s.times or 1)
 end
@@ -51,6 +51,7 @@ function Prices.price_of(s: any, slot: Parts.Slot, index: number): number
 	if s.free then return 0 end
 	local flat = Slots.armor_price[slot.parts[index] or 0]
 	if flat then return times(s, flat) end
+	if Slots.scuba[slot.parts[index] or 0] then return times(s, Data.scuba.price) end
 	local wear = PRICES.wear[(slot :: any).place or ""]
 	if wear then return times(s, wear) end
 	if slot.one_price then index = 1 end -- a color costs the same whatever its name starts with
@@ -65,6 +66,11 @@ function Prices.preset_price(s: any, p: any): number
 	if s.free then return 0 end
 	local base = if p.standout then (PRICES.standout or 6000) else (PRICES.preset or 4000)
 	return times(s, math.clamp(math.floor(base * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap))
+end
+
+-- A build with everything it brings: guns on an aircraft that had none cost what registering it armed would have, once.
+function Prices.build_price(s: any, p: any): number
+	return Prices.preset_price(s, p) + (if p.armed and not s.armed then s.arm_fee or 0 else 0)
 end
 
 function Prices.tracker_price(s: any): number

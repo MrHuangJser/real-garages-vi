@@ -14,6 +14,7 @@ local Out = require("real_garages_out")
 local Delivery = require("real_garages_delivery")
 local Session = require("real_garages_session")
 local Gear = require("real_garages_gear")
+local Workshop = require("real_garages_workshop")
 
 local App = {}
 
@@ -95,7 +96,7 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	o.model = if Facts.info(model) then (Facts.info(model) :: any)[1] else model
 	if exact == "armed" then
 		local class = Facts.armed_class(model) :: string
-		o.armed = { label = Data.armed.classes[class].label, listed = Data.armed.models[o.model] ~= nil }
+		o.armed = { label = Data.armed.classes[class].label, listed = Data.armed.models[o.model] ~= nil or Data.armed.if_armed[o.model] ~= nil }
 	end
 	local kind = Facts.kind_of(model)
 	if s.gift and kind == "land" then o.fee, o.gift, o.estimate = 0, true, false end -- the starter deal's free one
@@ -290,7 +291,7 @@ local function status(): any
 	local out = {
 		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), scuba_price = Live.cost(Data.scuba.price), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
 		lots = pack(lots), cars = pack(cars), car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
-		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all",
+		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all", platform = Workshop.platform_on(),
 		spending = pack(spending(s)),
 		driver = { name = Data.driver.name, hired = s.driver, price = Live.cost(Data.driver.price), per_day = Data.driver.free_per_day,
 			left = math.max(0, Data.driver.free_per_day - s.runs), offered = Core.msg(s, "driver") ~= nil },
@@ -565,6 +566,9 @@ function App.handle(c: any): (boolean, any)
 		if not ok then return false, why end
 	elseif fn == "ssr.set_texts" then
 		local ok, why = Mail.set_texts(c.args and c.args[1])
+		if not ok then return false, why end
+	elseif fn == "ssr.set_platform" then
+		local ok, why = Workshop.set_platform(c.args and c.args[1])
 		if not ok then return false, why end
 	elseif fn == "ssr.dev_replay_msgs" then
 		-- dev tool: forgets every message so they arrive again, with their notices

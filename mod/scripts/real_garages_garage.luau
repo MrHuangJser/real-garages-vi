@@ -109,7 +109,11 @@ local function tick_bay(dt: number)
 		if G.dist(x, y, z, info.x, info.y, info.z) > info.radius then Now.view = nil; return end
 		local ok, speed = pcall(G.N, "ENTITY::GET_ENTITY_SPEED", "h->f32", v)
 		if not ok or type(speed) ~= "number" or speed > STOP_SPEED then Now.view = nil; return end
-		Now.view = { prompt = true }
+		local what = G.model_type(G.model(v))
+		if info.takes and not table.find(info.takes, what or "land") then Now.view = nil; return end
+		-- not a helicopter hovering there: its engine is turned off in the shop
+		if (what == "heli" or what == "plane") and not info.water and not G.landed(v) then Now.view = nil; return end
+		Now.view = { prompt = true, name = info.name }
 		go = Menu.pressed("DPAD_RIGHT", 0x47) and Trip.fade.alpha == 0
 	end
 	if go then
@@ -165,6 +169,8 @@ local function recover_open_shop()
 	Light.showroom({ clock = if same and type(was.clock) == "table" then was.clock else nil }, false)
 	if car and G.exists(car) then
 		Camera.Rev.release(car)
+		local what = G.model_type(G.model(car))
+		if what == "boat" then G.moor(car, false) elseif what then G.engine(car, true) end
 		pcall(G.N, "VEHICLE::SET_VEHICLE_HANDBRAKE", "h,b->", car, false)
 		pcall(G.N, "ENTITY::FREEZE_ENTITY_POSITION", "h,b->", car, false)
 		pcall(G.N, "VEHICLE::SET_VEHICLE_DOORS_LOCKED", "h,i32->", car, 1)
@@ -176,6 +182,7 @@ vise.on_tick(function(dt: number)
 	if not recovered then pcall(recover_open_shop) end
 	Now.flush_log()
 	Now.since_draw += dt
+	Visit.clock += dt
 	if not vise.native.available() then return end
 	pcall(G.pay_owed, dt)
 	Slots.tick_scan()

@@ -1319,6 +1319,46 @@ if not on_old then
 		table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], listen))
 	end
 	print("ORDERS checked")
+	-- saved in a helicopter, quit and started again: the save says out, with no spot, and only the note outside the save knows where it
+	-- was last seen. Nothing in the world: it has to come back to its lot, or nobody can get at it (a Buzzard, 2026-12-28)
+	do
+		local pad = nil :: any
+		for _, l in Data.lots do if not pad and not l.after_story and #l.slots > 0 and Core.lot_takes(l, "heli") then pad = l end end
+		local was_keeps = plugin.keeps
+		for _, how in { "on foot", "in another car", "on foot, no plugin", "wrecked", "left standing" } do
+			local L = req("real_garages_live")
+			off(3000)
+			L.delivery, L.job, L.sky = nil, nil, nil
+			world.wanted, world.phone = 0, false
+			local s4 = Core.new()
+			s4.llc, s4.receipts_in, s4.book, s4.next, s4.story = true, true, "1a2b3c4d", 2, L.story
+			s4.lots[pad.id] = true
+			local x, y, z = 9000, 9000, 5
+			local dead = if how == "wrecked" then 0 else nil
+			s4.cars = { { id = 1, model = find_model("buzzard"), lot = pad.id, slot = 1, state = "out", eng = dead, body = dead,
+				pos = if how == "left standing" then { x, y, z, 0 } else nil } }
+			if not req("real_garages_books").commit(s4) then note_error("lost: no records to start from") end
+			stop("quit")
+			for _, h in table.clone(order) do if ents[h] and ents[h].model == find_model("buzzard") then gone(h) end end
+			storage.real_garages.out_pos = { book = "1a2b3c4d", at = { ["1"] = { x, y, z } } }
+			plugin.keeps = how ~= "on foot, no plugin"
+			start()
+			req = scripts[1].req
+			L = req("real_garages_live")
+			if how == "in another car" then enter(ent(find_model("zorrusso"), ents[me].x + 3, ents[me].y, ents[me].z, 0, 8)) end
+			wait(60)
+			local c = L.state and Core.car(L.state, 1)
+			if not c or c.state ~= "out" then note_error("lost, " .. how .. ": sent home before it had time to turn up") end
+			wait(400)
+			c = L.state and Core.car(L.state, 1)
+			-- without the plugin the game may bring your last one back itself: not until you've used another
+			local want = if how == "on foot" or how == "in another car" then "parked" else "out"
+			if not c or c.state ~= want then note_error(string.format("lost, %s: %s, not %s", how, tostring(c and c.state), want)) end
+			inside = nil
+		end
+		plugin.keeps = was_keeps
+	end
+	print("LOST checked")
 	-- scuba gear with a boat's registration: on the bill once and in the save with the boat; when the game won't fit it (NO), the
 	-- registration is undone and all the money back. Bought later on the boat's page: then only the gear is
 	if pcall(req, "real_garages_gear") then
@@ -1557,6 +1597,23 @@ if not on_old then
 		wait(SOON)
 		kept({ [SEAT] = NEW[SEAT] }, "looked at at Rafi's, bought elsewhere")
 		inside = nil
+	end
+	-- a tracker nobody knew, only that it's in the tracker slot (a Nimbus's preset, 2026-12-27): seen, off, and never in a look
+	do
+		local Game = req("real_garages_game")
+		local NEVER_SEEN = 0x10000F07
+		slot_of[NEVER_SEEN] = 0x8C570222
+		for _, x in { NEVER_SEEN, 0x499DEBEC } do
+			slot_of[x] = 0x8C570222
+			local h = ent(find_model("zorrusso"), 9000, 9000, 0, 0, 8)
+			ents[h].parts[0x8C570222] = x
+			for _, y in Game.read_look(h) do if y == x then note_error("trackers: one in a look") end end
+			if #Game.trackers_on(h) ~= 1 then note_error("trackers: one not seen") end
+			Game.remove_trackers(h)
+			if #Game.trackers_on(h) > 0 then note_error(string.format("trackers: %08X doesn't come off", x)) end
+			if not table.find(Game.TRACKERS, x) then note_error("trackers: one not on the list") end
+			gone(h)
+		end
 	end
 	print("PARTS checked")
 end

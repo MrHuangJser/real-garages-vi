@@ -261,12 +261,21 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 	end
 	-- gone from the world. Nobody knows where it was left (a load while you drove it) and you're using another vehicle:
 	-- it's back at its lot. Left standing: made again on its spot when you come near, unless it was wrecked there.
-	if not was then
-		if r.other then Parked.go_home(c, r, "") end
+	if not was and r.other then return Parked.go_home(c, r, "") end
+	local p = c.pos
+	if not p then
+		-- Only a note of where it was last seen, which isn't in the save: you saved in it and quit (a Buzzard nobody could get at any
+		-- more, 2026-12-28), or it went while it was moving. No spot to make it again on, so once it's had time to turn up it's back
+		-- at its lot. A wreck stays out: Sunshine rebuilds or delivers it. Not in Rafi's shop, where one is made anew.
+		-- (without the plugin the game may still bring back the last one you used: Facts.is_last)
+		local lost = (r.other and not Facts.is_last(c)) or (Live.keeps and not r.seen)
+		local busy = Live.delivery ~= nil and (Live.delivery :: any).id == c.id
+		if lost and not busy and not Live.garage_hold and (r.gone_t or 0) >= Parked.GONE_S and not (c.eng == 0 and c.body == 0) then
+			Parked.go_home(c, r, " (it was nowhere in the world, and nobody knows where it stood)")
+			Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is back on its space.")
+		end
 		return
 	end
-	local p = c.pos
-	if not p then return end
 	local d = G.dist(px, py, pz, p[1], p[2], p[3])
 	local may = Parked.may_make(c, r, d, STAND_NEAR_M, dt)
 	local wait = if Live.keeps and not r.seen then UNSEEN_S else Parked.GONE_S

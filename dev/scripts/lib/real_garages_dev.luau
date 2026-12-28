@@ -4,7 +4,7 @@ return { tools = {
 	mark = true, -- Mark this spot: logs where you stand and face, for a new lot or any fixed spot
 	near = true, -- Vehicles near me: logs every vehicle around you and whose it is
 	slots = false, -- Place slot here / Reset slots: spaces on the lot you're at, kept in the mod's storage
-	bay = false, -- Put Rafi's bay here / back to default
+	bay = true, -- Put Rafi's bay here / back to default
 	messages = false, -- Replay Marv's messages: they all arrive again
 	driver = false, -- Let the driver go: Marv offers him again
 } }

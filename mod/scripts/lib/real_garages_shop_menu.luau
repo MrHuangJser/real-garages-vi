@@ -62,7 +62,7 @@ local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: an
 		cost[i] = 1 + math.min(Chart.pieces(r.text), 32) + math.min(Chart.pieces(right), 22) + (if r.tick then 2 else 0) + (if r.standout then 1 else 0)
 	end
 	-- the dark side 2, the highlight 2, the scroll bar 2, the count 7, the balance's icon 1; the first page's hints are 7 longer
-	local room = Menu.MOST_PIECES - 14 - (if s.level == 1 then Menu.HINTS else Menu.HINTS - 7) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else 13) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
+	local room = Menu.MOST_PIECES - 14 - (if s.level == 1 then Menu.HINTS else Menu.HINTS - 7) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else Chart.pieces(s.place or "Rafi's Garage")) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
 		- (if foot ~= "" then 1 else 0) -- (the strip behind the notice)
 		- (if s.level == 2 then 22 else 0)
 	local fit = fewest
@@ -121,6 +121,20 @@ local PRESET_WARN = "A preset can replace parts you've bought, and takes armor a
 
 local PRESET_WARN_SHORT = "Takes armor and bulletproofing off." -- beside the panel: letters are counted
 
+-- What a press on this row would do to a boat's scuba gear, when that takes it off (it may be Sunshine's: Rafi can't pay that back). Said
+-- first, and done on a second press (user, 2026-12-28: a load bought took the gear off without a word).
+local function gear_warning(s: any, service: string?, item: number?): string?
+	if not s.keeps then return nil end
+	if s.level == 3 then
+		if item == nil or not Slots.scuba[s.slot.original] or Slots.scuba[item] then return nil end
+		return "Rafi: that takes your scuba gear off. Press again if you're sure."
+	end
+	if (s.level == 5 or service == "factory") and Slots.has_scuba(s.base) then
+		return "Rafi: that can take your scuba gear off. Press again if you're sure."
+	end
+	return nil
+end
+
 -- the parts on the page: all of the slot's, or the family of colors that was picked
 local function list_of(s: any): { number } return s.only or s.slot.parts end
 
@@ -153,7 +167,7 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	elseif s.level == 5 then
 		for _, p in s.presets do
 			table.insert(rows, { text = p.name, standout = p.standout, tick = p.hash == s.ver,
-				right = if p.hash == s.ver then "OWNED" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then "NEW CAR  " .. Prices.tag(Prices.preset_price(s, p)) else "NOT YET") elseif Presets.preset_wont[p.hash] then "WON'T FIT"
+				right = if p.hash == s.ver then "OWNED" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then (if p.armed then "NEW, ARMED  " elseif s.flies then "NEW  " else "NEW CAR  ") .. Prices.tag(Prices.build_price(s, p)) else "NOT YET") elseif Presets.preset_wont[p.hash] then "WON'T FIT"
 					else Prices.tag(Prices.preset_price(s, p)) })
 		end
 		return rows, "Presets"
@@ -176,7 +190,8 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	for i = from, to do
 		local p = list[i]
 		rows[i + off] = { text = Names.part_name(p), swatch = Paint.swatch(p),
-			right = if slot.original == p then "OWNED" elseif Slots.won_t_fit[p] then "WON'T FIT" else Prices.tag(Prices.price_of(s, slot, i)),
+			right = if slot.original == p then "OWNED" elseif Slots.won_t_fit[p] then "WON'T FIT"
+				else Prices.tag(Prices.price_of(s, slot, i)),
 			tick = slot.original == p }
 	end
 	return rows, s.crumb or (s.group .. "  >  " .. slot.name)
@@ -575,6 +590,18 @@ function Menu.tick_shop(dt: number)
 	if Buttons.slid(s.again, string.format("%d %d %d", s.level, if s.pages then #s.pages else 0, s.sel[6] or 0), if on_row then on_row.text else "", dt) then got.a = nil end
 
 	if got.a then
+		local on_job = if s.level == 6 then rows[s.sel[6]] else nil
+		local gear = gear_warning(s, if on_job then on_job.service else nil, if s.level == 3 then item_at(s, s.sel[3]) else nil)
+		local row_key = string.format("%d %d", s.level, s.sel[s.level] or 0)
+		if gear and s.sure ~= row_key then
+			s.sure = row_key
+			Now.note(gear)
+			got.a = nil
+		end
+	end
+	if s.sure and s.sure ~= string.format("%d %d", s.level, s.sel[s.level] or 0) then s.sure = nil end -- another row: asked again
+
+	if got.a then
 		local entry = if s.level == 1 then root_of(s)[s.sel[1]] else nil
 		local job = if s.level == 6 then rows[s.sel[6]] else nil
 		local extra = if entry and entry.kind ~= "group" then entry.kind elseif job then job.service else nil
@@ -684,12 +711,12 @@ function Menu.tick_shop(dt: number)
 			elseif not s.factory_t and Parts.at_work(s) then
 				-- Restore Everything's jobs are paid for one at a time: the rest would be charged, and go on, over the factory's
 				Now.note("Rafi: let me finish this first.")
-			elseif not s.factory_t and Swap.on_other_kit(s) and s.game then
+			elseif not s.factory_t and (Swap.on_other_kit(s) or s.stuck) and s.game then
 				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
-			elseif not s.factory_t and Swap.on_other_kit(s) then
+			elseif not s.factory_t and (Swap.on_other_kit(s) or s.stuck) then
 				-- on another kit: the factory preset can't go on over it (the body goes); a fresh car from the factory, and the money
 				-- back once it's there (Swap)
-				Now.say(string.format("factory look: on another kit; preset %08X on a fresh car", s.factory))
+				Now.say(string.format("factory look: on another kit, or with guns or a light; preset %08X on a fresh car", s.factory))
 				Swap.start_swap(s, { hash = s.factory, name = "Factory look", factory = true }, 0, 0)
 			elseif not s.factory_t then
 				-- put back unbought previews first, then the factory preset
@@ -749,7 +776,7 @@ function Menu.tick_shop(dt: number)
 			elseif Swap.needs_new_car(s, p) and s.game then
 				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
 			elseif Swap.needs_new_car(s, p) then
-				local price = Prices.preset_price(s, p)
+				local price = Prices.build_price(s, p)
 				local paid, why, cash = Prices.pay_for_work(s, price)
 				if not paid then
 					Now.note(why or "That didn't go through.")
@@ -907,7 +934,10 @@ function Menu.tick_shop(dt: number)
 	local page = if s.level == 2 then PlatePage.slot_at(s, s.sel[2]) else nil
 	local about = if page then Names.ABOUT[page.hash] else nil
 	local air = if s.level == 3 then Names.air_line(s.slot.hash, item_at(s, s.sel[3]), s.base) else nil
-	local warn = if s.level == 5 and s.keeps then (if panel then PRESET_WARN_SHORT else PRESET_WARN)
+	local warn = if s.level == 5 and s.flies and s.presets[s.sel[5]] and Swap.needs_new_car(s, s.presets[s.sel[5]]) then
+			(if s.presets[s.sel[5]].armed and not s.armed then "Guns included. A fresh one: same papers, none of this one's parts." -- short: with 8 long rows the page passed 400 pieces
+				else "A fresh one: same papers, none of this one's parts.")
+		elseif s.level == 5 and s.keeps then (if panel then PRESET_WARN_SHORT else PRESET_WARN)
 		elseif s.level == 6 then shop_note
 		elseif s.level == PlatePage.LEVEL then PlatePage.HINT
 		elseif s.level == 3 and paint_note then paint_note
@@ -930,13 +960,14 @@ function Menu.tick_shop(dt: number)
 		-- what's fitted, on the highlighted row only: with it on all of them 3 of Body's 22 rows fitted (user, 2026-12-25)
 		for i, r in list do if i ~= s.sel[2] then r.right = nil end end
 	end
+	if s.level == 1 and s.off then crumb ..= string.format("  -  %d%% off", s.off) end
 	local shown = rows_that_fit(s, list, crumb, panel, foot)
 	s.rows_shown = shown
 	local at, last_top = s.sel[s.level], math.max(1, #list - shown + 1)
 	s.top[s.level] = math.clamp(math.max(s.top[s.level], at - shown + 1), 1, last_top)
 	-- the heading, as the game's shops have it: where you came from in grey, where you are in white
 	local parent, here = string.match(crumb, "^(.-)  >  (.+)$")
-	if s.level == 1 then parent, here = nil, "Rafi's Garage" elseif not parent then parent, here = "Rafi's Garage", crumb end
+	if s.level == 1 then parent, here = nil, s.place or "Rafi's Garage" elseif not parent then parent, here = s.place or "Rafi's Garage", crumb end
 	Now.view = { title = string.upper(here), parent = if parent then string.upper(parent) else nil,
 		sub = if s.level == 1 then string.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], shown = shown, panel = panel, keeps = s.keeps, level = s.level,
