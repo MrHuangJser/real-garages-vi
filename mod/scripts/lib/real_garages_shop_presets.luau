@@ -22,16 +22,20 @@ function Presets.factory_preset(name: string?): number?
 end
 
 -- Presets (0.13.0): every preset the game has for the model, on any of its kits (real_garages_versions, from the game
--- files): the named ones (the standouts: Valiant Tempesta, Gold Rush Tempesta...) first, then the rest as "Preset N".
+-- files): the named ones (the standouts: Valiant Tempesta, Gold Rush Tempesta...) first, then characters' own cars by name, then the rest as "Preset N".
 -- A preset is the game's own build: applying one swaps the car's parts, paint and livery for the preset's.
 function Presets.preset_rows(name: string?): { any }
 	local v = Versions.get(name)
 	if not v then return {} end
 	local rows, n = {}, 0
+	local seen: { [string]: number } = {}
 	for _, p in v.p do
 		local named = v.n[p]
 		if not named then n += 1 end
-		table.insert(rows, { hash = p, name = named or ("Preset " .. n), standout = named ~= nil, kit = v.k[p], fp = v.f[p], armed = Data.armed.builds[p] == true, lit = Data.armed.lit[p] == true })
+		local label = named or ("Preset " .. n)
+		seen[label] = (seen[label] or 0) + 1
+		if seen[label] > 1 then label ..= " (" .. seen[label] .. ")" end -- the game has some names on two builds or more
+		table.insert(rows, { hash = p, name = named or label, label = label, named = named ~= nil, standout = named ~= nil and not v.o[p], kit = v.k[p], fp = v.f[p], armed = Data.armed.builds[p] == true, lit = Data.armed.lit[p] == true })
 	end
 	return rows
 end

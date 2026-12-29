@@ -330,6 +330,22 @@ except where said), against every vehicle loaded nearby:
 - **rgvi-loadout 2.1.0** lends the layout per model, fills in the storage class of box trucks that have none (`kTenSpaces`; a size the game set is never replaced: user, 2026-12-22), and answers fn 0x140BB45A0 for Sunshine vehicles only. In
   game (2026-12-22): Mule 10 with 2.1.1; things put in a Patriot's trunk were gone after a save and load.
 
+## Why motorcycles get no clothes in the Loadout (2026-12-28; read from an old trace and the code, not tried in game)
+
+- **Most likely a game script leaves them out, by asking whether the model is a motorcycle.** Trace `opening-run` 3 (a car's Loadout opening): `_GET_STORED_INTERACTION_ENTITY`
+  (the vehicle), `IS_ENTITY_A_VEHICLE`, `IS_THIS_MODEL_A_BIKE` (0 for the car), then within 25 ms the slow motion and goal context of the wheel. It's the only question about the
+  kind of vehicle in that opening. **Not proven:** no trace of a motorcycle's Loadout exists, so what the script does on a yes isn't seen.
+- The screen itself is the weapon wheel, `hud_quick_select` (0x2C790E9C), opened from the trunk.
+- Unlikely to be the lock bits: a car with only the prompt forced had working clothes without a crate (labs 20-24). Ours leave the crate bit (+0x18 0x8) off motorcycles.
+- The check: native 0xDEDA33888CCE42E0, handler 0x144A89780 (its only caller) -> 0x14213BE40(model hash): model type 5 and model info +0x1DC 7 or 8. Hooking 0x14213BE40 reaches scripts only,
+  not the engine. But other scripts ask it too (getting in, the mod shop, the garages), so a "no" may only be given right after `_GET_STORED_INTERACTION_ENTITY` returned one of our motorcycles.
+- **Proven in the script itself** (2026-12-29, decompiled with vicerpf; no trace needed): program `947d998bd81f7ac1` of `story000_script.rpf`, function +0x84B0. It takes the vehicle from `_GET_STORED_INTERACTION_ENTITY`
+  and makes a kind of it: 1 a vehicle, 2 a model that `IS_THIS_MODEL_A_BIKE`, 3 nothing there. The kind picks the wheel's set-up: `02364F35` for 1, `2680E77B` for 2 (+0x2FD1, +0x2249C0, +0x26BA88), and flags as it opens (+0x26D862).
+  Which of those leaves the clothes out wasn't followed to the end. That call is the only one of its native in all the game's scripts, and nothing comes between it and the question about the model but three checks.
+- **rgvi-loadout 2.11.0** hooks both (fn 0x144501F40, the native's handler, and fn 0x14213BE40): after the first answers one of our motorcycles, the next question, for that model, gets a no. **Works in game** (user, 2026-12-29): clothes at a
+  Sunshine motorcycle's rear.
+- How to read a script: `vicerpf refs-native <game folder> <native>` lists every call, `vicerpf script <program>` decompiles. `VICERPF_NATIVES` wants `{"natives": {NAME: {"id", "namespace"}}}`, not VISE's list; natives come out as `native_<rva>`.
+
 ## The trunk's own storage: can its contents be kept? (read in the code, 2026-12-28; nothing tried in game)
 
 **Guns aren't part of this** (user): they belong to the character, and every Loadout wheel, on a registered car or a Sunshine one, reaches all of them.

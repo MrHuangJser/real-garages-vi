@@ -57,7 +57,7 @@ function Mail.tell_marv(what: string, c: any)
 	local m = Facts.info(c.model)
 	if not m then return end -- a vehicle nobody knows the name of
 	local s = Live.state :: Core.State
-	local standout = Facts.version_name(c.model, c.ver)
+	local standout = if Facts.is_standout(c.model, c.ver) then Facts.version_name(c.model, c.ver) else nil
 	local armed = Facts.armed_class(c.model)
 	-- the first of an armed class, and a company's first vehicle, have a message of their own
 	if what == "reg" and armed and not Core.msg(s, "armed_" .. armed) then return end

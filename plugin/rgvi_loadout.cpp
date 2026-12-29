@@ -9,7 +9,8 @@
 //
 // Events (VISE event bus, JSON payloads):
 //   rgvi.loadout        in   {"cars":["<32 hex>",..],"bikes":["<32 hex>",..]}: script handles (16 bytes each, as hex)
-//                            of Sunshine vehicles. Cars get all three bits, bikes the Loadout and swap bits (no crate).
+//                            of Sunshine vehicles. Cars get all three bits, bikes the Loadout and swap bits (no crate)
+//                            and a wheel with clothes (2.11.0).
 //   rgvi.own            in   {"cars":["<32 hex>",..]}: every Sunshine vehicle in the world, of any kind. The game doesn't
 //                            store these when you leave one, so it puts no copy of it back (2.3.0)
 //   rgvi.loadout.hello  in   any: answered with rgvi.loadout.ready
@@ -38,6 +39,9 @@
 //   rgvi.story.ask      in   any: answered with rgvi.story (2.5.0)
 //   rgvi.story          out  {"id":"<16 hex>"}: the game's own id of the story being played, zeros when there is none
 //
+// 2.11.0: clothes in the Loadout on motorcycles. The wheel's script asks which vehicle you're at (the only call of
+// PLAYER::_GET_STORED_INTERACTION_ENTITY in the game's scripts) and right after it whether that model is a motorcycle; on a yes it
+// opens a wheel without clothes (docs/research/trunk-stash.md). For a Sunshine motorcycle that one question is answered no.
 // 2.10.0: rgvi.item.add, for what's in the trunks: the game's own script command, called through VISE, so no address of the game's.
 // 2.9.0: price_multiplier in the settings file.
 // 2.8.0: when the last loose thing leaves a vehicle's bed by itself, the game flags the vehicle (prop-set component, fn 0x14034B9A0,
@@ -74,7 +78,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "2.10.0";
+constexpr const char* kVersion = "2.11.0";
 
 // fn 0x1407BA630: entity from a script handle (16 bytes), or null; checks the entity class itself.
 constexpr uint64_t kEntityFromHandleRva = 0x007BA630;
@@ -427,6 +431,78 @@ bool apply(const uint8_t handle[16], bool bike)
     return true;
 }
 
+// Clothes on motorcycles (2.11.0). fn 0x144501F40: the handler of PLAYER::_GET_STORED_INTERACTION_ENTITY; what it answers, a
+// 16-byte script handle, is where the call's second field points. fn 0x14213BE40: is this model a motorcycle; its only caller is
+// the native IS_THIS_MODEL_A_BIKE, so the game itself never asks here.
+constexpr uint64_t kStoredEntityRva = 0x04501F40;
+constexpr uint8_t kStoredEntityStart[] = {0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x83, 0x79, 0x10, 0x00, 0x48, 0x89, 0xCE, 0x78, 0x37,
+                                          0x48, 0x8D, 0x3D, 0x89, 0x25, 0x5D, 0x06, 0x48, 0x89, 0xF9, 0xE8, 0xE1, 0x2B, 0xB0, 0xFB, 0x48};
+constexpr uint64_t kIsBikeRva = 0x0213BE40;
+constexpr uint8_t kIsBikeStart[] = {0x56, 0x48, 0x83, 0xEC, 0x20, 0x31, 0xD2, 0x45, 0x31, 0xC0, 0x31, 0xF6, 0xE8, 0xBF, 0x39, 0xF8,
+                                    0xFD, 0x48, 0x85, 0xC0, 0x75, 0x08, 0x89, 0xF0, 0x48, 0x83, 0xC4, 0x20, 0x5E, 0xC3, 0x8A, 0x88};
+struct NativeCall { uint64_t* args; uint64_t* result; };
+using StoredEntityFn = void(NativeCall*);
+using IsBikeFn = uint64_t(uint64_t model); // only al counts
+StoredEntityFn* g_stored = nullptr;
+IsBikeFn* g_is_bike = nullptr;
+SRWLOCK g_bikes_lock = SRWLOCK_INIT;
+uint8_t g_bikes[64][16]{};
+int g_bike_next = 0;
+thread_local uint64_t t_bike_model = 0; // the motorcycle the wheel is being opened at, until the next question about a model
+thread_local ULONGLONG t_bike_at = 0;
+std::atomic<int> g_clothes{0};
+int g_clothes_said = 0;
+
+void remember_bike(const uint8_t handle[16])
+{
+    AcquireSRWLockExclusive(&g_bikes_lock);
+    bool known = false;
+    for (const auto& b : g_bikes) known = known || std::memcmp(b, handle, 16) == 0;
+    if (!known) {
+        std::memcpy(g_bikes[g_bike_next], handle, 16);
+        g_bike_next = (g_bike_next + 1) % static_cast<int>(std::size(g_bikes));
+    }
+    ReleaseSRWLockExclusive(&g_bikes_lock);
+}
+
+// The model of one of our motorcycles, or 0.
+uint64_t our_bike(const uint8_t handle[16])
+{
+    static constexpr uint8_t kNone[16]{};
+    if (std::memcmp(handle, kNone, 16) == 0) return 0;
+    bool ours = false;
+    AcquireSRWLockShared(&g_bikes_lock);
+    for (const auto& b : g_bikes) ours = ours || std::memcmp(b, handle, 16) == 0;
+    ReleaseSRWLockShared(&g_bikes_lock);
+    if (!ours) return 0;
+    auto* e = static_cast<uint8_t*>(g_entity(handle));
+    if (!e || e[0x30] != kVehicleType) return 0;
+    auto* info = *reinterpret_cast<uint8_t**>(e + 0x20);
+    return info ? *reinterpret_cast<uint64_t*>(info + 0x60) : 0;
+}
+
+void on_stored(NativeCall* call)
+{
+    g_stored(call);
+    t_bike_model = 0;
+    if (!g_on || !call || !call->result) return;
+    uint8_t handle[16];
+    std::memcpy(handle, call->result, 16);
+    t_bike_model = our_bike(handle);
+    t_bike_at = GetTickCount64();
+}
+
+uint64_t on_is_bike(uint64_t model)
+{
+    const uint64_t at = t_bike_model;
+    t_bike_model = 0;
+    if (at && at == model && GetTickCount64() - t_bike_at < 100) {
+        g_clothes.fetch_add(1, std::memory_order_relaxed);
+        return 0;
+    }
+    return g_is_bike(model);
+}
+
 // Each 32-hex-digit string in the array after "key".
 int apply_list(std::string_view j, const char* key, bool bike)
 {
@@ -451,7 +527,10 @@ int apply_list(std::string_view j, const char* key, bool bike)
             ok = hi >= 0 && lo >= 0;
             h[b] = static_cast<uint8_t>(hi * 16 + lo);
         }
-        if (ok && apply(h, bike)) ++n;
+        if (ok && apply(h, bike)) {
+            ++n;
+            if (bike) remember_bike(h);
+        }
     }
     return n;
 }
@@ -527,6 +606,10 @@ void VISE_CALL on_cars(void*, vise_str_view_t, vise_str_view_t payload)
         char line[96];
         std::snprintf(line, sizeof line, "rgvi-loadout: Loadout on %d Sunshine vehicle(s)", n);
         log(line);
+    }
+    if (const int c = g_clothes.load(std::memory_order_relaxed); c != g_clothes_said) {
+        g_clothes_said = c;
+        log("rgvi-loadout: a wheel with clothes at a Sunshine motorcycle");
     }
 }
 
@@ -1195,6 +1278,11 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     } else {
         api.log(VISE_LOG_WARN, "rgvi-loadout: the game's vehicle store isn't where this build expects it; it may put copies "
                                "of your last vehicle back");
+    }
+    if (!g_on || !api.has_hooks() || api.register_hook(kIsBikeRva, &on_is_bike, &g_is_bike, &h, kIsBikeStart) != VISE_OK ||
+        api.register_hook(kStoredEntityRva, &on_stored, &g_stored, &h, kStoredEntityStart) != VISE_OK) {
+        api.log(VISE_LOG_WARN, "rgvi-loadout: the Loadout wheel's questions aren't where this build expects them; motorcycles "
+                               "only swap guns");
     }
     if (g_base && matches(g_base + kPartFindRva, kPartFindStart, sizeof kPartFindStart) &&
         api.register_tick(&on_tail_tick, nullptr, &h) == VISE_OK) {

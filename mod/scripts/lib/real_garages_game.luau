@@ -3,6 +3,7 @@
 
 local Core = require("real_garages_core")
 local Looks = require("real_garages_looks")
+local Spots = require("real_garages_spots")
 local Refit = require("real_garages_refit")
 local BODY = require("real_garages_bodyparts")
 local SLOTS = require("real_garages_slots") -- every mod slot: { hash, group, name } (from Kerosene, MIT)
@@ -590,6 +591,14 @@ local function car_fits(x: number, y: number, z: number, h: number): number?
 	return cz
 end
 
+-- Dry ground at a point, near z, or nil.
+function G.dry_ground(x: number, y: number, z: number): number?
+	local g = G.ground_z(x, y, z)
+	if not g then return nil end
+	local w = G.water_z(x, y, g)
+	return if w and w > g - 0.2 then nil else g
+end
+
 -- The track's direction at a point, like G.road_heading but with "near road"; nil when it runs no clear way.
 local function track_heading(x: number, y: number, z: number, tx: number, ty: number): number?
 	local best, best_dot = nil, -math.huge
@@ -622,6 +631,183 @@ function G.track_spot(px: number, py: number, pz: number, facing: number, r: num
 		end
 	end
 	return nil, nil, nil, nil
+end
+
+-- The game's own search for a place to leave a vehicle (its delivery app's; docs/research/delivery-spots.md). It runs in the
+-- background: road_search asks, road_found reads the answer once road_done says so. The settings are the app's, field by field: what each
+-- number in the masks stands for isn't known, only that these are the kinds of road the app never leaves a vehicle on.
+local function mask(...: number): (number, number)
+	local lo, hi = 0, 0
+	for _, b in { ... } do
+		if b < 32 then lo = bit32.bor(lo, bit32.lshift(1, b)) else hi = bit32.bor(hi, bit32.lshift(1, b - 32)) end
+	end
+	return lo, hi
+end
+local NOT_NODES_LO, NOT_NODES_HI = mask(3, 4, 6, 13, 18, 19, 21, 24, 32, 34, 35, 38, 39, 44, 47, 50)
+local NOT_ROADS = mask(7, 8, 9, 10, 12, 21)
+local NOT_TYPES = mask(7, 8, 11, 12, 13)
+local FOUND_SIZE, FOUND_READ = 80, 50 -- one spot's bytes, and how many are read at once (4,096 bytes at most)
+
+function G.road_search(ask: any, model: string, len: number, width: number): number?
+	local b = buffer.create(0xC0)
+	local function v3(at: number, x: number, y: number, z: number)
+		buffer.writef32(b, at, x); buffer.writef32(b, at + 4, y); buffer.writef32(b, at + 8, z)
+	end
+	buffer.writei32(b, 0x00, -1)
+	v3(0x10, ask.x, ask.y, ask.z)
+	buffer.writeu32(b, 0x20, bit32.lshift(1, ask.kind))
+	buffer.writef32(b, 0x24, ask.radius)
+	buffer.writei32(b, 0x28, 100)
+	buffer.writef32(b, 0x30, -1)
+	buffer.writef32(b, 0x34, math.max(2, len / 2 + 1))
+	buffer.writef32(b, 0x38, 100)
+	buffer.writef32(b, 0x3C, 5)
+	buffer.writef32(b, 0x44, 180)
+	v3(0x50, ask.dx, ask.dy, ask.dz)
+	buffer.writeu8(b, 0x70, 1)
+	buffer.writef32(b, 0x74, ask.reach)
+	buffer.writeu32(b, 0x7C, bit32.bnot(NOT_TYPES))
+	buffer.writeu32(b, 0x90, NOT_NODES_LO)
+	buffer.writeu32(b, 0x94, NOT_NODES_HI)
+	buffer.writeu32(b, 0xA4, NOT_ROADS)
+	buffer.writeu32(b, 0xA8, tonumber(string.sub(model, -8), 16) or 0)
+	buffer.writeu32(b, 0xAC, tonumber(string.sub(model, -16, -9), 16) or 0)
+	buffer.writef32(b, 0xB0, width / 2)
+	buffer.writeu8(b, 0xB5, 1)
+	local ok, id = pcall(N, "PATH::_CREATE_ROAD_SPAWN_SEARCH", "buf->u32", b)
+	return if ok and type(id) == "number" and id ~= 0 then id else nil
+end
+
+function G.road_done(id: number): boolean
+	local ok, yes = pcall(N, "PATH::_IS_ROAD_SPAWN_SEARCH_COMPLETE", "u32->b", id)
+	return not ok or yes == true
+end
+
+-- What it found: where, which way the road goes there, and how far by road. nil when the answer can't be read.
+function G.road_found(id: number): { any }?
+	local out = buffer.create(64)
+	local ok, any = pcall(N, "PATH::_GET_ROAD_SPAWN_SEARCH_RESULTS", "u32,buf->b", id, out)
+	if not ok then return nil end
+	if any ~= true then return {} end
+	local at = buffer.readu32(out, 0) + buffer.readu32(out, 4) * 4294967296
+	local head = if at > 65536 then vise.memory.read(at, 0x28) else nil
+	if not head then return nil end
+	local count = buffer.readu32(head, 0x08)
+	if count > 100 or buffer.readu32(head, 0x10) ~= FOUND_SIZE then return nil end
+	local list = {}
+	for from = 0, count - 1, FOUND_READ do
+		local n = math.min(FOUND_READ, count - from)
+		local data = vise.memory.read(at + 0x28 + from * FOUND_SIZE, n * FOUND_SIZE)
+		if not data then return nil end
+		for i = 0, n - 1 do
+			local o = i * FOUND_SIZE
+			local x, y, z = buffer.readf32(data, o), buffer.readf32(data, o + 4), buffer.readf32(data, o + 8)
+			local dx, dy, way = buffer.readf32(data, o + 0x10), buffer.readf32(data, o + 0x14), buffer.readf32(data, o + 0x30)
+			if x == x and y == y and z == z and math.abs(x) < 20000 and math.abs(y) < 20000 and dx == dx and dy == dy then
+				table.insert(list, { x = x, y = y, z = z, dx = dx, dy = dy, way = if way == way and way > 0 and way < 10000 then way else 0 })
+			end
+		end
+	end
+	return list
+end
+
+function G.road_stop(id: number)
+	pcall(N, "PATH::_CLEAR_ROAD_SPAWN_SEARCH", "u32->", id)
+end
+
+-- A point on a road to that road's edge on the side traffic for this heading keeps to. The heading goes in as radians and comes out as degrees.
+function G.road_side(x: number, y: number, z: number, h: number): (number?, number?, number?, number?)
+	local p, a = buffer.create(16), buffer.create(16)
+	local ok, yes = pcall(N, "PATH::_GET_POSITION_BY_SIDE_OF_ROAD_USING_HEADING", "v3,f32,buf,buf->b", x, y, z, h, p, a)
+	if not (ok and yes == true) then return nil, nil, nil, nil end
+	return buffer.readf32(p, 0), buffer.readf32(p, 4), buffer.readf32(p, 8), math.rad(buffer.readf32(a, 0))
+end
+
+-- Whether a vehicle of this model put there would be out of your sight. An unanswered question counts as no.
+function G.unseen_at(model: string, x: number, y: number, z: number): boolean
+	local ok, yes = pcall(N, "ENTITY::WOULD_ENTITY_BE_OCCLUDED", "u64,v3,b->b", model, x, y, z, true)
+	return ok and yes == true
+end
+
+-- A way there on foot, looked for in the background: ask, then walk_found (nil: still looking), then walk_end.
+function G.walk_ask(x: number, y: number, z: number): number?
+	local me = G.me()
+	local px, py, pz = G.pos(me)
+	local ok, id = pcall(N, "PATH::NAVMESH_REQUEST_PATH", "h,v3,v3,i32->i32", me, px, py, pz, x, y, z, 25)
+	return if ok and type(id) == "number" and id ~= 0 then id else nil
+end
+
+function G.walk_found(id: number): boolean?
+	local ok, st = pcall(N, "PATH::_NAVMESH_REQUESTED_PATH_QUERY_STATUS", "i32->u32", id)
+	if not ok then return true end
+	if st == 2 then return nil end
+	if st ~= 1 then return false end
+	local ok2, yes = pcall(N, "PATH::_NAVMESH_REQUESTED_PATH_WAYPOINTS_FOUND", "i32->b", id)
+	return not ok2 or yes == true
+end
+
+function G.walk_end(id: number)
+	pcall(N, "PATH::_NAVMESH_CLEAR_REQUESTED_PATH", "i32->b", id)
+end
+
+-- Whether an object (a barrier, a bin) stands in a box on the ground. An unanswered question counts as no.
+function G.box_object(x: number, y: number, z: number, h: number, half_w: number, half_l: number): boolean
+	local hit = false
+	pcall(function()
+		local set = N("ITEMSETS::CREATE_ITEMSET", "b->i32", true)
+		if N("ITEMSETS::IS_ITEMSET_VALID", "i32->b", set) ~= true then return end
+		N("ENTITY::_GET_ENTITIES_NEAR_POINT", "v3,f32,i32,i32->i32", x, y, z, half_l + 1, set, 3)
+		for i = 0, math.min(N("ITEMSETS::GET_ITEMSET_SIZE", "i32->i32", set), 40) - 1 do
+			local item = N("ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "i32,i32->i32", i, set)
+			local o = if item ~= 0 then N("MISC::_GET_OBJECT_FROM_INDEXED_ITEM", "i32->h", item) else nil
+			if G.exists(o) then
+				local ox, oy, oz = G.pos(o :: string)
+				if math.abs(oz - z) < 2.5 and Spots.touch(x, y, h, half_w, half_l, ox, oy, 0, 0.1, 0.1) then hit = true end
+			end
+		end
+		N("ITEMSETS::DESTROY_ITEMSET", "i32->", set)
+	end)
+	return hit
+end
+
+-- Whether someone on foot, you above all, stands in a box on the ground.
+function G.box_person(x: number, y: number, z: number, h: number, half_w: number, half_l: number): boolean
+	local function there(ped: string): boolean
+		local px, py, pz = G.pos(ped)
+		return math.abs(pz - z) < 3 and Spots.touch(x, y, h, half_w, half_l, px, py, 0, 0.3, 0.3)
+	end
+	if there(G.me()) then return true end
+	local hit = false
+	pcall(function()
+		local set = N("ITEMSETS::CREATE_ITEMSET", "b->i32", true)
+		if N("ITEMSETS::IS_ITEMSET_VALID", "i32->b", set) ~= true then return end
+		N("ENTITY::_GET_ENTITIES_NEAR_POINT", "v3,f32,i32,i32->i32", x, y, z, half_l + 2, set, 1)
+		for i = 0, math.min(N("ITEMSETS::GET_ITEMSET_SIZE", "i32->i32", set), 40) - 1 do
+			local item = N("ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET", "i32,i32->i32", i, set)
+			local ped = if item ~= 0 then N("MISC::_GET_PED_FROM_INDEXED_ITEM", "i32->h", item) else nil
+			if G.exists(ped) and there(ped :: string) then hit = true end
+		end
+		N("ITEMSETS::DESTROY_ITEMSET", "i32->", set)
+	end)
+	return hit
+end
+
+-- Whether a box on the ground is free of vehicles (all but `but`): its middle, heading, half width and half length.
+function G.box_free(x: number, y: number, z: number, h: number, half_w: number, half_l: number, but: { [string]: boolean }): boolean
+	for _, v in vehicles_at(x, y, z, half_l + 12) do
+		if not but[v] then
+			local vx, vy, vz = G.pos(v)
+			local l, w = G.dims(G.model(v))
+			if math.abs(vz - z) < 4 and Spots.touch(x, y, h, half_w, half_l, vx, vy, G.heading(v), (w or 2) / 2, (l or 5) / 2) then return false end
+		end
+	end
+	return true
+end
+
+function G.velocity(h: string): (number, number, number)
+	local ok, x, y, z = pcall(N, "ENTITY::GET_ENTITY_VELOCITY", "h,i32->v3", h, -1)
+	if not (ok and type(x) == "number") then return 0, 0, 0 end
+	return x, y, z
 end
 
 function G.wanted(): number
@@ -1070,7 +1256,8 @@ G.NEEDED = {
 	"ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "ENTITY::SET_ENTITY_HEADING", "ENTITY::FREEZE_ENTITY_POSITION",
 	"VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "ENTITY::GET_ENTITY_POPULATION_TYPE", "VEHICLE::IS_VEHICLE_SEAT_FREE",
 	"VEHICLE::GET_PED_IN_VEHICLE_SEAT", "PED::SET_PED_INTO_VEHICLE", "TASK::CLEAR_PED_TASKS_IMMEDIATELY",
-	"PATH::IS_POINT_ON_ROAD", "PATH::_IS_POINT_NEAR_ROAD", "HUD::_SET_NEW_WAYPOINT_AT_COORD", "MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", "STREAMING::REQUEST_COLLISION_AT_COORD",
+	"PATH::IS_POINT_ON_ROAD", "PATH::_IS_POINT_NEAR_ROAD", "PATH::_CREATE_ROAD_SPAWN_SEARCH", "PATH::_IS_ROAD_SPAWN_SEARCH_COMPLETE",
+	"PATH::_GET_ROAD_SPAWN_SEARCH_RESULTS", "PATH::_CLEAR_ROAD_SPAWN_SEARCH", "PATH::_GET_POSITION_BY_SIDE_OF_ROAD_USING_HEADING", "HUD::_SET_NEW_WAYPOINT_AT_COORD", "MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD", "STREAMING::REQUEST_COLLISION_AT_COORD",
 	"PLAYER::GET_PLAYER_WANTED_LEVEL", "MAP::BLIP_ADD_FOR_COORDS", "MAP::SET_BLIP_COORDS", "MAP::REMOVE_BLIP",
 	"VISE::_CREATE_OBJECT", "OBJECT::DELETE_OBJECT", "VEHICLE::SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME", "VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "VEHICLE::SET_VEHICLE_ENGINE_ON", "ENTITY::SET_ENTITY_LOD_DIST", "PHYSICS::SET_DISABLE_BREAKING", "PHYSICS::SET_DISABLE_FRAG_DAMAGE", "MISC::_GET_OBJECT_FROM_INDEXED_ITEM", "VEHICLE::SET_BOAT_REMAINS_ANCHORED_WHILE_PLAYER_IS_DRIVER",
 	"VEHICLE::SET_BOAT_ANCHOR", "WATER::GET_WATER_HEIGHT_NO_WAVES", "MISC::GET_MODEL_DIMENSIONS",

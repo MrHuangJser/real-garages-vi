@@ -687,6 +687,13 @@ do
 	check(Versions.standout_of(t, { 0x11111111, 0xBCAE8FE5, 0xD892273A, 0xF61E7BB8 }) == 0x1F500350, "a Valiant known by its parts")
 	check(Versions.standout_of(t, { 0xBCAE8FE5, 0xD892273A }) == nil, "two of three parts isn't enough")
 	check(Versions.standout_of(t, {}) == nil and Versions.standout_of(nil, { 1 }) == nil, "no parts, no model: no standout")
+	-- names from the name part (2026-12-29): every standout, and characters' own cars, which aren't standouts
+	local jug, cara = Versions.get("jugular") :: any, Versions.get("caracara4x4") :: any
+	check(jug.n[0x81836FD3] == "Bloodless Jugular" and not jug.o[0x81836FD3], "a standout whose item has no text")
+	check(cara.n[0x558DEF6D] == "Brian's Caracara 4x4" and cara.o[0x558DEF6D] == true, "a character's car: named, not a standout")
+	local last = 0
+	for i, p in cara.p do if cara.n[p] and not cara.o[p] then last = i end end
+	check(last > 0 and last < (table.find(cara.p, 0x558DEF6D) :: number), "standouts before characters' cars")
 	check(Versions.get("no_such_model") == nil and Versions.get(nil) == nil, "unknown model has no presets")
 	local named, models = 0, 0
 	for name in VersionData do
@@ -1040,6 +1047,95 @@ do -- one part a slot in a look
 	check(same(Looks.one_a_slot({ 101, 102, 201 }, slot_of, function() return 101 end), { 101, 201 }), "looks: of two in a slot, the one that shows")
 	check(same(Looks.one_a_slot({ 101, 102, 201 }, slot_of, none), { 101, 201 }), "looks: neither shows, the one named first")
 	check(same(Looks.one_a_slot({ 1, 2, 101 }, slot_of, none), { 1, 2, 101 }), "looks: parts whose slot isn't known all stay")
+end
+
+-- where a delivery is left (real_garages_spots), with a pretend world
+do
+	local Spots = require("../mod/scripts/lib/real_garages_spots")
+	type W = { found: any, free: any?, hidden: any?, side: any?, walked: any?, me: any?, start: any?, done: any?, ground: any? }
+	local function run(w: W): (string, any, any, { number })
+		local asked, stopped, radii, n = 0, 0, {}, 0
+		local kinds: { [number]: number } = {}
+		local walks, ended = 0, 0
+		local S = Spots.new({
+			me = function() return if w.me then table.clone(w.me) else { x = 0, y = 0, z = 0, vx = 0, vy = 0, vz = 0, driving = false } end,
+			start = function(a)
+				if w.start then w.start(a) end
+				n += 1; asked += 1
+				kinds[n] = a.kind
+				if radii[#radii] ~= a.radius then table.insert(radii, a.radius) end
+				return n
+			end,
+			done = function(id) return w.done == nil or w.done(id) end,
+			found = function(id) return w.found[kinds[id]] end,
+			stop = function() stopped += 1 end,
+			side = w.side or function() return nil, nil, nil, nil end,
+			ground = w.ground or function(_, _, z) return z end,
+			free = w.free or function() return true end,
+			hidden = w.hidden or function() return true end,
+			walk = function() walks += 1; return if w.walked then walks else nil end,
+			walked = function(id) return (w.walked :: any)(id) end,
+			walk_end = function() ended += 1 end,
+		} :: any, 2)
+		for _ = 1, 3000 do
+			local says, s = S.tick(0.05)
+			if says ~= "busy" then
+				S.stop()
+				check(stopped >= asked and (not w.walked or ended >= walks), "spots: every search and way asked for is ended")
+				return says, s, S, radii
+			end
+		end
+		return "stuck", nil, S, radii
+	end
+	local function at(x: number, y: number, z: number, way: number?): any return { x = x, y = y, z = z, dx = 0, dy = 1, way = way or 0 } end
+
+	local says, s = run({ found = { [0] = { at(20, 0, 0) }, [2] = { at(60, 0, 0) } } })
+	check(says == "here" and s.kind == 2, "spots: a parking space further off beats a road's side near by")
+	says, s = run({ found = { [2] = { at(60, 0, 0), at(30, 0, 0) } } })
+	check(says == "here" and s.x == 30, "spots: the nearer of two alike")
+	says, s = run({ found = { [2] = { at(5, 0, 0), at(30, 0, 0) } } })
+	check(s.x == 5, "spots: right beside you is fine, as in the game")
+	says, s = run({ found = { [2] = { at(5, 0, 0), at(30, 0, 0) } }, free = function(q) return q.x > 6, "person" end })
+	check(s.x == 30, "spots: not where someone stands")
+	says, s = run({ found = { [1] = { at(0, 15, 0), at(0, 45, 0) } }, me = { x = 0, y = 0, z = 0, vx = 0, vy = 10, vz = 0, driving = true } })
+	check(s.y == 45, "spots: not right ahead of you while you drive")
+	says, s = run({ found = { [2] = { at(30, 0, 4), at(50, 0, 0) } } })
+	check(s.x == 50, "spots: no parking space a floor up")
+	says, s = run({ found = { [2] = { at(30, 0, 0, 90), at(50, 0, 0, 50) } } })
+	check(s.x == 50, "spots: the way by road counts")
+	says, s = run({ found = { [2] = { at(30, 0, 0), at(50, 0, 0) } }, free = function(q) return q.x > 40 end })
+	check(s.x == 50, "spots: a taken one is passed over")
+	local says2, s2, S2, radii = run({ found = { [2] = { at(30, 0, 0) } }, hidden = function() return false end })
+	check(says2 == "here" and s2.x == 30 and S2.try == 2 and radii[1] == 100 and radii[2] == 125, "spots: in your sight only from the second try")
+	says, s, S2, radii = run({ found = {} })
+	check(says == "none" and #radii == 5 and radii[5] == 500, "spots: nothing in five tries, then it's given up")
+	says = run({ found = {}, done = function() return false end })
+	check(says == "none", "spots: an engine that never answers doesn't hold it up for good")
+	says, s = run({ found = { [2] = { at(30, 0, 0), at(50, 0, 0) } }, walked = function(id) return id > 1 end })
+	check(says == "here" and s.x == 50, "spots: one you can't walk to is passed over")
+	says, s = run({ found = { [2] = { at(30, 0, 0) } }, walked = function() return nil end })
+	check(says == "here" and s.x == 30, "spots: no answer about the way there counts as a yes")
+	says = run({ found = { [2] = { at(30, 0, 0), at(50, 0, 0) } }, walked = function() return false end })
+	check(says == "none", "spots: nowhere you can walk to")
+	says, s = run({ found = { [0] = { at(30, 0, 0) } }, side = function(x, y, z, h) return x + 4, y, z, h end })
+	check(says == "here" and math.abs(s.x - 32.5) < 0.001 and s.h == 0, "spots: at a road's edge, in by half the car")
+	local where = { x = 0, y = 0, z = 0, vx = 0, vy = 0, vz = 0, driving = false }
+	local first_way = true
+	says, s = run({ found = { [2] = { at(30, 0, 0) } }, me = where, walked = function()
+		if first_way then first_way = false; where.x = 5000 end
+		return true
+	end })
+	check(says == "none", "spots: not where you were before you were carried off")
+	says, s = run({ found = { [2] = { at(30, 0, 0) } }, ground = function() return nil end })
+	check(says == "none", "spots: no dry ground")
+	local first: any
+	run({ found = {}, me = { x = 0, y = 0, z = 0, vx = 0, vy = 20, vz = 0, driving = true }, start = function(a) first = first or a end })
+	check(first.y == 100 and first.dy == 1 and first.radius == 120 and first.kind == 1, "spots: driving fast, it's looked for on the road ahead")
+
+	local T = Spots.touch
+	check(T(0, 0, 0, 1, 2.5, 1.5, 0, 0, 1, 2.5) and not T(0, 0, 0, 1, 2.5, 2.5, 0, 0, 1, 2.5), "spots: side by side, touching or not")
+	check(not T(0, 0, 0, 1, 2.5, 3.0, 0, 0, 1, 2.5) and T(0, 0, 0, 1, 2.5, 3.0, 0, math.pi / 2, 1, 2.5), "spots: turned across, it's in the way")
+	check(not T(0, 0, math.pi / 4, 1, 2.5, 2.2, 2.2, math.pi / 4, 1, 2.5) == true, "spots: beside each other in slanted spaces")
 end
 
 print(string.format("%d passed, %d failed", passed, failed))

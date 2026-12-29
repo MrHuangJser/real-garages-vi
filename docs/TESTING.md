@@ -56,13 +56,13 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
 | Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
-| Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85 |
+| Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85, 115 |
 | Phone app and buttons | 9, 33, 91, 101, 110 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
-| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106 |
-| Trunks and Loadout | 16, 19 |
+| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106, 113 |
+| Trunks and Loadout | 16, 19, 114 |
 | After a refactor; before a release | 38; 32 |
 
 1. **Load.** The log says the version loaded and the records loaded (LLC, lots, vehicles). Lot markers show on
@@ -106,7 +106,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     tracker icon goes grey; drive off and it comes back. Remove Tracker costs $1,500. Register with Sunshine at Rafi's
     puts the car on the lot you pick.
 16. **Trunk Loadout** (0.12.0). At the back of a Sunshine car: the gear crate and Loadout, and swapping a gun and clothes
-    works with the animation. On a motorcycle: gun swaps, no crate. `vise.log` says rgvi-loadout is in.
+    works with the animation. On a motorcycle: guns and clothes, no crate. `vise.log` says rgvi-loadout is in.
 17. **Presets** (0.13.0). At Rafi's, Presets lists standouts first with a pink stripe. Buy one: the car takes its name,
     in the app too. Buy a NEW CAR build (a police Riot, the Valiant Tempesta): a few seconds of black, then the
     car is whole, lights working, the old one gone, and still yours in the app. Park it, leave, come back: still whole.
@@ -354,7 +354,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 110. **The app keeps up.** On a native port above all: open Sunshine, go down the list one press at a time, open a page, go back, open another, quickly and slowly. Every press shows the right page at once, never an earlier one for a moment. Keep going for 200 presses or more: the picture sizes repeat after 165. No strip or stretched edge at the right or the bottom.
     The page fills the phone's screen, with nothing cut off or squeezed at its right edge, and its text doesn't shift sideways from one press to the next.
 111. **Your cars aren't stolen.** With people around, get into five of your cars on a lot, one after the other, and one that was delivered: nobody reacts as to a theft, no star. Load the save again and take one more. Then a street car: that still is a theft.
-    A police vehicle of yours still draws the police. Hitting someone with your own car still gets you wanted.
+    Hitting someone with your own car still gets you wanted.
 112. **Loot stays in the trunk.** With a bag of loot in the trunk of a car of yours (note what the bag screen says):
     - Leave it on the street, save, and load that save: the car is where you left it, the bag in it, the same on the bag screen.
     - The same with the car on its space at a lot. Then drive well away and come back: still there.
@@ -365,5 +365,13 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
     - Load, and open the pause menu for ten seconds as soon as you can move: both bags are there afterwards.
     - Have the car repaired at one of the game's own mod shops with a bag in it: still one bag, not none and not two.
     - Sell what came back: the buyer pays as for any other.
+113. **Every standout by name.** At Rafi's with a Jugular, a '61 Sungrazer and an Avarus: Presets has Bloodless Jugular, Holdout Sungrazer, and Final Chapter, Monarch and Midnight Sun Avarus at the top with a pink stripe, at a standout's price.
+     Buy one: the car takes its name, at Rafi's and in the app, also after a save and load. Bring in one of them from the street and register it: Sunshine calls it by its name.
+     A Caracara 4x4: Brian's is below the standouts, no stripe, at a plain preset's price; bought, the car has the name, and no pink frame in the app.
+114. **The full Loadout on a motorcycle.** Behind a Sunshine motorcycle, Loadout: the wheel has clothes as at a car. Change an outfit and a gun: both are on you after, nobody gets stuck, and you can do it again. The same on a second motorcycle, and after a save and load.
+     A car's Loadout is as before. A street motorcycle has no Loadout, and getting on and off motorcycles, helmets, Rafi's and the game's own mod shop are as always.
+
+115. **Delivered where the game would leave it.** Request a car in a big parking lot, on a runway, in a street downtown, on a highway's shoulder, on a dirt road, in a parking garage and while driving fast. It stands in a parking space or at the side,
+    level, touching nothing, the right way round, and you can walk to it. Order one from Scooter Bros at the same places: ours is about as good. The log says "left on a spot of kind", or "looking for a curb" where the game's search found nothing.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

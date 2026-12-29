@@ -186,9 +186,15 @@ N["ITEMSETS::GET_INDEXED_ITEM_IN_ITEMSET"] = function(i, s)
 	table.insert(items, sets[s][i + 1])
 	return #items
 end
+N["MISC::_GET_PED_FROM_INDEXED_ITEM"] = function(i) return items[i] end
 N["MISC::_GET_VEHICLE_FROM_INDEXED_ITEM"] = function(i) return items[i] end
 N["ENTITY::_GET_ENTITIES_NEAR_POINT"] = function(x, y, z, r, s, kind)
-	assert(kind == 2, "vehicles only")
+	assert(kind == 1 or kind == 2 or kind == 3, "peds, vehicles or objects")
+	if kind == 1 then
+		if rnd(6) == 1 then table.insert(sets[s], me) end -- someone in the way now and then
+		return #sets[s]
+	end
+	if kind == 3 then return 0 end
 	for _, id in order do if id ~= me and dist(ents[id], x, y, z) <= r then table.insert(sets[s], id) end end
 	return #sets[s]
 end
@@ -257,6 +263,50 @@ N["CLOCK::GET_CLOCK_HOURS"] = function() return world.hour end
 N["CLOCK::GET_CLOCK_MINUTES"] = function() return world.minute end
 N["PATH::IS_POINT_ON_ROAD"] = function(x, y) return y > -4000 and x % 100 < 9 end
 N["PATH::_IS_POINT_NEAR_ROAD"] = function(x) return x % 100 < 20 end
+-- the game's search for a place to leave a vehicle: sometimes nothing, sometimes no answer, else spots around the point asked about
+local roads: { [number]: any } = {}
+local road_n = 0
+N["PATH::_CREATE_ROAD_SPAWN_SEARCH"] = function(b)
+	assert(buffer.len(b) >= 0xB6 and buffer.readi32(b, 0) == -1, "a road search as the game's scripts fill it in")
+	if rnd(12) == 1 then return 0 end
+	road_n += 1
+	roads[road_n] = { x = buffer.readf32(b, 0x10), y = buffer.readf32(b, 0x14), z = buffer.readf32(b, 0x18), r = buffer.readf32(b, 0x24),
+		wait = if rnd(20) == 1 then 1e9 else rnd(4), n = if rnd(3) == 1 then 0 else rnd(100) }
+	return road_n
+end
+N["PATH::_IS_ROAD_SPAWN_SEARCH_COMPLETE"] = function(id)
+	local a = roads[id]
+	if not a then return true end
+	a.wait -= 1
+	return a.wait <= 0
+end
+N["PATH::_GET_ROAD_SPAWN_SEARCH_RESULTS"] = function(id, out)
+	local a = roads[id]
+	if not a or a.n == 0 then return false end
+	local b = buffer.create(0x28 + a.n * 80)
+	buffer.writeu32(b, 0x08, a.n)
+	buffer.writeu32(b, 0x0C, a.n)
+	buffer.writeu32(b, 0x10, 80)
+	for i = 0, a.n - 1 do
+		local o, h, d = 0x28 + i * 80, rnd(628) / 100, rnd(math.max(1, math.floor(a.r)))
+		buffer.writef32(b, o, a.x + math.cos(h) * d); buffer.writef32(b, o + 4, a.y + math.sin(h) * d); buffer.writef32(b, o + 8, a.z + rnd(5) - 3)
+		buffer.writef32(b, o + 0x10, math.cos(h)); buffer.writef32(b, o + 0x14, math.sin(h)); buffer.writef32(b, o + 0x30, d * 1.2)
+	end
+	put_ptr(out, alloc(b))
+	return true
+end
+N["PATH::_CLEAR_ROAD_SPAWN_SEARCH"] = function(id) roads[id] = nil end
+N["PATH::_GET_POSITION_BY_SIDE_OF_ROAD_USING_HEADING"] = function(x, y, z, h, p, a)
+	if rnd(5) == 1 then return false end
+	buffer.writef32(p, 0, x + math.cos(h) * 4); buffer.writef32(p, 4, y + math.sin(h) * 4); buffer.writef32(p, 8, z); buffer.writef32(a, 0, math.deg(h))
+	return true
+end
+N["ENTITY::WOULD_ENTITY_BE_OCCLUDED"] = function() return rnd(3) > 1 end
+N["ENTITY::GET_ENTITY_VELOCITY"] = function(h) return 0, ents[h].speed or 0, 0 end
+N["PATH::NAVMESH_REQUEST_PATH"] = function() return rnd(6) - 1 end
+N["PATH::_NAVMESH_REQUESTED_PATH_QUERY_STATUS"] = function() return rnd(3) - 1 end
+N["PATH::_NAVMESH_REQUESTED_PATH_WAYPOINTS_FOUND"] = function() return rnd(4) > 1 end
+N["PATH::_NAVMESH_CLEAR_REQUESTED_PATH"] = function() return true end
 N["PLAYER::GET_PLAYER_WANTED_LEVEL"] = function() return world.wanted end
 N["PLAYER::PLAYER_ID"] = function() return 0 end
 N["MAP::BLIP_ADD_FOR_COORDS"] = function() blips += 1; return blips end

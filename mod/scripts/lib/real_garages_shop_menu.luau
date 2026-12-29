@@ -166,7 +166,7 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 		return PlatePage.rows(s)
 	elseif s.level == 5 then
 		for _, p in s.presets do
-			table.insert(rows, { text = p.name, standout = p.standout, tick = p.hash == s.ver,
+			table.insert(rows, { text = p.label, standout = p.standout, tick = p.hash == s.ver,
 				right = if p.hash == s.ver then "OWNED" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then (if p.armed then "NEW, ARMED  " elseif s.flies then "NEW  " else "NEW CAR  ") .. Prices.tag(Prices.build_price(s, p)) else "NOT YET") elseif Presets.preset_wont[p.hash] then "WON'T FIT"
 					else Prices.tag(Prices.preset_price(s, p)) })
 		end
@@ -794,7 +794,7 @@ function Menu.tick_shop(dt: number)
 					Prices.book_add(s, "Preset: " .. p.name, price, cash)
 					if not (s.pv and s.pv.p == p) and s.shown_preset ~= p.hash then Presets.start_preset(s, p) end
 					s.ver = p.hash
-					s.title = Sunshine.set_version(s.car, p.hash) or (if p.standout then p.name else s.base_title)
+					s.title = Sunshine.set_version(s.car, p.hash) or (if p.named then p.name else s.base_title)
 					s.bought += 1
 					s.preset_settle = 1.5
 					Now.note(p.name .. ": built.")

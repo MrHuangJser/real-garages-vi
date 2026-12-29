@@ -65,7 +65,8 @@ Live.R = {} :: { [number]: Run }
 Live.garage_hold = nil :: string?
 Live.job = nil :: any -- one spawn at a time: { id, phase, t, model, x, y, z, h, deliver? }
 -- One phone delivery at a time: { id, t, eta, phase = "wait" | "spawn", ring, rings, tries, paid, track? }
--- (track: the proper-road search came up empty, so the rings are searched again beside dirt and gravel tracks)
+-- (track: the proper-road search came up empty, so the rings are searched again beside dirt and gravel tracks;
+-- spots: the game's own search for a place, real_garages_spots, before any of the rings; false once it found nothing)
 Live.delivery = nil :: any
 Live.painting = {} :: { any }
 Live.notes = {} :: { string }

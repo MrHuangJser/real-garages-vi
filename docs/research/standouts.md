@@ -73,6 +73,9 @@ only in a race mission. Why, and can Sunshine make them?
   is a gun-shop item: P lines are all catalog names, not only car parts). No model's part list
   (`vehicle_model_parts.txt`) holds any of them. What a standout item points at (a preset, a kit, a recipe) is in
   `catalog_sp.zmt`, which needs vicerpf to read (not built: see "Open").
+- **Where a standout's name is** (2026-12-29). The catalog item's own text is missing for 85 of them. All have a **name part** in their part list: a part record (`_0x0CAEF606`) whose `_0x61E1E572` holds a name record
+  (`_0x3AA9295B`), whose `_0x9CA0FEA6` is the text label. Bloodless Jugular: preset `81836FD3`, part `48E10258` (slot `57F3C1F7`), record `CB1D7331`, label `2C817EFB`. The game's list of standouts is the file `ebfcf35eabeb53b8`
+  in `323df7ea46ec4c21.rpf`: 286 records, all 281 of the guides (IGN, gta6bible) among them. Other files hold the same kind of record for characters' own cars, which aren't standouts (68 presets: Brian's Caracara 4x4, four Brian's Dodos). `tools/gen_versions.py` reads it.
 - **Versions = a model's own preset, often on a second mod kit.** Kerosene (research/vehicles/NOTES.md): a police
   Lowline is `lowline` with preset 25A217E7 applied (`_APPLY_VEHICLE_PRESET_BY_HASH`), which switches the kit to
   5542604E and fits lightbar, sirens, rims, livery. 37 models have a second (or third) kit: police Buffalo, Blast,

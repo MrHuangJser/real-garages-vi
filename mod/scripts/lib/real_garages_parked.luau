@@ -136,6 +136,18 @@ function Parked.tick_spawn(dt: number)
 			end
 			return
 		end
+		if Live.job.deliver and not Live.job.clear and not Facts.is_boat(Live.job.model) then
+			-- the model took a moment: whoever walked onto the place since isn't put under a car, another one is looked for
+			local job, dv = Live.job, Live.delivery
+			local len, width = G.dims(job.model)
+			if dv and G.box_person(job.x, job.y, job.z, job.h, (width or 2) / 2 + 0.5, (len or 5) / 2 + 0.5) then
+				vise.log("[real-garages] someone stands where the vehicle would go; looking for another place")
+				G.model_done(job.model)
+				Live.job, dv.phase, dv.place, dv.spots = nil, "wait", nil, nil
+				return
+			end
+			job.clear = true
+		end
 		local ver = kit_version(c)
 		local asked = if ver then build(Live.job, ver, dt) else "no"
 		if asked == "wait" and Live.job.t < MODEL_WAIT_S * 2 then return end

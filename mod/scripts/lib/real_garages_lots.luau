@@ -64,6 +64,16 @@ function Lots.lot_gps(lot: any): { number }?
 	return Lots.lot_point(lot)
 end
 
+-- Whether a point is on a space of a lot, yours or for sale: nothing else is left there.
+function Lots.on_space(x: number, y: number, z: number): boolean
+	for _, lot in Data.lots do
+		for _, sl in Lots.slots(lot) do
+			if math.abs(sl[1] - x) < 6 and math.abs(sl[2] - y) < 6 and math.abs(sl[3] - z) < 4 then return true end
+		end
+	end
+	return false
+end
+
 function Lots.slot_of(c: Core.Car): { number }?
 	local lot = Live.LOTS[c.lot]
 	return if lot then Lots.slots(lot)[c.slot] else nil

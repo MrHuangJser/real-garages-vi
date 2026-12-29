@@ -7,7 +7,10 @@ From the game files (build 1.0.2.1), read with vicerpf (github.com/0x000NULL/vic
   vicerpf convert pack/story000/story000.rpf/data/lang/american_story000.rpf -o TEXT -r
 A preset is a vehicleinfo record of type _0x51019114: name = preset hash, _0x7204A391 = its mod kit, _0x73B59518 = its
 catalog item (0 for most). A preset with a catalog item is a named version; its English name is the text label of the
-item's hash (1A685B97 = "Valiant Tempesta"). Some catalog presets have no text: they stay unnamed. Which model a kit
+item's hash (1A685B97 = "Valiant Tempesta"). A third of the standouts have no text there, so the name part comes first:
+a standout's part list has one part (_0x0CAEF606) whose _0x61E1E572 holds a name record (_0x3AA9295B), and that record's
+_0x9CA0FEA6 is the text label ("Bloodless Jugular"; docs/research/standouts.md). Records in the game's own list of
+standouts are the standouts; the others name characters' own cars ("~Brian's Caracara 4x4"). Which model a kit
 belongs to, and the model's own kit (the first), come from Kerosene's data/vehicle_parts.txt K lines (MIT,
 third_party/LICENSE-Kerosene.txt).
 
@@ -62,13 +65,22 @@ TRACKERS = {0x8BC8BE8D, 0x3A402C7E, 0xBCD8A25F, 0x6CFDDD3E, 0x2147F71C}
 
 
 models = {}  # model -> [(preset, kit, name or None)] in file order
+STANDOUTS = 'ebfcf35eabeb53b8'  # the game's own list of standouts: other files hold the same kind of record for story characters' cars
+records, others, part_records = {}, {}, {}  # name record -> its text label; part -> the records it holds
 for f in sorted(glob.glob(os.path.join(META, '**', '*.xml'), recursive=True)):
     try:
         root = ET.parse(f).getroot()
     except ET.ParseError:
         continue
     for it in root.iter('Item'):
-        if it.get('type') != '_0x51019114':
+        kind = it.get('type')
+        if kind == '_0x3AA9295B':
+            (records if os.path.basename(f).startswith(STANDOUTS) else others)[H(it.findtext('name'))] = H(it.findtext('_0x9CA0FEA6'))
+        elif kind == '_0x0CAEF606':
+            held = it.find('_0x61E1E572')
+            if held is not None and len(held):
+                part_records.setdefault(H(it.findtext('name')), [H(x.text) for x in held])
+        if kind != '_0x51019114':
             continue
         preset, kit, item = H(it.findtext('name')), H(it.findtext('_0x7204A391')), H(it.findtext('_0x73B59518'))
         model = kit_model.get(kit)
@@ -82,6 +94,19 @@ for f in sorted(glob.glob(os.path.join(META, '**', '*.xml'), recursive=True)):
         parts = [part_hash(x.text) for x in pl] if pl is not None else []
         lst.append((preset, kit, name, bool(item), parts))
 
+part_name = {}  # name part -> the standout's name
+for p, held in part_records.items():
+    for h in held:
+        if records.get(h) in text:
+            part_name[p] = text[records[h]]
+        elif others.get(h) in text and h not in records:
+            part_name.setdefault(p, '~' + text[others[h]])
+for lst in models.values():
+    for i, (preset, kit, name, item, parts) in enumerate(lst):
+        own_name = min((part_name[p] for p in parts if p in part_name), default=None)  # a standout's before a '~' one
+        if own_name and own_name[0] == '~' and name:
+            own_name = name
+        lst[i] = (preset, kit, own_name or name, item, parts)
 
 out = os.path.join(os.path.dirname(__file__), '..', 'mod', 'scripts', 'lib', 'real_garages_versions.luau')
 total = named = other_kit = fingerprinted = 0
@@ -94,12 +119,13 @@ with open(out, 'w', encoding='utf-8', newline='\n') as f:
             '--   kits     preset=kit,...                only presets on another kit than the model\'s own (need a new car)\n'
             '--   fingerprints preset=part.part.part,... a named version\'s parts no other preset of the model has\n'
             '--   catalog  preset,...                    presets with a catalog item (the game sells or spawns them)\n'
-            '--   names    preset=Name|preset=Name        the game\'s English names (the standouts)\n'
+            '--   names    preset=Name|preset=~Name       the game\'s English names (the standouts; ~: named, not a standout)\n'
             'return {\n')
     for model in sorted(models):
         lst = models[model]
         own = own_kit.get(model)
-        lst = [x for x in lst if x[2]] + [x for x in lst if not x[2]]
+        rank = lambda x: 2 if not x[2] else 1 if x[2][0] == '~' else 0
+        lst = sorted(lst, key=rank)
         count = {}
         for x in lst:
             for h in set(x[4]):

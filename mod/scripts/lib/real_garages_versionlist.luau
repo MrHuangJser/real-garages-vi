@@ -3,12 +3,13 @@
 -- (tests/core_test.luau runs it outside the game).
 --
 -- Versions.get(name) -> { p = { preset, ... }, n = { [preset] = "name" }, k = { [preset] = kit },
---   f = { [preset] = { part, ... } }, s = { [preset] = true } } or nil when the model has no presets.
+--   f = { [preset] = { part, ... } }, s = { [preset] = true }, o = { [preset] = true } } or nil when the model has no
+--   presets. o: named, but not a standout (a character's own car, Brian's Caracara 4x4).
 
 local Versions = {}
 
 export type Model = { p: { number }, n: { [number]: string }, k: { [number]: number }, f: { [number]: { number } },
-	s: { [number]: boolean } }
+	s: { [number]: boolean }, o: { [number]: boolean } }
 
 local raw: { [string]: string }? = nil
 local cache: { [string]: Model | false } = {}
@@ -25,7 +26,7 @@ end
 
 function Versions.parse(line: string): Model
 	local f = string.split(line, ";")
-	local m: Model = { p = {}, n = {}, k = {}, f = {}, s = {} }
+	local m: Model = { p = {}, n = {}, k = {}, f = {}, s = {}, o = {} }
 	for _, x in string.split(f[1] or "", ",") do
 		local h = hex(x)
 		if h then table.insert(m.p, h) end
@@ -54,7 +55,14 @@ function Versions.parse(line: string): Model
 	local names = table.concat(f, ";", 5)
 	for _, x in string.split(names, "|") do
 		local a, b = string.match(x, "^(%x%x%x%x%x%x%x%x)=(.+)$")
-		if a then m.n[tonumber(a, 16) :: number] = b :: string end
+		if a then
+			local h = tonumber(a, 16) :: number
+			if string.sub(b :: string, 1, 1) == "~" then
+				m.o[h] = true
+				b = string.sub(b :: string, 2)
+			end
+			m.n[h] = b :: string
+		end
 	end
 	return m
 end

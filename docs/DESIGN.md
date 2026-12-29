@@ -85,7 +85,7 @@ native can do. The rest of the mod works without the plugins. `mod/scripts/` is 
 | `lib/real_garages_facts.luau` | What a vehicle is: name, kind, size, preset, price. |
 | `lib/real_garages_lots.luau` | The lots in the world: spaces, map markers, street parking, entrance notes. |
 | `lib/real_garages_parked.luau`, `_out`, `_marks` | Vehicles on their spaces; vehicles out in the world and the game's copies of them; their map markers. |
-| `lib/real_garages_delivery.luau`, `_sky` | Delivery, repairs, replacements; the look at the sky that hides them. |
+| `lib/real_garages_delivery.luau`, `_spots`, `_sky` | Delivery, repairs, replacements; where a delivered vehicle is left; the look at the sky that hides them. |
 | `lib/real_garages_app.luau`, `_screen` | The app's `ssr.*` calls; the right stick and the missing-host notice. |
 | `lib/real_garages_mail.luau`, `_notices` | When Marv's messages arrive; the game's notices with our pictures. |
 | `lib/real_garages_rafi.luau`, `_loadout` | What Rafi's script asks; what `rgvi-loadout.asi` is told and tells. |
@@ -456,8 +456,11 @@ reload. Anything he does stays a script function the app can call too.
   A repair the look at the sky gives up on is called off the same way; before, it kept every later order waiting.
 - **The car:** the real one is moved when there is one, else it's made new with its look. It waits 4 s (`delivery.eta_s`), and has a map marker of our own, like every vehicle that's
   out (the app's drawing of its kind, `tools/gen_markers.py`, 2026-12-22).
-- **By road:** left at a curb 35-110 m away (behind you first), facing with traffic. Rings are searched from 35 m out for a road point with a curb (`PATH::IS_POINT_ON_ROAD`: the node
-  natives write to aligned out-pointers Luau can't give). Without the curb rule the first try landed mid-lane under a bus.
+- **The game's own choice first** (2026-12-29, user: Scooter Bros picks better places, parking lots for one): `real_garages_spots` asks the engine's spawn search the way that app does, with its settings, ranking and
+  tries (`docs/research/delivery-spots.md`): parking spaces and the like before a road's side, the nearest first, out of your sight if there is one, free, dry, and reachable on foot. Never on a lot's space. By road and by track,
+  below, are for when it finds nothing.
+- **By road:** left at a curb 35-110 m away (behind you first), facing with traffic. Rings are searched from 35 m out for a road point with a curb (`PATH::IS_POINT_ON_ROAD`: written
+  when VISE couldn't give the node natives the aligned out-pointers they want). Without the curb rule the first try landed mid-lane under a bus.
 - **By track:** dirt and gravel aren't road to the game, so when no ring has one, the rings are searched again with `PATH::_IS_POINT_NEAR_ROAD` for ground flat for a whole car, dry,
   clear for 7 m, lined up with the track.
 - **By water:** open water near you, at least 1.5 m deep (no ground or pier above that), nothing within the boat's length, searched 30-220 m out.
@@ -609,6 +612,9 @@ without one, and a saved look never includes one.
 ### Presets and standouts (0.13.0)
 - The Presets page lists every factory version the game has for the model, the named ones (**standouts**) first with a pink
   stripe; the app marks standout cars the same way. $4,000, a standout $6,000, times the car's class, same cap.
+- **What counts as a standout** (2026-12-29): a preset on the game's own list of standouts, found by its name part (research/standouts.md), or one whose catalog item has a name. Every one of the 281 in the players' guides is
+  there. No name is left out for being a spoiler (user). Characters' own cars (Brian's Caracara 4x4) aren't on that list, but keep their names (user): after the standouts, at an
+  ordinary preset's price, no pink stripe. A name the game has on several builds gets "(2)" and on in the list.
 - A preset takes bought armor off. Its price stays on the book, so Back to Factory Look pays it back; the Presets page says so.
   Carrying armor over was turned down: too much code, above all for fresh-car builds (user, 2026-12-22).
 - What a visit leaves out of the car's look (parts only tried, what Back to Factory Look took off, trackers) is `Core.visit_parts`.
@@ -650,7 +656,8 @@ without one, and a saved look never includes one.
 - **A boat you get out of at the spot is anchored**, and let go as you get in. The game's own Dock prompt comes from the map's data, so posts and cleats we put down can't bring it ([boat-docking.md](research/boat-docking.md)).
 
 ## Trunk Loadout (0.12.0)
-Every Sunshine car's trunk has the game's own gear crate and Loadout; motorcycles get gun swaps only, as the game's own do.
+Every Sunshine car's trunk has the game's own gear crate and Loadout; motorcycles have no crate, but the same Loadout, clothes too
+(rgvi-loadout 2.11.0, 2026-12-29; the game's own motorcycles only swap guns): the wheel's script gets a no when it asks whether ours is a motorcycle.
 The real thing rather than a screen of ours, and without making the car the game's "registered" one: a real registration
 writes the save, and the mod is there to go past the game's short list (decided 2026-12-18). The plugin sets three bits on
 the live car, renewed every 2 s, never in the save.

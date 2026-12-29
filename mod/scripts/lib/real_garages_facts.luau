@@ -36,6 +36,12 @@ function Facts.version_name(model: string, ver: number?): string?
 	return if v then v.n[ver] else nil
 end
 
+-- a named version that is one of the game's standouts, not a character's own car (Brian's Caracara 4x4)
+function Facts.is_standout(model: string, ver: number?): boolean
+	local v = if ver then Facts.versions_of(model) else nil
+	return v ~= nil and v.n[ver :: number] ~= nil and not v.o[ver :: number]
+end
+
 function Facts.car_title(c: Core.Car): string
 	return Facts.version_name(c.model, c.ver) or Facts.title(c.model)
 end

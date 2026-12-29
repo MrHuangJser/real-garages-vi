@@ -39,6 +39,7 @@ function Session.forget_world()
 	if Live.job then G.model_done(Live.job.model) end
 	for h in Live.wrecks do if G.exists(h) then G.release(h) end end
 	Live.wrecks = {}
+	if Live.delivery and Live.delivery.spots then pcall(Live.delivery.spots.stop) end
 	Live.R, Live.job, Live.painting, Live.delivery, Live.last_hour, Live.last_id = {}, nil, {}, nil, nil, {}
 end
 

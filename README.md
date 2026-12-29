@@ -22,7 +22,7 @@ cars, boats, planes and helicopters at Wild Hog Point.
 - **Leave them anywhere:** your last two cars, and your last motorcycle, boat, helicopter and plane all stay where you left them,
   each marked on the map: stash a van, take a car to the job, have a helicopter waiting. Take out one more of a kind and the
   one you haven't used the longest goes back to its space.
-- **Delivery to a road near you** (or open water, for a boat), repaired on the way: $20 plus $30 a mile, plus
+- **Delivery to a parking space or road near you** (or open water, for a boat), repaired on the way: $20 plus $30 a mile, plus
   repairs. Or hire Rafi, driver and mechanic, for five free runs a day.
 - **Spending:** what you've spent on fees, deliveries and repairs, in total and per car.
 
@@ -33,8 +33,8 @@ Raceway, marked on the pause map. Register a car at one of your lots and it gets
 of its own; it's there whenever you come back.
 
 **Your loadout in every trunk:** each Sunshine car's trunk has the game's own gear crate and Loadout, as a car
-registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. Motorcycles get gun swaps
-at the back (no crate). Box trucks, armored trucks and SUVs the game gives no trunk get one too, if they have a
+registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. Motorcycles do the
+same at the back, without a crate. Box trucks, armored trucks and SUVs the game gives no trunk get one too, if they have a
 working rear door. **Loot stays in the trunk:** bags you
 leave there are kept in your save, and a parked car with loot in it is marked on the map.
 
@@ -108,7 +108,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.24.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.25.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -250,6 +250,11 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.25.0:** suit up and ride. Copy the `plugins` folder too. You can go back to any version from 0.20.0 on.
+  - **The full Loadout on motorcycles.** Change clothes at the back of your Sunshine motorcycle, not only guns.
+  - **Every standout has its name at Rafi's.** 85 more, from the Bloodless Jugular to the Holdout Sungrazer, were listed as plain presets. They're at the top of the Presets page now, at a standout's price, and Sunshine knows one when you bring it in.
+  - **Characters' own cars have their names too,** below the standouts and at a plain preset's price.
+  - **Deliveries come to better places.** Sunshine picks the spot the way the game's own delivery app does: a parking space near you first, the side of the road after that.
 - **0.24.0:** what's in the trunk stays in the trunk. Copy the `plugins` folder too. You can go back to any version from 0.20.0 on; older ones don't put loot back, but it's kept in your save.
   - **Loot stays in your trunk.** Bags of cash, jewelry and the rest that you leave in a Sunshine vehicle are still in it after you load the game, and when you come back to its lot. A parked one with loot in it is marked on the map. Blow the vehicle up and the loot is gone.
   - Fixed: a replaced wreck could stay behind, hidden under the ground.

@@ -12,6 +12,7 @@ local Marks = require("real_garages_marks")
 local Mail = require("real_garages_mail")
 local Parked = require("real_garages_parked")
 local Out = require("real_garages_out")
+local Spots = require("real_garages_spots")
 
 local Delivery = {}
 
@@ -19,7 +20,8 @@ local wreck_t = 0 -- since wrecks were last looked at
 local wreck_tries: { [string]: number } = {}
 
 -- Phone delivery ---------------------------------------------------------------------------------------------
--- After the wait, a spot is searched ring by ring (one ring a tick), from min_m out to max_m. The real car is used
+-- After the wait, the game's own search picks the place, as its delivery app does (real_garages_spots). Only if that finds
+-- nothing, and for boats, a spot is searched ring by ring (one ring a tick), from min_m out to max_m. The real car is used
 -- when there is one (the copy on its slot, or the car where you left it): moved, never copied. Only a car that's
 -- nowhere in the world is made new, with its look.
 
@@ -42,6 +44,7 @@ end
 function Live.drop_delivery(why: string, line: string?)
 	local dv = Live.delivery
 	Live.delivery = nil
+	if dv and dv.spots then dv.spots.stop() end
 	if not dv or not Live.state then return end
 	Live.say("delivery of the " .. pay_back(dv.id) .. " called off: " .. why)
 	Notices.sunshine(line or "Delivery called off.")
@@ -127,10 +130,81 @@ function Delivery.tick_wrecks(dt: number, inside: string?)
 	end
 end
 
+-- The game's search for a place for this vehicle, with everything it asks of the world.
+local function spots_for(c: Core.Car): any
+	local model = c.model
+	local len, width = G.dims(model)
+	local l, w = len or Facts.length_of(model) or 5, width or 2
+	local mine: { [string]: boolean } = {} -- the vehicle itself may stand where it's put
+	local r = Live.run(c.id)
+	-- (a wreck stays where it is, and a new one is made)
+	for _, h in { r.car, r.copy } do if h and G.exists(h) and not G.wrecked(h) then mine[h] = true end end
+	return Spots.new({
+		me = function(): any
+			local me = G.me()
+			local x, y, z = G.pos(me)
+			local v = G.current_vehicle()
+			local vx, vy, vz = 0, 0, 0
+			if v then vx, vy, vz = G.velocity(v) end
+			return { x = x, y = y, z = z, vx = vx, vy = vy, vz = vz, driving = v ~= nil and G.ped_in_seat(v, -1) == me }
+		end,
+		start = function(ask: any): number? return G.road_search(ask, model, l, w) end,
+		done = G.road_done,
+		found = G.road_found,
+		stop = G.road_stop,
+		side = G.road_side,
+		ground = G.dry_ground,
+		free = function(s: any): (boolean, string?)
+			if Lots.on_space(s.x, s.y, s.z) then return false, "lot space" end
+			local side, along, ahead = Spots.room(s.kind)
+			local x, y = s.x - math.sin(s.h) * ahead, s.y + math.cos(s.h) * ahead
+			if not G.box_free(x, y, s.z, s.h, w / 2 + side, l / 2 + along, mine) then return false, "vehicle" end
+			if G.box_person(x, y, s.z, s.h, w / 2 + math.max(side, 0.5), l / 2 + math.max(along, 0.5)) then return false, "person" end
+			-- one of the same model right beside it could be taken for the one we make
+			local twin = G.car_at(s.x, s.y, s.z, 3, model)
+			if twin and not mine[twin] then return false, "same model" end
+			if s.kind == 2 and G.box_object(s.x, s.y, s.z, s.h, w / 2, l / 2) then return false, "object" end
+			return true
+		end,
+		hidden = function(s: any): boolean return G.unseen_at(model, s.x, s.y, s.z) end,
+		walk = function(s: any): number? return G.walk_ask(s.x, s.y, s.z) end,
+		walked = G.walk_found,
+		walk_end = G.walk_end,
+	}, w)
+end
+
+-- One frame of that search: the place, or nil while it's busy. When there's none, dv.spots is false and the rings are next.
+local function find_spot(dv: any, c: Core.Car, dt: number): (number?, number?, number?, number?)
+	if dv.spots == nil then dv.spots = spots_for(c) end
+	local says, s = dv.spots.tick(dt)
+	if says == "busy" then return nil, nil, nil, nil end
+	local n = dv.spots.counts
+	local seen = string.format("try %d; spots of kinds 0-3: %d, %d, %d, %d", dv.spots.try, n[0] or 0, n[1] or 0, n[2] or 0, n[3] or 0)
+	local passed = {}
+	for why, k in dv.spots.no do table.insert(passed, why .. " x" .. k) end
+	table.sort(passed)
+	-- a line of its own: a long one is cut off
+	if #passed > 0 then vise.log("[real-garages] spots passed over: " .. table.concat(passed, ", ")) end
+	dv.spots.stop()
+	dv.spots = false
+	if says ~= "here" then
+		vise.log("[real-garages] the game's search found no place to leave the vehicle (" .. seen .. "); looking for a curb")
+		return nil, nil, nil, nil
+	end
+	local px, py, pz = G.pos(G.me())
+	vise.log(string.format("[real-garages] left on a spot of kind %d, %.0f m away, at %.1f, %.1f, %.1f (%s)", s.kind,
+		G.dist(px, py, pz, s.x, s.y, s.z), s.x, s.y, s.z, seen))
+	return s.x, s.y, s.z, s.h
+end
+
 function Delivery.tick_delivery(dt: number, inside: string?)
 	local dv = Live.delivery
 	local c = Live.state and Core.car(Live.state :: Core.State, dv.id)
-	if not c then Live.delivery = nil; return end
+	if not c then
+		if dv.spots then dv.spots.stop() end
+		Live.delivery = nil
+		return
+	end
 	local r = Live.run(c.id)
 	dv.t += dt
 	if dv.phase ~= "wait" or dv.t < dv.eta then return end
@@ -139,7 +213,15 @@ function Delivery.tick_delivery(dt: number, inside: string?)
 	local px, py, pz = G.pos(me)
 	local boat = Facts.is_boat(c.model)
 	local x, y, z, h
-	if boat then
+	if not boat and dv.spots ~= false and not dv.place then
+		if Live.job then return end -- a place found now would be old by the time the spawn queue is free
+		x, y, z, h = find_spot(dv, c, dt)
+		if not x then return end
+		dv.place = { x, y, z, h }
+	end
+	if dv.place then
+		x, y, z, h = dv.place[1], dv.place[2], dv.place[3], dv.place[4]
+	elseif boat then
 		x, y, z, h = G.water_spot(px, py, pz, G.heading(inside or me), dv.rings[dv.ring], Facts.length_of(c.model) or 12,
 			Data.water_delivery.depth_m)
 	elseif dv.track then

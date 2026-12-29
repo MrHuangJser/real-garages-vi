@@ -260,7 +260,7 @@ local function status(): any
 		end
 		local row: { [string]: any } = {
 			id = c.id, title = Facts.car_title(c), category = if Facts.info(c.model) then (Facts.info(c.model) :: any)[3] else "",
-			standout = if Facts.version_name(c.model, c.ver) then true else nil,
+			standout = if Facts.is_standout(c.model, c.ver) then true else nil,
 			parked = if c.state == "parked" then true else nil, state = st, away = away, coming = coming,
 			lot = c.lot, slot = c.slot, space = Lots.space_name(lot, c.slot),
 			boat = if Facts.is_boat(c.model) then true else nil, air = if Facts.is_air(c.model) then true else nil, kind = Facts.kind_of(c.model), out = kind,
