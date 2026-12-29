@@ -291,6 +291,39 @@ def sunshine(h):
     assert h.p.poll() is None and "error:" not in h.log(), h.log()
 
 
+def went_back(h):
+    """B four times faster than the page goes back, from a lot for sale, after another app: never the browser's empty page."""
+    page = h.scripts / "real_garages_phone/apps/sunshine/index.html"
+    page.write_text(page.read_text(encoding="utf-8").replace("</body>", """<script>
+      setTimeout(() => document.getElementById('to-market').click(), 1200);
+      setTimeout(() => document.querySelector('#listings .listing').click(), 1500);
+    </script></body>"""), encoding="utf-8")
+    status = {"open": True, "version": "0", "llc": True, "llc_fee": 1, "bank": 5, "cash": 5, "cars": [], "car_fields": [], "notes": [], "messages": [],
+              "spending": {}, "sends": {}, "unread": 0, "texts": "all", "driver": {"name": "Rafi", "hired": True, "price": 1, "per_day": 5, "left": 5},
+              "lots": [{"id": "a", "name": "A", "price": 1, "owned": True, "slots": 1, "used": 0}, {"id": "b", "name": "B", "price": 1, "owned": False, "slots": 1, "used": 0}]}
+    h.say("open", app="probe"); h.wait("frame"); time.sleep(0.5); h.say("close"); time.sleep(0.5); h.drain(0)
+    h.say("open", app="sunshine")
+    end, pressed, colors = time.perf_counter() + 5, False, []
+    while time.perf_counter() < end:
+        try:
+            m = h.q.get(timeout=0.05)
+        except queue.Empty:
+            m = {"t": None}
+        if m["t"] == "call":
+            h.say("reply", id=m["id"], ok=True, v=status if m["fn"] == "ssr.status" else None)
+        elif m["t"] == "frame":
+            colors.append(m)
+        elif m["t"] == "exit":
+            assert pressed, "it left the app"
+            return
+        if not pressed and time.perf_counter() > end - 2.5:
+            pressed = True
+            for _ in range(4):
+                h.say("pad", b="b")
+    last = max((h.scripts / "real_garages_phone/frames").glob("*.jpg"), key=lambda p: p.stat().st_mtime)
+    assert colors and len(Image.open(last).convert("RGB").resize((60, 100)).getcolors(6000)) > 20, "an empty page"
+
+
 def fault(says):
     def case(h):
         h.works()
@@ -312,7 +345,7 @@ CASES = {
     "page killed": killed("renderer", "open"), "browser killed": killed("browser", "open"),
     "graphics killed": killed("gpu-process", "open"), "browser killed, warm": killed("browser", "warm"),
     "browser killed, starting": killed("browser", "starting"), "browser killed often": killed_often,
-    "nonsense": nonsense, "sunshine": sunshine, "quit": quits,
+    "nonsense": nonsense, "sunshine": sunshine, "back, fast": went_back, "quit": quits,
 }
 FAULTS = {"no picture ever": ("never", fault(True)), "the stream stops": ("stall", fault(True)), "the stream hiccups": ("hiccup", fault(False))}
 

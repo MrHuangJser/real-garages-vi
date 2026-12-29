@@ -62,6 +62,43 @@ local function whole(b: any, want: any, plain: boolean?): (boolean, any)
 	return true, c
 end
 
+-- Looks in another blob come back into the first when vehicles go, and are still there after the saves that follow (up to 0.25.0 the second
+-- save lost them, 2026-12-29). All but a few at once, and one by one; the kept ones are those whose looks are elsewhere.
+do
+	for _, at_once in { true, false } do
+		local b = blobs()
+		assert(b.rec.save(1, garage(b, 60)))
+		local c = blobs()
+		c.has = b.has
+		local s = assert(c.rec.load(1, c.has[""]))
+		check(c.has[" 2"] ~= nil, "60 builds need another blob")
+		local ok, left = true, #s.cars
+		while left > 3 do
+			left = if at_once then 3 else left - 1
+			local t = Core.copy(s)
+			while #t.cars > left do
+				local car = table.remove(t.cars, 1)
+				t.cost[car.id], t.receipts["ss:" .. car.id .. ":tempesta"] = nil, nil
+			end
+			for _ = 1, 3 do ok = ok and c.rec.save(1, t) and (whole(c, t)) end
+			s = t
+		end
+		check(ok, "looks kept when vehicles go, " .. (if at_once then "all at once" else "one by one"))
+	end
+end
+
+-- The first change after a load, taken back (a payment refused): the look it replaced is written again.
+do
+	local b = blobs()
+	assert(b.rec.save(1, garage(b, 3)))
+	local c = blobs()
+	c.has = b.has
+	local s = assert(c.rec.load(1, c.has[""]))
+	local t = Core.copy(s)
+	t.cars[2].look = c.rec.hold(build(99))
+	check(c.rec.save(1, t) and c.rec.save(1, s) and (whole(c, s)), "the first change after a load, taken back, keeps the look")
+end
+
 -- numbers, words and sets, in bits
 do
 	local w = Bits.writer()

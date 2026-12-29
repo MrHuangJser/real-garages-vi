@@ -296,7 +296,7 @@
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">About</div><div class="d" id="tools-d">Activity, version</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.25.0</div>
+    <div class="about" id="about">korpsicle/real-garages-vi v0.25.1</div>
   </section>
 
   <!-- Lots for sale -->
@@ -411,7 +411,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.25.0'; // keep in step with the repo's VERSION file
+  const VERSION = '0.25.1'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
   const price = (n) => (Number(n) === 0 ? 'Free' : dollars(n));
@@ -489,11 +489,19 @@
   // B on the home page leaves the app. phone-kit's own B remembers only the first app opened in a session, so with a
   // second app installed it went back in history to a blank grey page instead (2026-12-22).
   addEventListener('phone-back', (e) => {
-    if (document.querySelector('dialog[open]') || route().name !== 'home') return;
+    if (document.querySelector('dialog[open]')) return;
     e.preventDefault();
-    phone.close();
+    if (route().name === 'home') phone.close(); else goBack();
   });
-  addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
+  // One step at a time: history.back() takes a moment, and a second one before it's done went past the home page to the browser's
+  // empty one, a dead app (in game 2026-12-29).
+  let backing = null;
+  function goBack() {
+    if (backing) return;
+    backing = setTimeout(() => { backing = null; }, 1000);
+    history.back();
+  }
+  addEventListener('hashchange', () => { clearTimeout(backing); backing = null; draw(); scrollTo(0, 0); });
 
   // where focus starts on a screen: the newest message in the conversation, else the first button
   function firstButton(screen) {
@@ -647,7 +655,7 @@
     else if (r.name === 'lot' && s.lots.some((l) => l.id === r.id)) screenId = 's-lot';
     else {
       // a vehicle or lot that's gone (cancelled, or a save loaded): back to the list
-      if (r.name !== 'home' && (r.name === 'car' || r.name === 'lot')) { history.back(); }
+      if (r.name !== 'home' && (r.name === 'car' || r.name === 'lot')) goBack();
       screenId = 's-home';
     }
 

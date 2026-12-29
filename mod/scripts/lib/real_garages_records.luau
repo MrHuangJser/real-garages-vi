@@ -574,6 +574,7 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 			if Bits.get_flag(r) then bodies[id] = Bits.get_bytes(r, Bits.get_num(r)) else named[id] = true end
 		end
 		get_cars(parts[CARS], s, lots, list)
+		last_list = list -- so the first change after a load can be taken back: the looks it replaces are kept until the next one
 		get_mail(parts[MAIL], s)
 		get_spending(parts[SPENDING], s)
 		if parts[OTHERS] then get_others(parts[OTHERS], s) end
@@ -712,6 +713,10 @@ function Records.new(kit: any, get: (string) -> (any, any, any), set: (string, n
 	function self.save(gen: number, s: any): (boolean, string?)
 		local parts, list, inside, want = plan(gen, s, 0)
 		if not parts then return false, list end
+
+		-- A look that comes back from another blob is known only from there, and that blob is emptied below: kept here, or the next
+		-- save has nothing to write for it (2026-12-29: 27 looks gone after vehicles were given up one by one).
+		for id in inside do bodies[id] = body_of(id) :: string end
 
 		-- the looks first
 		for i, p in pages do

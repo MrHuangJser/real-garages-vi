@@ -108,7 +108,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.25.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.25.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -250,6 +250,9 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.25.1:** two fixes; update before you give up any vehicles. You can go back to any version from 0.20.0 on, but the older ones still have both bugs.
+  - Fixed: with a big collection, giving up vehicles could cost others their saved paint and parts, for good.
+  - Fixed: pressing Back quickly in the Sunshine app could leave it blank.
 - **0.25.0:** suit up and ride. Copy the `plugins` folder too. You can go back to any version from 0.20.0 on.
   - **The full Loadout on motorcycles.** Change clothes at the back of your Sunshine motorcycle, not only guns.
   - **Every standout has its name at Rafi's.** 85 more, from the Bloodless Jugular to the Holdout Sungrazer, were listed as plain presets. They're at the top of the Presets page now, at a standout's price, and Sunshine knows one when you bring it in.
