@@ -12,8 +12,10 @@ Form a company with a lawyer, buy property from a phone app, register your cars,
 stay parked for real: walk up and drive one away, or have it brought to you, fixed up, by Rafi. He also modifies them: cars in town, and
 cars, boats, planes and helicopters at Wild Hog Point.
 
+- **Start for free:** a parking space in Key Lento and one free registration, before you've formed a company or have BuckMe.
 - **Marv Tolliver**, attorney at law, sets up your LLC and keeps you posted. He texts you about
   what you register, in the Sunshine app and, with VISE 0.9.8 or later, in the phone's own Messages. Nothing goes in your save's messages.
+  Too chatty? The app's Settings turn him down, or off.
 - **Registration fees match the game's own**, per model. Work vehicles the state won't register go through
   off the books, at three times the price.
 - **Your vehicles stay as you left them:** paint, parts and body damage, on their space, through saves and reloads.
@@ -24,13 +26,16 @@ cars, boats, planes and helicopters at Wild Hog Point.
   one you haven't used the longest goes back to its space.
 - **Delivery to a parking space or road near you** (or open water, for a boat), repaired on the way: $20 plus $30 a mile, plus
   repairs. Or hire Rafi, driver and mechanic, for five free runs a day.
+- **An app made for big collections:** pictures of your lots and vehicles, and everything sorted by lot, name, type or newest.
+- **Move a vehicle to another space or lot** from its page in the app: free on the same lot, else the price of a delivery or one of Rafi's free runs.
 - **Spending:** what you've spent on fees, deliveries and repairs, in total and per car.
 
 ![Lots](docs/images/header-lots.jpg)
 
 **Ten lots** to buy, from a one-space yard behind a Pay 'n' Spray in Key Lento to the 22-bay paddock at Gellhorn
 Raceway and a truck yard for buses and semis, marked on the pause map. Register a car at one of your lots and it gets a space
-of its own; it's there whenever you come back.
+of its own; it's there whenever you come back. Spaces have sizes: trucks and ambulances need a large one (Gellhorn Raceway, Kalaga
+Backwoods Camp or Dino Golf), and buses, semis and anything bigger go to Caladium Farm.
 
 **Your loadout in every trunk:** each Sunshine car's trunk has the game's own gear crate and Loadout, as a car
 registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. Motorcycles do the
@@ -60,8 +65,9 @@ right (G on a keyboard), and he takes the car up to the roof of the car park nea
 Orbit and zoom the camera, preview any part on any car, and buy parts for a car that's registered (with Sunshine
 or the game). Parts are priced by slot and the car's class, never over $10,000 each (armor aside). Rafi keeps a book per car,
 and **Back to Factory Look** (in Rafi's Services) gives back everything spent on it, for when a paint or a preset look has made a mess.
-Also: a paint shop with two-tone and wheels, how worn the car looks, a chart of what a part does to its performance, repairs, and
-the parts the game's shop lists leave out (a Mule's truck beds).
+Also: a paint shop with two-tone and wheels, how worn the car looks, a chart of what a part does to its performance, repairs, tracker
+removal, custom plates, loose cargo for pickup beds and trunks, and the parts the game's shop lists leave out (a Mule's truck beds).
+On most cars the doors, front fenders, hood, trunk, bumpers and grille come off too, and go back on for free.
 
 **Settings** are in `real-garages-vi.ini`, in VISE's `plugins` folder, for players who don't mind the balance. As shipped,
 everything is normal; change one and restart the game:
@@ -114,18 +120,38 @@ Version 0.30.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.m
 
 - GTA VI **1.0.2.1** on PC. Other builds aren't supported (the game call the mod uses for money is checked for
   this build only).
-- [VISE](https://github.com/letilav0/VISE) 0.7.0 or later, the scripting runtime: older ones refuse the mod's plugins. 0.9.8 or later is best: it puts Marv in
-  the phone's Messages.
+- [VISE](https://github.com/letilav0/VISE), the scripting runtime. **Get the latest version**, 1.2.1 or later, above all on a native runner:
+  see [Which VISE version](#which-vise-version).
 - Microsoft Edge WebView2, which draws the Sunshine app. It's part of Windows 11, and almost always there on Windows 10.
 
 You don't need phone-kit any more. If you have it for other phone apps, keep it: they work side by side.
 
+### Which VISE version
+
+| You play on | VISE |
+| --- | --- |
+| A native runner (Darner Native, larp-more-better, Tequila's native renderer...) | **1.2.1 or later.** Sunshine keeps its records in your story saves, and older versions can't reach the saves on every native runner: Sunshine then stays closed |
+| Any other runner | **1.2.1 or later** is best. The mod loads from 0.7.0 on (older ones refuse its plugins), but Marv is only in the phone's Messages from 0.9.8 on |
+
+What we've tried ourselves:
+
+| Runner | VISE | Sunshine |
+| --- | --- | --- |
+| Darner Native v2026.12.27.01 | 1.2.1 | Works. This is what we test on |
+| larp-more-better 0.9.1 | 1.2.0 | Works (last tried with 0.24.0) |
+| larp-more-better 0.8.1 | 1.2.0 | Works (last tried with 0.23.1) |
+| Tequila 0.8.1, native renderer | 1.2.0 | Stays closed: VISE 1.2.0 can't reach the saves there. VISE 1.2.1 says it can; we haven't tried it yet |
+
+Others may work too: this is only what we've tried. Native Linux isn't supported: the mod's plugins and phone app are Windows programs.
+
 ## Install
+
+**Updating from before 0.30.0? Back up your saves first.** Once you've saved with 0.30.0, autosaves included, older versions can't open Sunshine in that save.
 
 1. Download `real-garages-vi-<version>.zip` from [PortWatch](https://portwatch-vi.xyz/mods/#real-garages-vi) or the
    [GitHub releases](https://github.com/korpsicle/real-garages-vi/releases), nowhere else.
-2. Copy what's in its `scripts` folder into the game's VISE `scripts` folder, keeping the folders, and replace any files it
-   asks about.
+2. Copy what's in its `scripts` folder into VISE's `scripts` folder, keeping the folders, and replace any files it
+   asks about. VISE's `scripts` and `plugins` folders are beside its `vise.log`, in your runner's folder (on Darner Native, its `native` folder).
 3. Copy everything in its `plugins` folder into VISE's `plugins` folder (updating? keep your own `real-garages-vi.ini` if you
    changed it):
    - `rgvi-phone.asi` and the `rgvi-phone` folder put the Sunshine app on the phone. Without them there's no app.
@@ -175,6 +201,10 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **Some trucks have no trunk or Loadout,** such as pickups with an open bed: without a rear door that opens, there's
   nothing for the game to use.
 - **The minimap and compass stay on screen in Rafi's shop.** We haven't found a way to hide them there.
+- **"VISE can't reach your story saves", and Sunshine stays closed.** Update VISE to 1.2.1 or later: older ones don't know every native
+  runner. If that doesn't help, check that Story Save Blobs is on in VISE's settings (pause menu, Compatibility), then start the game
+  again. Still closed? Please report it with `vise.log` and the name and version of your runner. Before 0.30.0 the app
+  asked you to load a story save instead.
 - **Rafi won't take you in, and says he can't show his menu.** Update VISE. If that doesn't help, add `frame_gen_compat = off` under
   `[vise]` in `vise.ini` and restart the game; frame generation is then off.
 - **No Sunshine app on the phone,** but Marv's notices show: `rgvi-phone.asi` or the `rgvi-phone` folder isn't in VISE's
@@ -197,7 +227,7 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **Gang hangout cars** near the 10th Avenue Lot are the game's own and keep turning up; its spaces are set back
   from them.
 - **Size limits:** Peacock Bay's slips take boats up to 62 ft (the big yachts, the pontoon and the barge are turned
-  away), and Southpoint's stand takes planes up to 72 ft (the two airliners are).
+  away), and Southpoint's stand takes planes up to 72 ft (the two airliners are). On land, a Dump or a crane only fits Caladium Farm's two biggest spaces.
 - **Rafi's Garage, some slots can't go back to stock:** paints, colourways, tints, wheels and kits like Race Prep
   have no Stock row, because taking those parts off never shows on the car. Pick one you like, or use Back to
   Factory Look (which refunds what you spent on that car).
@@ -240,7 +270,7 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## For developers
 
-- Tests: `python tests/sim/run.py <luau>` (the scripts in a pretend game), `luau tests/core_test.luau` and `luau tests/save_test.luau` (the [Luau CLI](https://github.com/luau-lang/luau/releases)), plus an in-game
+- Tests: `python tests/sim/run.py <luau>` (the scripts in a pretend game), `luau tests/core_test.luau`, `luau tests/loot_test.luau` and `luau tests/save_test.luau` (the [Luau CLI](https://github.com/luau-lang/luau/releases)), plus an in-game
   run before a release: see [docs/TESTING.md](docs/TESTING.md).
 - `tools/install.ps1 -Dev` also installs a dev tools app (`dev/scripts`), for marking spots and placing a lot's spaces. Which tools
   it shows is set in `dev/scripts/lib/real_garages_dev.luau`.
