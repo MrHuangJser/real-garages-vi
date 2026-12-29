@@ -115,6 +115,7 @@ local function tick_world(dt: number)
 	end
 	Out.tick_copies(dt, inside)
 	Out.tick_keep(inside)
+	if App.DEV then App.tick_hide(dt) end
 	Plates.tick_keep(dt, s.cars, Live.R, Live.garage_hold, function(h: string): boolean
 		for _, p in Live.painting do if p.h == h then return true end end
 		return G.refit.busy(h)
@@ -140,7 +141,7 @@ vise.on_tick(function(dt: number)
 	if not vise.native.available() then return end
 	pcall(GameUI.update)
 	pcall(Screen.tick_stick, dt)
-	Session.sync()
+	Session.sync(dt)
 	local answered = App.answer()
 	if Live.gen == nil then return end
 	pcall(G.pay_owed, dt)
@@ -196,6 +197,7 @@ vise.on_unload(function()
 	pcall(Workshop.forget)
 	pcall(Chat.close)
 	pcall(Lots.generators_back_on)
+	pcall(App.show_all)
 	Lots.lot_styles, Marks.mark_styles = nil, {}
 	pcall(GameUI.close_all)
 	for _, key in Notices.pics do if type(key) == "string" then pcall(vise.gameui.picture_release, key) end end

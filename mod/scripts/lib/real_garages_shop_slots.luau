@@ -10,7 +10,9 @@ local Parts = require("real_garages_shop_parts")
 local Restore = require("real_garages_shop_restore")
 local Wear = require("real_garages_wear")
 local Paint = require("real_garages_shop_paint")
+local Panels = require("real_garages_shop_panels")
 Paint.label(Names.preset_label)
+Panels.label(Names.preset_label)
 Restore.label(Names.preset_label)
 
 local Slots = {}
@@ -125,6 +127,13 @@ local MORE_SLOTS: { [number]: { string } } = {
 	[0x794FFFD3] = { "Wheels & Tires", "Front Aero Cover" }, [0x9E5F49F1] = { "Wheels & Tires", "Rear Aero Cover" },
 	[0x428C78D4] = { "Paint & Wraps", "Truck Back Graffiti" }, [0xF77D2A3E] = { "Police & Emergency", "Turret" },
 	[0xDAF5042E] = { "Police & Emergency", "Utility Mount" }, [0x3B15E7E2] = { "Police & Emergency", "Siren Bar" },
+	[0x3F347673] = { "Body", "Tool Box (Left)" }, [0xA8C0C98E] = { "Body", "Tool Box (Right)" }, [0x139A5752] = { "Body", "Foot Step (Left)" },
+	[0xF3A7176C] = { "Body", "Foot Step (Right)" }, [0x086FAB61] = { "Body", "Rust & Wear" }, [0x70E9B2A7] = { "Body", "Bucket Wear" },
+	[0xB99A4692] = { "Body", "Engine Wear" }, [0xD57F5359] = { "Body", "Hydraulics Wear (Left)" }, [0x795A553B] = { "Body", "Hydraulics Wear (Left 2)" },
+	[0x00C20479] = { "Body", "Hydraulics Wear (Right)" }, [0x5DCF79C3] = { "Body", "Hydraulics Wear (Right 2)" },
+	[0x74AD8E42] = { "Body", "Trailer Mudflaps" }, [0xA90BDA68] = { "Lights", "Truck Bed Lights" }, [0x4F76BD87] = { "Body", "Headlight Case" },
+	[0xF6D94904] = { "Body", "Body Shell" }, [0xBE7EF588] = { "Body", "Roof Spoiler" }, [0x075AE741] = { "Body", "Body Trim" },
+	[0x5405652C] = { "Body", "Bumper Reflectors" },
 	[0x85BE39BE] = { "Wheels & Tires", "Tire Look" }, [0xC98DBEA6] = { "Wheels & Tires", "Calipers (Rear)" },
 	[0x98B9B49A] = { "Wheels & Tires", "Calipers (Front)" }, [0xEE557CC2] = { "Wheels & Tires", "Brake Discs (Rear)" }, [0xD76A707F] = { "Body", "Shock Reservoir Color" },
 	[0x3932473B] = { "Police & Emergency", "Plate Reader" }, [0xF1EA1F74] = { "Police & Emergency", "Siren Lights" },
@@ -181,10 +190,13 @@ Slots.scan = nil :: any
 Slots.won_t_fit = {} :: { [number]: boolean }
 
 -- The second livery layer stays shut until a livery opens it, and all of it read WON'T FIT (user, 2026-12-25). With something on it
--- it's open, whatever the game says.
+-- it's open, whatever the game says. The side skirts' material the same, until there are side skirts (2026-12-29).
 local LAYER_2 = 0x46268FEE
 function Slots.shut(car: string, slot: Parts.Slot): boolean
-	return slot.hash == LAYER_2 and slot.original == 0 and G.slot_locked(car, slot.hash)
+	return (slot.hash == LAYER_2 or slot.hash == Panels.SKIRTS) and slot.original == 0 and G.slot_locked(car, slot.hash)
+end
+function Slots.shut_why(slot: Parts.Slot): string
+	return if slot.hash == Panels.SKIRTS then "Rafi: it needs side skirts first." else "Rafi: needs a livery that takes a second layer. Try another one first."
 end
 local model_parts: { [number]: any } = {}
 
@@ -326,6 +338,7 @@ function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 			local dash = string.find(list, "-", 1, true) or #list + 1
 			for at = if pass == 1 then 9 else dash + 1, if pass == 1 then dash - 1 else #list, 8 do
 				local x = tonumber(string.sub(list, at, at + 7), 16)
+				if x and Panels.KIT[x] and slot.name ~= Panels.BODY_PAGE then continue end -- (on their own page)
 				if x and not have[x] and (x == slot.original or (on_car and on_car[x]) or not Order.does_nothing(x, slot.original)) then
 					have[x] = true
 					table.insert(parts, x)
@@ -429,6 +442,12 @@ local function paint_slot(car: string, hash: number, on_car: { [number]: boolean
 		no_stock = true, tried = {}, sweeps = {}, extra = true, one_price = page.kind ~= "finish", paint = page }
 end
 
+-- Has it got this door? A native that fails says yes: a page that does nothing is better than a missing one.
+local function has_door(car: string, door: number): boolean
+	local ok, has = pcall(G.N, "VEHICLE::_DOES_VEHICLE_HAVE_DOOR", "h,i32->b", car, door)
+	return not ok or has == true
+end
+
 function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot } }, number)
 	local groups, by_group, count = {}, {}, 0
 	-- what each slot came in with: the game's list of parts on the car (the slot reader often can't answer)
@@ -447,6 +466,8 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 	end
 	if (fitted[CARGO] or takes[CARGO]) and not table.find(all, CARGO) then table.insert(all, CARGO) end
 	for own in Paint.PAGES do if not table.find(all, own) then table.insert(all, own) end end
+	for _, own in Panels.SLOTS do if not table.find(all, own) then table.insert(all, own) end end
+	local doors = { front = has_door(car, 0) or has_door(car, 1), rear = has_door(car, 2) or has_door(car, 3) }
 	local kind = G.model_type(G.model(car))
 	local flies = kind == "heli" or kind == "plane"
 	for _, hash in all do
@@ -460,18 +481,21 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			continue
 		end
 		local loaded = hash == CARGO and fitted[hash] ~= nil
-		local si = Names.SLOT_INFO[hash] or unnamed_slot(car, hash, takes[hash] ~= nil or loaded)
+		local panel = Panels.page(hash, papers.model_name, doors, fitted[hash] or 0, takes[hash] ~= nil)
+		if Panels.ours(hash) and not panel then continue end
+		local si = if panel then { group = "Body", name = panel.name } else Names.SLOT_INFO[hash] or unnamed_slot(car, hash, takes[hash] ~= nil or loaded)
 		if Restore.is_wear(hash) then si = nil end -- under Rafi's Services
 		if PAINT_SLOTS[hash] then si = nil end -- its page is the premix's, or there's no such paint on this vehicle
 		if si and si.found then found += 1 end
 		if si and not Slots.HIDE_GROUPS[si.group] and not (armor_slot[hash] and not papers.armor) and hash ~= G.TRACKER_SLOT then -- a tracker is Rafi's paid job, not a part
-			local parts, why = G.slot_parts(car, hash)
+			local parts, why = nil, nil
+			if panel then parts = panel.parts else parts, why = G.slot_parts(car, hash) end
 			if parts == nil then
 				-- the game's list call failed: stop at once (repeated faults can take the game down)
 				Now.say(string.format("the parts list failed on slot %08X (%s): giving up on this car", hash, tostring(why)))
 				return {}, {}, 0
 			end
-			local extra = false
+			local extra = panel ~= nil
 			local armor = armor_for(papers.class, hash)
 			if armor then
 				-- whatever the shop has for the slot, then ours (one that doesn't go on is marked WON'T FIT)
@@ -499,6 +523,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			parts = Paint.wheel_parts(hash, parts)
 			if hash == Names.SETUP_SLOT then parts = Names.sort_setups(parts) end
 			parts, kit = Order.worth_selling(parts, kit, fitted[hash] or 0)
+			if Panels.ALSO[hash] then parts = table.clone(parts); Panels.add_remove(hash, parts, kit) end
 			local title = si.name
 			if hash == Names.TOWING_SLOT then
 				-- a truck's page has its winch too, and that's at the front
@@ -508,6 +533,8 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			end
 			if #parts > 0 or kit or loaded then
 				if hash == Parts.PRESET_SLOT then
+					parts = table.clone(parts)
+					for i = #parts, 1, -1 do if Panels.KIT[parts[i]] then table.remove(parts, i) end end
 					for i, x in parts do
 						if string.sub(Names.part_name(x), 1, 5) == "Part " then Names.preset_label[x] = "Preset Look " .. i end
 					end
@@ -524,7 +551,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 				if not list then list = {}; by_group[under] = list end
 				table.insert(list, { hash = hash, name = title, group = si.group, parts = parts,
 					original = fitted[hash] or G.part_in(car, hash), on = 0, no_stock = false, tried = {}, sweeps = {},
-					extra = extra, kit = kit })
+					extra = extra, kit = kit, panel = if panel then panel.panel else nil })
 				-- the slot's own list says best which of the car's parts sits here (the item->slot native's answers
 				-- didn't match the shop's slot hashes: Factory Rims read as empty on a Stanier, 2026-12-19)
 				for _, x in parts do
@@ -552,6 +579,18 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 				count += 1
 			end
 		end
+	end
+	-- (the same slot as Preset Looks: both pages say what's really in it, so either one can undo the other)
+	local wide = Panels.body_kit(papers.model_name)
+	if wide then
+		local now = fitted[Parts.PRESET_SLOT] or 0
+		local parts = { wide }
+		if now ~= 0 and now ~= wide then table.insert(parts, now) end
+		local list = by_group["Body"] or {}
+		by_group["Body"] = list
+		table.insert(list, { hash = Parts.PRESET_SLOT, name = Panels.BODY_PAGE, group = "Body", parts = parts, original = now, on = now,
+			no_stock = false, tried = {}, sweeps = {}, extra = true })
+		count += 1
 	end
 	for _, g in GROUP_ORDER do if by_group[g] then table.insert(groups, g) end end
 	for g in by_group do if not table.find(groups, g) then table.insert(groups, g) end end

@@ -12,7 +12,7 @@ import collections, csv, re, sys
 from pathlib import Path
 
 LIB = Path(__file__).resolve().parent.parent / 'mod/scripts/lib'
-MOST = 230_000  # characters a file: VISE takes none over 256 KiB
+MOST = 250_000  # characters a file: VISE takes none over 256 KiB
 NOT_HERE = {
     # paints and their pieces
     'FDB508CB', '6111A819', 'C22B0BD3', 'ACE68306', '96853611', '0EE0D415', '1FD596CB', '7F520968', '5A3D8325', 'AF7C31EC',
@@ -22,6 +22,11 @@ NOT_HERE = {
     '1324C9DA', '03BC4FB4',  # engine, transmission
     '76694229', 'C496B855',  # armor, tires
 }
+
+# The slots of real_garages_shop_panels, which have their pages there
+PANELS = {'15C4CA9B', '32418394', '00137DC6', 'D318B641'}
+# one rear door off: they hide a front window as well (the game's slip)
+NOT_SOLD = {'99F311ED', '85579284'}
 
 
 def natural(s):
@@ -34,6 +39,8 @@ def main():
     pages = {m[1]: m[2] for m in re.finditer(r'\{ 0x([0-9A-F]{8}), "([^"]+)"', (LIB / 'real_garages_slots.luau').read_text(encoding='utf-8'))}
     for m in re.finditer(r'\[0x([0-9A-F]{8})\] = \{ "([^"]+)", "', (LIB / 'real_garages_shop_slots.luau').read_text(encoding='utf-8')):
         pages.setdefault(m[1], m[2])
+    for s in PANELS:
+        pages.setdefault(s, 'Body')
     wear = set(re.findall(r'0x([0-9A-F]{8})', re.search(r'(?s)PLACES.*?\n\}', (LIB / 'real_garages_shop_restore.luau').read_text(encoding='utf-8'))[0]))
     kits, groups = {}, {}
     for r in csv.DictReader(open(str(tsv)[:-4] + '.kits.tsv', encoding='utf-8'), delimiter='\t'):
@@ -53,7 +60,7 @@ def main():
     def sells(x):
         r = P.get(x)
         return r and not r['sold'] and r['slot'] in pages and pages[r['slot']] != 'Advanced' and r['slot'] not in NOT_HERE | wear \
-            and not (r['slot'] == 'F225A922' and 'dependant' in r['name'].lower()) and 'damaged' not in r['name'].lower() and 'hidebone' not in r['name'].lower()
+            and not (r['slot'] == 'F225A922' and 'dependant' in r['name'].lower()) and x not in NOT_SOLD
 
     order = lambda x: (not P[x]['name'], x not in looks, natural(P[x]['name']), x)
     text = lambda xs: ''.join(x for x in xs if P[x]['name']) + '-' + ''.join(x for x in xs if not P[x]['name'])

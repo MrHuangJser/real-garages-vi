@@ -162,6 +162,19 @@ shop in mod-shop-door.md.
   - **Its finish**: C22B0BD3, 1FD596CB, DD9E4400 for the first three. Each paint can have its own: a chrome body with a flip hood works.
   - **Its shift color** (ACE68306, 7F520968, 05271C29; 420 each): what a pearl or flip turns to. Only 16 of 41 finishes read it (`_0x1F6C6730` with key 5851B8EA Premium Metallic, 812113D4 Pearlescent, 2D3673FC the flips); under Gloss it changes nothing
     (measured). It isn't the color it's named after: with a flip, red's shift turned a black car teal.
+- **Panels: paint, materials and taking them off** (2026-12-29, part data by a sub-agent, the parts named here looked up again; the user stepped a Caracara 4x4 through them: all show at once and come back). All of it is ordinary parts that no shop sells.
+  - A car's chassis part names its zones (`_0x6225734F`: the zone's name and its regions): `doors` 87C4912B, `wings` (front fenders) EF9F3DC2, `boot` B55E9119, `bodyshell` 7570E9F7, `skirts` A0E3AB7F, `bonnet` 659DA09B. A `_0x501FF112` record on any part gives a
+    zone to a paint, so it's not only the seven material slots above: 434 zone names are used. A chassis without the zone should show nothing (Jugular has no `doors`, Patriot 1992 no `wings`).
+  - Materials, by panel: slot; second paint; carbon twill gloss, carbon twill matte. Models are those whose chassis has the zone.
+    Doors `E68E11F7`: AF1CB339 (third 9DE210C4); 4B6145BC, 2FEBAD47 (181 models). Front fenders `6DE8311A`: 66310C27; 3D38D1A4, 51E65027 (146). Trunk `8DE64860`: 16B673B5 (third C0F7C839); ACBB6693, F8E773C8 (146).
+    Body shell `07FD5385`: F1366EDD; 218276AA, 653EFE01 (197). Skirts `52DB7BF0`: 3986E84B (third 0BFD0D38); 5F47DEF9, FB0FCF01 (58). The skirts' slot is shut until a side skirt is fitted, which opens it (seen in game, and in the data). First paint: 0D4B6F95, 547568B0, A86B1720, 86DC1A2A, 2954C7E7.
+    Black plastic: fenders 0F7EFFC9, trunk 529CAEE3, skirts 02AFAA9F. The rear fenders are taken to be part of the shell (a guess).
+  - Factory two-tones do it this way: the second paint on the doors in 15 presets, on the fenders in 7.
+  - **Off**: parts without a model that hide pieces by name (`_0x165ED3CD`). Front doors slot `00137DC6`: both BE3932FB, left 32ECDFD5, right 935E1F04. Rear doors `D318B641`: both D36285C3, left 85579284, right 99F311ED (these two name the front
+    window, the game's slip). Fenders: left 41A00147 in `15C4CA9B`, right 7ADFC6D3 in `32418394`. Hood 69B40D18, trunk F71DEC9C, front bumper 946DE78B, rear bumper A695E79F, grille 8CE0D631, in those panels' own slots.
+    About 167 models' kits take them, and the game's presets use them (no front doors in 29). They lock slots: no doors Door Props (FC3062EC), no hood its material and catches, no trunk its material, a bumper what hangs on it. No part takes the rear fenders off.
+  - One door or fender in a look of its own (scrapyard): left door 08B5E4D1, right 30719D6F, in the front doors' slot; left fender 8F273D6E, right 5537F492.
+  - `SET_VEHICLE_DOOR_BROKEN` (0x5E39287F699930DF: vehicle, door 0 to 5, delete) is damage, not a part: our looks wouldn't keep it. No native by name colors one panel. The slots named Doors (87C4912B) and Fenders (EF9F3DC2) hold only aircraft, a train and one-offs.
 - **How paint is sold.** A **Factory Paint** (`45080836`) is a bundle of three premixes (6111A819, 0EE0D415, AF7C31EC), one for each of the first three paints; a **premix** is a bundle of the color and its own shift. A **Paint Type** (`1B060A0C`, 18 of 41 sold) is
   a bundle of three finishes. Bundles are never on the car: tell from what they brought. 250 named colors; "Black", "Gray", "Red", "Blue", "Green" are second names that bring a finish too. Flamenco brings another color's third premix (the game's slip).
   Putting on a loose color leaves the old shift: why a pearl at Rafi's looked wrong after a new color. A finish taken off locks its color out, so swap finishes by adding the new one only.
@@ -169,6 +182,12 @@ shop in mod-shop-door.md.
 - To try: fitting one of the car's own parts again may redraw a car whose paint or tint page was empty before (`Parts.settle`, `redraw`).
 - The factory look is the first preset of the model's own kit (`_APPLY_VEHICLE_PRESET_BY_HASH`).
 - Presets are keyed by model **name**: this game's model hashes are 64-bit.
+- **Widebody kits** (2026-12-29) are parts in the slot of the whole builds, `9BBFB64C` (body_kit): of its 4,168 only 14 have pieces of their own. `6840FEC1` ("Body Kit Widearch 1", Comet 1988, its last three presets; replaces the bumpers and shuts Towing) and `DD804EE6` (no name, Elegy 1990, one preset);
+  the rest are aircraft and boat bodies, `F4649856` (Dubsta, two presets) and `D664E8FD` (Taco, none), not looked at.
+- **Fenders of a model's own** in `15C4CA9B` and `32418394`, not the "Damaged" ones: 22 on 9 models ("Style 94" to "Style 115", listed in `_shop_panels`), often on one side only. What they look like: to see in game.
+- **Which pieces are "the doors"** (2026-12-29): a chassis brings a paint zone record (`0x6225734F`: zone's name, priority, piece numbers). Zone `87C4912B`, doors: `8AA4EDE8` has 59, 60, 63, 64 (front, rear; 86 models), `AE3016CC` only 59, 60 (98 models, four-door
+  ones among them), `EBCEA1D0` 74 as well (digger). Without the zone, 63 and 64 are plain bodywork, so a Caracara 4x4's rear doors keep the body's paint (seen by the user). No part adds a rear door to it without a door of its own.
+  In memory (class RVA 0x63E0E60): hash +0x8, zone +0x10, priority +0x14, pieces +0x18 (room), +0x1C (count), +0x20 (pointer, a byte each). All 98 chassis lead to one record. rgvi-loadout 2.12.0 gives it the four.
 
 ## What parts do
 - **Generic engine Stage 4 + Transmission Level 3 on a Stockade** (`tools/speedlab`, 2026-12-22, two runs each way,

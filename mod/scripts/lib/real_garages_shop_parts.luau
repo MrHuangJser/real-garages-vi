@@ -7,7 +7,7 @@ local Paint = require("real_garages_shop_paint")
 local Parts = {}
 
 -- State -----------------------------------------------------------------------------------------------------------
-export type Slot = { hash: number, name: string, group: string, parts: { number }, original: number, on: number, no_stock: boolean, tried: { [number]: boolean }, sweeps: { number }, extra: boolean?, one_price: boolean?, paint: any, kit: { string }?, with: { item: number, part: number, clears: { [number]: boolean } }?, stock: string? }
+export type Slot = { hash: number, name: string, group: string, parts: { number }, original: number, on: number, no_stock: boolean, tried: { [number]: boolean }, sweeps: { number }, extra: boolean?, one_price: boolean?, paint: any, kit: { string }?, with: { item: number, part: number, clears: { [number]: boolean } }?, stock: string?, panel: string? }
 -- The game queues what it's asked and does it some time later (reading the slot straight after says it's still empty,
 -- 2026-12-19). ONE CHANGE AT A TIME, read from the game (docs/research/mod-parts.md, "Locked slots"): slots have locks it
 -- counts, a paint's finish unlocks its colour slots, and two parts queued for one slot leave a lock behind for good. A Cheetah
@@ -97,7 +97,7 @@ end
 Parts.PRESET_SLOT = 0x9BBFB64C
 
 function Parts.is_kit(slot: Slot): boolean
-	return slot.hash == Parts.PRESET_SLOT or string.lower(slot.name) == "race prep"
+	return (slot.hash == Parts.PRESET_SLOT and slot.name ~= "Body Kit") or string.lower(slot.name) == "race prep"
 end
 
 function Parts.snapshot(car: string): { [number]: boolean }

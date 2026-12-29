@@ -20,6 +20,7 @@ Views.VIEWS = {
 	exhaust = { x = 0.5, y = 0.02, z = 0.2, yaw = 158, pitch = 4, dist = 2.4 },
 	plate = { x = 0.5, y = 0.0, z = 0.4, yaw = 176, pitch = 6, dist = 2.0 },
 	headlights = { x = 0.3, y = 0.95, z = 0.5, yaw = 32, pitch = 8, dist = 2.4 },
+	side_right = { x = 1.0, y = 0.5, z = 0.35, yaw = -80, pitch = 8, dist = 3.8 },
 	side = { x = 0.0, y = 0.5, z = 0.35, yaw = 80, pitch = 8, dist = 3.8 },
 	roof = { x = 0.5, y = 0.5, z = 1.0, yaw = 40, pitch = 24, dist = 3.8 },
 	windscreen = { x = 0.5, y = 0.65, z = 0.8, yaw = 18, pitch = 18, dist = 3.0 },
@@ -59,7 +60,7 @@ local WORDS: { { any } } = {
 	{ "light bar", "roof" }, { "siren sound", false }, { "siren", "roof" }, { "searchlight", "roof" }, { "roof", "roof" },
 	{ "windscreen", "windscreen" }, { "sun strip", "windscreen" }, { "window banner", "windscreen" },
 	{ "window", "windows" },
-	{ "skirt", "side" }, { "fender", "side" }, { "door", "side" }, { "feeler", "side" }, { "boat name", "side" },
+	{ "skirt", "side" }, { "fender (right)", "side_right" }, { "fender", "side" }, { "door", "side" }, { "feeler", "side" }, { "boat name", "side" },
 	{ "boat number", "side" }, { "taxi number", "side" }, { "bus route", "front" },
 }
 

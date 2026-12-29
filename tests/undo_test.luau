@@ -76,6 +76,7 @@ do
 		end
 		w.slots = { [1] = slot(1), [2] = slot(2), [8] = slot(8), [9] = slot(9) }
 		w.s = { car = "CAR", by_group = { g = { w.slots[1], w.slots[2], w.slots[8], w.slots[9] } }, touched = w.slots }
+		assert(w.Parts.is_kit({ hash = 0x9BBFB64C, name = "Preset Looks" }) and not w.Parts.is_kit({ hash = 0x9BBFB64C, name = "Body Kit" }), "a widebody is undone like any part")
 		w.s.base = w.Parts.snapshot("CAR")
 		w.wait = function(t: number)
 			for _ = 1, math.floor(t / 0.05 + 0.5) do

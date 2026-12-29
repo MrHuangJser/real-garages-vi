@@ -867,7 +867,7 @@ function Menu.tick_shop(dt: number)
 		elseif s.level == 2 and not PlatePage.slot_at(s, s.sel[2]) then
 			PlatePage.open(s)
 		elseif s.level == 2 and Slots.shut(s.car, PlatePage.slot_at(s, s.sel[2])) then
-			Now.note("Rafi: needs a livery that takes a second layer. Try another one first.")
+			Now.note(Slots.shut_why(PlatePage.slot_at(s, s.sel[2])))
 		elseif s.level == 2 then
 			s.slot, s.only, s.crumb, s.from = PlatePage.slot_at(s, s.sel[2]), nil, nil, 2
 			Slots.fill(s.slot, s.base)

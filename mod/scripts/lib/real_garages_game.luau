@@ -136,6 +136,8 @@ local function vehicles_at(x: number, y: number, z: number, r: number): { string
 	return out
 end
 
+G.vehicles_at = vehicles_at
+
 -- The nearest of them that `fits` says yes to. Never the one you're in.
 local function nearest(x: number, y: number, z: number, r: number, fits: ((h: string) -> boolean)?): string?
 	local best, best_d, mine = nil, r, G.current_vehicle()

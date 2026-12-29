@@ -15,6 +15,7 @@ local Delivery = require("real_garages_delivery")
 local Session = require("real_garages_session")
 local Gear = require("real_garages_gear")
 local Workshop = require("real_garages_workshop")
+local Move = require("real_garages_move")
 
 local App = {}
 
@@ -26,8 +27,56 @@ local DEV_ON: { [string]: boolean } = if App.DEV and type(dev_conf) == "table" a
 local DEV_APP = "ssr-dev"
 local DEV_TOOL = { ["ssr.dev_mark"] = "mark", ["ssr.dev_near"] = "near", ["ssr.dev_add_slot"] = "slots", ["ssr.dev_reset_slots"] = "slots",
 	["ssr.dev_bay"] = "bay", ["ssr.dev_bay_reset"] = "bay", ["ssr.dev_replay_msgs"] = "messages",
-	["ssr.dev_fire_driver"] = "driver" }
+	["ssr.dev_fire_driver"] = "driver", ["ssr.dev_worst"] = "worst", ["ssr.dev_hide"] = "hide" }
 local spending: (s: Core.State) -> any
+
+-- Dev only: the lots' spaces empty, for pictures: your parked vehicles out of sight, and any empty one on a space or beside it (the game's own, one
+-- of yours left out). They stay where they are, and nothing is saved. One you get into, or that's somewhere else by then, shows again.
+local HIDE_NEAR_M, HIDE_ROUND_M = 90.0, 14.0
+local hiding, hide_t = false, 0.0
+local hidden: { [string]: boolean } = {}
+function App.show_all()
+	for h in hidden do if G.exists(h) then pcall(G.N, "ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, true) end end
+	hidden, hiding = {}, false
+end
+
+function App.tick_hide(dt: number)
+	hide_t -= dt
+	if not hiding or hide_t > 0 or not Live.state then return end
+	hide_t = 0.5
+	local px, py, pz = G.pos(G.me())
+	local spaces = {} -- those near you: there are too many to look at them all for each vehicle
+	for _, lot in Data.lots do
+		for _, p in Lots.slots(lot) do
+			if G.dist(px, py, pz, p[1], p[2], p[3]) < HIDE_NEAR_M then table.insert(spaces, p) end
+		end
+	end
+	local mine, last = G.current_vehicle(), G.last_vehicle()
+	local function on_space(h: string): boolean
+		local x, y, z = G.pos(h)
+		for _, p in spaces do if G.dist(x, y, z, p[1], p[2], p[3]) < HIDE_ROUND_M then return true end end
+		return false
+	end
+	local function show(h: string, on: boolean)
+		hidden[h] = if on then nil else true
+		if G.exists(h) then pcall(G.N, "ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, on) end
+	end
+	local parked: { [string]: boolean } = {}
+	for _, c in (Live.state :: Core.State).cars do
+		local r = Live.R[c.id]
+		local h = if r and c.state == "parked" then r.copy else nil
+		if h and G.exists(h) and h ~= mine then parked[h] = true end
+	end
+	for h in hidden do
+		if not G.exists(h) then hidden[h] = nil; continue end
+		local x, y, z = G.pos(h)
+		if h == mine or not parked[h] and (h == last or G.dist(px, py, pz, x, y, z) < HIDE_NEAR_M - HIDE_ROUND_M and not on_space(h)) then show(h, true) end
+	end
+	for h in parked do show(h, false) end
+	for _, h in if #spaces > 0 then G.near_vehicles() else {} do
+		if h ~= mine and h ~= last and not hidden[h] and G.driver_free(h) and on_space(h) then show(h, false) end
+	end
+end
 
 -- A reply VISE won't take (too big) must not stop the script: the app gets the reason instead.
 function App.reply(id, ok, v)
@@ -50,6 +99,22 @@ local function lot_here(kind: string?): (any?, number?)
 		end
 	end
 	return best, best_d
+end
+
+-- A free space at a lot for a model of this kind (or nil, and what to say): its number, "full" or the short reason, the long one.
+local function space_for(s: Core.State, lot: any, model: string, kind: string): (number?, string?, string?)
+	local n, land, size = #Lots.slots(lot), Facts.land_size(model), Facts.size_of(model)
+	local slot, why, biggest
+	if land then slot, why, biggest = Core.pick_land(s, lot, n, land) else slot, why, biggest = Core.pick_slot(s, lot, n, kind, size) end
+	if slot then return slot, nil, nil end
+	if why ~= "big" or not biggest then return nil, "full", lot.name .. " is full." end
+	if land then
+		local takes = if biggest == 1 then "standard size vehicles" else "vehicles up to " .. Core.SIZES[biggest]
+		return nil, "takes " .. (if biggest == 1 then "standard size" else "up to " .. Core.SIZES[biggest]),
+			string.format("This one's %s. The free spaces at %s take %s.", Core.SIZES[land], lot.name, takes)
+	end
+	return nil, string.format("takes up to %d ft", Core.feet(biggest)),
+		string.format("At %d ft it's too big for %s. It takes up to %d ft.", Core.feet(size :: number), lot.name, Core.feet(biggest))
 end
 
 -- The vehicle you're in, and whether and where it can be registered. rafi: the car in Rafi's bay instead (0.11.0):
@@ -100,6 +165,8 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	end
 	local kind = Facts.kind_of(model)
 	if s.gift and kind == "land" then o.fee, o.gift, o.estimate = 0, true, false end -- the starter deal's free one
+	local land = Facts.land_size(model)
+	if land and land > 1 then o.size = Core.SIZES[land] end
 	local len = if kind == "water" or Core.is_air(kind) then Facts.length_of(model) else nil
 	-- in an off-the-books category (a Cargobob, a Police Maverick), the size price times off_books_x
 	local x = if Data.off_books[o.category] then Data.off_books_x else 1
@@ -122,20 +189,19 @@ function App.current_offer(s: Core.State, rafi: string?): any
 		local list = {}
 		for _, lot in Data.lots do
 			if s.lots[lot.id] and Core.lot_takes(lot, kind) then
-				local slot, why, biggest = Core.pick_slot(s, lot, #Lots.slots(lot), kind, Facts.size_of(model))
+				local slot, why = space_for(s, lot, model, kind)
 				local p = Lots.lot_point(lot)
 				table.insert(list, { id = lot.id, name = lot.name, slot = slot,
 					space = if slot then Lots.space_name(lot, slot) else nil,
 					d = if p then G.dist(px, py, pz, p[1], p[2], p[3]) else 1e9,
-					why = if slot then nil elseif why == "big" and biggest then
-						string.format("takes up to %d ft", Core.feet(biggest)) else "full" })
+					why = why })
 			end
 		end
 		table.sort(list, function(a, b) return a.d < b.d end)
 		o.lots = list
 		for _, l in list do if l.slot then o.ok = true end end
 		if #list == 0 then o.why = "Marv: you need a Sunshine lot to keep it at first."
-		elseif not o.ok then o.why = "Marv: every lot you own is full for this one." end
+		elseif not o.ok then o.why = "Marv: no lot you own has a free space for this one." end
 		return o
 	end
 	local lot, d = lot_here(kind)
@@ -148,12 +214,8 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	end
 	o.lot = lot.name
 	-- the first free space that takes it and is big enough (an aircraft by its widest reach: length or wingspan)
-	local slot, why, biggest = Core.pick_slot(s, lot, #Lots.slots(lot), kind, Facts.size_of(model))
-	if not slot then
-		o.why = if why == "big" and biggest then string.format("At %d ft it's too big for %s. It takes up to %d ft.",
-			Core.feet(Facts.size_of(model) :: number), lot.name, Core.feet(biggest)) else lot.name .. " is full."
-		return o
-	end
+	local slot, _, why = space_for(s, lot, model, kind)
+	if not slot then o.why = why; return o end
 	o.ok, o.slot = true, slot
 	return o
 end
@@ -177,6 +239,22 @@ local function pack(v: any): { string }
 	return out
 end
 
+-- The vehicles go to the page ahead of the status, in messages of their own (2026-12-29: with 64 spaces taken the status alone was over
+-- 32 KiB). The status says which ones are its own (cars_at) and how many messages that was (cars_of); the page waits for all of them.
+local PIECES = 5 -- a message: 19,000 bytes, and quotes are escaped again on the way
+local cars_sent = 0
+local function send_cars(cars: { any }): (string, number)
+	local pieces = pack(cars)
+	cars_sent += 1
+	local at = string.format("%d-%d", math.floor(vise.time.clock() * 1000), cars_sent) -- the clock: a reloaded script counts from 0 again
+	local of = math.ceil(#pieces / PIECES)
+	for i = 1, of do
+		vise.events.emit("rgvi_phone.to_page", { name = "ssr.cars", v = { at = at, i = i, of = of,
+			text = table.move(pieces, (i - 1) * PIECES + 1, math.min(#pieces, i * PIECES), 1, {}) } })
+	end
+	return at, of
+end
+
 -- What a Spending entry is for, as shown: since 2026-12-21 the save keeps a lot's id, and "-" for the LLC and the
 -- driver, instead of their names (the worst-case save was over our size target); older saves keep the full names.
 local function spend_what(t: any): string
@@ -192,7 +270,23 @@ end
 
 -- A vehicle's fields as the app gets them: the names once, then each vehicle's values in this order (false: hasn't got it)
 local CAR_FIELDS = { "id", "title", "category", "standout", "parked", "state", "away", "coming", "lot", "slot", "space", "boat", "air", "kind",
-	"out", "distance", "quote", "spent", "scuba" }
+	"out", "distance", "quote", "spent", "scuba", "pic" }
+
+-- The pictures of your vehicles: rgvi-pictures puts the game's own beside the page (cars/<model>.jpg). Asked for when there's another model,
+-- and now and then again: the game's file isn't always found the first time (the plugin skips what it has).
+local pics_asked, pics_ago = "", 0
+local function ask_pics(models: { [string]: boolean })
+	local list = {}
+	for m in models do table.insert(list, m) end
+	table.sort(list)
+	local all = table.concat(list, ",")
+	pics_ago += 1
+	if all == "" or (all == pics_asked and pics_ago < 40) then return end
+	pics_asked, pics_ago = all, 0
+	for i = 1, #list, 100 do -- (a text in an event is 4 KiB at most)
+		pcall(vise.events.emit, "rgvi.pictures.want", { models = table.concat(list, ",", i, math.min(#list, i + 99)) })
+	end
+end
 
 local function status(): any
 	if not Live.state then return { open = false, why = Live.closed, version = Live.VERSION } end
@@ -210,15 +304,16 @@ local function status(): any
 			water = Core.lot_takes(lot, "water"), max_ft = if lot.max_len_m then Core.feet(lot.max_len_m) else nil,
 			spaces_text = lot.spaces_text, -- the listing's own line for a lot with mixed spaces (an airfield's stand and pad)
 			-- "hangar" (takes planes) or "helipad" (helicopters only), nil for a lot or a marina
-			air = if Core.lot_takes(lot, "plane") then "hangar" elseif Core.lot_takes(lot, "heli") then "helipad" else nil,
-			names = lot.space_names,
+			air = if Core.lot_takes(lot, "land") then nil elseif Core.lot_takes(lot, "plane") then "hangar" elseif Core.lot_takes(lot, "heli") then "helipad" else nil,
+			pad = if Core.lot_takes(lot, "land") and Core.lot_takes(lot, "heli") then true else nil, -- a lot with a helipad on it
+			names = lot.space_names, sizes = Core.sizes_text(lot, #Lots.slots(lot)),
 			used = Core.used_slots(s, lot.id),
 			distance = if first then math.floor(G.dist(px, py, pz, first[1], first[2], first[3])) else nil,
 		})
 	end
-	-- A vehicle's row says nothing twice and leaves out what's false: with every space taken the status must stay under VISE's 32 KiB for
-	-- one message, or the app closes (2026-12-25). The page fills in the lot's name, and from `sends` the vehicle a delivery sends home.
+	-- A vehicle's row says nothing twice and leaves out what's false: it's all sent every 1.5 s. The page fills in the lot's name, and from `sends` the vehicle a delivery sends home.
 	local cars, sends = {}, {}
+	local pics: { [string]: boolean } = {}
 	for _, c in s.cars do
 		local r = Live.R[c.id]
 		local lot = Live.LOTS[c.lot]
@@ -267,11 +362,14 @@ local function status(): any
 			distance = if sl then math.floor(G.dist(px, py, pz, sl[1], sl[2], sl[3])) else nil,
 			quote = Delivery.quote(s, c), spent = s.cost[c.id] or 0,
 			scuba = if Facts.is_boat(c.model) and Facts.info(c.model) then Gear.state(c, (Facts.info(c.model) :: any)[1]) else nil,
+			pic = if Facts.info(c.model) then (Facts.info(c.model) :: any)[1] else nil, -- its model's name: its picture's
 		}
+		if row.pic then pics[row.pic] = true end
 		local values = {}
 		for i, k in CAR_FIELDS do values[i] = if row[k] == nil then false else row[k] end
 		table.insert(cars, values)
 	end
+	ask_pics(pics)
 	local msgs: { any }, unread = {}, 0
 	for _, rec in s.msgs do
 		local m = if rec.read ~= "s" then Mail.render_msg(rec) else nil
@@ -287,10 +385,11 @@ local function status(): any
 		msgs[i] = m
 	end
 	-- the lists go as JSON text in pieces (see pack); the app joins and unpacks them
-	pack_total = 0
+	local cars_at, cars_of = send_cars(cars)
+	pack_total = 0 -- the vehicles aren't in the status
 	local out = {
 		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), scuba_price = Live.cost(Data.scuba.price), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
-		lots = pack(lots), cars = pack(cars), car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
+		lots = pack(lots), cars_at = cars_at, cars_of = cars_of, car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
 		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all", platform = Workshop.platform_on(),
 		spending = pack(spending(s)),
 		driver = { name = Data.driver.name, hired = s.driver, price = Live.cost(Data.driver.price), per_day = Data.driver.free_per_day,
@@ -496,6 +595,16 @@ function App.handle(c: any): (boolean, any)
 		Live.delivery = { id = car.id, t = 0, eta = Data.delivery.eta_s, phase = "wait", ring = 1, rings = rings, tries = 0, free = q.free }
 		Live.say(string.format("%s requested for delivery (%s)", Facts.car_title(car),
 			if q.free then "a free run" else string.format("$%d: $%d delivery, %.1f mi, $%d repairs", q.total, q.delivery, q.miles, q.repair)))
+	elseif fn == "ssr.moves" then
+		-- where a vehicle can be moved to; as JSON text in pieces, like the status's lists
+		local id = tonumber(c.args and c.args[1])
+		local car = id and Core.car(s, id :: number)
+		if not car then return false, "No such vehicle." end
+		return true, pack(Move.places(s, car))
+	elseif fn == "ssr.move" then
+		local ok, why = Move.go(s, tonumber(c.args and c.args[1]), c.args and c.args[2], tonumber(c.args and c.args[3]),
+			tonumber(c.args and c.args[4]), c.args and c.args[5])
+		if not ok then return false, why end
 	elseif fn == "ssr.hire_driver" then
 		if s.driver then return false, Data.driver.name .. " already works for you." end
 		local owns = false
@@ -588,6 +697,50 @@ function App.handle(c: any): (boolean, any)
 		table.insert(marks, line)
 		vise.storage.set("dev_marks", marks)
 		Live.say(string.format("spot %d marked: %s", #marks, line))
+	elseif fn == "ssr.dev_hide" then
+		if hiding then App.show_all() else hiding, hide_t = true, 0 end
+		Live.say("vehicles on the lots " .. (if hiding then "hidden" else "shown"))
+		return true, if hiding then "What stands on the lots is hidden. It's still there: you can bump into it." else "The vehicles on the lots are back."
+	elseif fn == "ssr.dev_worst" then
+		-- to look at every space: the biggest vehicle each of your spaces takes, on all of them, in place of your own (back up the save first)
+		-- one left out far off is held however far you go: let go (forget), and the game clears it
+		local px, py, pz = G.pos(G.me())
+		for _, c in s.cars do
+			local r = Live.R[c.id]
+			for _, h in (if r then { r.copy or "", r.car or "" } else {}) do
+				if h == "" or not G.exists(h) or Facts.kind_of(c.model) ~= "land" then continue end
+				local x, y, z = G.pos(h)
+				local d = G.dist(px, py, pz, x, y, z)
+				if d < 200 then return false, string.format("Your %s is %d ft away. Get 700 ft from it.", Facts.car_title(c), Core.feet(d)) end
+			end
+		end
+		if Live.job or Live.delivery then return false, "Busy, try again in a moment." end
+		local BIGGEST, keys = { "sandking_4dr", "brigade", "airbus", "dump" }, {}
+		for key, m in require("real_garages_models") :: any do
+			local i = table.find(BIGGEST, m[1])
+			if i then keys[i] = key end
+		end
+		local t = Core.copy(s)
+		local n = 0
+		for i = #t.cars, 1, -1 do
+			if Facts.kind_of(t.cars[i].model) == "land" then
+				t.cost[t.cars[i].id] = nil
+				table.remove(t.cars, i)
+			end
+		end
+		for _, lot in Data.lots do
+			for i = 1, if t.lots[lot.id] then #Lots.slots(lot) else 0 do
+				if Core.slot_takes(lot, i, "land") and not Core.slot_owner(t, lot.id, i) then
+					table.insert(t.cars, { id = t.next, model = keys[Core.slot_size(lot, i)], lot = lot.id, slot = i, state = "parked" })
+					t.next += 1
+					n += 1
+				end
+			end
+		end
+		for _, c in s.cars do if Facts.kind_of(c.model) == "land" then forget(c.id) end end
+		local ok, why = Books.commit(t)
+		if not ok then return false, why end
+		Live.say(string.format("worst case: %d spaces have the biggest vehicle they take", n))
 	elseif fn == "ssr.dev_near" then
 		-- every vehicle around you, and what Sunshine and the game think it is
 		local px, py, pz = G.pos(G.me())

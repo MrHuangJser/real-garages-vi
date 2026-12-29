@@ -228,10 +228,31 @@ end
 Parked.CLEAR_NEAR_M = 10.0
 Parked.CLEAR_FAR_M = 120.0
 
+-- What an oversize vehicle on its space would touch, by both their outlines from above (a Dump is 7.3 m wide: looking round the middle of the
+-- space misses the truck beside it). Not ours; one of the game's own first, which can be cleared. The last answer: false for a smaller vehicle, looked for the usual way.
+local TOUCH_M = 0.4
+function Parked.touching(c: Core.Car, r: Live.Run, s: { number }): (string?, boolean)
+	if (Facts.land_size(c.model) or 1) < 3 then return nil, false end
+	local l, w = G.dims(c.model)
+	if not l or not w then return nil, false end
+	local me, other = { s[1], s[2], s[4], l + TOUCH_M * 2, w + TOUCH_M * 2 }, nil
+	for _, h in G.vehicles_at(s[1], s[2], s[3], l / 2 + 10) do
+		if h == r.copy or Books.claimed(h) then continue end
+		local x, y, z = G.pos(h)
+		local hl, hw = G.dims(G.model(h))
+		if math.abs(z - s[3]) > 6 or not Core.boxes_touch(me, { x, y, G.heading(h), hl or 5, hw or 2 }) then continue end
+		local pop = G.pop_type(h)
+		if pop == 6 or pop == 8 then return h, true end
+		other = h
+	end
+	return other, true
+end
+
 slot_clear = function(c: Core.Car, r: Live.Run, s: { number }, inside: string?, d: number): boolean
 	-- never a car made on top of you: the game's nearest-car search skips the one you're in, so that's checked here
 	local px, py, pz = G.pos(if inside then inside else G.me())
-	if G.dist(px, py, pz, s[1], s[2], s[3]) < 5.0 then
+	local reach = if (Facts.land_size(c.model) or 1) >= 3 then (G.dims(c.model) or 0) / 2 + 1 else 0
+	if G.dist(px, py, pz, s[1], s[2], s[3]) < math.max(5.0, reach) then
 		local key = "you"
 		if r.blocked ~= key then
 			r.blocked = key
@@ -239,7 +260,8 @@ slot_clear = function(c: Core.Car, r: Live.Run, s: { number }, inside: string?, 
 		end
 		return false
 	end
-	local v = G.any_car_at(s[1], s[2], s[3], Facts.clearance(c.model))
+	local v, big = Parked.touching(c, r, s)
+	if not big then v = G.any_car_at(s[1], s[2], s[3], Facts.clearance(c.model)) end
 	if not v or Books.claimed(v) then
 		r.blocked = nil
 		return true
@@ -322,6 +344,8 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 		Live.say(Facts.car_title(c) .. " taken out of the lot")
 		return
 	end
+	if r.moving and not Live.sky then r.moving = nil end -- (the look at the sky ended without it)
+	if r.moving then return end
 	local s = Lots.slot_of(c)
 	if not s then return end
 	local d = G.dist(px, py, pz, s[1], s[2], s[3])
@@ -405,9 +429,12 @@ function Parked.tick_parked(c: Core.Car, r: Live.Run, inside: string?, px: numbe
 		r.guard_t = (r.guard_t or 0) - dt
 		if r.guard_t <= 0 then
 			r.guard_t = 2
-			local o = G.game_car_at(s[1], s[2], s[3], Facts.clearance(c.model) + 1.0, function(h: string): boolean
-				return h == r.copy or Books.claimed(h)
-			end)
+			local o, big = Parked.touching(c, r, s)
+			if not big then
+				o = G.game_car_at(s[1], s[2], s[3], Facts.clearance(c.model) + 1.0, function(h: string): boolean
+					return h == r.copy or Books.claimed(h)
+				end)
+			end
 			if o and o ~= inside and o ~= G.last_vehicle() then
 				local pop = G.pop_type(o)
 				if (pop == 6 or pop == 8) and G.driver_free(o) and not G.game_registered(o) then

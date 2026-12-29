@@ -89,6 +89,8 @@ function Order.arrange(parts: { number }, name_of: (number) -> string, fixed: (n
 		end
 	end
 	table.sort(list, function(a, b)
+		local x, y = string.sub(a.word, 1, 8) == "Damaged ", string.sub(b.word, 1, 8) == "Damaged "
+		if x ~= y then return y end -- (dented ones last)
 		if a.word ~= b.word then return a.word < b.word end
 		if a.n ~= b.n then return a.n < b.n end
 		return a.i < b.i

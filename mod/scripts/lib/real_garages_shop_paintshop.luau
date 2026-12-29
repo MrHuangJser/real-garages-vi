@@ -44,7 +44,7 @@ local function gather(s: any)
 				if on and own[n].color then
 					local ok, locked = pcall(G.N, "VEHICLE::_GET_VEHICLE_MOD_FLAG", "h,u32->b", s.car, slot.hash)
 					if not (ok and locked == true) or slot.original == on then
-						table.insert(own[n].panels, { slot = slot, on = on, off = off, name = (string.gsub(slot.name, " Material$", "")) })
+						table.insert(own[n].panels, { slot = slot, on = on, off = off, name = slot.panel or (string.gsub(slot.name, " Material$", "")) })
 					end
 				end
 			end

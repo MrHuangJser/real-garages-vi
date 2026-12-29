@@ -10,6 +10,7 @@ local Names = require("real_garages_shop_names")
 local Sunshine = require("real_garages_shop_sunshine")
 local Parts = require("real_garages_shop_parts")
 local Slots = require("real_garages_shop_slots")
+local Panels = require("real_garages_shop_panels")
 
 local Prices = {}
 
@@ -51,6 +52,9 @@ function Prices.price_of(s: any, slot: Parts.Slot, index: number): number
 	if s.free then return 0 end
 	local flat = Slots.armor_price[slot.parts[index] or 0]
 	if flat then return times(s, flat) end
+	if Panels.REMOVE[slot.parts[index] or 0] then return times(s, PRICES.remove) end
+	if Panels.scrap(slot.parts[index] or 0, Names.part_name(slot.parts[index] or 0)) then return times(s, PRICES.scrap) end
+	if index > 1 and Panels.REMOVE[slot.parts[1]] then index -= 1 end -- (Remove is first on its page, and makes nothing else dearer)
 	if Slots.scuba[slot.parts[index] or 0] then return times(s, Data.scuba.price) end
 	local wear = PRICES.wear[(slot :: any).place or ""]
 	if wear then return times(s, wear) end

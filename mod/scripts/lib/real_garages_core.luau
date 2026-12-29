@@ -164,10 +164,19 @@ end
 -- mostly the same names and messages every time (2026-12-24).
 local JSON_KEEP = 1000
 local json_kept: { [string]: string }, json_n = {}, 0
+local ESCAPED = { '"', "\\", "\127" }
+for i = 0, 31 do table.insert(ESCAPED, string.char(i)) end
+-- Whether a text has anything to escape. A long one is looked through with plain finds, which cost a step each however long it is: with
+-- every lot full, Marv's messages alone took the first status past what we allow in a frame (2026-12-29).
+local function escapes(x: string): boolean
+	if #x < 2 * #ESCAPED then return true end
+	for _, ch in ESCAPED do if string.find(x, ch, 1, true) then return true end end
+	return false
+end
 local function json_str(x: string): string
 	local kept = json_kept[x]
 	if kept then return kept end
-	local out = '"' .. string.gsub(x, '[%c"\\]', function(ch)
+	local out = if not escapes(x) then '"' .. x .. '"' else '"' .. string.gsub(x, '[%c"\\]', function(ch)
 		if ch == '"' then return '\\"' elseif ch == "\\" then return "\\\\" elseif ch == "\n" then return "\\n" end
 		return string.format("\\u%04x", string.byte(ch))
 	end) .. '"'
@@ -267,7 +276,81 @@ function Core.slot_max(lot: any, i: number): number?
 	return lot.max_len_m
 end
 
--- The first free space of a lot for a vehicle of this kind and size (size nil: fits anywhere), or nil and why:
+-- A land vehicle's size by its length, width and height in metres (nil: the game didn't say, so standard): 1 standard, 2 large, 3 oversize, 4 giant.
+Core.SIZES = { "standard", "large", "oversize", "giant" }
+function Core.land_size(data: any, name: string?, l: number?, w: number?, h: number?): number
+	local v = data.vehicle_sizes
+	if name and v.models[name] then return v.models[name] end
+	for i = 1, #v do
+		if (l or 0) <= v[i][1] and (w or 0) <= v[i][2] and (h or 0) <= v[i][3] then return i end
+	end
+	return #v + 1
+end
+
+-- Whether two vehicles standing at these places touch, seen from above: each { x, y, heading, length, width }.
+function Core.boxes_touch(a: { number }, b: { number }): boolean
+	local dx, dy = b[1] - a[1], b[2] - a[2]
+	for _, h in { a[3], a[3] + math.pi / 2, b[3], b[3] + math.pi / 2 } do
+		local ux, uy = -math.sin(h), math.cos(h)
+		local reach = 0
+		for _, o in { a, b } do
+			local c, s = math.abs(math.cos(o[3] - h)), math.abs(math.sin(o[3] - h))
+			reach += (o[4] * c + o[5] * s) / 2
+		end
+		if math.abs(dx * ux + dy * uy) >= reach then return false end
+	end
+	return true
+end
+
+-- The biggest land vehicle a space takes, by the same sizes.
+function Core.slot_size(lot: any, i: number): number
+	local si = lot.slot_info and lot.slot_info[i]
+	return (si and si.size) or lot.size or 1
+end
+
+-- The first free space for a land vehicle of this size, the smallest that takes it, so a car leaves the big ones free. Else nil and why, as
+-- pick_slot: with "big", the biggest size there is a free space for.
+function Core.pick_land(s: State, lot: any, n: number, size: number): (number?, string?, number?)
+	local best, best_size, biggest = nil, #Core.SIZES + 1, nil
+	for i = 1, n do
+		if Core.slot_takes(lot, i, "land") and not Core.slot_owner(s, lot.id, i) then
+			local takes = Core.slot_size(lot, i)
+			biggest = math.max(biggest or 0, takes)
+			if takes >= size and takes < best_size then best, best_size = i, takes end
+		end
+	end
+	if best then return best, nil, nil end
+	return nil, if biggest then "big" else "full", biggest
+end
+
+-- The free spaces of a lot that take a vehicle of this kind, land size (nil: not a land vehicle) and length (nil: not known, or a land one).
+function Core.free_spaces(s: State, lot: any, n: number, kind: string, land: number?, size: number?): { number }
+	local out = {}
+	for i = 1, n do
+		local m = Core.slot_max(lot, i)
+		if Core.slot_takes(lot, i, kind) and not Core.slot_owner(s, lot.id, i) and (not land or Core.slot_size(lot, i) >= land)
+			and (not size or not m or size <= m) then table.insert(out, i) end
+	end
+	return out
+end
+
+-- What a lot's listing says about size: nil for one without spaces for land vehicles.
+function Core.sizes_text(lot: any, n: number): string?
+	local count, all = { 0, 0, 0, 0 }, 0
+	for i = 1, n do
+		if Core.slot_takes(lot, i, "land") then count[Core.slot_size(lot, i)] += 1; all += 1 end
+	end
+	if all == 0 then return nil end
+	if count[1] == all then return "standard size" end
+	if count[2] == all then return "up to large" end
+	if count[3] == all then return "up to oversize" end
+	if count[4] == all then return "any size" end
+	local out = {}
+	for i = #count, 1, -1 do if count[i] > 0 then table.insert(out, count[i] .. " " .. Core.SIZES[i]) end end
+	return table.concat(out, ", ")
+end
+
+-- The first free space of a lot for a boat or aircraft of this kind and size (size nil: fits anywhere), or nil and why:
 -- "full" (no free space takes it) or "big" (a free space takes it, but none is big enough; with the biggest limit).
 function Core.pick_slot(s: State, lot: any, n: number, kind: string, size: number?): (number?, string?, number?)
 	local any_free, best_max = false, nil
@@ -354,6 +437,13 @@ function Core.delivery_cost(s: State, c: Car, data: any, reg_fee: number, miles:
 	local delivery = if miles then math.floor(d.base_fee + d.per_mile * miles + 0.5) else 0
 	local repair = math.floor(Core.damage(c) * d.repair_pct * reg_fee + 0.5)
 	return delivery + repair, delivery, repair, false
+end
+
+-- What moving a parked vehicle to another space costs: (total, whether it's one of the driver's free runs). miles nil: within its lot, for nothing.
+function Core.move_cost(s: State, data: any, miles: number?): (number, boolean)
+	if not miles then return 0, false end
+	if s.driver and s.runs < data.driver.free_per_day then return 0, true end
+	return math.floor(data.delivery.base_fee + data.delivery.per_mile * miles + 0.5), false
 end
 
 -- Books a payment on the ledger: the kind's total, the vehicle's (car_id), and a recent entry (the oldest dropped

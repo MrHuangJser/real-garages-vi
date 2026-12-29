@@ -132,6 +132,19 @@ function Facts.size_of(model: string): number?
 	return nil
 end
 
+-- A land vehicle's size: 1 standard, 2 large, 3 oversize, 4 giant (Core.land_size), asked of the game once a session. nil for a boat or aircraft.
+local land_sizes: { [string]: number } = {}
+function Facts.land_size(model: string): number?
+	if Facts.kind_of(model) ~= "land" then return nil end
+	if not land_sizes[model] then
+		local l, w, h = G.dims(model)
+		local m = Facts.info(model)
+		if not l then return Core.land_size(Data, if m then m[1] else nil) end -- asked again next time
+		land_sizes[model] = Core.land_size(Data, if m then m[1] else nil, l, w, h)
+	end
+	return land_sizes[model]
+end
+
 -- Aircraft the game said carry weapons (by model): asked of the aircraft you're in each time it's offered for registration, since the game
 -- answers for a vehicle, not a model (asked once a session, a plain Buzzard made the armed one after it cheap, until 2026-12-27).
 local armed_seen: { [string]: boolean } = {}

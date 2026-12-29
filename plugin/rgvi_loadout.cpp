@@ -39,6 +39,9 @@
 //   rgvi.story.ask      in   any: answered with rgvi.story (2.5.0)
 //   rgvi.story          out  {"id":"<16 hex>"}: the game's own id of the story being played, zeros when there is none
 //
+// 2.12.0: the rear doors in Door Material and Two-Tone at Rafi's. What a vehicle's paint calls its doors is a list of pieces its chassis
+// brings: 59, 60 (front), 63 and 64 (rear) on 86 models, only the front ones on 98, four-door ones among them (Caracara 4x4). Those
+// 98 share one record: it's given the longer list in memory, while the game runs (docs/research/mod-parts.md, "Panels").
 // 2.11.0: clothes in the Loadout on motorcycles. The wheel's script asks which vehicle you're at (the only call of
 // PLAYER::_GET_STORED_INTERACTION_ENTITY in the game's scripts) and right after it whether that model is a motorcycle; on a yes it
 // opens a wheel without clothes (docs/research/trunk-stash.md). For a Sunshine motorcycle that one question is answered no.
@@ -78,7 +81,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "2.11.0";
+constexpr const char* kVersion = "2.12.0";
 
 // fn 0x1407BA630: entity from a script handle (16 bytes), or null; checks the entity class itself.
 constexpr uint64_t kEntityFromHandleRva = 0x007BA630;
@@ -353,6 +356,55 @@ int give_tail()
         return 1;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return -1;
+    }
+}
+
+// The doors in a vehicle's paint (2.12.0). Paint zone record (class RVA 0x63E0E60): hash +0x8, zone's name +0x10, priority +0x14, pieces
+// +0x18 (room), +0x1C (count) and +0x20, a byte each. The Caracara 4x4's chassis leads to the one that 98 models share.
+constexpr uint32_t kDoorsChassis = 0xFD02C3A6, kDoorsRecord = 0xAE3016CC, kDoorsZone = 0x87C4912B;
+uint8_t g_door_pieces[] = {59, 60, 63, 64}; // what the other models' record has (8AA4EDE8)
+bool g_doors_ok = false;
+
+// 1 given now, 0 nothing to do (yet), -1 not as expected
+int give_doors()
+{
+    __try {
+        uint8_t* e = find_part(kDoorsChassis);
+        if (!e || e[0x19] != 1) return 0;
+        const uint32_t links = *reinterpret_cast<const uint32_t*>(e + 0x2C);
+        auto** link = *reinterpret_cast<uint8_t***>(e + 0x30);
+        if (!link || links > 1000) return -1;
+        for (uint32_t i = 0; i < links; ++i) {
+            if (!link[i] || *reinterpret_cast<const uint32_t*>(link[i] + 0x20) != kDoorsRecord) continue;
+            uint8_t* r = *reinterpret_cast<uint8_t**>(link[i] + 0x10);
+            if (!r || *reinterpret_cast<const uint32_t*>(r + 0x8) != kDoorsRecord ||
+                *reinterpret_cast<const uint32_t*>(r + 0x10) != kDoorsZone) return -1;
+            auto** pieces = reinterpret_cast<uint8_t**>(r + 0x20);
+            if (*pieces == g_door_pieces) return 0;
+            if (*reinterpret_cast<const uint32_t*>(r + 0x1C) != 2 || !*pieces || (*pieces)[0] != 59 || (*pieces)[1] != 60) return -1;
+            // the list before its length, as above
+            InterlockedExchangePointer(reinterpret_cast<void* volatile*>(pieces), g_door_pieces);
+            InterlockedExchange(reinterpret_cast<volatile long*>(r + 0x1C), long(std::size(g_door_pieces)));
+            *reinterpret_cast<volatile uint32_t*>(r + 0x18) = uint32_t(std::size(g_door_pieces));
+            return 1;
+        }
+        return -1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return -1;
+    }
+}
+
+void VISE_CALL on_doors_tick(void*, double)
+{
+    static ULONGLONG last = 0;
+    const ULONGLONG now = GetTickCount64();
+    if (!g_doors_ok || now - last < 1000) return;
+    last = now;
+    const int n = give_doors();
+    if (n > 0) log("rgvi-loadout: door paint covers the rear doors (paint zone AE3016CC)");
+    if (n < 0) {
+        g_doors_ok = false;
+        g_api.log(VISE_LOG_WARN, "rgvi-loadout: paint zone AE3016CC isn't as expected; door paint leaves some rear doors as they are");
     }
 }
 
@@ -1287,9 +1339,10 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     if (g_base && matches(g_base + kPartFindRva, kPartFindStart, sizeof kPartFindStart) &&
         api.register_tick(&on_tail_tick, nullptr, &h) == VISE_OK) {
         g_tail_ok = true;
+        g_doors_ok = api.register_tick(&on_doors_tick, nullptr, &h) == VISE_OK;
     } else {
         api.log(VISE_LOG_WARN, "rgvi-loadout: the game's list of parts isn't where this build expects it; No Plate Holder leaves "
-                               "the bracket on");
+                               "the bracket on, and door paint some rear doors");
     }
     api.subscribe_event("rgvi.loadout", &on_cars, nullptr, &h);
     api.subscribe_event("rgvi.own", &on_own, nullptr, &h);

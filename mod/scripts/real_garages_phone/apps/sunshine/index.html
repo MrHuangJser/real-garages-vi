@@ -64,6 +64,7 @@
   .row .tx { flex: 1; min-width: 0; }
   .row .t { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .d { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  #s-settings .row .t, #s-settings .row .d { white-space: normal; } /* what a setting does, whole */
   .row .chev { color: var(--muted); }
   .row .chev svg { width: 18px; height: 18px; }
   .row .tick { color: var(--navy); width: 22px; flex: none; }
@@ -102,6 +103,11 @@
   .chip.wrecked { background: #B3392F; }
   .chip.coming { background: var(--orange); }
   .chip.delivered { background: var(--teal); }
+
+  /* the game's own picture of the vehicle over its icon, which stays for one without */
+  .row .ic.car { width: 74px; height: 46px; border-radius: 9px; overflow: hidden; margin: 0 -2px 0 -2px; }
+  .row .ic.car img { position: absolute; inset: 0; border-radius: 0; object-fit: cover; transform: scale(1.35); }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
   /* the focus outline, like the native apps' coloured ring around the selected row */
   .pk-focus { outline: 3px solid var(--focus); outline-offset: 1px; }
@@ -149,10 +155,48 @@
     background: repeating-linear-gradient(100deg, transparent 0 46px, rgba(255,255,255,.85) 46px 49px); opacity: .55; }
   .art .palm { position: absolute; bottom: 38px; color: #2A2340; opacity: .9; }
   .art .palm svg { width: 56px; height: 72px; }
+  /* the lot's picture (lots/<id>.jpg) over the drawing, which stays for a lot without one */
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .listing .art { height: 150px; }
+  #lot-art { height: auto; aspect-ratio: 16 / 9; }
   .banner { text-align: center; font-weight: 800; font-size: 15px; padding: 4px 0; color: #10302A; background: var(--teal); }
   .banner.sale { background: var(--sun); color: #3A2400; }
   .owned { font-size: 22px; font-weight: 800; color: var(--pink); margin-top: 4px; }
   .blurb { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+
+  /* ---- your lots, side by side: left and right go along them ---- */
+  .lane { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 4px 12px 6px; scroll-padding: 0 16px; }
+  .lane::-webkit-scrollbar { display: none; }
+  .lotcard { flex: none; width: 232px; background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .lotcard.pk-focus { border-color: transparent; }
+  .lotcard .art { height: 112px; }
+  .lotcard .free { position: absolute; right: 8px; top: 8px; background: rgba(20, 17, 42, .86); color: #fff; font-size: 12.5px; font-weight: 700;
+    border-radius: 99px; padding: 3px 10px; }
+  .lotcard .b { padding: 8px 12px 11px; }
+  .lotcard .n { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lotcard .w { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lotcard .spaces { gap: 3px; margin-top: 7px; }
+
+  /* ---- moving a vehicle: the lots it can go to ---- */
+  .stack > .lotcard { width: 100%; }
+  .lotcard .to { display: flex; align-items: baseline; gap: 8px; }
+  .lotcard .to .n { flex: 1; min-width: 0; }
+  .lotcard .to .c { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .from { margin: 12px 4px 10px; }
+  .from .t { font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .from .d { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  /* ---- all vehicles: how it's sorted, and the groups ---- */
+  .sorts { gap: 7px; }
+  .sorts button { flex: none; width: auto; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; padding: 7px 13px; border-radius: 99px;
+    border: 1.5px solid var(--line); background: var(--card); }
+  .sorts button[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .sorts svg { width: 14px; height: 14px; }
+  .hint { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .hint svg { width: 11px; height: 11px; }
+  .hint .l { transform: scaleX(-1); }
+  [data-group] > .section { margin-top: 16px; }
+  [data-group] > .stack > :first-child { scroll-margin-top: 116px; } /* its heading comes into view with it */
 
   /* ---- spaces on a lot ---- */
   .spaces { display: flex; gap: 5px; margin-top: 8px; }
@@ -190,7 +234,7 @@
   .facts .line { display: flex; gap: 10px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--line); font-size: 15px; }
   .facts .line:last-child { border-bottom: 1px solid var(--line); }
   .facts svg { width: 20px; height: 20px; color: #5B5864; }
-  .facts .v { margin-left: auto; font-weight: 700; text-align: right; }
+  .facts .line { white-space: nowrap; }  .facts .v { margin-left: auto; font-weight: 700; text-align: right; white-space: normal; }
   .gap { height: 14px; }
   .kicker { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   #spend-kinds .line { padding: 8px 2px; }
@@ -269,15 +313,22 @@
     <div class="gap" style="height:8px"></div>
     <div id="offer-box"></div>
 
-    <div class="section">My Vehicles <span class="count" id="car-count"></span></div>
+    <div class="section" id="cars-k"><span id="cars-t">My Vehicles</span> <span class="count" id="car-count"></span></div>
     <div class="stack" id="cars"></div>
     <div class="row static" id="cars-empty"><span class="ic"><span data-svg="car"></span></span>
       <div class="tx"><div class="t">No vehicles on file</div><div class="d" id="cars-empty-d">Drive one to your lot and register it.</div></div></div>
 
-    <div class="section">My Lots</div>
-    <div class="stack" id="my-lots"></div>
+    <div class="row static" id="cars-parked"><span class="ic"><span data-svg="check"></span></span>
+      <div class="tx"><div class="t">Everything's parked</div><div class="d">Vehicles you take out show up here.</div></div></div>
+
+    <div class="section">My Lots <span class="count" id="lot-count"></span></div>
+    <div class="lane" id="my-lots" data-lane></div>
     <div class="row static" id="lots-empty"><span class="ic"><span data-svg="pin"></span></span>
       <div class="tx"><div class="t">You don't own a lot yet</div><div class="d">Browse the listings below.</div></div></div>
+
+    <div class="gap" id="all-gap"></div>
+    <div class="stack" id="all-box"><button class="row" id="to-all"><span class="ic navy"><span data-svg="car"></span></span>
+      <div class="tx"><div class="t">All Vehicles</div><div class="d" id="all-d"></div></div><span class="chev" data-svg="chev"></span></button></div>
 
     <div class="section">Sunshine</div>
     <div class="stack">
@@ -296,7 +347,20 @@
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">About</div><div class="d" id="tools-d">Activity, version</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.25.1</div>
+    <div class="about" id="about">korpsicle/real-garages-vi v0.30.0</div>
+  </section>
+
+  <!-- Every vehicle, sorted -->
+  <section class="screen" id="s-all" hidden>
+    <div class="gap" style="height:8px"></div>
+    <div class="lane sorts" id="sorts" data-lane role="radiogroup" aria-label="Sort by">
+      <button data-sort="lot" role="radio"><span data-svg="check"></span>Lot</button>
+      <button data-sort="name" role="radio"><span data-svg="check"></span>A to Z</button>
+      <button data-sort="type" role="radio"><span data-svg="check"></span>Type</button>
+      <button data-sort="new" role="radio"><span data-svg="check"></span>Newest</button>
+    </div>
+    <div class="hint" id="all-hint"><span class="l" data-svg="chev"></span><span id="all-hint-t"></span><span data-svg="chev"></span></div>
+    <div id="all-groups"></div>
   </section>
 
   <!-- Lots for sale -->
@@ -340,9 +404,22 @@
     <div class="stack">
       <button class="btn" id="car-deliver">Deliver to me</button>
       <button class="btn" id="car-gps">Set GPS</button>
+      <button class="btn" id="car-move">Move to another space</button>
       <button class="btn" id="car-scuba">Add scuba gear</button>
       <button class="btn danger" id="car-cancel">Cancel registration</button>
     </div>
+  </section>
+
+  <!-- Moving a vehicle: which lot, then which space -->
+  <section class="screen" id="s-move" hidden>
+    <div class="from"><div class="t" id="move-t"></div><div class="d" id="move-d"></div></div>
+    <div class="stack" id="move-lots"></div>
+    <div class="row static" id="move-none" hidden><span class="ic"><span data-svg="pin"></span></span>
+      <div class="tx"><div class="t">No free space fits it</div><div class="d">Free one up, or buy another lot.</div></div></div>
+  </section>
+  <section class="screen" id="s-moveto" hidden>
+    <div class="from"><div class="t" id="moveto-t"></div><div class="d" id="moveto-d"></div></div>
+    <div class="stack" id="move-spaces"></div>
   </section>
 
   <!-- Spending -->
@@ -411,7 +488,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.25.1'; // keep in step with the repo's VERSION file
+  const VERSION = '0.30.0'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
   const price = (n) => (Number(n) === 0 ? 'Free' : dollars(n));
@@ -433,7 +510,7 @@
     boat: '<svg viewBox="0 0 24 24" class="i"><path d="M11 2.5h1.6l6.2 9.3H12.6v1.4H11zM9.6 6.4v5.4H5.3zM2.5 14.6h19l-2.6 4.2a2 2 0 0 1-1.7.9H6.8a2 2 0 0 1-1.7-.9zM3 21.2c1.5 0 2.2-.8 4.5-.8s3 .8 4.5.8 2.2-.8 4.5-.8 3 .8 4.5.8v1.3c-1.5 0-2.2-.8-4.5-.8s-3 .8-4.5.8-2.2-.8-4.5-.8-3 .8-4.5.8z"/></svg>',
     plane: '<svg viewBox="0 0 24 24" class="i"><path d="M12 2c.9 0 1.5 1 1.5 2.2v5.2l8 4.6v2.1l-8-2.4v4.4l2.2 1.7v1.7L12 20.6l-3.7.9v-1.7l2.2-1.7v-4.4l-8 2.4V14l8-4.6V4.2C10.5 3 11.1 2 12 2z"/></svg>',
     heli: '<svg viewBox="0 0 24 24" class="i"><path d="M3 3.5h18v1.6h-8.2V7H14c3.3 0 6 2.4 6 5.4 0 2.2-1.5 3.6-3.6 3.6H17v1.8h3v1.7H7.5v-1.7h2.9V16H9.5c-.8 0-1.5-.3-2-.9L5.6 13H2V9.5h1.6L5 11.2h1.7C7.5 8.7 9.7 7 12.2 7h-1V5.1H3zm12 5.6V12h3.4a4.5 4.5 0 0 0-3.4-2.9zM12.1 16v1.8h3.2V16z"/></svg>',
-    bike: '<svg viewBox="0 0 24 24" class="i"><path d="M9 3h6v2h-2.1v2.3l1.9 1.2V7h3v2.6l-3.6 1.4.8 1.3V20a2 2 0 0 1-4 0v-3h-.2v3a2 2 0 0 1-4 0v-7.7l.8-1.3L3.9 9.6V7h3v1.5l1.9-1.2V5H9zM10 13.5h4V11h-4z"/></svg>',
+    bike: '<svg viewBox="0 0 24 24" class="i"><path d="M5.2 12.4a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2zm0 2.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8zM18.8 12.4a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2zm0 2.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z"/><path d="M1.8 8.3h6.7c1-1.2 2.4-1.9 4-1.9h2.6l1 3.4-3.4 7.6H9.9c0-3-1.9-5.4-4.8-6.1z"/><path d="M12.4 4.4h3.1l3.4 11.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="7.2" r="1.5"/></svg>',
     pin: '<svg viewBox="0 0 24 24" class="i"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7zm0 4.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg>',
     store: '<svg viewBox="0 0 24 24" class="i"><path d="M4 4h16l1.5 5a3 3 0 0 1-5 2.2 3 3 0 0 1-4.5 0 3 3 0 0 1-4.5 0A3 3 0 0 1 2.5 9zM4 13.2a4.8 4.8 0 0 0 2.5.3V20h4v-4h3v4h4v-6.5a4.8 4.8 0 0 0 2.5-.3V22H4z"/></svg>',
     mail: '<svg viewBox="0 0 24 24" class="i"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.5 2.2v.6l7.5 5 7.5-5v-.6zm0 3V17h15v-6.8L12 15.2z"/></svg>',
@@ -463,9 +540,9 @@
   const unit = (l, n) => unitOf(l)[n === 1 ? 0 : 1];
   const spaceName = (l, i) => (l && l.names && list(l.names)[i - 1]) || (unitOf(l)[2] + i);
   // "2 Boat Slips · up to 62 ft", "3 Parking Spaces"
-  const spacesLine = (l) => l.spaces_text || `${l.slots} ${unitOf(l)[3]}${l.slots === 1 ? '' : 's'}${l.max_ft ? ` · up to ${l.max_ft} ft` : ''}`;
+  const spacesLine = (l) => (l.spaces_text || `${l.slots} ${unitOf(l)[3]}${l.slots === 1 ? '' : 's'}${l.max_ft ? ` · up to ${l.max_ft} ft` : ''}`) + (l.sizes ? ` · ${l.sizes}` : '');
   // "Boat, 39 ft", "Helicopter, 44 ft", else the category
-  const sizeLine = (o) => o.armed ? `${o.armed.label}, ${o.air.feet} ft` : o.boat ? `Boat, ${o.boat.feet} ft` : o.air ? `${o.air.what}, ${o.air.feet} ft` : o.category;
+  const sizeLine = (o) => o.armed ? `${o.armed.label}, ${o.air.feet} ft` : o.boat ? `Boat, ${o.boat.feet} ft` : o.air ? `${o.air.what}, ${o.air.feet} ft` : o.size ? `${o.category}, ${o.size}` : o.category;
   const STATE = { parked: 'Parked', with_you: 'With you', out: 'Out', wrecked: 'Wrecked', home: 'Going home', delivered: 'Delivered' };
   // a car on its way to you shows as that, whatever it was before
   const stateOf = (c) => (c.coming != null ? 'coming' : c.state);
@@ -476,10 +553,10 @@
   // Focus goes to the element marked autofocus: the one you came back to, or the screen's first button.
   const lastFocus = {};
   let focused = null;
-  phone.on('focus', (el) => { focused = el; const r = route().name; if (el && !$('sheet').open) lastFocus[r] = el; });
+  phone.on('focus', (el) => { focused = el; const r = route().name; if (el && !$('sheet').open) lastFocus[r + (route().sub ? '/to' : '')] = el; });
   function route() {
-    const [name, id] = location.hash.replace(/^#/, '').split('/');
-    return { name: name || 'home', id };
+    const [name, id, sub] = location.hash.replace(/^#/, '').split('/');
+    return { name: name || 'home', id, sub };
   }
   function setAutofocus(el) {
     for (const o of document.querySelectorAll('[autofocus]')) if (o !== el) o.removeAttribute('autofocus');
@@ -506,6 +583,7 @@
   // where focus starts on a screen: the newest message in the conversation, else the first button
   function firstButton(screen) {
     if (screen.id === 's-spend') return $('spend-card');
+    if (screen.id === 's-all') return screen.querySelector('#all-groups button') || screen.querySelector('button');
     if (screen.id === 's-settings') return screen.querySelector('[aria-checked="true"]');
     if (screen.id === 's-thread') { const b = screen.querySelectorAll('.bubble'); if (b.length) return b[b.length - 1]; }
     return screen.querySelector('button:not([hidden]):not([disabled])');
@@ -621,9 +699,47 @@
 
   // ---- drawing ------------------------------------------------------------------------------------------------
   let last = null;
+  // A lot's picture on its card. Loaded when it comes into view; the drawing under it shows if there's none.
+  function photo(art, id) {
+    if (art.dataset.lot === id) return;
+    art.dataset.lot = id;
+    art.querySelector('img')?.remove();
+    const im = new Image();
+    im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    im.onerror = () => im.remove();
+    im.src = `lots/${id}.jpg`;
+    art.append(im);
+  }
+  // A vehicle's picture: the game's own, which rgvi-pictures.asi puts in cars/. Without one, or while it's on its way, the icon shows.
+  const noPic = new Map(); // picture -> { at, n }: when it wasn't there, and how often; after a few times it's one the game hasn't got
+  const giveUp = (pic) => { const no = noPic.get(pic); return !!no && (no.n >= 6 || Date.now() - no.at < 3000 * no.n); };
+  function carPic(box, pic) {
+    pic = pic || '';
+    if (box.dataset.pic === pic && (box.querySelector('img') || !pic || giveUp(pic))) return;
+    box.dataset.pic = pic;
+    box.querySelector('img')?.remove();
+    if (!pic || giveUp(pic)) return;
+    const im = new Image();
+    im.alt = ''; im.decoding = 'async'; im.loading = 'lazy';
+    im.onerror = () => { noPic.set(pic, { at: Date.now(), n: ((noPic.get(pic) || {}).n || 0) + 1 }); im.remove(); };
+    im.src = `cars/${pic}.jpg`;
+    box.append(im);
+  }
   let readSent = false;
   const seenUnread = new Set(); // messages that were unread when you opened the conversation: they stay marked new
+  // the vehicles come ahead of their status, in messages of their own; a status that's here first waits for them
+  let sent = { at: null, parts: [] }, held = null;
+  phone.on('ssr.cars', (m) => {
+    if (m.at !== sent.at) sent = { at: m.at, parts: [] };
+    sent.parts[m.i - 1] = list(m.text).join('');
+    if (held && held.cars_at === m.at) try { take(held); } catch (e) { phone.log('render: ' + why(e)); }
+  });
   function take(s) {
+    held = null;
+    if (s && s.cars_at) {
+      if (sent.at !== s.cars_at || sent.parts.filter(() => true).length < s.cars_of) { held = s; return; }
+      s.cars = sent.parts.join('');
+    }
     // the script packs its big lists as JSON text, in pieces (VISE caps one message's values and texts)
     if (s && s.packed) for (const k of ['lots', 'cars', 'messages', 'spending']) {
       const v = s[k];
@@ -650,12 +766,13 @@
     else if (!s.llc && !s.lots.some((l) => l.owned)) screenId = 's-closed'; // Marv hasn't written yet
     else if (r.name === 'letter') screenId = 's-letter';
     else if (r.name === 'mail') screenId = 's-thread';
-    else if (r.name === 'market' || r.name === 'tools' || r.name === 'spend' || r.name === 'settings') screenId = 's-' + r.name;
+    else if (r.name === 'all' || r.name === 'market' || r.name === 'tools' || r.name === 'spend' || r.name === 'settings') screenId = 's-' + r.name;
     else if (r.name === 'car' && s.cars.some((c) => String(c.id) === r.id)) screenId = 's-car';
+    else if (r.name === 'move' && s.cars.some((c) => String(c.id) === r.id && stateOf(c) === 'parked')) screenId = r.sub ? 's-moveto' : 's-move';
     else if (r.name === 'lot' && s.lots.some((l) => l.id === r.id)) screenId = 's-lot';
     else {
       // a vehicle or lot that's gone (cancelled, or a save loaded): back to the list
-      if (r.name !== 'home' && (r.name === 'car' || r.name === 'lot')) goBack();
+      if (r.name !== 'home' && (r.name === 'car' || r.name === 'lot' || r.name === 'move')) goBack();
       screenId = 's-home';
     }
 
@@ -664,8 +781,8 @@
 
     // the header: the wordmark at home, a title elsewhere
     const nSale = s && s.lots ? s.lots.filter((l) => !l.owned).length : 0;
-    const titles = { 's-market': `${nSale} Lot${nSale === 1 ? '' : 's'} for Sale`, 's-tools': 'About', 's-settings': 'Settings',
-      's-letter': 'Tolliver & Associates', 's-thread': 'Messages', 's-car': 'My Vehicle', 's-lot': 'My Lot', 's-spend': 'Spending' };
+    const titles = { 's-all': `${s && s.cars ? s.cars.length : 0} Vehicles`, 's-market': `${nSale} Lot${nSale === 1 ? '' : 's'} for Sale`, 's-tools': 'About', 's-settings': 'Settings',
+      's-letter': 'Tolliver & Associates', 's-thread': 'Messages', 's-car': 'My Vehicle', 's-move': 'Move To', 's-moveto': 'Pick a Space', 's-lot': ((s && s.lots) || []).some((l) => l.id === route().id && !l.owned) ? 'For Sale' : 'My Lot', 's-spend': 'Spending' };
     const t = titles[screenId];
     show($('bar-word'), !t); show($('bar-title'), !!t);
     setText($('bar-title'), t || '');
@@ -673,10 +790,116 @@
 
     const screen = $(screenId);
     if (screen.hidden) {
-      const back = lastFocus[route().name];
+      const back = lastFocus[r.name + (r.sub ? '/to' : '')];
       setAutofocus(back && screen.contains(back) && !back.hidden ? back : firstButton(screen));
       for (const el of document.querySelectorAll('.screen')) show(el, el === screen);
     }
+  }
+
+  // a lot's spaces as a bar, the taken ones filled
+  function drawSpaces(bar, l, s) {
+    const marks = Array.from({ length: l.slots }, (_, i) => s.cars.some((c) => c.lot === l.id && c.slot === i + 1) ? 'on' : '').join();
+    if (bar.dataset.m !== marks) { bar.dataset.m = marks; bar.innerHTML = marks.split(',').map((m) => `<span class="${m}"></span>`).join(''); }
+  }
+
+  const FEW = 5; // up to this many vehicles, Home lists them all
+  const carRow = (c) => row(vIcon(c), () => go('car/' + c.id));
+  function drawCar(el, c) {
+    const ic = el.querySelector('.ic');
+    const want = 'ic car' + (c.state === 'parked' ? '' : ' teal');
+    carPic(ic, c.pic);
+    if (ic.className !== want) ic.className = want;
+    setText(el.querySelector('.t'), c.title);
+    setText(el.querySelector('.d'), carLine(c));
+    chipOn(el, stateOf(c), stateName(c));
+    el.classList.toggle('standout', !!c.standout);
+  }
+
+  // Every vehicle, in groups: left and right go from one to the next (the SDK's data-group). The choice lasts until the phone's page is made anew.
+  let sortBy = 'lot';
+  const byName = (a, b) => a.title.localeCompare(b.title, 'en', { numeric: true }) || a.id - b.id;
+  const SORTS = {
+    lot: { hint: 'Previous or next lot', group: (c) => c.lot_name, cars: (a, b) => a.slot - b.slot },
+    name: { hint: 'Previous or next letter', group: (c) => (/^[a-z]/i.test(c.title) ? c.title[0].toUpperCase() : '0-9'), cars: byName },
+    type: { hint: 'Previous or next type', group: (c) => c.category || 'Other', cars: byName },
+    new: { hint: '', group: () => 'Newest First', cars: (a, b) => b.id - a.id },
+  };
+  function drawAll(s) {
+    const how = SORTS[sortBy];
+    for (const b of document.querySelectorAll('[data-sort]')) {
+      const on = b.dataset.sort === sortBy;
+      if (b.getAttribute('aria-checked') !== String(on)) b.setAttribute('aria-checked', String(on));
+      show(b.firstElementChild, on);
+    }
+    const groups = new Map();
+    if (sortBy === 'lot') for (const l of s.lots) groups.set(l.name, []); // (in the order of the listings)
+    for (const c of s.cars) { const k = how.group(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    let out = [...groups].filter(([, cars]) => cars.length).map(([k, cars]) => ({ id: sortBy + ':' + k, k, cars: cars.sort(how.cars) }));
+    if (sortBy !== 'lot') out = out.sort((a, b) => a.k.localeCompare(b.k, 'en'));
+    setText($('all-hint-t'), how.hint); show($('all-hint'), !!how.hint && out.length > 1);
+    keyedList($('all-groups'), out, () => {
+      const el = document.createElement('div');
+      el.dataset.group = '';
+      el.innerHTML = '<div class="section"><span></span> <span class="count"></span></div><div class="stack"></div>';
+      return el;
+    }, (el, g) => {
+      setText(el.querySelector('.section span'), g.k); setText(el.querySelector('.count'), String(g.cars.length));
+      keyedList(el.lastElementChild, g.cars, carRow, (row, c) => {
+        drawCar(row, c);
+        // under its lot's name, only the space
+        if (sortBy === 'lot' && stateOf(c) === 'parked') setText(row.querySelector('.d'), c.space || ('Space ' + c.slot));
+      });
+    });
+  }
+
+  // Moving a vehicle: the script says which lots have a free space it fits, which spaces, and what each costs.
+  let moves = null, movesAsked = null, moving = false;
+  const toWhere = (m, l) => (m.here ? 'Its lot now' : `${imperial(m.miles * 1609.344)} from there`) + ` · ${list(m.spaces).length} ${unit(l, list(m.spaces).length)} it fits`;
+  function drawMove(s, r) {
+    const c = s.cars.find((x) => String(x.id) === r.id);
+    if (!c || moving) return; // (on its way back to the vehicle's page: leaving here twice would go too far)
+    const at = `${c.id}:${c.lot}:${c.slot}`;
+    if (movesAsked !== at) {
+      movesAsked = at; moves = null;
+      call('ssr.moves', c.id).then((m) => { if (movesAsked === at) { m = list(m); moves = typeof m[0] === 'string' ? list(JSON.parse(m.join(''))) : m; draw(); } }, (e) => { movesAsked = null; toast(why(e), true); goBack(); });
+    }
+    const all = (moves || []).map((m) => ({ id: m.lot, m, l: s.lots.find((x) => x.id === m.lot) })).filter((x) => x.l);
+    setText($('move-t'), c.title); setText($('move-d'), `Kept at ${c.lot_name} · ${c.space || ('Space ' + c.slot)}`);
+    show($('move-none'), !!moves && !all.length);
+    keyedList($('move-lots'), all, (x) => {
+      const b = document.createElement('button');
+      b.className = 'lotcard';
+      b.innerHTML = '<div class="art"><div class="s"></div><div class="ground"></div></div><div class="b"><div class="to"><div class="n"></div><div class="c"></div></div><div class="w"></div></div>';
+      photo(b.querySelector('.art'), x.id);
+      b.addEventListener('click', () => {
+        const m = (moves || []).find((y) => y.lot === x.id);
+        if (!m) return;
+        // one space it fits: nothing to pick
+        if (list(m.spaces).length === 1) moveTo(m, list(m.spaces)[0]); else go(`move/${route().id}/${x.id}`);
+      });
+      return b;
+    }, (el, x) => {
+      setText(el.querySelector('.n'), x.l.name); setText(el.querySelector('.c'), price(x.m.total)); setText(el.querySelector('.w'), toWhere(x.m, x.l));
+    });
+    const to = r.sub && all.find((x) => x.id === r.sub);
+    if (!to) { if (r.sub && moves) goBack(); return; }
+    setText($('moveto-t'), to.l.name); setText($('moveto-d'), `${c.title} · ${price(to.m.total)}${to.m.free ? ' · a free run' : ''}`);
+    keyedList($('move-spaces'), list(to.m.spaces).map((x) => ({ id: to.id + ':' + x.i, x })), (it) => row('pin', () => { const m = (moves || []).find((y) => y.lot === route().sub); if (m) moveTo(m, it.x); }), (el, it) => {
+      setText(el.querySelector('.t'), it.x.name); setText(el.querySelector('.d'), 'Free');
+    });
+  }
+  async function moveTo(m, x) {
+    const r = route(), c = last && last.cars.find((y) => String(y.id) === r.id);
+    const l = last && last.lots.find((y) => y.id === m.lot);
+    if (!c || !l || moving) return;
+    const ok = await confirmSheet({ k: 'Move vehicle', t: `Move the ${c.title}?`,
+      d: `From ${c.lot_name}, ${c.space || ('Space ' + c.slot)}, to ${l.name}, ${x.name}. That's where it's kept from now on.${m.free ? ` It's one of ${last.driver.name}'s free runs.` : ''}`,
+      amount: m.total, yes: 'Move it' });
+    if (!ok) return;
+    moving = true;
+    if (!await act('ssr.move', [c.id, m.lot, x.i, m.total, !!m.free], `${c.title} is now kept at ${l.name}.`, 'Vehicle moved.')) { moving = false; movesAsked = null; draw(); return; }
+    addEventListener('hashchange', () => { moving = false; }, { once: true });
+    history.go(r.sub ? -2 : -1); // back on its page
   }
 
   function fill(s, r) {
@@ -734,29 +957,37 @@
 
     // vehicles
     const carSort = (c) => ({ with_you: 0, coming: 1, delivered: 1, wrecked: 2, out: 2, home: 3, parked: 4 }[stateOf(c)] ?? 5);
-    const cars = [...s.cars].sort((a, b) => carSort(a) - carSort(b) || a.id - b.id);
-    keyedList($('cars'), cars, (c) => {
-      return row(vIcon(c), () => go('car/' + c.id));
-    }, (el, c) => {
-      const ic = el.querySelector('.ic');
-      const want = 'ic' + (c.state === 'parked' ? '' : ' teal');
-      if (ic.className !== want) ic.className = want;
-      setText(el.querySelector('.t'), c.title);
-      setText(el.querySelector('.d'), carLine(c));
-      chipOn(el, stateOf(c), stateName(c));
-      el.classList.toggle('standout', !!c.standout);
-    });
-    setText($('car-count'), s.cars.length ? String(s.cars.length) : '');
+    // a few are all listed here; with more, only those that aren't on their spaces, and the rest on a page of their own
+    const few = s.cars.length <= FEW;
+    const cars = s.cars.filter((c) => few || stateOf(c) !== 'parked').sort((a, b) => carSort(a) - carSort(b) || a.id - b.id);
+    keyedList($('cars'), cars, carRow, drawCar);
+    setText($('cars-t'), few ? 'My Vehicles' : 'Out and About');
+    setText($('car-count'), cars.length ? String(cars.length) : '');
     show($('cars-empty'), s.cars.length === 0);
+    show($('cars-parked'), !few && cars.length === 0);
+    show($('all-gap'), !few); show($('all-box'), !few);
+    setText($('all-d'), `${s.cars.length} on file · by lot, name or type`);
+    if (r.name === 'all') drawAll(s);
+    if (r.name === 'move') drawMove(s, r); else movesAsked = null; // (asked again each time: a free run may be gone, a space taken)
     const mine = s.lots.filter((l) => l.owned);
     setText($('cars-empty-d'), mine.length ? `Drive one to ${mine[0].name} and register it.` : 'Buy a lot first, then register vehicles there.');
 
     // lots you own
-    keyedList($('my-lots'), mine, (l) => row('pin', () => go('lot/' + l.id)), (el, l) => {
-      el.querySelector('.ic').className = 'ic pink';
-      setText(el.querySelector('.t'), l.name);
-      setText(el.querySelector('.d'), `${l.used} of ${l.slots} ${unit(l, l.slots)} used` + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
+    keyedList($('my-lots'), mine, (l) => {
+      const b = document.createElement('button');
+      b.className = 'lotcard';
+      b.innerHTML = '<div class="art"><div class="s"></div><div class="ground"></div><span class="free"></span></div><div class="b"><div class="n"></div><div class="w"></div><div class="spaces"></div></div>';
+      photo(b.querySelector('.art'), l.id);
+      b.addEventListener('click', () => go('lot/' + l.id));
+      return b;
+    }, (el, l) => {
+      const free = l.slots - l.used;
+      setText(el.querySelector('.free'), free > 0 ? `${free} free` : 'Full');
+      setText(el.querySelector('.n'), l.name);
+      setText(el.querySelector('.w'), `${l.used} of ${l.slots} ${unit(l, l.slots)}` + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
+      drawSpaces(el.querySelector('.spaces'), l, s);
     });
+    setText($('lot-count'), mine.length > 1 ? String(mine.length) : '');
     show($('lots-empty'), mine.length === 0);
     const forSale = s.lots.filter((l) => !l.owned).length;
     setText($('market-d'), forSale ? `${forSale} available` : 'You own every lot on the market');
@@ -771,6 +1002,7 @@
         <div class="big"></div><div class="price"></div><div class="owned">Owned</div><div class="blurb"></div>
         <div class="line"><span data-svg="car"></span><span class="sp"></span></div>
         <div class="line"><span data-svg="pin"></span><span class="wh"></span></div></div></div>`;
+      photo(b.querySelector('.art'), l.id);
       b.addEventListener('click', () => {
         const lot = last.lots.find((x) => x.id === l.id);
         if (!lot) return;
@@ -795,6 +1027,7 @@
       if (l) {
         const art = $('lot-art');
         if (!art.firstChild) { art.innerHTML = '<div class="s"></div><div class="ground"></div><span class="palm" style="left:14px" data-svg="palm"></span>'; hydrate(art); }
+        photo(art, l.id);
         setText($('lot-name'), l.name);
         setText($('lot-banner'), l.owned ? 'Owned' : 'For Sale');
         $('lot-banner').className = 'banner' + (l.owned ? '' : ' sale');
@@ -804,9 +1037,7 @@
         setText($('lot-spaces'), l.owned ? `${l.used} of ${l.slots} ${unit(l, l.slots)} used`
           : spacesLine(l));
         setText($('lot-where'), [l.area, l.distance != null ? `${imperial(l.distance)} away` : ''].filter(Boolean).join(' · ') || '—');
-        const bar = $('lot-bar');
-        const marks = Array.from({ length: l.slots }, (_, i) => s.cars.some((c) => c.lot === l.id && c.slot === i + 1) ? 'on' : '').join();
-        if (bar.dataset.m !== marks) { bar.dataset.m = marks; bar.innerHTML = marks.split(',').map((m) => `<span class="${m}"></span>`).join(''); }
+        drawSpaces($('lot-bar'), l, s);
         const spaces = Array.from({ length: l.slots }, (_, i) => {
           const c = s.cars.find((x) => x.lot === l.id && x.slot === i + 1);
           return { id: (i + 1) + ':' + (c ? c.id : ''), n: i + 1, c };
@@ -814,7 +1045,7 @@
         keyedList($('lot-cars'), spaces, (sp) => sp.c ? row(vIcon(sp.c), () => go('car/' + sp.c.id)) : row('dot', null), (el, sp) => {
           setText(el.querySelector('.t'), sp.c ? sp.c.title : 'Empty');
           setText(el.querySelector('.d'), spaceName(l, sp.n) + (!sp.c ? ' · free' : sp.c.state === 'parked' ? '' : ' · ' + carLine(sp.c)));
-          if (sp.c) chipOn(el, stateOf(sp.c), stateName(sp.c));
+          if (sp.c) { chipOn(el, stateOf(sp.c), stateName(sp.c)); el.querySelector('.ic').classList.add('car'); carPic(el.querySelector('.ic'), sp.c.pic); }
         });
       }
     }
@@ -828,6 +1059,7 @@
         if (hero.className !== want) hero.className = want;
         const ic = vIcon(c);
         if ($('car-hero-ic').dataset.svg !== ic) { $('car-hero-ic').dataset.svg = ic; $('car-hero-ic').innerHTML = SVG[ic]; }
+        carPic(hero, c.pic);
         setText($('car-title'), c.title);
         setText($('car-cat'), c.category || 'Vehicle');
         setText($('car-state'), stateName(c));
@@ -844,6 +1076,7 @@
         show($('car-deliver'), !!q.action && c.coming == null && !(q.action === 'deliver' && c.state === 'with_you'));
         setText($('car-gps'), c.state === 'parked' ? `Set GPS to ${c.space || 'its space'}` : 'Set GPS to it');
         show($('car-gps'), c.state !== 'with_you' && c.coming == null);
+        show($('car-move'), stateOf(c) === 'parked');
         setText($('car-scuba'), `Add scuba gear · ${price(s.scuba_price)}`);
         show($('car-scuba'), (c.scuba === 'add' || c.scuba === 'swap') && c.coming == null && c.state !== 'wrecked');
         if (c.coming != null) setText($('car-hint'), isBoat(c) ? 'Sunshine is bringing it round by water, as close as it can get to you. It\'ll be marked on your map.' : 'Sunshine is bringing it to a road near you. It\'ll be marked on your map.');
@@ -988,7 +1221,7 @@
       amount: l.price, yes: 'Buy' });
     // bought from its own page, which then shows it as yours
     const bring = l.water ? 'Bring a boat there' : l.air === 'hangar' ? 'Bring a plane or helicopter there'
-      : l.air === 'helipad' ? 'Land a helicopter there' : 'Drive a vehicle there';
+      : l.air === 'helipad' ? 'Land a helicopter there' : l.pad ? 'Drive a vehicle or fly a helicopter there' : 'Drive a vehicle there';
     if (ok) act('ssr.buy_lot', [l.id], `You own ${l.name}. ${bring} to register it.`, 'Property bought.');
   }
   $('form-llc').addEventListener('click', async () => {
@@ -1069,6 +1302,9 @@
   $('to-driver').addEventListener('click', () => { if (last && last.driver && !last.driver.hired) hireDriver(); });
   $('to-letter').addEventListener('click', () => go('letter'));
   $('to-market').addEventListener('click', () => go('market'));
+  $('car-move').addEventListener('click', () => go('move/' + route().id));
+  $('to-all').addEventListener('click', () => go('all'));
+  for (const b of document.querySelectorAll('[data-sort]')) b.addEventListener('click', () => { sortBy = b.dataset.sort; if (last) drawAll(last); });
   $('to-mail').addEventListener('click', () => go('mail'));
   $('to-settings').addEventListener('click', () => go('settings'));
   for (const b of document.querySelectorAll('[data-texts]')) b.addEventListener('click', () => act('ssr.set_texts', [b.dataset.texts]));

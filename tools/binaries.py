@@ -27,6 +27,7 @@ BINARIES = {
     "rgvi-jammer.asi": ("plugins/rgvi-jammer.asi", "plugins", ["plugin/rgvi_jammer.cpp"]),
     "rgvi-loadout.asi": ("plugins/rgvi-loadout.asi", "plugins", ["plugin/rgvi_loadout.cpp"]),
     "rgvi-perf.asi": ("plugins/rgvi-perf.asi", "plugins", ["plugin/rgvi_perf.cpp"]),
+    "rgvi-pictures.asi": ("plugins/rgvi-pictures.asi", "plugins", ["plugin/rgvi_pictures.cpp", "plugin/ttpf.cpp", "plugin/ttpf.h"]),
     "rgvi-phone.asi": ("plugins/rgvi-phone.asi", "plugins", ["plugin/rgvi_phone.c"]),
     "rgvi-phone-host.exe": ("plugins/rgvi-phone/rgvi-phone-host.exe", "host", ["phone/host"]),
 }

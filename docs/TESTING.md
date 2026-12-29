@@ -54,14 +54,14 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Area | Steps |
 | --- | --- |
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
-| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112 |
+| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112, 116, 117, 118, 119, 124 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85, 115 |
-| Phone app and buttons | 9, 33, 91, 101, 110 |
+| Phone app and buttons | 9, 33, 91, 101, 110, 123, 125 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
-| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106, 113 |
+| Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106, 113, 120, 121, 122 |
 | Trunks and Loadout | 16, 19, 114 |
 | After a refactor; before a release | 38; 32 |
 
@@ -373,5 +373,23 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 
 115. **Delivered where the game would leave it.** Request a car in a big parking lot, on a runway, in a street downtown, on a highway's shoulder, on a dirt road, in a parking garage and while driving fast. It stands in a parking space or at the side,
     level, touching nothing, the right way round, and you can walk to it. Order one from Scooter Bros at the same places: ours is about as good. The log says "left on a spot of kind", or "looking for a curb" where the game's search found nothing.
+116. **Dino Golf.** Its listing says 11 Parking Spaces and 1 Helipad. Buy it, register a car at the parking spaces and a helicopter at the old driving range: the car gets a numbered space, the helicopter the Helipad, and neither takes the other's.
+    Fill it, leave and come back: every car stands level on its space, none in a wall, on a roof or in the air (space 7 has something overhead, 11 is on a slope). With many vehicles, the app's list has them all.
+117. **Sizes.** At a standard lot (Ocean Beach), an ambulance isn't taken, and the app says what the free spaces take; at Kalaga it is. At Dino Golf a small car gets space 7, the standard one, while it's free. A Marshall isn't taken anywhere but at Caladium Farm. At Rafi's, lots without a space for it say what they take.
+    On an older save, a vehicle that's too big for its space is still on it, and parks there again after a drive.
+118. **Caladium Farm.** Buy it: the game's trucks and trailers in the yard are gone once you've been away and back. A bus gets space 3 or later, a Dump space 1 or 2; with both taken, the app says what the free spaces take.
+    Fill it and come back: every vehicle stands on its space, touching no other, no truck of the game's and nothing round it. Stand where the Dump goes while it's away: it waits till you've moved off.
+119. **Pictures of the lots.** Lots for Sale and My Lots: every lot shows its own picture, on its card and larger on its page, and scrolling the list stays smooth.
+120. **Panels at Rafi's.** On a four-door pickup, Body: Doors (Front), Doors (Rear), both Fenders, Hood and a bumper each have Remove for $50 (20% less at the workshop); each shows as it's highlighted, and backing out puts it back. Buy some, then Stock on each: free, and the panel is there in its own paint.
+    Door, Fender, Trunk and Body Shell Material in carbon: on a Caracara 4x4 the rear doors too, also with the front ones off. Two-Tone lists the same panels. Side Skirt Material says LOCKED on a car without skirts. With doors and fenders off: get in and out, park it, go far away and come back, load the save, have it delivered: still off every time, and a repair doesn't change it.
+121. **Widebody and custom fenders at Rafi's.** On a BLVD Elegy (Elegy 1990) and a Comet 88, Body, Body Kit: Widebody Kit shows on highlight and backing out puts the car right (bumpers, towing hook). Buy it, then Stock: its own body is back whole. Buy it again, look through Preset Looks and back out: still on. Save, load, delivery: still on.
+    On a Rancher, Walton, Yosemite or Picador: Fender (Left) and (Right) list Fender 1 and so on after Remove, each shows and comes off again.
+122. **Dented and scrapyard panels at Rafi's.** On a Rancher or Burrito: Hood, bumpers, Trunk and both Fenders have Damaged ones at the end, $100 each; Doors and Fenders have Scrapyard ones. Buy a damaged hood and a scrapyard door, dent the car, Repair Vehicle: both still on. Stock puts the clean ones back. Save and load.
+    On a Bulldozer or Digger: Rust & Wear, Bucket Wear and Hydraulics Wear change the machine. A Benson: Tool Box and Foot Step pages.
+123. **The app with many vehicles.** Home shows only what's out and your lots side by side; with five vehicles or fewer it lists them all. Left and right go along the lots, up and down leave them and come back to the same one. All Vehicles: each order (lot, name,
+    type, newest), left and right jump a group, Back returns to where you were. On a pad and on the keyboard, once with the game's menu keys for left and right bound to others. Settings: the line under Built Up is whole.
+124. **Move.** A parked vehicle's page, Move: to another space on its lot (free), standing beside it: the view tilts up and it's on the new space, once, with its loot. To another lot from far away: the price or a free run, and it's there when you come.
+    To the lot you're standing on. A plane only gets stands it fits. Wanted, or sitting in it: it says why not. Drive it to another lot and leave it there: its own lot stays the same. Save and load.
+125. **Pictures of vehicles** (needs `rgvi-pictures.asi`). The first time, they show within seconds of opening the app, on the rows and at the top of a vehicle's page. A trailer keeps its drawing. The log names the game's file and how many were made.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

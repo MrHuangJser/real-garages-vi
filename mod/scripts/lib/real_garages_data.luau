@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.25.1", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.30.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -68,6 +68,8 @@ return {
 		prices = {
 			cap = 10000, default = 750, step = 0.08, step_max = 1.6, repair = 300,
 			tracker = 1500, -- Remove Tracker: out for good (near Rafi's it's only jammed)
+			remove = 50, -- a panel taken off: doors, fenders, hood... (user, 2026-12-29: very cheap); putting it back is free
+			scrap = 100, -- a dented panel, or one from a scrapyard
 			plate_text = 500, -- Custom Plate: a text of your own, the same on any vehicle
 			preset = 4000, standout = 6000, -- a whole preset build, and a named one (a standout), times the class
 			-- Armor (only with armored_vehicles=yes): flat, no class and no cap. The game's shops don't sell it, and it's strong
@@ -79,6 +81,7 @@ return {
 				["Restore Paint"] = 200 },
 			slots = {
 				{ "race prep", 6000 }, -- (first: Prices.slot_base takes it for every kit)
+				{ "body kit", 6000 },
 				{ "factory rims", 500 }, -- how the color goes on a rim, not a rim
 				{ "loose cargo", 100 }, -- junk, any load
 				{ "handling", 2500 }, { "skid plate", 900 }, { "engine", 2500 }, { "turbo", 3000 }, { "transmission", 2000 },
@@ -90,7 +93,7 @@ return {
 				{ "bumper", 1800 }, { "splitter", 1500 }, { "skirt", 1500 }, { "diffuser", 1500 },
 				{ "spoiler", 2000 }, { "wing", 2000 }, { "hood", 1800 }, { "canard", 900 }, { "scoop", 1200 },
 				{ "roof", 1000 }, { "cage", 2500 }, { "mirror", 500 }, { "trim", 500 }, { "seat", 800 },
-				{ "upholster", 800 }, { "shifter", 300 }, { "steering", 600 }, { "light", 600 },
+				{ "upholster", 800 }, { "shifter", 300 }, { "steering", 600 }, { "light", 600 }, { "fender", 900 },
 			},
 			-- the game's vehicle categories (real_garages_models), else 1
 			class = {
@@ -291,6 +294,16 @@ return {
 		["Trailers & Trains"] = "Sunshine doesn't register trailers or trains.",
 	},
 
+	-- Land vehicles by size (user, 2026-12-29: a crane went on a space for one car): up to this long, wide and tall in metres, by the game's
+	-- own dimensions, is standard, then large, then oversize; anything bigger is a giant (the Dump and the CR5013 crane). models: the ones placed by hand, by model name.
+	-- Every space was measured in game with real_garages_roomlab. Gellhorn's doors are about 4 m high.
+	vehicle_sizes = {
+		{ 7.1, 3.0, 2.5 },
+		{ 8.6, 3.6, 4.0 },
+		{ 13.5, 4.6, 4.8 },
+		models = { mule = 2, forklift = 1, telehandler = 3 },
+	},
+
 	-- Lots. A slot is { x, y, z, heading }. Keep slots at least 3.5 m apart: a parked car is found by its slot.
 	-- radius: how close to the lot's first slot (or its marker) you have to be to register a car there.
 	-- area (optional): the neighbourhood the app shows under the name, as the game's map names it.
@@ -299,6 +312,7 @@ return {
 	-- are placed on the water there), { "heli" } for a helipad, { "plane", "heli" } for a hangar.
 	-- max_len_m (optional): the longest boat or aircraft its spaces take.
 	-- space_names (optional): what each space is called in the app, in slot order (else Space 1, 2, ...).
+	-- size (optional, land vehicles): the biggest its spaces take, 1 standard (the default), 2 large, 3 oversize; a space's own in slot_info.
 	-- marker (optional): { x, y, z } where the lot is: its map marker, distances, and the middle of `radius`
 	-- (else the marker is the middle of its spaces and the radius counts from its first space).
 	-- starter: Marv gives it with his first text (real_garages_messages); it's never listed or sold.
@@ -314,7 +328,7 @@ return {
 			slots = {
 				-- the front of the foreclosed Vice Noveltease, marked in game 2026-12-17
 				{ -203.78, 2027.44, 2.29, 0.01 },
-				{ -203.68, 2036.53, 2.34, 1.59 },
+				{ -205.18, 2036.50, 2.34, 1.59 }, -- 1.5 m ahead of the mark: its tail was in the wall (2026-12-29)
 			},
 		},
 		{
@@ -455,6 +469,12 @@ return {
 				.. TIPSTER .. ". That's manners. Details are in the app.",
 			price = 550000, -- $25,000 a space (user, 2026-12-25)
 			kinds = { "land" },
+			size = 2,
+			-- standard: these bays have less room (measured 2026-12-29)
+			slot_info = {
+				{}, { size = 1 }, { size = 1 }, { size = 1 }, {}, {}, {}, {}, {}, { size = 1 }, {},
+				{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { size = 1 },
+			},
 			-- the row is 241 m long: register anywhere along it, counted from its middle
 			radius = 135,
 			marker = { -6763.46, 2235.68, 18.61 },
@@ -497,12 +517,12 @@ return {
 			radius = 60,
 			slots = {
 				-- marked in game from a parked car 2026-12-26 (idea: GitHub issue 8), then squared up: side by side, all as far forward as the
-				-- fifth, since a sign and poles stand behind the second
-				{ -6652.44, 478.14, 10.57, 4.59 },
-				{ -6652.02, 481.61, 10.62, 4.59 },
-				{ -6651.59, 485.08, 10.66, 4.59 },
-				{ -6651.16, 488.56, 10.72, 4.59 },
-				{ -6650.73, 492.03, 10.79, 4.59 },
+				-- fifth, since a sign and poles stand behind the second; all 0.6 m further 2026-12-29, a Sandking still hit them
+				{ -6651.84, 478.07, 10.57, 4.59 },
+				{ -6651.42, 481.54, 10.62, 4.59 },
+				{ -6650.99, 485.01, 10.66, 4.59 },
+				{ -6650.56, 488.49, 10.72, 4.59 },
+				{ -6650.13, 491.96, 10.79, 4.59 },
 			},
 		},
 		{
@@ -513,6 +533,7 @@ return {
 				.. "Leave the sports car in the city, Marv isn't paying for the tow.",
 			price = 60000, -- $15,000 a space
 			kinds = { "land" },
+			size = 2, -- it's sold as the place for trucks
 			radius = 60,
 			slots = {
 				-- marked in game from a parked truck 2026-12-26; left as marked: rough ground, each on its own spot
@@ -537,6 +558,78 @@ return {
 				{ -74.29, -954.41, 9.74, 1.86 },
 				{ -64.74, -953.18, 9.72, 1.49 },
 				{ -54.12, -956.66, 9.73, 1.06 },
+			},
+		},
+		{
+			id = "dinogolf",
+			name = "Dino Golf",
+			area = "Frogswater",
+			blurb = "Eighteen holes and a herd of dinosaurs nobody got quite right, closed since the owner was indicted for investment fraud. "
+				.. "Eleven spaces, and the old driving range makes a fine helipad. Marv says skip the evenings.",
+			told = "{lot}. Mini golf with dinosaurs, till the feds came for the owner. Investment fraud. Eleven spaces, and you can land a "
+				.. "helicopter on the old driving range. It's cheap, and the dinosaurs stay.",
+			price = 160000, -- $10,000 a space, $50,000 the helipad: far out and run down (user, 2026-12-29)
+			kinds = { "land", "heli" },
+			size = 2,
+			-- the helipad is 94 m from the middle of the car spaces: register at either
+			radius = 110,
+			marker = { -4493.00, 3817.00, 20.60 },
+			space_names = { "Space 1", "Space 2", "Space 3", "Space 4", "Space 5", "Space 6", "Space 7", "Space 8", "Space 9", "Space 10",
+				"Space 11", "Helipad" },
+			spaces_text = "11 Parking Spaces · 1 Helipad",
+			slot_info = {
+				{ kinds = { "land" } }, { kinds = { "land" } }, { kinds = { "land" } }, { kinds = { "land" } }, { kinds = { "land" } },
+				{ kinds = { "land" } }, { kinds = { "land" }, size = 1 }, { kinds = { "land" } }, { kinds = { "land" } }, { kinds = { "land" } },
+				{ kinds = { "land" } },
+				-- marked with a Cargobob, the biggest, so no limit
+				{ kinds = { "heli" } },
+			},
+			slots = {
+				-- marked in game from parked vehicles 2026-12-29, then squared up: the angled row on an even 5.46 m step (no mark moved
+				-- more than 1 m), the row of three on 6.48 m; the two by the garage only turned the same way. Then moved for
+				-- large vehicles, by what roomlab measured: that row 1 m ahead and 0.75 m left, the eighth 0.5 m ahead, the row of three 1.5 m ahead
+				{ -4509.73, 3825.22, 20.36, 2.35 },
+				{ -4504.27, 3825.00, 20.39, 2.35 },
+				{ -4498.82, 3824.78, 20.57, 2.35 },
+				{ -4493.36, 3824.55, 20.58, 2.35 },
+				{ -4487.91, 3824.33, 20.62, 2.35 },
+				{ -4482.45, 3824.11, 20.89, 2.35 },
+				{ -4470.92, 3817.68, 20.95, 1.92 }, -- under something: the ground search from above finds that, 3.5 m up
+				{ -4475.98, 3809.30, 20.99, 1.92 },
+				{ -4493.68, 3809.53, 20.64, 0.02 },
+				{ -4500.16, 3809.39, 20.63, 0.02 },
+				{ -4506.64, 3809.25, 20.33, 0.02 },
+				{ -4404.92, 3849.53, 20.43, 2.91 }, -- Helipad
+			},
+		},
+		{
+			id = "caladium",
+			name = "Caladium Farm",
+			area = "Leonard County",
+			blurb = "A truck lot on a private road off SR-120, out in the caladium fields. The trucks all say Southern Charm, nobody can say what the pumps are for, "
+				.. "and the office is a shack on wheels. Eight spaces for whatever fits nowhere else: buses, semis, even a dump truck. "
+				.. "Marv says be polite to the neighbors.",
+			told = "{lot}. A truck lot out in the caladium fields, for whatever fits nowhere else. Buses, semis, a dump truck. "
+				.. "Nobody knows what the pumps are for. The neighbors ride motorcycles and keep odd hours. Wave, keep walking.",
+			price = 180000, -- $22,500 a space: far out, but nothing else takes these
+			size = 3,
+			-- 59 m from the marker to the last space: register anywhere in the yard
+			radius = 70,
+			marker = { -1018.00, 3645.00, 39.50 }, -- clear of the spaces
+			slot_info = { { size = 4 }, { size = 4 }, {}, {}, {}, {}, {}, {} },
+			slots = {
+				-- marked in game from parked vehicles 2026-12-29, then moved by a map of the yard from above (roomlab's MAP): the first two, for the
+				-- giants, into the middle between what's on both sides (6.6 m and 3.2 m to the driver's left) and 8.5 m back, on the
+				-- line of the water tanks (user), the row of three 1 m ahead, its
+				-- last 2.3 m to the right and the middle one 0.5 m to the left, off the pumps, the seventh 1.5 m off the tank's wall
+				{ -1032.75, 3640.00, 39.58, 3.15 },
+				{ -1064.00, 3640.00, 39.52, 3.16 },
+				{ -1070.30, 3662.74, 39.56, 3.14 },
+				{ -1057.10, 3662.75, 39.49, 3.14 },
+				{ -1051.50, 3662.36, 39.59, 3.14 },
+				{ -1020.11, 3659.93, 39.50, 2.20 },
+				{ -1006.00, 3643.38, 39.57, 6.19 },
+				{ -987.59, 3594.62, 39.30, 1.56 },
 			},
 		},
 

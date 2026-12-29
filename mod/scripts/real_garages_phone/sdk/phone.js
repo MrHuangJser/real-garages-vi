@@ -64,6 +64,8 @@
     current = el || null;
     if (!current) return;
     current.classList.add('pk-focus');
+    const lane = current.closest('[data-lane]');
+    if (lane) laneAt.set(lane, current);
     current.focus({ preventScroll: true });
     current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     fire('focus', current);
@@ -74,17 +76,45 @@
     focus(scope().querySelector('[autofocus]') || all()[0]);
   }
 
+  const laneAt = new WeakMap(); // lane -> what had focus in it last
+  function entrance(lane, items) {
+    const inside = items.filter((el) => lane.contains(el));
+    const was = laneAt.get(lane);
+    return inside.includes(was) ? was : inside.find((el) => el.getAttribute('aria-checked') === 'true') || inside[0];
+  }
+
   // Nearest focusable in a direction: along the axis, with the sideways offset counted double.
+  // Left and right (ours, 2026-12-29): inside a [data-lane], a row of things side by side, they stay in it; on a list of [data-group]s they
+  // go to the group before or after; anywhere else they leave the lanes alone.
   function move(dir) {
-    const items = all();
+    let items = all();
     if (!current || !scope().contains(current)) return focus(items[0]);
+    if (dir === 'left' || dir === 'right') {
+      const lane = current.closest('[data-lane]'), group = current.closest('[data-group]');
+      if (!lane && group) {
+        const groups = [...group.parentElement.querySelectorAll(':scope > [data-group]')];
+        const inside = (g) => items.filter((el) => g.contains(el));
+        const first = inside(group)[0];
+        // left goes to the top of this group first, as a music player does with a song
+        if (dir === 'left' && current !== first) return focus(first);
+        const to = groups[groups.indexOf(group) + (dir === 'left' ? -1 : 1)];
+        if (to && inside(to)[0]) { focus(inside(to)[0]); to.scrollIntoView({ block: 'start' }); } // its heading at the top
+        return;
+      }
+      items = items.filter((el) => el.closest('[data-lane]') === lane);
+    } else {
+      // up and down take a lane as one row as wide as the screen, entered where you left it (or at its chosen or first thing)
+      const lane = current.closest('[data-lane]');
+      items = items.filter((el) => { const l = el.closest('[data-lane]'); return !l || (l !== lane && el === entrance(l, items)); });
+    }
     const a = current.getBoundingClientRect();
     const ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, bestScore = Infinity;
     for (const el of items) {
       if (el === current) continue;
       const b = el.getBoundingClientRect();
-      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const row = dir === 'up' || dir === 'down' ? el.closest('[data-lane]') : null;
+      const bx = row ? ax : b.left + b.width / 2, by = b.top + b.height / 2;
       const dx = bx - ax, dy = by - ay;
       let along, side;
       if (dir === 'up') { along = -dy; side = dx; }

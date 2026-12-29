@@ -86,6 +86,9 @@ do
 	end
 
 	local page = { 0x597180F7, 0x5AAC579B, 0xDEADBEEF, 0x36061667, 0xA43DC78E }
+	local dents, called = { 1, 2, 3, 4 }, { "Damaged Hood 1", "Vented Hood", "Damaged Hood 2", "Carbon Hood" }
+	Order.arrange(dents, function(p) return called[p] end, function() return false end)
+	check(table.concat(dents, " ") == "4 2 1 3", "a page: dented ones last")
 	local one = Order.arrange(page, function() return "" end, function() return false end)
 	check(one and table.concat(page, " ") == table.concat({ 0x36061667, 0x5AAC579B, 0xA43DC78E, 0x597180F7, 0xDEADBEEF }, " "),
 		"heights run from the lowest up, one price, a part without one last")
@@ -215,6 +218,17 @@ do
 	s.runs = Data.driver.free_per_day
 	total, _, _, free = Core.delivery_cost(s, wreck, Data, 87400, 0)
 	check(total == 4390 and not free, "out of free runs: you pay again")
+	-- moving: the delivery rate between lots, nothing within one, and that never takes a free run
+	local cost, run = Core.move_cost(s, Data, 1.2)
+	check(cost == 56 and not run, "moving to another lot: $20 + $30 x 1.2 mi")
+	cost, run = Core.move_cost(s, Data, nil)
+	check(cost == 0 and not run, "moving within a lot costs nothing")
+	s.runs = 0
+	cost, run = Core.move_cost(s, Data, 1.2)
+	check(cost == 0 and run, "with a free run left, moving takes one")
+	cost, run = Core.move_cost(s, Data, nil)
+	check(cost == 0 and not run, "but not within a lot")
+	s.runs = Data.driver.free_per_day
 	local r = saved(s) :: Core.State
 	check(r.driver and r.runs == Data.driver.free_per_day, "the driver and runs used round-trip")
 	local h = saved(({ llc = false, lots = {}, cars = { hurt }, next = 2, msgs = {}, said = {}, receipts = {}, driver = false,
@@ -266,6 +280,9 @@ do
 	check(Core.json("a\"b") == '"a\\"b"' and Core.json("a\"b") == '"a\\"b"', "the same text twice")
 	check(Core.json({}) == "{}" and Core.json(nil) == "null" and Core.json(0 / 0) == "null", "json empties")
 	check(Core.json("\1") == '"\\u0001"', "json control character")
+	local long = string.rep("Dino Golf. ", 10)
+	check(Core.json(long) == '"' .. long .. '"', "a long text with nothing to escape")
+	check(Core.json(long .. '"a\\\n\1' .. long) == '"' .. long .. '\\"a\\\\\\n\\u0001' .. long .. '"', "a long text's escapes")
 end
 
 -- boats: priced by length, $500 a foot, rounded to $50; kept at marinas
@@ -304,6 +321,35 @@ do
 	end
 	check(marinas >= 1 and lots >= 4, "a marina and the lots")
 	check(Core.lot_takes({}, "land") and not Core.lot_takes({}, "water"), "a lot with no kinds takes land vehicles")
+end
+
+-- land vehicles by size, and the space each gets
+do
+	local size = function(name, l, w, h) return Core.land_size(Data, name, l, w, h) end
+	check(size("sandking_4dr", 7.0, 2.97, 2.17) == 1 and size("swamp", 7.0, 3.35, 3.48) == 2 and size("marshall", 7.0, 4.01, 3.55) == 3, "standard, large, oversize")
+	check(size("airbus", 13.25, 3.23, 3.44) == 3 and size("rhino", 10.64, 4.4, 3.19) == 3 and size("dump", 11.2, 7.32, 5.55) == 4 and size("crane", 17.89, 6.1, 19.42) == 4, "the giants")
+	check(size("hauler", 6.9, 3.33, 4.38) == 3 and size("telehandler", 1, 1, 1) == 3 and size("forklift", 3.8, 1.3, 2.7) == 1, "too tall for a door; by hand")
+	check(size(nil) == 1, "a size the game won't give is standard")
+	local lot = { id = "x", size = 2, slots = { {}, {}, {} }, slot_info = { {}, { size = 1 }, { kinds = { "heli" } } } }
+	local s = Core.new()
+	check(Core.pick_land(s, lot, 3, 1) == 2 and Core.pick_land(s, lot, 3, 2) == 1, "a car leaves the big space free")
+	local at, why, most = Core.pick_land(s, lot, 3, 3)
+	check(at == nil and why == "big" and most == 2, "oversize doesn't fit")
+	table.insert(s.cars, { id = 1, model = "m", lot = "x", slot = 1, state = "parked" })
+	at, why, most = Core.pick_land(s, lot, 3, 2)
+	check(at == nil and why == "big" and most == 1, "the big one's taken")
+	table.insert(s.cars, { id = 2, model = "m", lot = "x", slot = 2, state = "parked" })
+	at, why = Core.pick_land(s, lot, 3, 1)
+	check(at == nil and why == "full", "full, the helipad doesn't count")
+	check(Core.sizes_text(lot, 3) == "1 large, 1 standard" and Core.sizes_text({ kinds = { "water" } }, 2) == nil and Core.sizes_text({}, 2) == "standard size", "what the listing says")
+	local yard = { id = "y", size = 3, slot_info = { { size = 4 } } }
+	check(table.concat(Core.free_spaces(s, yard, 2, "land", 3, nil), ",") == "1,2" and table.concat(Core.free_spaces(s, yard, 2, "land", 4, nil), ",") == "1", "moving: only to spaces big enough")
+	check(Core.pick_land(s, yard, 2, 3) == 2 and Core.pick_land(s, yard, 2, 4) == 1 and Core.sizes_text(yard, 2) == "1 giant, 1 oversize", "a bus leaves the giant space free")
+	check(Core.sizes_text({ size = 3 }, 2) == "up to oversize" and Core.sizes_text({ size = 4 }, 2) == "any size", "one size throughout")
+	local dump, touch = { 0, 0, 0, 11.2, 7.32 }, Core.boxes_touch
+	check(touch(dump, { 5, 0, 0, 9.4, 3.5 }) and not touch(dump, { 5.5, 0, 0, 9.4, 3.5 }), "a semi beside a Dump")
+	check(touch(dump, { 0, 11, math.pi, 12.4, 3.5 }) and not touch(dump, { 0, 12, math.pi, 12.4, 3.5 }), "a trailer behind it")
+	check(touch(dump, { 7, 0, math.pi / 2, 9.4, 3.5 }) and not touch(dump, { 6.5, 8.5, math.pi / 4, 4, 2 }), "one across, one at an angle off the corner")
 end
 
 -- aircraft: priced by length like boats, per category; kept at helipads (helicopters) and hangars (both)
@@ -383,6 +429,8 @@ do
 	for _, lot in Data.lots do if lot.id == "southpoint" then sp = lot end end
 	local st = Core.new()
 	check(Core.pick_slot(st, sp, 2, "plane", 20.6) == 1, "a Shamal gets the stand")
+	check(table.concat(Core.free_spaces(st, sp, 2, "plane", nil, 20.6), ",") == "1" and #Core.free_spaces(st, sp, 2, "plane", nil, 30) == 0, "moving: a plane only to a stand it fits")
+	check(table.concat(Core.free_spaces(st, sp, 2, "heli", nil, 13), ",") == "1,2" and #Core.free_spaces(st, sp, 2, "land", 1, nil) == 0, "moving: a helicopter to either, a car to neither")
 	local p2, why2 = Core.pick_slot(st, sp, 2, "plane", 30)
 	check(p2 == nil and why2 == "big", "a jet is too big")
 	check(Core.pick_slot(st, sp, 2, "heli", 26) == 2, "a big helicopter skips the stand for the pad")
@@ -848,6 +896,7 @@ do
 	local function is(group: string, name: string, want: string?)
 		check(Views.of(group, name) == (if want then Views.VIEWS[want] else nil), "views: " .. name)
 	end
+	is("Body", "Fender (Right)", "side_right"); is("Body", "Fender (Left)", "side"); is("Body", "Doors (Rear)", "side"); is("Body", "Trunk Material", "boot")
 	is("Rafi's Services", "Tires Wear", "wheel_front"); is("Rafi's Services", "Interior Wear", "interior"); is("Rafi's Services", "Paintwork Wear", nil)
 	is("Body", "Front Bumper", "front"); is("Body", "Rear Bumper", "rear"); is("Body", "Aero", "front"); is("Body", "Hood", "bonnet")
 	is("Body", "Spoiler", "boot"); is("Body", "Side Skirts", "side"); is("Body", "Roof", "roof"); is("Body", "Exhaust", "exhaust")

@@ -12,6 +12,8 @@ local SKY_WAIT_S, SKY_TILT_S, SKY_HOLD_S, SKY_MAX_S = 0.6, 0.9, 0.7, 12.0
 function Sky.sky_end()
 	local s = Live.sky
 	Live.sky = nil
+	-- a vehicle on the books at its new space is moved, also when the look is cut short or the scripts reload (real_garages_move)
+	if s and s.move and s.go then pcall(s.go) end
 	if not s or not s.cam then return end
 	pcall(G.N, "CAMERA::RENDER_SCRIPT_CAMS", "b,b,i32,b,b,i32->", false, false, 0, true, false, 0)
 	pcall(G.N, "CAMERA::SET_CAM_ACTIVE", "i32,b->", s.cam, false)

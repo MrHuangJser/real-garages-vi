@@ -93,9 +93,13 @@ function Session.open()
 end
 
 local told_taken = false
+-- VISE says "unavailable" for as long as it isn't between the game and its saves. For a moment after the start that's normal. With a story
+-- running it stays so where VISE can't reach the runner's saves (GitHub issue 16), or with its Story Save Blobs setting off (pause menu, Compatibility).
+local UNREACHED_S = 30.0
+local unreached, told_unreached = 0.0, false
 local last_gen: number? = nil -- the generation seen last, kept across a moment save_get can't answer
 
-function Session.sync()
+function Session.sync(dt: number)
 	local g, payload, unread = vise.gameui.save_get(Live.BLOB)
 	if type(g) ~= "number" then
 		Live.gen, opening = nil, nil
@@ -103,6 +107,15 @@ function Session.sync()
 		local taken = payload == "out_of_memory"
 		Live.closed = if taken then "Other mods use all the space VISE has in your save. Take one out and start the game again to open Sunshine."
 			else "Load a story save to open Sunshine."
+		unreached = if payload == "unavailable" and G.exists(G.me()) then unreached + dt else 0
+		if unreached > UNREACHED_S then
+			Live.closed = "VISE can't reach your story saves, so Sunshine has nowhere to keep its records. Update VISE, or turn on Story Save Blobs in its settings, then start the game again."
+			if not told_unreached then
+				told_unreached = true
+				Live.say("VISE has no way to the story's saves (save_get: unavailable): Sunshine stays closed. See its \"save blob\" lines")
+				Notices.sunshine("Closed. VISE can't reach your saves.")
+			end
+		end
 		if taken and not told_taken then
 			told_taken = true
 			Live.say("no name left for Sunshine's records in the save: other mods have all of VISE's")
@@ -110,6 +123,7 @@ function Session.sync()
 		end
 		return
 	end
+	unreached = 0
 	if g == Live.gen then
 		if opening then Session.open() end
 		return

@@ -65,7 +65,7 @@ def sources(commit):
             if re.fullmatch(r'mod/scripts/(lib/)?[a-z0-9_]+\.luau', n):
                 out[pathlib.PurePosixPath(n).stem] = subprocess.run(['git', 'show', f'{commit}:{n}'], cwd=ROOT,
                                                                     capture_output=True, check=True).stdout.decode('utf-8')
-    out['real_garages_dev'] = ('return { tools = { mark = true, near = true, slots = true, bay = true, messages = true, '
+    out['real_garages_dev'] = ('return { tools = { mark = true, near = true, hide = true, slots = true, bay = true, messages = true, '
                                'driver = true } }')
     return out
 

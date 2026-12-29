@@ -23,7 +23,8 @@ RIM_FINISH = ['B4E0AA5F', '815F9AAD', 'DB0D6047']
 PART, BUNDLE, VARIANT = '_0x0CAEF606', '_0xF5E9D7DF', '_0x1F6C6730'
 SHIFTS = ('5851B8EA', '812113D4', '2D3673FC')  # the finishes' ways of using the shift color
 # a panel's material slot has parts that hand the panel to one of the paints: the game's own two-tone
-PANELS = ['2D2757FB', '0D18AAB9', '138DFF3F', 'AD04B881', '0C11AE5A', '18EC47FB', '1B5879F1']
+PANELS = ['2D2757FB', '0D18AAB9', '138DFF3F', 'AD04B881', '0C11AE5A', '18EC47FB', '1B5879F1',
+          'E68E11F7', '6DE8311A', '8DE64860', '07FD5385', '52DB7BF0']  # doors, front fenders, trunk, body shell, side skirts (2026-12-29)
 PAINT_NO = {'7ED76B9F': 1, '4C440679': 2, 'A16130B6': 3, '70DECFAE': 4}
 USES = '_0x501FF112'
 ITEM = re.compile(r'<Item type="(_0x[0-9A-F]+)">\n(.*?)\n    </Item>', re.S)

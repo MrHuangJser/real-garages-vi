@@ -145,13 +145,19 @@ do
 	for i = 1, 327 do models[i] = Codes.models[i][1] .. Codes.models[i][2] end
 	check(Looks.id(words) == "29043d0d" and Looks.id(table.concat(models)) == "66818688", "THE LIST OF WORDS OR MODELS HAS CHANGED: saves can't be read with it")
 	check(#Codes.models <= 1024, "a model's number fits its 10 bits")
+	check(PARTS_1.editions[2] == 39472 and Looks.id(string.sub(PARTS_0, first * 6 + 1, 39472 * 6)) == "e88e51c0"
+		and PARTS_1.editions[3] == 44618 and Looks.id(string.sub(PARTS_0 .. PARTS_1.more, 39472 * 6 + 1, 44618 * 6)) == "13fa2eef"
+		and PARTS_1.editions[4] == 53827 and Looks.id(string.sub(PARTS_1.more, (44618 - #PARTS_0 // 6) * 6 + 1, (53827 - #PARTS_0 // 6) * 6)) == "4d941c1c", "THE LIST OF PARTS HAS CHANGED: saves from 0.30.0 on can't be read with it")
 	-- an edition added later: old looks read the same, new parts have a place
-	local more = { editions = { first, first + 2 }, more = "AAAAAB" .. "AAAAAC", sorted = nil :: string? }
+	local grown = PARTS_1.editions[#PARTS_1.editions]
+	local more = { editions = table.clone(PARTS_1.editions), more = "AAAAAB" .. "AAAAAC", sorted = nil :: string? }
+	table.insert(more.editions, grown + 2)
+	more.more = PARTS_1.more .. more.more
 	local all = PARTS_0 .. more.more
 	local at, order = {}, {}
 	local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-	for i = 0, first - 1 do at[i] = codec.part_at(i); order[i + 1] = i end
-	at[first], at[first + 1], order[first + 1], order[first + 2] = 1, 2, first, first + 1
+	for i = 0, grown - 1 do at[i] = codec.part_at(i); order[i + 1] = i end
+	at[grown], at[grown + 1], order[grown + 1], order[grown + 2] = 1, 2, grown, grown + 1
 	table.sort(order, function(x, y) return at[x] < at[y] end)
 	for k, i in order do
 		order[k] = string.sub(B64, i // 4096 + 1, i // 4096 + 1) .. string.sub(B64, i // 64 % 64 + 1, i // 64 % 64 + 1) .. string.sub(B64, i % 64 + 1, i % 64 + 1)
@@ -160,7 +166,7 @@ do
 	local newer = LookCodes.new(Bits, PARTS_0, more)
 	local new_look = build(3, 0)
 	table.insert(new_look, 1, 2); table.insert(new_look, 1, 1)
-	check(#all // 6 == first + 2 and list_of(newer.unpack(codec.pack(build(3)))) == list_of(build(3)), "a list that has grown reads what was written before")
+	check(#all // 6 == grown + 2 and list_of(newer.unpack(codec.pack(build(3)))) == list_of(build(3)), "a list that has grown reads what was written before")
 	check(newer.pack(build(3, 0)) == codec.pack(build(3, 0)) and #newer.pack(new_look) < #codec.pack(new_look)
 		and list_of(newer.unpack(newer.pack(new_look))) == list_of(new_look), "and writes the same, unless it needs the new parts")
 	check(codec.unpack(newer.pack(new_look)) == nil, "which an older version of the mod knows it can't read")
@@ -834,8 +840,8 @@ do
 	check(b.rec.save(1, none) and #b.has[""] < 1100, string.format("without a vehicle, everything else takes %d bytes at most", #b.has[""]))
 	print(string.format("  worst case: %d of %d bytes without the vehicles", #b.has[""], Records.BYTES))
 	local s = worst(b.rec, spaces)
-	-- 5 of the 16 names all mods share: room for about 55 spaces at their longest (user asked not to take them all, 2026-12-25)
-	check(b.rec.save(1, s) and whole(b, s, true) and count(b.has) <= 5 and #s.tx == Core.TX_KEEP, string.format("all %d spaces at their longest take %d names", spaces, count(b.has)))
+	-- 6 of the 16 names all mods share (user asked not to take them all, 2026-12-25; 5 until Caladium Farm made it 72 spaces, 2026-12-29)
+	check(b.rec.save(1, s) and whole(b, s, true) and count(b.has) <= 6 and #s.tx == Core.TX_KEEP, string.format("all %d spaces at their longest take %d names", spaces, count(b.has)))
 	print(string.format("  worst case: all %d spaces: %d name(s)", spaces, count(b.has)))
 	local n = 40
 	while true do

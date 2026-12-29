@@ -16,7 +16,7 @@ Codes.words = {
 	"free_car", "house_too", "pitch", "first_lot", "first_car", "driver_hired", "rafi_garage", "fleet5", "armed_fighter",
 	"armed_attack", "armed_gunship", "intro",
 	-- lots since 0.20.0-beta.5
-	"gellhorn", "capri", "kalaga", "easttower",
+	"gellhorn", "capri", "kalaga", "easttower", "dinogolf", "caladium",
 }
 
 -- { key, name }: from real_garages_models, by tools/gen_partcodes.py

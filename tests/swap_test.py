@@ -1,6 +1,7 @@
 """Runs Rafi's fresh-car swap offline with someone riding along (swap_test.luau has the pretend game), and the undoing of
 what was only looked at, on a car that takes parts late (undo_test.luau), which paint is on (paint_test.luau), and
-the camera inside the car (inside_test.luau). License plate texts too (plates_test.luau), and the workshop's platform (workshop_test.luau).
+the camera inside the car (inside_test.luau). License plate texts too (plates_test.luau), and the workshop's platform (workshop_test.luau),
+and the panels he takes off or puts in carbon (panels_test.luau).
 
   python tests/swap_test.py LUAU [SWAP_FILE]     must end "N passed, 0 failed"
 """
@@ -32,6 +33,8 @@ text = ('local INSIDE_TALLY = { 0, 0 }\nlocal VIEWS = (function(): any\n' + lib(
         + (ROOT / 'tests/workshop_test.luau').read_text(encoding='utf-8') + '\n'
         + 'local PRICES_LIB = function(vise: any, require: any): any\n' + lib('real_garages_shop_prices') + '\nend\n'
         + (ROOT / 'tests/arms_test.luau').read_text(encoding='utf-8') + '\n'
+        + 'local PANELS = (function(require: any): any\n' + lib('real_garages_shop_panels') + '\nend)(function(_)\n' + lib('real_garages_panels') + '\nend)\n'
+        + (ROOT / 'tests/panels_test.luau').read_text(encoding='utf-8') + '\n'
         + 'local SWAP = function(vise: any, require: any): any\n' + swap.read_text(encoding='utf-8') + '\nend\n'
         + 'local PARTS = function(require: any): any\n' + (ROOT / 'mod/scripts/lib/real_garages_shop_parts.luau').read_text(encoding='utf-8') + '\nend\n'
         + (ROOT / 'tests/undo_test.luau').read_text(encoding='utf-8') + '\n'

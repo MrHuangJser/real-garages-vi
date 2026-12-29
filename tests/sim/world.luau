@@ -245,7 +245,7 @@ N["MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD"] = function(x, y, z, out)
 end
 N["MISC::GET_MODEL_DIMENSIONS"] = function(m, mn, mx)
 	local k = kind_of(m)
-	local l = if k == "boat" then 12 elseif k == "plane" then 15 elseif k == "heli" then 11 elseif string.byte(m, 6) % 4 == 0 then 8.5 else 4.6
+	local l = if k == "boat" then 12 elseif k == "plane" then 15 elseif k == "heli" then 11 elseif string.byte(m, 6) % 16 == 4 then 12 elseif string.byte(m, 6) % 4 == 0 then 8.5 else 4.6
 	buffer.writef32(mn, 0, -1); buffer.writef32(mn, 4, -l / 2); buffer.writef32(mn, 8, -0.6)
 	buffer.writef32(mx, 0, 1); buffer.writef32(mx, 4, l / 2); buffer.writef32(mx, 8, 0.8)
 end
@@ -569,6 +569,7 @@ local function make_script(name: string): any
 			texture_set = function() return true end, texture_set_release = traced("untexture"),
 			save_get = function(name)
 				if save.taken then return false, "out_of_memory" end
+				if save.unreached then return false, "unavailable" end
 				if save.refuse then return save.gen, nil, "not_read" end
 				return save.gen, save.blobs[name]
 			end,
@@ -659,9 +660,9 @@ local function go(x: number, y: number, z: number, h: number?)
 	e.x, e.y, e.z, e.h = x + (rnd(5) - 3) * 0.3, y, z, h or e.h
 	ents[me].x, ents[me].y, ents[me].z = e.x, e.y, e.z
 end
-local function call(fn: string, a: any)
+local function call(fn: string, a: any, b: any?, c: any?, d: any?, e: any?)
 	trace("== app " .. fn .. " " .. tostring(a))
-	emit(if on_old and not listeners["rgvi_phone.call"] then "phone_kit.call" else "rgvi_phone.call", { id = clock, app = if string.sub(fn, 1, 8) == "ssr.dev_" then "ssr-dev" else "sunshine", fn = fn, args = { a } })
+	emit(if on_old and not listeners["rgvi_phone.call"] then "phone_kit.call" else "rgvi_phone.call", { id = clock, app = if string.sub(fn, 1, 8) == "ssr.dev_" then "ssr-dev" else "sunshine", fn = fn, args = { a, b, c, d, e } })
 end
 local function my_slot(): (any, { number })
 	local lot = pick(Data.lots)
@@ -748,13 +749,14 @@ local function act()
 	elseif r <= 26 then call("ssr.deliver", car_id())
 	elseif r == 27 then call(pick({ "ssr.gps", "ssr.gps" }), car_id())
 	elseif r == 28 and rnd(3) == 1 then call("ssr.add_scuba", car_id())
+	elseif r == 28 and rnd(2) == 1 then local id = car_id(); call("ssr.moves", id); call("ssr.move", id, pick(Data.lots).id, rnd(6))
 	elseif r == 28 then call("ssr.gps_lot", pick(Data.lots).id)
 	elseif r == 29 then call(if rnd(3) == 1 then "ssr.unregister" else "ssr.read_all", car_id())
 	elseif r == 30 and rnd(2) == 1 then call("ssr.set_texts", pick({ "all", "all", "some", "none", "what" }))
 	elseif r == 30 then call("ssr.hire_driver")
 	elseif r <= 32 then call("ssr.status")
 	elseif r == 33 then
-		call(pick({ "ssr.dev_mark", "ssr.dev_near", "ssr.dev_add_slot", "ssr.dev_reset_slots", "ssr.dev_bay_reset", "ssr.dev_replay_msgs", "ssr.dev_fire_driver", "ssr.dev_tools", "ssr.dev_nothing", "ssr.nothing" }))
+		call(pick({ "ssr.dev_hide", "ssr.dev_mark", "ssr.dev_near", "ssr.dev_add_slot", "ssr.dev_reset_slots", "ssr.dev_bay_reset", "ssr.dev_replay_msgs", "ssr.dev_fire_driver", "ssr.dev_tools", "ssr.dev_nothing", "ssr.nothing" }))
 	elseif r == 34 then
 		local _, s = my_slot()
 		ent(pick(model_list), s[1] + 1, s[2], s[3], 0, pick({ 6, 8 })) -- a street car on a space
@@ -867,6 +869,62 @@ local function off(x: number?) inside = nil; go(x or 603, -800 + rnd(400), 5); w
 local function own(n: number): number return my_cars()[n] or 99 end
 local function hurt(id: string?, eng: number, body: number) if id and ents[id] then ents[id].eng, ents[id].body = eng, body end end
 
+-- Vehicles moved to other spaces from the app, standing beside them and from afar. No two may end up on one space, nor one stand in two places.
+local function moves()
+	local has, Move = pcall(scripts[1].req, "real_garages_move")
+	if not has then return end -- (an old version)
+	local L = scripts[1].req("real_garages_live")
+	if not L.state or not scripts[1].req("real_garages_core").free_spaces then return end -- (players updating: the old version is the one running)
+	local asked, moved = 0, 0
+	for n = 1, 8 do
+		local id = my_cars()[n]
+		if not id then break end
+		for round = 1, 2 do
+			inside, world.wanted = nil, 0
+			local car: any = nil
+			for _, c in L.state.cars do if c.id == id then car = c end end
+			if not car or car.state ~= "parked" then break end
+			local s = L.LOTS[car.lot].slots[car.slot]
+			if round == 1 then go(s[1] + 9, s[2], s[3]) else go(s[1] + 5000, s[2], 5) end
+			wait(60)
+			local places = Move.places(L.state, car)
+			if #places == 0 then break end
+			local to = places[if round == 1 then #places else 1]
+			local slot = to.spaces[#to.spaces].i
+			asked += 1
+			call("ssr.moves", id)
+			call("ssr.move", id, to.lot, slot, to.total + 1, to.free); wait(5)
+			for _, c in L.state.cars do if c.id == id and (c.lot ~= car.lot or c.slot ~= car.slot) then note_error("moved at another price than the one shown") end end
+			-- another of yours standing on that space: it isn't offered
+			for _, o in L.state.cars do
+				if o.id ~= id and o.state == "parked" then
+					local at = L.LOTS[to.lot].slots[slot]
+					o.state, o.pos = "out", { at[1], at[2], at[3], at[4] }
+					local kept = L.run(o.id).car
+					L.run(o.id).car = nil
+					for _, p in Move.places(L.state, car) do
+						for _, x in p.spaces do if p.lot == to.lot and x.i == slot then note_error("offered a space with one of yours on it") end end
+					end
+					o.state, o.pos, L.run(o.id).car = "parked", nil, kept
+					break
+				end
+			end
+			call("ssr.move", id, to.lot, slot, to.total, to.free); wait(60)
+			for _, c in L.state.cars do
+				if c.id == id and c.lot == to.lot and c.slot == slot then moved += 1 end
+				for _, o in L.state.cars do
+					if o.id ~= c.id and o.lot == c.lot and o.slot == c.slot then note_error("two vehicles on one space after a move") end
+				end
+			end
+			local at = L.LOTS[to.lot].slots[slot]
+			go(at[1] + 12, at[2], at[3]); wait(100)
+		end
+	end
+	trace(string.format("== moves: %d of %d", moved, asked))
+	if asked > 0 and moved == 0 then note_error("no vehicle could be moved") end
+	print(string.format("moves: %d of %d", moved, asked))
+end
+
 -- What players do, in order; the random play comes after
 local function story()
 	local first = bring(pick({ "zorrusso", "tempesta", "granger" }), 1, 1, rnd(2) == 1)
@@ -896,6 +954,7 @@ local function story()
 	wait(60); go(-203, 2040, 2.3); wait(90); go(503, 306, 5); wait(200)
 	-- cars where they shouldn't be
 	off(); local s = (Data.lots[3] or Data.lots[1]).slots[2]
+	moves()
 	bring("buffalo", 3, 2, true); call("ssr.register"); wait(3); leave_car(); off(); ent(find_model("mule"), s[1], s[2], s[3], 0, 6)
 	go(s[1] + 20, s[2], s[3]); wait(60)
 	call("ssr.gps", own(2)); wait(1); call("ssr.unregister", own(2)); wait(3)
@@ -1173,6 +1232,15 @@ if not on_old then
 	local heard = function(m) got[m.id] = m end
 	listeners["rgvi_phone.reply"] = listeners["rgvi_phone.reply"] or {}
 	table.insert(listeners["rgvi_phone.reply"], heard)
+	local cars_of: { [string]: { string } }, biggest = {}, 0
+	local heard_cars = function(m)
+		if m.name ~= "ssr.cars" then return end
+		biggest = math.max(biggest, #Core.json({ t = "event", name = m.name, v = m.v }))
+		cars_of[m.v.at] = cars_of[m.v.at] or {}
+		cars_of[m.v.at][m.v.i] = table.concat(m.v.text)
+	end
+	listeners["rgvi_phone.to_page"] = listeners["rgvi_phone.to_page"] or {}
+	table.insert(listeners["rgvi_phone.to_page"], heard_cars)
 	local function ask(id: number, fn: string, a: any) emit("rgvi_phone.call", { id = id, app = "sunshine", fn = fn, args = { a } }) end
 	for i = 1, 25 do ask(9000 + i, "ssr.status") end
 	ask(9100, "ssr.deliver", 3)
@@ -1183,13 +1251,18 @@ if not on_old then
 	-- VISE drops an answer over 32 KiB of JSON, and the app closes: every space taken, every message there
 	local size = if got[9225] then #Core.json({ t = "reply", id = 9225, ok = true, v = got[9225].v }) else 0
 	print(string.format("STATUS with %d vehicles and %d messages: %d bytes", #s.cars, #s.msgs, size))
+	print(string.format("CARS: %d bytes in the biggest message", biggest))
+	if biggest == 0 or biggest > 30000 then note_error("the app's vehicles are " .. biggest .. " bytes in one message: VISE takes 32768") end
+	local last = got[9225] and got[9225].v
+	if not last or not cars_of[last.cars_at] or #cars_of[last.cars_at] ~= last.cars_of then note_error("the last status hasn't got all its vehicles") end
 	if size == 0 or size > 30000 then note_error("the app's status is " .. size .. " bytes: VISE takes 32768") end
 	if not (got[9100] and got[9100].ok) then note_error("a pile of calls: the delivery wasn't taken: " .. tostring(got[9100] and got[9100].v)) end
 	if not (Live.delivery and Live.delivery.id == 3) then note_error("a pile of calls: nothing is on its way") end
 	-- the page gives up on a call after 5 s, so the last four are the ones it still waits for
 	for i = 22, 25 do if not (got[9200 + i] and got[9200 + i].ok and got[9200 + i].v.open) then note_error("a pile of calls: a status wasn't answered") end end
-	if got[9200 + 25] and not string.find(table.concat(got[9200 + 25].v.cars), '%[3,"[^"]*","[^"]*",%a+,%a+,"[^"]*",[^,]+,%d+,') then note_error("a pile of calls: a status from before the delivery") end
+	if got[9200 + 25] and not string.find(table.concat(cars_of[got[9200 + 25].v.cars_at] or {}), '%[3,"[^"]*","[^"]*",%a+,%a+,"[^"]*",[^,]+,%d+,') then note_error("a pile of calls: a status from before the delivery") end
 	table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], heard))
+	table.remove(listeners["rgvi_phone.to_page"], table.find(listeners["rgvi_phone.to_page"], heard_cars))
 	wait(20)
 	-- the longest lot, full, from its middle: every car near enough comes, each on its space (but for those this world refuses)
 	local long = Data.lots[1]
@@ -1676,6 +1749,18 @@ if not on_old then
 	wait(20)
 	local Live = scripts[1].req("real_garages_live")
 	if Live.state or not string.find(Live.closed, "Other mods", 1, true) then note_error("no name left in the save, and it doesn't say so") end
+	stop("shutdown")
+	-- VISE can't reach the saves: "load a save" at first, what's really wrong once it has lasted, and open again when they're there
+	save.taken, save.unreached = false, true
+	start()
+	Live = scripts[1].req("real_garages_live")
+	wait(40, 0.5)
+	if Live.state or not string.find(Live.closed, "Load a story save", 1, true) then note_error("saves out of reach: said too soon") end
+	wait(40, 0.5)
+	if Live.state or not string.find(Live.closed, "can't reach", 1, true) then note_error("saves out of reach, and it doesn't say so: " .. tostring(Live.closed)) end
+	save.unreached = false
+	wait(60, 0.5)
+	if not Live.state then note_error("the saves are back, and it stays closed: " .. tostring(Live.closed)) end
 	stop("shutdown")
 end
 -- the vehicle search: every item set given back, and never the game's own search (it hangs the game)

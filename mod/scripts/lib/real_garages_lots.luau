@@ -124,31 +124,33 @@ end
 
 -- The game's parked-car generators are off over the spaces of your lots (a box around them, 4 m out, 3 m down,
 -- 6 m up; a long row gets one for each group of spaces, or the box would take in all that's beside it), set again every 10 s while you're within 400 m, and back on for a lot you no longer own and on unload.
-local GEN_PAD_M, GEN_NEAR_M, GEN_LONG_M, GEN_APART_M = 4.0, 400.0, 100.0, 12.0
+-- An oversize vehicle reaches further out, so a lot for them gets 8 m.
+local GEN_PAD_M, GEN_PAD_BIG_M, GEN_NEAR_M, GEN_LONG_M, GEN_APART_M = 4.0, 8.0, 400.0, 100.0, 12.0
 local gens_off: { [string]: boolean } = {}
 local gens_t = 0.0
 
-local function box_of(sl: { { number } }): { number }
+local function box_of(sl: { { number } }, pad: number): { number }
 	local x1, y1, z1, x2, y2, z2 = math.huge, math.huge, math.huge, -math.huge, -math.huge, -math.huge
 	for _, p in sl do
 		x1, y1, z1 = math.min(x1, p[1]), math.min(y1, p[2]), math.min(z1, p[3])
 		x2, y2, z2 = math.max(x2, p[1]), math.max(y2, p[2]), math.max(z2, p[3])
 	end
-	return { x1 - GEN_PAD_M, y1 - GEN_PAD_M, z1 - 3, x2 + GEN_PAD_M, y2 + GEN_PAD_M, z2 + 6 }
+	return { x1 - pad, y1 - pad, z1 - 3, x2 + pad, y2 + pad, z2 + 6 }
 end
 
 local function lot_boxes(lot: any): { { number } }
 	local sl = Lots.slots(lot)
 	if #sl == 0 then return {} end
-	local all = box_of(sl)
+	local pad = if (lot.size or 1) >= 3 then GEN_PAD_BIG_M else GEN_PAD_M
+	local all = box_of(sl, pad)
 	if math.max(all[4] - all[1], all[5] - all[2]) < GEN_LONG_M then return { all } end
 	local out, group = {}, { sl[1] }
 	for i = 2, #sl do
 		local p, q = sl[i - 1], sl[i]
-		if G.dist(p[1], p[2], p[3], q[1], q[2], q[3]) > GEN_APART_M then table.insert(out, box_of(group)); group = {} end
+		if G.dist(p[1], p[2], p[3], q[1], q[2], q[3]) > GEN_APART_M then table.insert(out, box_of(group, pad)); group = {} end
 		table.insert(group, q)
 	end
-	table.insert(out, box_of(group))
+	table.insert(out, box_of(group, pad))
 	return out
 end
 

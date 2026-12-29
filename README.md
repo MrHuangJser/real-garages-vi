@@ -28,8 +28,8 @@ cars, boats, planes and helicopters at Wild Hog Point.
 
 ![Lots](docs/images/header-lots.jpg)
 
-**Seven lots** to buy, from a one-space yard behind a Pay 'n' Spray in Key Lento to the 22-bay paddock at Gellhorn
-Raceway, marked on the pause map. Register a car at one of your lots and it gets a space
+**Ten lots** to buy, from a one-space yard behind a Pay 'n' Spray in Key Lento to the 22-bay paddock at Gellhorn
+Raceway and a truck yard for buses and semis, marked on the pause map. Register a car at one of your lots and it gets a space
 of its own; it's there whenever you come back.
 
 **Your loadout in every trunk:** each Sunshine car's trunk has the game's own gear crate and Loadout, as a car
@@ -108,7 +108,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.25.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.30.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -134,6 +134,7 @@ You don't need phone-kit any more. If you have it for other phone apps, keep it:
      beside a vehicle you left.
    - `rgvi-jammer.asi` is Rafi's tracker jammer.
    - `rgvi-perf.asi` shows at Rafi's what a part does to the vehicle's performance. Without it there's no performance panel.
+   - `rgvi-pictures.asi` puts the game's own pictures of your vehicles in the app. Without it you see icons.
 4. Updating from 0.16.0 or older? Step 2 also switches off the old Sunshine app in phone-kit's folder: say yes to replacing
    its `app.json`. Your other phone-kit apps aren't touched.
 5. Start the game. Open the phone: Sunshine is on the home screen. Read Marv's letter to begin.
@@ -147,7 +148,7 @@ Delete these from the `scripts` folder:
 - `real_garages.luau`, `real_garages_garage.luau` and `real_garages_phone.luau`
 - `lib\real_garages_*.luau`
 - the `real_garages_phone` folder, and `phone_kit\apps\sunshine` (only that folder: the rest of `phone_kit` is phone-kit's)
-- `rgvi-jammer.asi`, `rgvi-loadout.asi`, `rgvi-perf.asi`, `rgvi-phone.asi`, the `rgvi-phone` folder and `real-garages-vi.ini` from the `plugins` folder
+- `rgvi-jammer.asi`, `rgvi-loadout.asi`, `rgvi-perf.asi`, `rgvi-pictures.asi`, `rgvi-phone.asi`, the `rgvi-phone` folder and `real-garages-vi.ini` from the `plugins` folder
 - `.data\real_garages.json` and `.data\real_garages_garage.json` (paint, parts and Rafi's book from before 0.20: your saves
   have their own since), only if you won't reinstall
 
@@ -191,9 +192,8 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **Spending isn't in the bank's history.** The game's history is part of your save, so Sunshine keeps its own
   books in the app instead.
 - **A car you've left in the world can linger** until the game clears it, after it's back on its space.
-- **Parked cars may stay in the world when you leave a lot.** With VISE 0.8.0 a script's delete doesn't remove a
-  vehicle, so Sunshine leaves your car on its space and picks it up again when you're back. Nothing is lost or
-  doubled; there are just more cars in the world than needed.
+- **A car you drove to its space yourself may stay in the world when you leave,** as may the last one you used. Sunshine picks it up again
+  when you're back. Nothing is lost or doubled.
 - **Gang hangout cars** near the 10th Avenue Lot are the game's own and keep turning up; its spaces are set back
   from them.
 - **Size limits:** Peacock Bay's slips take boats up to 62 ft (the big yachts, the pontoon and the barge are turned
@@ -207,7 +207,6 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
   scripts reload). Some of those slots have rough names, straight from the game's files.
 - **Police and military builds are police cars to the police:** the game tags them, so getting in or driving one
   past a cop can bring a wanted level, even on Sunshine's books. Left that way on purpose.
-- **Rafi's menu font** is Windows' Bahnschrift when the install script found it; otherwise the overlay's default.
 - **Armed aircraft cost far more to register:** a Valkyrie or a Buzzard costs the armed price only if the one
   you're in has weapons. Have Rafi arm a plain one later, and he charges the difference.
 
@@ -225,6 +224,8 @@ Lots that make it in are credited in the release notes.
 - **The phone app is built on [phone-kit](https://github.com/dazacode/phone-kit) by dazacode** (MIT or Apache-2.0). We ship a changed
   copy of it: [third_party/phone-kit](third_party/phone-kit) says what's from phone-kit and what we changed. To make your own
   phone app, use phone-kit itself.
+- **The game's pictures of your vehicles** are read with Kerosene's reader, a port of [bcpack-rs](https://github.com/Ahmet-Dedeler/bcpack-rs) by Ahmet Dedeler (MIT or Apache-2.0) with the rANS tables of Microsoft's
+  [silicon-rans](https://github.com/microsoft/silicon-rans) (MIT): [third_party/rgvi-pictures.md](third_party/rgvi-pictures.md). No picture of the game's is in this mod.
 - Reading buttons through the game's menu actions follows Swoy's [pull request](https://github.com/dazacode/phone-kit/pull/7) to phone-kit.
   Putting a picture on the handset was worked out by vise-trailer (bagelshootingvertigo) and
   [Palmshift](https://github.com/Piixell/Palmshift) (Piixell).
@@ -250,6 +251,19 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.30.0:** back up your saves first: once you've saved with it, that save can't go back to 0.2x.
+  - **The app is made for big collections.** Home shows what's out and your lots side by side; All Vehicles sorts the rest by lot, name, type or newest.
+  - **Pictures of your vehicles** in the app: the game's own, one for each model. Copy the `plugins` folder too: `rgvi-pictures.asi` is new.
+  - **Move a vehicle to another space or lot** from its page in the app: free on the same lot, else the price of a delivery or one of Rafi's free runs. Parking it somewhere else never changes its lot.
+  - When VISE can't reach your story saves, the app says so and what to do, instead of asking you to load a save.
+  - **Dino Golf,** a new lot: an abandoned mini golf course in Frogswater with eleven parking spaces, and a helipad on the old driving range, $160,000.
+  - **Caladium Farm,** a new lot in Leonard County for whatever fits nowhere else: eight spaces for buses, semis, the tank and the like, two of them big enough for a Dump or a crane, $180,000.
+  - **Spaces have sizes now:** standard, large, oversize or giant. Trucks, ambulances and the like need a large space (Gellhorn, Kalaga or Dino Golf), anything bigger goes to Caladium Farm. What you've already parked keeps its space.
+  - **See a lot before you buy it:** every lot has its picture in the app.
+  - **Take it apart at Rafi's:** doors, front fenders, hood, trunk, bumpers and grille come off for $50 each, on most cars. Putting them back is free.
+  - **Ratted out:** dented hoods, bumpers, trunks and fenders, and mismatched scrapyard doors and fenders, $100 each. Work machines get rust and wear.
+  - **Widebody kits:** the Elegy (1990) and the Comet (1988) get theirs on a page of its own under Body. Nine pickups and classics get fenders of their own.
+  - **Two-Tone on more panels:** doors, front fenders, trunk, side skirts and the whole body shell, in a second or third paint, or in carbon fiber.
 - **0.25.1:** two fixes; update before you give up any vehicles. You can go back to any version from 0.20.0 on, but the older ones still have both bugs.
   - Fixed: with a big collection, giving up vehicles could cost others their saved paint and parts, for good.
   - Fixed: pressing Back quickly in the Sunshine app could leave it blank.

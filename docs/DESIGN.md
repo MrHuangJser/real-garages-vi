@@ -86,6 +86,7 @@ native can do. The rest of the mod works without the plugins. `mod/scripts/` is 
 | `lib/real_garages_lots.luau` | The lots in the world: spaces, map markers, street parking, entrance notes. |
 | `lib/real_garages_parked.luau`, `_out`, `_marks` | Vehicles on their spaces; vehicles out in the world and the game's copies of them; their map markers. |
 | `lib/real_garages_delivery.luau`, `_spots`, `_sky` | Delivery, repairs, replacements; where a delivered vehicle is left; the look at the sky that hides them. |
+| `lib/real_garages_move.luau` | Moving a parked vehicle to another space or lot, from the app. |
 | `lib/real_garages_app.luau`, `_screen` | The app's `ssr.*` calls; the right stick and the missing-host notice. |
 | `lib/real_garages_mail.luau`, `_notices` | When Marv's messages arrive; the game's notices with our pictures. |
 | `lib/real_garages_rafi.luau`, `_loadout` | What Rafi's script asks; what `rgvi-loadout.asi` is told and tells. |
@@ -122,6 +123,7 @@ native can do. The rest of the mod works without the plugins. `mod/scripts/` is 
 | `rgvi_jammer.cpp` | Rafi's tracker jammer: answers the game's "is this car in a jam zone" check for his place (research/tracker-jammer.md). |
 | `rgvi_loadout.cpp` | The game's trunk Loadout on Sunshine cars (research/trunk-stash.md); cars built from a preset, and removing them (research/standouts.md). |
 | `rgvi_perf.cpp` | The game's own performance test on the car at Rafi's, for the panel (research/controls.md, "stats panel"). Only reads. |
+| `rgvi_pictures.cpp` | The game's own pictures of your vehicles, for the app ("Phone app"). Hooks nothing: it reads the game's file of pictures on a thread of its own. |
 
 The plugins talk to the scripts over VISE's event bus; the events are listed at the top of each source file. Each checks the
 game code it touches byte for byte and does nothing if it doesn't match. Nothing they set goes into the save.
@@ -141,7 +143,7 @@ VISE keeps named blobs of 4096 bytes in each story save, 16 names for all mods t
 | `Real Garages VI` | LLC, lots, vehicles, their looks, Rafi's receipts, Marv's messages, spending | about 37 vehicles with everything; 964 bytes at worst without the vehicles |
 | `Real Garages VI 2`, `3`... | looks only, when the first is full | 40 or more looks each |
 
-All 52 spaces of today, each at its longest, take four names at most; 120 vehicles at their longest fit. The next name is asked for before it's needed (one first asked
+All 72 spaces of today, each at its longest, take six names at most; 100 vehicles at their longest fit. The next name is asked for before it's needed (one first asked
 for late can be refused until the next load). `tests/save_test.luau` measures all of this. The format is at the top of `_records`:
 
 - The first blob is a mark, a check, and numbered parts (company, vehicles, looks, mail, spending, receipts for other cars, license plate texts, an order under way, which of Marv's texts are wanted, what's in the trunks), each written in bits.
@@ -149,7 +151,7 @@ for late can be refused until the next load). `tests/save_test.luau` measures al
   sense without it: an older version then says so and leaves the save alone. So no later version needs code for the ones between.
 - Words, models and vehicle parts are written as their place in a list (`_codes`, `_partcodes_*`). Those lists are only added to, at the end. What isn't in them is saved in full.
 
-**Looks.** Parts that go on the same vehicles stand side by side in the list of 39,450 (`tools/gen_partcodes.py`), and a look is the set of its parts' places, the middle one first, then each half the same way
+**Looks.** Parts that go on the same vehicles stand side by side in the list of 53,827 (`tools/gen_partcodes.py`; since 0.30.0 every part we know of, sold or not, so that a page added within 0.30.x never needs a new place), and a look is the set of its parts' places, the middle one first, then each half the same way
 (binary interpolative coding). Real builds of about 140 parts take 85 bytes on average and 155 at most; four bytes a part would be 565. A look goes by its id, a hash of its parts: what comes back is right, or it isn't used.
 A look that can't be used right now (its blob wasn't read, or a newer version wrote it) stays in the save as it is, and the car made without it never replaces it. If a look is gone for good,
 the car is made with the preset it was last given, for free, and without a tracker. Back to Factory Look still pays back the parts.
@@ -247,7 +249,10 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
   Now one call is answered a frame, in order; the status calls right behind it get the same answer, the newest four (the page gives up on older ones). Marv's messages and JSON texts are kept once made.
   `tests/sim` fails when a frame goes through more than 40,000 characters.
 - **One answer is at most 32 KiB** (2026-12-25): VISE drops a bigger one without an error and the app closes. With all 40 spaces taken a status came near it, so vehicles go as lists of values with the fields' names once (`CAR_FIELDS`), and the lot's
-  name and who a delivery sends home are said once. `tests/sim` fills every space and fails over 30,000 bytes (now about 25,800).
+  name and who a delivery sends home are said once. Since Dino Golf (2026-12-29: 64 spaces, 33 KB) the vehicles go ahead of the status in messages of their own (`send_cars`, the page event
+  `ssr.cars`), at most 19,000 bytes each; the status says which ones are its own, and the page waits for all of them. `tests/sim` fills every space and fails over 30,000 bytes in either (the status is now about 17,300).
+- **VISE can't reach the saves** (GitHub issue 16, 2026-12-29): `save_get` stays "unavailable" on a runner VISE doesn't know, or with its Story Save Blobs setting off. After 30 s of a running story the closed page says that, with one
+  notice, instead of "Load a story save".
 - **No answer from the host** 45 s into a save: one notice. VISE is out of date (`vise.version()`, `Data.vise_abi_minor`; an old VISE
   refuses the plugins, GitHub issue 5, 2026-12-23), or else files are missing: reinstall the mod.
 - **VISE refuses the tile** (`not_supported`, GitHub issue 9, 2026-12-26): it stays refused until the game restarts, so the phone script asks once, sends `rgvi_phone.refused`, and the main script shows one notice: another phone mod may be in
@@ -280,6 +285,12 @@ phone-kit 0.3.0 (MIT OR Apache-2.0, `third_party/phone-kit`), with our freeze fi
 - **0.16.0's app folder in phone-kit's** would give a second, dead Sunshine tile. The zip carries an `app.json` for it without a
   label, which phone-kit skips (user's idea, 2026-12-23; tried on phone-kit 0.3.0's host): updating switches the old app off,
   nothing is deleted, other apps stay. If that file wasn't copied, the mod hears phone-kit's app list and tells the player.
+- **Big collections** (user, 2026-12-29). Home lists only the vehicles that aren't parked (with five or fewer, all of them), then the lots side by side, each with its picture. All Vehicles has the rest, by lot, name, type or newest.
+  Left and right go along a strip (`data-lane` in `sdk/phone.js`; up and down treat it as one row and come back to where you were in it) or to the next group (`data-group`). They're the game's own menu actions, like
+  up and down, so they follow the player's bindings: no key of ours, and none named on screen.
+- **Pictures of vehicles** (user, 2026-12-29): the game's studio pictures of its models. We ship none. The status names each vehicle's model, the app's script asks for them (`rgvi.pictures.want`), and `rgvi-pictures.asi` reads them from the
+  player's own `data\ttdb\ui\ttdb_ui.ttpf` (`GRID_SML_L_VEH_<MODEL>`) and writes `apps/sunshine/cars/<model>.jpg`, once. It finds the game's folder by the files the game has open, whatever runs it. 279 of our 327 models have one;
+  trailers, trains, farm gear and the like keep the drawing of their kind, and so does everything if the file isn't found. They show the model, not your paint and parts: the game has no picture of those.
 - Left out of phone-kit's: text fields and typing, raw mode, file access, moving money, the clock.
 - Budgets shared with other mods: 32 added tiles (8 before VISE 0.6.0), 16 VISE pictures. Memory measured with phone-kit's
   host (2026-12-22): about 80 MB in use, 200 MB reserved, from the first time an app is opened until the game ends.
@@ -365,7 +376,7 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | --- | --- |
 | Work vehicles the game won't register (Emergency & Military, Police & Service, Industrial & Utility, no known price) | Off the books: 3x the category's fee |
 | Boats (0.7.0): the state doesn't register them, so Marv documents them | $500 a foot, rounded to $50, at least $2,500 |
-| Scuba gear, as a boat is registered or later on its page (next version) | $1,500, on the same bill |
+| Scuba gear, as a boat is registered or later on its page (0.22.0) | $1,500, on the same bill |
 | Helicopters (0.9.0) | $1,000 a foot, at least $10,000 |
 | Planes (0.9.0) | $750 a foot, at least $10,000 |
 | Military aircraft, unarmed | 3x that |
@@ -397,9 +408,11 @@ scan at $87,400). The game has no price we can read yet, so a fee comes from, in
 | Gellhorn Raceway Paddock | 22 | $550,000 |
 | Old Monarch Warehouse | 5 | $75,000 |
 | Kalaga Backwoods Camp | 4 | $60,000 |
+| Dino Golf | 11, 1 helipad | $160,000 |
+| Caladium Farm | 8: 2 giant, 6 oversize | $180,000 |
 | One for after the story | 3 | $300,000 |
 
-Lots are priced by how good the place is, not by size ($10,000 to $50,000 a space). Wanted: 8 to 12 spaces, between Ocean Beach and the paddock; somewhere outside Vice City and Key Lento.
+Lots are priced by how good the place is, not by size ($10,000 to $100,000 a space). Dino Golf (2026-12-29, user) is far out and run down: $10,000 a space, and $50,000 for the helipad, a patch of old driving range. It mixes cars and a helicopter, each space with its own `slot_info`; the airfield is still the only place for a plane.
 
 ## Lots in the world
 
@@ -420,10 +433,15 @@ In since v0.6.0 (passed in game 2026-12-17).
 - **A lot's own announcement** (`told`, user, 2026-12-26): Marv's words for a new listing instead of the usual ones, in one bubble. The paddock's and the
   warehouse's name the player whose ideas they were. A company formed later gets no listing texts, so the paddock's listing in the app has the name too.
 - **A lot for after the story** (`after_story`, 2026-12-26): not in the listings, on the map, in Marv's texts or at registering until the game's own story percentage is complete (`G.story_over`, [story-completion.md](research/story-completion.md)); then Marv texts about it. It only decides about buying: a lot you own stays yours whatever the game answers (`Live.lot_open`). Its name stays out of the docs.
+- **A picture of each lot** (2026-12-29, the user's screenshots): on its card and page in the app, `lots/<id>.jpg` in the app's folder, 720 x 405, made by `tools/gen_lotphotos.py`, which has each one's crop. Nothing in the save, loaded as it comes into view; a lot without one shows the drawing.
 - Street parking: the game's parked-car generators are off over your lots' spaces (not in the save): one box a lot, but one for each group of spaces in a row over 330 ft, so the rest of the place keeps its cars.
 - Cars in the way: game cars of population type 6 or 8 (8 includes a gang hangout's) on a space, or turning up on
   top of one of ours, are cleared once off screen and not right beside you, or 120 m off. A hangout's own car spots
   are best avoided: the 10th Avenue spaces were moved behind them.
+- **Sizes for land vehicles** (2026-12-29, user: a crane went on a space for one car): standard up to 7.1 x 3.0 x 2.5 m, large up to 8.6 x 3.6 x 4.0 m, oversize up to 13.5 x 4.6 x 4.8 m (buses, semis, the tank, the Marshall), else giant (the Dump and the CR5013 crane), by the game's own dimensions, a few placed by hand (`Data.vehicle_sizes`). A lot has a `size`, a space can have its own; without one it's standard. A vehicle gets the smallest free space that takes it. The rule counts when you register one or park it on another space: one that's too big for the space it has keeps it.
+  Every space was measured in game with rays (`dev/scripts/real_garages_roomlab.luau`, `tools/room_report.py`). Vehicles don't stop those rays (checked). Large: Kalaga, Gellhorn but for five bays with less room (its doors are about 4 m high), Dino Golf but for the seventh. Ocean Beach is standard: nothing large gets out of the building (user).
+- **Caladium Farm** (2026-12-29, user: buses fit nowhere): the one lot for oversize vehicles, a truck yard on a private road where the game parks semis and trailers. Two spaces are for the giants, set midway between the props by a map of the yard from above (rays straight down every metre, `MAP` in roomlab: the side rays missed a pole); the rest take anything but those.
+  Its street parking is off 8 m round the spaces, not 4. An oversize vehicle's space is cleared by outlines seen from above (`Core.boxes_touch`, `touching` in `_parked`): 2.5 m round the middle missed a truck beside a Dump, which is 7.3 m wide. It isn't made while you stand where it would be.
 - What a lot takes: its `kinds` (`{ "land" }`, `{ "water" }`: marinas take boats only), `max_len_m` for a slip's boat, and a space can have its own kinds and length limit (`slot_info`).
 - Vehicles near a point are found with `_GET_ENTITIES_NEAR_POINT`, never `GET_CLOSEST_VEHICLE`, which hangs the game on a vehicle still streaming in
   (2026-12-24; research/m0-lot.md, "Finding vehicles"). If it fails, the game's nearby list does, up to about 60 m.
@@ -467,6 +485,15 @@ reload. Anything he does stays a script function the app can call too.
 - **Set GPS** (`HUD::_SET_NEW_WAYPOINT_AT_COORD`) goes to a parked vehicle's space, an out one's position or where it was last seen. A lot with an `entrance` (a long pier) or a marina
   is reached from its entrance or marker, since GPS routes by road and finds no way out to a slip. A lot's `entrance_note` is a notice at that entrance, once a session.
 
+### Moving (2026-12-29)
+- **Only in the app** (user): a parked vehicle's page has Move. Driving or parking on another lot never changes where a vehicle is kept: in GTA 5 that happened by accident, and it annoyed them.
+- It lists your lots with a free space it fits, by size, length and kind as when registering, the nearest first and its own lot last. A full lot isn't listed: nothing is swapped.
+- **What it costs:** nothing within a lot. To another one, the delivery rate ($20 + $30 a mile, from space to space) or one of Rafi's free runs.
+- **The vehicle:** when it's in the world, the same one is moved, with what's in its trunk (between lots far apart it's put away on the way, as when you leave); otherwise it turns up on its new space when you come near. If you'd see it go or arrive, it happens behind the look at the sky.
+- Not while you're wanted, at Rafi's, in it, or another job is on, not for the last vehicle you used while the game holds it, not onto a space with something standing on it, one of your own that's out included, and
+  not from a moving car if you'd get the look at the sky. The page sends the price it showed: if that has changed (a free run used meanwhile), nothing is charged and it shows the new one.
+- Nothing new in the save: only its lot and space change.
+
 ## Repairs and the driver
 - **The price:** damage (the worse of engine and body health) x 5% of the vehicle's registration fee. A wreck counts as fully damaged. The save keeps each vehicle's health for this.
 - **The driver:** once you own land, Marv offers Rafi, driver & mechanic, for $25,000 (one time): 5 free deliveries (repairs included) per in-game day, counted when the clock passes
@@ -478,6 +505,8 @@ reload. Anything he does stays a script function the app can call too.
   may refuse to delete a car you've driven: a cleared wreck is looked at again a second later and, still there, goes by the plugin's delete (2026-12-28). A car wrecked in water is delivered instead. A wreck on a space is fully damaged on the books and not replaced that session.
 - **Aircraft** can be repaired and replaced; a wrecked one further off gets Rebuild, for the repair alone: back on its space (2026-12-22: a jet blew up on the runway, and only going to
   the wreck, which has no marker, brought it back).
+- **A missing part is a job for a garage** (user, 2026-12-29): a car that reads undamaged gets no Repair button because a bought part fell off. A delivery puts it back; Rafi does with Repair Vehicle, which he
+  only has when the car reads damaged.
 - **Parts that came off:** the game's repair leaves a fitted part (a bought bumper) off, so after a repair the car's body parts are taken off and fitted again
   (`lib/real_garages_refit.luau`, 2026-12-23): near you behind the look at the sky, on a delivery of the same car, and at Rafi's. Only what's on the car then goes back on: a part taken
   off at Rafi's stays off. The look isn't saved until it's done.
@@ -537,6 +566,13 @@ reload. Anything he does stays a script function the app can call too.
   tires, boats and aircraft none. They're ordinary parts, so they save with the look, and stay on a vehicle when the setting
   goes back to no. Back to Factory Look takes them off itself, before the preset: no kit owns them, so the preset might leave them
   on after the refund.
+- **Panels** (user, 2026-12-29; `_shop_panels`, data `_panels` from `tools/gen_panels.py`; research/mod-parts.md, "Panels"): under Body, **Doors** (front and rear on a car with four) and **Fender (Left)** and **(Right)** with Stock and Remove (the front doors one side
+  at a time too), and Remove first on the Hood, Trunk, bumper and Grille pages where the kit takes it. $50 whatever the car, putting back is free. Door, Fender, Trunk, Body Shell and Side Skirt Material: carbon and plastic, named like the hood's twins, and the same
+  panels in Two-Tone and Accent. On 98 models the game's list of door pieces has only the front ones (user, Caracara 4x4, 2026-12-29): rgvi-loadout 2.12.0 gives it the rear ones too, in memory. Ordinary parts no shop sells, so they save with the look. A model only gets what its kit takes and its chassis has a zone for (198 models). Side Skirt Material says LOCKED until there are skirts. Rear fenders are the body shell: they don't come off.
+- **Widebody kits and custom fenders** (user, 2026-12-29; `_shop_panels`): the Elegy (1990) and Comet (1988) have a **Body Kit** page under Body, Stock and Widebody Kit, $6,000 times the class. The part is in the slot of the whole builds (Preset Looks), so two pages share
+  a slot: both say what's really in it, the kit is left off the other one, and it's undone like an ordinary part, not like a build. Nine models have fenders of their own in the fender slots, listed after Remove as Fender 1, 2...: no preset or shop names them.
+- **Rule: a part that changes a vehicle's looks or how it works is sold** (user, 2026-12-29). So the dented panels the game puts on traffic are on their pages, last ("Damaged Hood 1"; hood, trunk, bumpers, grille, fenders, windows...), and scrapyard doors and fenders in another paint, $100 each whatever the car.
+  New pages: tool boxes, foot steps, rust on work machines, trailer mudflaps, bed lights and a few more (`MORE_SLOTS`). Left out as faulty: `99F311ED` and `85579284`, one rear door off, which hide a front window too. Repair refits all of them (`gen_bodyparts.py`). What's still without a page: NEXT.
 - **The paint shop** (2026-12-25, `_shop_paintshop`; user: the list of slots was "very confusing to browse", choices hold over other choices): Paint & Wraps opens pages by what you're painting, not the game's slots.
   Whole Car (the game's Factory Paint and Paint Type, all paints at once), Body (the first paint), Two-Tone and Accent (the second and third), Wheels, Livery & Stickers (what's left, as a plain list). Each has Color, Finish and, only when the finish on it
   shows one, Shift Color. Two-Tone and Accent also list the panels that can take them, switched on (at the material's price) and off (free) right there, back to what the panel had when that was this visit, else to the body's paint; a highlighted panel is shown in it. Locked panels are left out. A panel that's in the other paint says so ("In Accent"), and Body can take them all back at once, free. The materials stay on the Body pages too, named
@@ -636,7 +672,7 @@ without one, and a saved look never includes one.
 - Which builds need a fresh car comes from the game's data, not a list of models, so a game update sorts itself once the
   version tables are generated again.
 
-### Rafi's Dock, Rafi's Airstrip and Rafi's Workshop (next version)
+### Rafi's Dock, Rafi's Airstrip and Rafi's Workshop (0.23.0)
 
 - **20% less at Rafi's Workshop than in town** (user, 2026-12-28: it's his home): `rate` on its spot in `Data.workshop.spots`, multiplied into the visit's `times`, so parts, paint, presets, armor, repairs, plates and Remove Tracker, on top of `price_multiplier`. Marv's registration fee isn't his to cut. The Dock and the Airstrip are at the normal price: there's nowhere else for boats and aircraft. The receipt holds what was paid, so the factory look never pays back more. The menu's first page says 20% OFF.
 - **Rafi's Workshop** (land vehicles): you park on the bare ground beside a military shelter, its rolled-up side to the car, tools inside, work lights round it (`Data.workshop.shed`, tried out with the user 2026-12-27). No concrete base: no piece is big enough, and the ground slopes.
@@ -668,12 +704,10 @@ get 10 spaces, set before any appears; a size the game did set is never replaced
 and in memory only, so street ones have a trunk too while the game runs. Without a working rear door there's no trunk: a
 known limit.
 
-Trunk contents aren't kept: Sunshine saves a vehicle's look and health, and makes the vehicle anew after a load, so its
-storage starts empty (seen in game on a Patriot, 2026-12-22).
+What's in the trunk is kept since 0.24.0: "What's in the trunks".
 
 ## Open questions
 - Rafi at the lots (if ever): which ped model, so no story character appears twice.
-- Boats and aircraft at Rafi's: he takes them at the door, but there are no boat builds yet.
 
 ## History
 

@@ -54,6 +54,8 @@ end
 -- After a script reload nobody has told us which vehicle was the game's last of this kind. Of ours it's the one used most
 -- recently, unless the very last vehicle is another of the kind. (A LAZER held again after a reload got a copy on top of
 -- it, 2026-12-22.) After a save load none is found standing, so this never runs.
+Out.speed_of = speed_of
+
 local function guess_last(c: Core.Car, h: string)
 	local kind = Facts.out_kind(c.model)
 	if Live.last_id[kind] ~= nil then return end
@@ -233,12 +235,12 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 		local best_d0 = if boat then math.max(PARK_M * 1.5, (Facts.length_of(c.model) or 0) / 4)
 			elseif Facts.is_air(c.model) then math.max(PARK_M * 1.5, (Facts.length_of(c.model) or 0) / 3) else PARK_M
 		local best, best_d = nil, best_d0
-		local kind, size = Facts.kind_of(c.model), Facts.size_of(c.model)
+		local kind, size, land = Facts.kind_of(c.model), Facts.size_of(c.model), Facts.land_size(c.model)
 		for i, s in Lots.slots(lot) do
 			local owner = Core.slot_owner(Live.state :: Core.State, c.lot, i)
 			local d = G.dist(cx, cy, cz, s[1], s[2], s[3])
-			-- only a space that takes it (a plane never goes on the helipad) and is big enough
-			local fits = Core.slot_takes(lot, i, kind) and not (size and Core.slot_max(lot, i) and size > (Core.slot_max(lot, i) :: number))
+			-- only a space that takes it (a plane never goes on the helipad) and is big enough, or the one it has: it's had it since before sizes
+			local fits = Core.slot_takes(lot, i, kind) and (c.slot == i or not land or Core.slot_size(lot, i) >= land) and not (size and Core.slot_max(lot, i) and size > (Core.slot_max(lot, i) :: number))
 			if d < best_d and fits and (owner == nil or owner.id == c.id) then best, best_d = i, d end
 		end
 		if best then

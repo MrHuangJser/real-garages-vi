@@ -51,6 +51,7 @@ export type Run = { copy: string?, theirs: boolean, verify: { h: string, t: numb
 	found: boolean?, -- found standing after a script reload: the run before may still hold it
 	last_said: boolean?, -- logged that the game keeps it (once per time you leave it)
 	seen: boolean?, -- out, and found or made since the load
+	moving: boolean?, -- on the books at its new space, in the world not yet (real_garages_move, behind the look at the sky)
 	kept: boolean?, -- parked, you left, and it's the one you used last: left in the world
 	trunk: any, -- how far real_garages_loot is with its trunk
 	near_t: number?, -- how long you've been near a helicopter's spot (may_make)
@@ -119,7 +120,7 @@ function Live.lot_open(lot: any): boolean
 end
 
 -- The look at the sky (real_garages_sky): nil when there's none
-Live.sky = nil :: { cam: number?, phase: string, t: number, go: (() -> boolean)? }?
+Live.sky = nil :: { cam: number?, phase: string, t: number, go: (() -> boolean)?, move: boolean? }?
 
 -- tick_copies: vehicles that can't be damaged for now, and the game's copies on their way out
 Live.guarded = {} :: { [string]: number } -- handle -> registered vehicle
