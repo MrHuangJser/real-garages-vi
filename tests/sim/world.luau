@@ -173,6 +173,7 @@ N["PED::IS_PED_IN_ANY_VEHICLE"] = function() return inside ~= nil end
 N["PED::GET_VEHICLE_PED_IS_USING"] = function() return inside or NONE end
 N["PLAYER::GET_PLAYERS_LAST_VEHICLE"] = function() return last or NONE end
 N["CAMERA::IS_SCREEN_FADED_OUT"] = function() return world.fade end
+N["LOCALIZATION::GET_CURRENT_LANGUAGE"] = function() return LANG end
 N["DLC::GET_IS_LOADING_SCREEN_ACTIVE"] = function() return false end
 N["VEHICLE::GET_CLOSEST_VEHICLE"] = closest
 -- the vehicle search: item sets, as the game hands them out. A set left behind is an error (the game has only so many).
@@ -504,12 +505,16 @@ local ui_id = 1000
 local GAME_UI = { update = function() end, remove_blip = traced("ui.remove_blip"), close_all = traced("ui.close_all"),
 	map = { sprite = traced("ui.sprite", 5), style = traced("ui.style", function() ui_id += 1; return if SEED % 5 == 1 then nil else ui_id end) },
 	blip = traced("ui.blip", function() ui_id += 1; return ui_id end) }
-local kit_frames, kit_pieces = 0, 0
+local kit_frames, kit_pieces, kit_texts, kit_worst, kit_worst_n = 0, 0, {} :: { string }, "", 390
 local function kit_piece(name: string, many: ((any) -> number)?): any
 	local f = traced(name)
-	return function(...) kit_pieces += if many then many((...)) else 1; return f(...) end
+	return function(...)
+		kit_pieces += if many then many((...)) else 1
+		if name == "kit.text" then table.insert(kit_texts, (...)) end
+		return f(...)
+	end
 end
-local function letters(s: string): number local _, spaces = string.gsub(s, " ", ""); return #s - spaces end
+local function letters(s: string): number local _, others = string.gsub(s, "[ \128-\191]", ""); return #s - others end -- (an accented one is two bytes)
 -- without the game's own button pictures the kit builds a button from pieces: a disc 2 and its letters, a pill 14 and its letters (2026-12-26)
 local BUTTON_COST: { [string]: number } = { btn_a = 3, btn_b = 3, btn_rs = 4, btn_lt = 16, btn_rt = 16 }
 local KIT = { GAME = {}, height = function() return 1080 end, width = function() return 1920 end, font_source = function() return if kit_frames > 30 then "game" else "kit" end,
@@ -517,9 +522,10 @@ local KIT = { GAME = {}, height = function() return 1080 end, width = function()
 	measure = function(s, z) return #s * z * 0.5 end, line_height = function(z) return z * 1.2 end, shape = kit_piece("kit.shape"),
 	button_size = function(_, z) return z, z end, icon = kit_piece("kit.icon", function(name) return BUTTON_COST[name] or 1 end), icon_size = function() return nil end, count = function() return kit_pieces end,
 	backend = function() return if kit_frames < 3 then nil else "game" end,
-	begin_frame = function() kit_frames += 1; kit_pieces = 0 end,
+	begin_frame = function() kit_frames += 1; kit_pieces = 0; table.clear(kit_texts) end,
 	end_frame = function()
 		if not OLD_MODULES and kit_pieces > 390 then note_error(string.format("Rafi's menu drew %d pieces, 390 fit", kit_pieces)) end
+		if not OLD_MODULES and kit_pieces > kit_worst_n then kit_worst_n, kit_worst = kit_pieces, table.concat(kit_texts, " | ") end
 	end }
 
 local on_old = OLD_MODULES ~= nil -- (run.py --update-from) the scripts of the version before the update
@@ -600,6 +606,12 @@ local function make_script(name: string): any
 	return self
 end
 
+-- whether v is (or has in it) one of the mod's own lines, in the language it speaks now
+local function says(v: any, english: string): boolean
+	local mine = if (OLD_MODULES or MODULES)["real_garages_lang"] then scripts[1].req("real_garages_lang").t(english) else english
+	return string.find(tostring(v), mine, 1, true) ~= nil
+end
+local missed: { [string]: boolean } = {} -- (run.py --lang) texts there are no words for
 local function start()
 	scripts = {}
 	for _, n in { "real_garages", "real_garages_garage" } do table.insert(scripts, make_script(n)) end
@@ -607,6 +619,7 @@ local function start()
 	Models = Models or scripts[1].req("real_garages_models")
 	SLOTS = SLOTS or scripts[1].req("real_garages_slots")
 	Versions = Versions or scripts[1].req("real_garages_versionlist")
+	if LANG ~= 0x08659ED8 then for _, s in scripts do s.req("real_garages_lang").missed = missed end end
 end
 local function stop(why: string)
 	trace("== unload " .. why)
@@ -1356,7 +1369,7 @@ if not on_old then
 		if not told() then note_error("Marv never tells of the lot for after the story") end
 		local bought = ask("ssr.buy_lot", late.id)
 		for _ = 1, 8 do -- BuckMe is busy now and then here
-			if bought.ok or not string.find(tostring(bought.v), "busy", 1, true) then break end
+			if bought.ok or not says(bought.v, "BuckMe\'s busy. Try again in a moment.") then break end
 			bought = ask("ssr.buy_lot", late.id)
 		end
 		if not bought.ok then note_error("the lot for after the story can't be bought after the ending: " .. tostring(bought.v)) end
@@ -1431,6 +1444,7 @@ if not on_old then
 			if order() then
 				-- called off now and then by this world; then it's paid back too
 				for _ = 1, 60 do if L.delivery then wait(40) end end
+				wait(300) -- (a refund BuckMe was too busy for is tried again, for up to 30 s)
 				local c = Core.car(L.state, 1)
 				settled(if c and c.state == "out" then money() else full, "all the way")
 				if c and c.state == "out" and money() >= full then note_error("an order (" .. where .. ") came and was paid back") end
@@ -1527,7 +1541,7 @@ if not on_old then
 					answer = nil
 					emit("rgvi_phone.call", { id = 9700, app = "sunshine", fn = fn, args = args })
 					wait(1)
-					if answer and (answer.ok or not string.find(tostring(answer.v), "busy", 1, true)) then break end
+					if answer and (answer.ok or not says(answer.v, "BuckMe\'s busy. Try again in a moment.")) then break end
 				end
 			end
 			order("ssr.register", if case == "no gear" or late then {} else { "scuba" })
@@ -1767,5 +1781,7 @@ end
 if world.open_sets() > 0 then note_error(world.open_sets() .. " item sets left behind") end
 if counts["VEHICLE::GET_CLOSEST_VEHICLE"] and OLD_MODULES == nil then note_error("GET_CLOSEST_VEHICLE was called") end
 if #lines > 0 then print(table.concat(lines, "\n")) end
+for x in missed do print("MISSED " .. x) end
+if kit_worst ~= "" then note_error("its fullest page: " .. kit_worst) end
 for e, n in errors do print("ERROR " .. n .. "x " .. e) end
 print(string.format("END seed %d: %d calls traced, %d app answers, %d times inside a car", SEED, total, replies, went_inside))

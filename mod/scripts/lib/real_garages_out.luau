@@ -12,6 +12,8 @@ local Lots = require("real_garages_lots")
 local Books = require("real_garages_books")
 local Marks = require("real_garages_marks")
 local Parked = require("real_garages_parked")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Out = {}
 
@@ -274,7 +276,7 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 		local busy = Live.delivery ~= nil and (Live.delivery :: any).id == c.id
 		if lost and not busy and not Live.garage_hold and (r.gone_t or 0) >= Parked.GONE_S and not (c.eng == 0 and c.body == 0) then
 			Parked.go_home(c, r, " (it was nowhere in the world, and nobody knows where it stood)")
-			Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is back on its space.")
+			Notices.sunshine(T("Your {car} is back on its space.", { car = Core.short_title(Facts.car_title(c)) }))
 		end
 		return
 	end
@@ -318,7 +320,7 @@ local function send_home(c: Core.Car, r: Live.Run): boolean
 		r.copy, r.theirs, r.frozen, r.stopped = v, true, true, false
 	end
 	Parked.go_home(c, r, how)
-	Notices.sunshine("Your " .. Core.short_title(Facts.car_title(c)) .. " is back on its space.")
+	Notices.sunshine(T("Your {car} is back on its space.", { car = Core.short_title(Facts.car_title(c)) }))
 	return true
 end
 

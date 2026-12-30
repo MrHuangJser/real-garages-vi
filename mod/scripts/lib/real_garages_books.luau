@@ -4,7 +4,10 @@
 local Core = require("real_garages_core")
 local G = require("real_garages_game")
 local Live = require("real_garages_live")
+local Records = require("real_garages_records")
 local Respray = require("real_garages_respray")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Books = {}
 
@@ -41,13 +44,14 @@ end
 -- Writes the records into the save. The change counts only if this works.
 local said: string? = nil
 function Books.commit(s: Core.State): (boolean, string?)
-	if Live.gen == nil then return false, Live.closed end
+	if Live.gen == nil then return false, T(Live.closed) end
 	if not s.book and #s.cars > 0 then s.book = Books.new_book() end
 	local ok, why = Live.records.save(Live.gen :: number, s)
 	if not ok then
 		if why ~= said then vise.log("[real-garages] not saved: " .. tostring(why)) end
 		said = why
-		return false, why
+		return false, T(if why == Records.FULL then "Sunshine's records are full." elseif why == Records.TAKEN then "No save space left: other mods use it."
+			else "Couldn't write Sunshine's records.")
 	end
 	said = nil
 	Live.state = s

@@ -6,6 +6,8 @@ local Trip = require("real_garages_shop_trip")
 local Visit = require("real_garages_shop_visit")
 local Menu = require("real_garages_shop_menu")
 local Chart = require("real_garages_shop_chart")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Draw = {}
 
@@ -93,7 +95,9 @@ do
 	function OVERLAY.measure(s: string, f: any): (number, number) return vise.ui.measure_text(s, f.id) end
 	function OVERLAY.keys(W: number, H: number, pad: number)
 		local F = OVERLAY.fonts(H)
-		local keys = (if Now.shop and Now.shop.level == 7 then "A  Buy     " else "A  Select     ") .. (if Now.shop and Now.shop.level == 1 then "Hold B  Exit" else "B  Back") .. "     Right stick  " .. (if Now.shop and Now.shop.inside then "Look" else "Turn") .. "     " .. (if Now.shop and Now.shop.rev then "RT  Rev" else "LT / RT  Zoom")
+		local shop, gap = Now.shop, "     "
+		local keys = "A  " .. T(if shop and shop.level == 7 then "Buy" else "Select") .. gap .. (if shop and shop.level == 1 then T("Hold B  Exit") else "B  " .. T("Back"))
+			.. gap .. T("Right stick") .. "  " .. T(if shop and shop.inside then "Look" else "Turn") .. gap .. (if shop and shop.rev then "RT  " .. T("Rev") else "LT / RT  " .. T("Zoom"))
 		local kw, kh = OVERLAY.measure(keys, F.small)
 		local kx, ky = W - kw - W * 0.03, H * 0.93
 		OVERLAY.rect(kx - pad, ky - pad * 0.6, kw + pad * 2, kh + pad * 1.2, 0, 0, 0, 0.6, 4)
@@ -184,7 +188,7 @@ if kit_ok and type(Kit) == "table" then
 				button(k[1][j], x, y + (size - bh) / 2, bw, bh)
 				x -= if j > 1 then 5 else 11
 			end
-			local word = string.upper(k[2])
+			local word = Lang.upper(T(k[2]))
 			x -= Kit.measure(word, f.size, f.face)
 			local ty = y + (size - Kit.line_height(f.size, f.face)) / 2
 			if shadow then NATIVE.text(x + 1.5, ty + 1.5, word, 0, 0, 0, 0.8, f) end
@@ -220,7 +224,7 @@ local function fit(s: string, max_w: number, f: any): string
 	local key = string.format("%s|%d|%s", s, max_w, tostring(f))
 	if cuts[key] then return cuts[key] end
 	local cut = s
-	while #cut > 1 and P.measure(cut .. "...", f) > max_w do cut = string.sub(cut, 1, #cut - 1) end
+	while #cut > 1 and P.measure(cut .. "...", f) > max_w do cut = Lang.chop(cut) end
 	if cuts_n > 200 then forget_cuts() end
 	cuts[key] = cut .. "..."
 	cuts_n += 1
@@ -267,7 +271,7 @@ local function draw_all(W: number, H: number, dt: number)
 
 	if not v then return end
 	if v.prompt then
-		local s = (v.name or "Rafi's Garage") .. "    [D-pad right]"
+		local s = (v.name or "Rafi's Garage") .. "    [" .. T("D-pad right") .. "]"
 		local tw, th = P.measure(s, F.row)
 		local x, y = (W - tw) / 2, H * 0.86
 		P.rect(x - H * 0.02, y - H * 0.01, tw + H * 0.04, th + H * 0.02, 0, 0, 0, 0.7, 4)
@@ -301,7 +305,7 @@ local function draw_all(W: number, H: number, dt: number)
 	-- five rows of very long names: even the smallest chart doesn't fit, so the prices on the other rows wait
 	local crowded = false
 	if v.panel and P == NATIVE then
-		local n = Kit.count() + 11 + (if v.level == 1 then Menu.HINTS else Menu.HINTS - 7) + Chart.least(v.panel) + (if v.warn then Chart.pieces(v.warn) + 1 else 0)
+		local n = Kit.count() + 11 + Menu.hints(v.level == 1) + Chart.least(v.panel) + (if v.warn then Chart.pieces(v.warn) + 1 else 0)
 		for i = v.top, last do
 			local r = v.rows[i]
 			n += 1 + math.min(Chart.pieces(r.text), 32) + math.min(Chart.pieces(r.right or ""), 22) + (if r.tick then 2 else 0) + (if r.standout then 1 else 0)
@@ -363,11 +367,11 @@ local function draw_all(W: number, H: number, dt: number)
 	y += count_h + LOOK.foot_pad * u
 
 	-- short of pieces while a message is up: the hints wait, not the chart's header
-	if not (Now.toast and v.panel and P == NATIVE and Kit.count() + Menu.HINTS + Chart.needs(v.panel) > Menu.MOST_PIECES) then P.keys(W, H, pad) end
+	if not (Now.toast and v.panel and P == NATIVE and Kit.count() + Menu.hints(true) + Chart.needs(v.panel) > Menu.MOST_PIECES) then P.keys(W, H, pad) end
 	-- after the rows and the hints, in what's left of the pieces, less what the notice needs (it waits while a message is up)
 	-- (beside the chart only a warning is worth its letters, and the first page's "Not registered")
-	local foot: string? = v.warn or (if not v.keeps then "Not registered: look all you like, Sunshine cars keep parts."
-		elseif v.panel then nil else "Registered: Rafi's work stays on this car.")
+	local foot: string? = v.warn or (if not v.keeps then T("Not registered: look all you like, Sunshine cars keep parts.")
+		elseif v.panel then nil else T("Registered: Rafi's work stays on this car."))
 	if v.panel and not v.warn and v.level ~= 1 then foot = nil end
 	if Now.toast and P ~= OVERLAY then foot = nil end
 	if v.panel and P == NATIVE then Chart.draw(v.panel, Menu.MOST_PIECES - Kit.count() - (if foot then Chart.pieces(foot) + 1 else 0), dt) end
@@ -375,6 +379,8 @@ local function draw_all(W: number, H: number, dt: number)
 
 	-- a message is up: its letters come out of the same 400 (358 seen on a full page, 2026-12-23), so the notice waits
 	if not foot then return end
+	-- (nor on a page too full for it: other languages have longer words)
+	if v.panel and P == NATIVE and Kit.count() + 1 + Chart.pieces(foot) > Menu.MOST_PIECES then return end
 	-- the notice under the list: whether this car keeps what it gets, or a warning
 	P.rect(x, y, w, line, 1, 1, 1, 0.16, 0)
 	y += LOOK.foot_pad * u

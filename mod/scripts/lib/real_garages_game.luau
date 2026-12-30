@@ -7,6 +7,8 @@ local Spots = require("real_garages_spots")
 local Refit = require("real_garages_refit")
 local BODY = require("real_garages_bodyparts")
 local SLOTS = require("real_garages_slots") -- every mod slot: { hash, group, name } (from Kerosene, MIT)
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local G = {}
 
@@ -891,15 +893,15 @@ end
 G.payments = 0 -- counts up with each one BuckMe took: the game shows its own money display then
 -- An account that isn't there yet (chapter 1) reads as an empty one: the words fit both.
 local function short(amount: number, bank: number): string
-	if amount < Core.CASH_BELOW then return "Not enough cash, and not enough in BuckMe." end
-	return if bank <= 0 then "This takes BuckMe. You don't have it yet, or it's empty." else "Not enough in BuckMe."
+	if amount < Core.CASH_BELOW then return T("Not enough cash, and not enough in BuckMe.") end
+	return T(if bank <= 0 then "This takes BuckMe. You don't have it yet, or it's empty." else "Not enough in BuckMe.")
 end
 
 -- Whether G.pay would take this, and why not.
 function G.can_pay(amount: number): (boolean, string?)
 	if amount == 0 or Core.in_cash(amount, G.cash()) then return true, nil end
 	local bank = G.bank()
-	if bank < 0 then return false, "BuckMe can't be reached right now." end
+	if bank < 0 then return false, T("BuckMe can't be reached right now.") end
 	if amount > bank then return false, short(amount, bank) end
 	return true, nil
 end
@@ -912,7 +914,7 @@ function G.pay(amount: number): (boolean, string?, number)
 		local left = N("VISE::_ADD_CASH", "u32,i64->i64", G.WALLET, -amount)
 		if left == wallet - amount then return true, nil, amount end
 		vise.log("[real-garages] your pocket didn't give up $" .. amount .. " (" .. tostring(left) .. ")")
-		return false, "That didn't go through. Try again in a moment.", 0
+		return false, T("That didn't go through. Try again in a moment."), 0
 	end
 	local can, no = G.can_pay(amount)
 	if not can then return false, no, 0 end
@@ -923,10 +925,10 @@ function G.pay(amount: number): (boolean, string?, number)
 		if took == amount then G.payments += 1; return true, nil, 0 end
 		if took == 0 then return false, short(amount, before), 0 end
 		vise.log("[real-garages] the bank didn't take $" .. amount .. " (" .. tostring(took) .. ")")
-		return false, "BuckMe's busy. Try again in a moment.", 0
+		return false, T("BuckMe's busy. Try again in a moment."), 0
 	end
 	local after = N("VISE::_ADD_CASH", "u32,i64->i64", G.BANK, -amount)
-	if after ~= before - amount then return false, "BuckMe didn't take the payment.", 0 end
+	if after ~= before - amount then return false, T("BuckMe didn't take the payment."), 0 end
 	return true, nil, 0
 end
 
@@ -1277,6 +1279,20 @@ G.refit = Refit.new({
 	drop_part = function(h: string, x: number) pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, x) end,
 	say = function(line: string) vise.log("[real-garages] " .. line) end,
 }, BODY)
+
+-- The game's own words for a label, in its language: without its markup ("00~case_lower~S~case_end~" is 00s). nil when it has none.
+function G.label(label: number): string?
+	local buf = buffer.create(256)
+	local ok = pcall(N, "VISE::_GET_TEXT_LABEL", "u32,buf,i32->i32", label, buf, 256)
+	if not ok then return nil end
+	local n = 0
+	while n < 256 and buffer.readu8(buf, n) ~= 0 do n += 1 end
+	local s = buffer.readstring(buf, 0, n)
+	s = string.gsub(s, "~case_lower~(.-)~case_end~", string.lower)
+	s = string.gsub(s, "~[a-z_]+~", "")
+	s = string.gsub(string.gsub(s, "%s+", " "), "^ ", "")
+	return if s ~= "" and s ~= "NULL" then s else nil
+end
 
 function G.missing(): { string }
 	local list = {}

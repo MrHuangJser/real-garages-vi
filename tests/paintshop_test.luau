@@ -11,7 +11,7 @@ do
 			for _, o in s.orders or {} do if not slot or o.slot == slot then return true end end
 			return false
 		end },
-		real_garages_shop_names = { part_name = function(x) return names[x] or "?" end }, real_garages_shop_paint = PAINT, real_garages_shop_restore = RESTORE, real_garages_respray = RESPRAY,
+		real_garages_shop_names = { part_name = function(x) return names[x] or "?" end, show = function(x) return names[x] or "?" end }, real_garages_shop_paint = PAINT, real_garages_shop_restore = RESTORE, real_garages_respray = RESPRAY,
 		real_garages_shop_slots = { won_t_fit = {} }, real_garages_shop_prices = { tag = function(n) return "$" .. n end, price_of = function() return 650 end, repair_price = function() return 450 end, money = function(n) return "$" .. n end, book_get = function() return { spent = 1200, cash = 0 } end, tracker_price = function() return 1500 end },
 	}
 	local Shop = PAINTSHOP(function(name) return mods[name] end)

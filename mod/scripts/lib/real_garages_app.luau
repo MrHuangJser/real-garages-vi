@@ -16,6 +16,9 @@ local Session = require("real_garages_session")
 local Gear = require("real_garages_gear")
 local Workshop = require("real_garages_workshop")
 local Move = require("real_garages_move")
+local Lang = require("real_garages_lang")
+local Language = require("real_garages_language")
+local T = Lang.t
 
 local App = {}
 
@@ -83,7 +86,7 @@ function App.reply(id, ok, v)
 	local sent, err = pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = ok, v = v })
 	if not sent then
 		Live.say("couldn't answer the app: " .. tostring(err))
-		pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = false, v = "Sunshine couldn't answer: " .. tostring(err) })
+		pcall(vise.events.emit, "rgvi_phone.reply", { id = id, ok = false, v = T("Sunshine couldn't answer: {why}", { why = tostring(err) }) })
 	end
 end
 
@@ -107,14 +110,15 @@ local function space_for(s: Core.State, lot: any, model: string, kind: string): 
 	local slot, why, biggest
 	if land then slot, why, biggest = Core.pick_land(s, lot, n, land) else slot, why, biggest = Core.pick_slot(s, lot, n, kind, size) end
 	if slot then return slot, nil, nil end
-	if why ~= "big" or not biggest then return nil, "full", lot.name .. " is full." end
+	if why ~= "big" or not biggest then return nil, T("full"), T("{lot} is full.", { lot = lot.name }) end
 	if land then
-		local takes = if biggest == 1 then "standard size vehicles" else "vehicles up to " .. Core.SIZES[biggest]
-		return nil, "takes " .. (if biggest == 1 then "standard size" else "up to " .. Core.SIZES[biggest]),
-			string.format("This one's %s. The free spaces at %s take %s.", Core.SIZES[land], lot.name, takes)
+		local mine, most = T(Core.SIZES[land]), T(Core.SIZES[biggest])
+		return nil, if biggest == 1 then T("takes standard size") else T("takes up to {size}", { size = most }),
+			if biggest == 1 then T("This one's {size}. The free spaces at {lot} take standard size vehicles.", { size = mine, lot = lot.name })
+				else T("This one's {size}. The free spaces at {lot} take vehicles up to {most}.", { size = mine, lot = lot.name, most = most })
 	end
-	return nil, string.format("takes up to %d ft", Core.feet(biggest)),
-		string.format("At %d ft it's too big for %s. It takes up to %d ft.", Core.feet(size :: number), lot.name, Core.feet(biggest))
+	return nil, T("takes up to {n} ft", { n = Core.feet(biggest) }),
+		T("At {n} ft it's too big for {lot}. It takes up to {most} ft.", { n = Core.feet(size :: number), lot = lot.name, most = Core.feet(biggest) })
 end
 
 -- The vehicle you're in, and whether and where it can be registered. rafi: the car in Rafi's bay instead (0.11.0):
@@ -125,7 +129,7 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	if not v then return nil end
 	local model = G.model(v)
 	local o: any = { title = Facts.version_name(model, Facts.standout_seen(v)) or Facts.title(model),
-		category = if Facts.info(model) then (Facts.info(model) :: any)[3] else "Unknown" }
+		category = if Facts.info(model) then (Facts.info(model) :: any)[3] else "Unknown" } -- (a key too, here and on the page: the page translates it)
 	for id, r in Live.R do
 		if r.car == v or r.copy == v then
 			o.registered = id
@@ -134,25 +138,25 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	end
 	-- one the game registered stays the game's: it keeps and brings that one itself (user, 2026-12-23)
 	if G.game_registered(v) then
-		o.why = "Marv: the state already has this one on its books. I don't do seconds."
+		o.why = T("Marv: the state already has this one on its books. I don't do seconds.")
 		return o
 	end
 	local known = Facts.info(model)
 	if not s.llc and known and Data.story_cars[(known :: any)[1]] then
-		o.why = "Marv: that one's yours already, and everybody in the Keys knows it. Bring me another."
+		o.why = T("Marv: that one's yours already, and everybody in the Keys knows it. Bring me another.")
 		return o
 	end
 	Facts.note_armed(v)
 	local fee, exact = Facts.fee_of(model)
 	o.fee = if fee then Live.cost(fee) else nil
-	if not fee then o.why = exact; return o end
+	if not fee then o.why = T(tostring(exact)); return o end
 	-- a car still carrying a tracker (a stolen one) isn't put on the books: Rafi takes trackers out (0.11.0)
 	local trk = G.trackers_on(v)
 	if #trk > 0 then
 		-- "advanced" (the red icon, item 0xBCD8A25F, the one the tracker HUD names) or "standard" (yellow); the app
 		-- shows which, either way Rafi takes it out first
 		o.tracker = if table.find(trk, 0xBCD8A25F) then "advanced" else "standard"
-		o.why = "Marv: it's still carrying a tracker. Take it to Rafi's Garage first."
+		o.why = T("Marv: it's still carrying a tracker. Take it to Rafi's Garage first.")
 		if not rafi then return o end
 		o.why = nil
 	end
@@ -161,12 +165,12 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	o.model = if Facts.info(model) then (Facts.info(model) :: any)[1] else model
 	if exact == "armed" then
 		local class = Facts.armed_class(model) :: string
-		o.armed = { label = Data.armed.classes[class].label, listed = Data.armed.models[o.model] ~= nil or Data.armed.if_armed[o.model] ~= nil }
+		o.armed = { label = T(Data.armed.classes[class].label), listed = Data.armed.models[o.model] ~= nil or Data.armed.if_armed[o.model] ~= nil }
 	end
 	local kind = Facts.kind_of(model)
 	if s.gift and kind == "land" then o.fee, o.gift, o.estimate = 0, true, false end -- the starter deal's free one
 	local land = Facts.land_size(model)
-	if land and land > 1 then o.size = Core.SIZES[land] end
+	if land and land > 1 then o.size = T(Core.SIZES[land]) end
 	local len = if kind == "water" or Core.is_air(kind) then Facts.length_of(model) else nil
 	-- in an off-the-books category (a Cargobob, a Police Maverick), the size price times off_books_x
 	local x = if Data.off_books[o.category] then Data.off_books_x else 1
@@ -175,13 +179,13 @@ function App.current_offer(s: Core.State, rafi: string?): any
 	if kind == "water" and not rafi then o.scuba = Gear.offer(v, o.model) end
 	if exact == "armed" then
 		-- priced by its weapons, not its size: the size line still shows what it is
-		o.air = { feet = Core.feet(len or 0), what = if kind == "heli" then "Helicopter" else "Plane" }
+		o.air = { feet = Core.feet(len or 0), what = T(if kind == "heli" then "Helicopter" else "Plane") }
 		o.off_books = false
 	end
 	if exact == "air" then
 		o.air = { feet = Core.feet(len :: number),
 			per_foot = Core.times(Data.aircraft[if kind == "heli" then "Helicopters" else "Planes"].per_foot * x, Live.options.times),
-			what = if kind == "heli" then "Helicopter" else "Plane" }
+			what = T(if kind == "heli" then "Helicopter" else "Plane") }
 	end
 	if rafi then
 		-- every lot you own that takes it, nearest first, with its free space (or why there's none)
@@ -194,22 +198,22 @@ function App.current_offer(s: Core.State, rafi: string?): any
 				table.insert(list, { id = lot.id, name = lot.name, slot = slot,
 					space = if slot then Lots.space_name(lot, slot) else nil,
 					d = if p then G.dist(px, py, pz, p[1], p[2], p[3]) else 1e9,
-					why = why })
+					why = why, full = why == T("full") }) -- (full: for Rafi's script, which may be a language behind)
 			end
 		end
 		table.sort(list, function(a, b) return a.d < b.d end)
 		o.lots = list
 		for _, l in list do if l.slot then o.ok = true end end
-		if #list == 0 then o.why = "Marv: you need a Sunshine lot to keep it at first."
-		elseif not o.ok then o.why = "Marv: no lot you own has a free space for this one." end
+		if #list == 0 then o.why = T("Marv: you need a Sunshine lot to keep it at first.")
+		elseif not o.ok then o.why = T("Marv: no lot you own has a free space for this one.") end
 		return o
 	end
 	local lot, d = lot_here(kind)
 	if not (lot and s.lots[lot.id] and (d :: number) <= lot.radius) then
-		o.why = if kind == "water" then "Bring it to one of your Sunshine slips to register it."
+		o.why = T(if kind == "water" then "Bring it to one of your Sunshine slips to register it."
 			elseif kind == "heli" then "Land it at one of your Sunshine helipads or hangars to register it."
 			elseif kind == "plane" then "Bring it to one of your Sunshine hangars to register it."
-			else "Drive it to one of your Sunshine lots, or Rafi's Garage, to register it."
+			else "Drive it to one of your Sunshine lots, or Rafi's Garage, to register it.")
 		return o
 	end
 	o.lot = lot.name
@@ -263,9 +267,9 @@ local function spend_what(t: any): string
 	elseif t.what == "-" and t.kind == "llc" then
 		return "Sunshine Storage & Registry LLC"
 	elseif t.what == "-" and t.kind == "driver" then
-		return Data.driver.name .. ", driver & mechanic"
+		return T("{name}, driver & mechanic", { name = Data.driver.name })
 	end
-	return t.what
+	return if t.what == Gear.WHAT then T(t.what) else t.what
 end
 
 -- A vehicle's fields as the app gets them: the names once, then each vehicle's values in this order (false: hasn't got it)
@@ -289,7 +293,7 @@ local function ask_pics(models: { [string]: boolean })
 end
 
 local function status(): any
-	if not Live.state then return { open = false, why = Live.closed, version = Live.VERSION } end
+	if not Live.state then return { open = false, why = T(Live.closed), version = Live.VERSION, lang = Lang.code } end
 	local s = Live.state :: Core.State
 	local px, py, pz = G.pos(G.me())
 	local inside = G.current_vehicle()
@@ -299,14 +303,14 @@ local function status(): any
 		if not Live.lot_open(lot) then continue end
 		local first = Lots.lot_point(lot)
 		table.insert(lots, {
-			id = lot.id, name = lot.name, area = lot.area, blurb = lot.blurb, price = Live.cost(lot.price),
+			id = lot.id, name = lot.name, area = lot.area, blurb = T(lot.blurb), price = Live.cost(lot.price),
 			owned = s.lots[lot.id] == true, slots = #Lots.slots(lot),
 			water = Core.lot_takes(lot, "water"), max_ft = if lot.max_len_m then Core.feet(lot.max_len_m) else nil,
-			spaces_text = lot.spaces_text, -- the listing's own line for a lot with mixed spaces (an airfield's stand and pad)
+			spaces_text = if lot.spaces_text then T(lot.spaces_text) else nil, -- the listing's own line for a lot with mixed spaces (an airfield's stand and pad)
 			-- "hangar" (takes planes) or "helipad" (helicopters only), nil for a lot or a marina
 			air = if Core.lot_takes(lot, "land") then nil elseif Core.lot_takes(lot, "plane") then "hangar" elseif Core.lot_takes(lot, "heli") then "helipad" else nil,
 			pad = if Core.lot_takes(lot, "land") and Core.lot_takes(lot, "heli") then true else nil, -- a lot with a helipad on it
-			names = lot.space_names, sizes = Core.sizes_text(lot, #Lots.slots(lot)),
+			names = Lots.space_names(lot), sizes = Core.sizes_text(lot, #Lots.slots(lot), T),
 			used = Core.used_slots(s, lot.id),
 			distance = if first then math.floor(G.dist(px, py, pz, first[1], first[2], first[3])) else nil,
 		})
@@ -391,6 +395,7 @@ local function status(): any
 		open = true, version = Live.VERSION, llc = s.llc, llc_fee = Live.cost(Data.llc_fee), scuba_price = Live.cost(Data.scuba.price), keep = math.max(1, Data.keep_out.car), bank = G.bank(), cash = G.cash(), packed = true,
 		lots = pack(lots), cars_at = cars_at, cars_of = cars_of, car_fields = CAR_FIELDS, sends = sends, gift = s.gift, current = if Core.in_business(s) then App.current_offer(s) else nil, notes = Live.notes,
 		from = Messages.from, messages = pack(msgs), unread = unread, texts = s.texts or "all", platform = Workshop.platform_on(),
+		lang = Lang.code, lang_choice = Language.choice(), lang_game = Language.of_game() or false,
 		spending = pack(spending(s)),
 		driver = { name = Data.driver.name, hired = s.driver, price = Live.cost(Data.driver.price), per_day = Data.driver.free_per_day,
 			left = math.max(0, Data.driver.free_per_day - s.runs), offered = Core.msg(s, "driver") ~= nil },
@@ -412,7 +417,7 @@ spending = function(s: Core.State): any
 	for _, k in SPEND_KINDS do
 		local v = s.paid[k[1]] or 0
 		total += v
-		table.insert(kinds, { id = k[1], name = k[2], amount = v })
+		table.insert(kinds, { id = k[1], name = T(k[2]), amount = v })
 	end
 	local recent = {}
 	for i = #s.tx, 1, -1 do
@@ -478,10 +483,10 @@ function App.handle(c: any): (boolean, any)
 	local dev = string.sub(fn, 1, 8) == "ssr.dev_"
 	if fn == "ssr.dev_tools" then return true, DEV_ON end
 	if dev and not DEV_ON[DEV_TOOL[fn] or ""] then return false, "That tool isn't switched on." end
-	if not Live.state then return false, Live.closed end
+	if not Live.state then return false, T(Live.closed) end
 	local s = Live.state :: Core.State
 	if fn == "ssr.form_llc" then
-		if s.llc then return false, "Your LLC is already formed." end
+		if s.llc then return false, T("Your LLC is already formed.") end
 		local t = Core.copy(s)
 		t.llc = true
 		Core.charge(t, "llc", Live.cost(Data.llc_fee), "-") -- the name comes from the kind (spend_what): fewer bytes in the save
@@ -490,9 +495,9 @@ function App.handle(c: any): (boolean, any)
 		Live.say("Sunshine Storage & Registry LLC formed")
 	elseif fn == "ssr.buy_lot" then
 		local lot = Live.LOTS[tostring(c.args and c.args[1])]
-		if not s.llc then return false, "Form your LLC first." end
-		if not lot or lot.starter or not Live.lot_open(lot) then return false, "No such lot." end
-		if s.lots[lot.id] then return false, "You already own " .. lot.name .. "." end
+		if not s.llc then return false, T("Form your LLC first.") end
+		if not lot or lot.starter or not Live.lot_open(lot) then return false, T("No such lot.") end
+		if s.lots[lot.id] then return false, T("You already own {lot}.", { lot = lot.name }) end
 		local t = Core.copy(s)
 		t.lots[lot.id] = true
 		Core.charge(t, "lot", Live.cost(lot.price), lot.id) -- the lot's id; its name is looked up when shown
@@ -500,35 +505,35 @@ function App.handle(c: any): (boolean, any)
 		if not ok then return false, why end
 		Live.say("bought " .. lot.name)
 	elseif fn == "ssr.register" then
-		if not Core.in_business(s) then return false, "You need a Sunshine space first." end
+		if not Core.in_business(s) then return false, T("You need a Sunshine space first.") end
 		local o = App.current_offer(s)
-		if not o then return false, "Get in the vehicle you want to register." end
-		if o.registered then return false, "This vehicle is already registered." end
+		if not o then return false, T("Get in the vehicle you want to register.") end
+		if o.registered then return false, T("This vehicle is already registered.") end
 		if not o.ok then return false, o.why end
 		local scuba = (c.args and c.args[1]) == "scuba"
-		if scuba and not o.scuba then return false, "The scuba gear doesn't go on this one any more." end
+		if scuba and not o.scuba then return false, T("The scuba gear doesn't go on this one any more.") end
 		local v = G.current_vehicle() :: string
 		local ok, why = App.register_car(s, v, lot_here(Facts.kind_of(G.model(v))), o.slot :: number, o, nil, scuba)
 		if not ok then return false, why end
 	elseif fn == "ssr.add_scuba" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, T("No such vehicle.") end
 		local info = Facts.info(car.model) :: any
-		if Gear.busy(car.id) then return false, "One moment. It's being put on." end
-		if Live.delivery and Live.delivery.id == car.id then return false, "Wait until it's here." end
+		if Gear.busy(car.id) then return false, T("One moment. It's being put on.") end
+		if Live.delivery and Live.delivery.id == car.id then return false, T("Wait until it's here.") end
 		-- it's put on for real, so the boat has to be there
 		local r = Live.run(car.id)
 		local h = if car.state == "out" then r.car else r.copy
-		if not G.exists(h) then return false, "Go to your boat first." end
+		if not G.exists(h) then return false, T("Go to your boat first.") end
 		local x, y, z = G.pos(h :: string)
 		local px, py, pz = G.pos(G.me())
-		if G.dist(px, py, pz, x, y, z) > Data.scuba.near_m then return false, "Go to your boat first." end
-		if G.wrecked(h :: string) then return false, "Not on a wreck. Have it fixed first." end
+		if G.dist(px, py, pz, x, y, z) > Data.scuba.near_m then return false, T("Go to your boat first.") end
+		if G.wrecked(h :: string) then return false, T("Not on a wreck. Have it fixed first.") end
 		-- its look didn't load ("Builds not loaded"): with the gear written over it, its paint and parts would be gone for good
-		if car.look and not Books.look(car.look) then return false, "Its build didn't load. Load your save again." end
+		if car.look and not Books.look(car.look) then return false, T("Its build didn't load. Load your save again.") end
 		local gear = if info then Gear.offer(h :: string, info[1]) else nil
-		if not gear then return false, "It has scuba gear, or can't have any." end
+		if not gear then return false, T("It has scuba gear, or can't have any.") end
 		local t = Core.copy(s)
 		local mine = Core.car(t, car.id) :: Core.Car
 		Books.update_look(mine, h :: string)
@@ -541,28 +546,29 @@ function App.handle(c: any): (boolean, any)
 	elseif fn == "ssr.deliver" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, T("No such vehicle.") end
 		if Live.delivery or Live.sky then
 			local other = Live.delivery and Core.car(s, Live.delivery.id)
-			return false, "Your " .. (if other then Facts.title(other.model) else "vehicle")
-				.. (if Live.delivery and Live.delivery.phase == "wait" then " is already on its way." else " is being seen to. One moment.")
+			local car_name = if other then Facts.title(other.model) else T("vehicle")
+			return false, if Live.delivery and Live.delivery.phase == "wait" then T("Your {car} is already on its way.", { car = car_name })
+				else T("Your {car} is being seen to. One moment.", { car = car_name })
 		end
-		if G.wanted() > 0 then return false, "Not with the cops on you. Lose them first." end
-		if Live.garage_hold then return false, "Finish up at Rafi's first." end
+		if G.wanted() > 0 then return false, T("Not with the cops on you. Lose them first.") end
+		if Live.garage_hold then return false, T("Finish up at Rafi's first.") end
 		local r = Live.run(car.id)
 		local h = if car.state == "out" then r.car else r.copy
 		if G.exists(h) and car.state == "out" then Out.note_out(car, r, h :: string) end -- the bill is for the damage it has now
 		local q = Delivery.quote(s, car)
 		local inside = G.current_vehicle()
 		if q.action == nil then
-			if Facts.is_air(car.model) and Core.damage(car) > 0 then return false, "Marv's guys don't fly. Get closer to it." end
-			return false, "It's right here, and there's nothing to fix."
+			if Facts.is_air(car.model) and Core.damage(car) > 0 then return false, T("Marv's guys don't fly. Get closer to it.") end
+			return false, T("It's right here, and there's nothing to fix.")
 		elseif inside and inside == h then
-			if q.action == "replace" then return false, "Get out of the wreck first." end
+			if q.action == "replace" then return false, T("Get out of the wreck first.") end
 			local ok, speed = pcall(G.N, "ENTITY::GET_ENTITY_SPEED", "h->f32", inside)
-			if ok and type(speed) == "number" and speed > 1 then return false, "Stop first." end
+			if ok and type(speed) == "number" and speed > 1 then return false, T("Stop first.") end
 		end
-		if s.due then return false, "One moment. Your last order is being paid back." end
+		if s.due then return false, T("One moment. Your last order is being paid back.") end
 		local t = Core.copy(s)
 		-- in the save until it's done, so a load in between pays it back; a rebuild is done at once
 		if q.action ~= "rebuild" and (q.free or q.total > 0) then
@@ -599,17 +605,17 @@ function App.handle(c: any): (boolean, any)
 		-- where a vehicle can be moved to; as JSON text in pieces, like the status's lists
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, T("No such vehicle.") end
 		return true, pack(Move.places(s, car))
 	elseif fn == "ssr.move" then
 		local ok, why = Move.go(s, tonumber(c.args and c.args[1]), c.args and c.args[2], tonumber(c.args and c.args[3]),
 			tonumber(c.args and c.args[4]), c.args and c.args[5])
 		if not ok then return false, why end
 	elseif fn == "ssr.hire_driver" then
-		if s.driver then return false, Data.driver.name .. " already works for you." end
+		if s.driver then return false, T("{name} already works for you.", { name = Data.driver.name }) end
 		local owns = false
 		for id in s.lots do if not (Live.LOTS[id] and Live.LOTS[id].starter) then owns = true end end
-		if not owns then return false, "Marv only puts staff on a company that owns land." end
+		if not owns then return false, T("Marv only puts staff on a company that owns land.") end
 		local t = Core.copy(s)
 		t.driver, t.runs = true, 0
 		Core.charge(t, "driver", Live.cost(Data.driver.price), "-")
@@ -629,10 +635,10 @@ function App.handle(c: any): (boolean, any)
 		-- a map destination on the vehicle: its space, where it is now, or where it was last seen
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, T("No such vehicle.") end
 		local r = Live.R[car.id]
 		if car.state == "out" and not (r and G.exists(r.car)) and not car.pos and not Live.out_pos[tostring(car.id)] then
-			return false, "Nobody's seen it since you took it out, so there's no telling where it is."
+			return false, T("Nobody's seen it since you took it out, so there's no telling where it is.")
 		end
 		local x, y, z = Delivery.car_pos(car)
 		if car.state == "parked" then
@@ -642,22 +648,22 @@ function App.handle(c: any): (boolean, any)
 				if to then x, y, z = to[1], to[2], to[3] end
 			end
 		end
-		if not x then return false, "There's no telling where it is." end
+		if not x then return false, T("There's no telling where it is.") end
 		local ok = pcall(G.N, "HUD::_SET_NEW_WAYPOINT_AT_COORD", "f32,f32,f32,i32->", x, y, z, 0)
-		if not ok then return false, "The map wouldn't take the destination." end
+		if not ok then return false, T("The map wouldn't take the destination.") end
 		Live.say(Facts.car_title(car) .. ": map destination set")
 	elseif fn == "ssr.gps_lot" then
 		local lot = Live.LOTS[tostring(c.args and c.args[1])]
-		if not lot or not Live.lot_open(lot) then return false, "No such property." end
+		if not lot or not Live.lot_open(lot) then return false, T("No such property.") end
 		local to = Lots.lot_gps(lot)
-		if not to then return false, "There's no telling where it is." end
+		if not to then return false, T("There's no telling where it is.") end
 		local ok = pcall(G.N, "HUD::_SET_NEW_WAYPOINT_AT_COORD", "f32,f32,f32,i32->", to[1], to[2], to[3], 0)
-		if not ok then return false, "The map wouldn't take the destination." end
+		if not ok then return false, T("The map wouldn't take the destination.") end
 		Live.say(lot.name .. ": map destination set")
 	elseif fn == "ssr.unregister" then
 		local id = tonumber(c.args and c.args[1])
 		local car = id and Core.car(s, id :: number)
-		if not car then return false, "No such vehicle." end
+		if not car then return false, T("No such vehicle.") end
 		if Live.delivery and Live.delivery.id == car.id then
 			Live.drop_delivery("its registration is being cancelled", nil)
 			s = Live.state :: Core.State
@@ -678,6 +684,9 @@ function App.handle(c: any): (boolean, any)
 		if not ok then return false, why end
 	elseif fn == "ssr.set_platform" then
 		local ok, why = Workshop.set_platform(c.args and c.args[1])
+		if not ok then return false, why end
+	elseif fn == "ssr.set_language" then
+		local ok, why = Language.set(c.args and c.args[1])
 		if not ok then return false, why end
 	elseif fn == "ssr.dev_replay_msgs" then
 		-- dev tool: forgets every message so they arrive again, with their notices
@@ -824,7 +833,7 @@ function App.answer(): boolean
 	local ok, done, v = pcall(App.handle, c)
 	if not ok then
 		Live.say("call failed: " .. tostring(done))
-		App.reply(c.id, false, "Something went wrong: " .. tostring(done))
+		App.reply(c.id, false, T("Something went wrong: {why}", { why = tostring(done) }))
 		return true
 	end
 	App.reply(c.id, done, v)

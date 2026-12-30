@@ -29,6 +29,7 @@ cars, boats, planes and helicopters at Wild Hog Point.
 - **An app made for big collections:** pictures of your lots and vehicles, and everything sorted by lot, name, type or newest.
 - **Move a vehicle to another space or lot** from its page in the app: free on the same lot, else the price of a delivery or one of Rafi's free runs.
 - **Spending:** what you've spent on fees, deliveries and repairs, in total and per car.
+- **In English, French and Spanish:** the app, Marv and Rafi speak the game's language, or the one you pick in the app's Settings.
 
 ![Lots](docs/images/header-lots.jpg)
 
@@ -114,7 +115,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.30.0. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.30.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -142,7 +143,17 @@ What we've tried ourselves:
 | larp-more-better 0.8.1 | 1.2.0 | Works (last tried with 0.23.1) |
 | Tequila 0.8.1, native renderer | 1.2.0 | Stays closed: VISE 1.2.0 can't reach the saves there. VISE 1.2.1 says it can; we haven't tried it yet |
 
-Others may work too: this is only what we've tried. Native Linux isn't supported: the mod's plugins and phone app are Windows programs.
+Others may work too: this is only what we've tried. The files here are for Windows; for Linux, see below.
+
+### Linux (PengVIn)
+
+There's an [unofficial port for PengVIn](https://git.gtahub.st/pengvin-community/pengvin-community-mods/src/branch/main/real-garages-vi), made by **[@gw1337x](https://github.com/gw1337x)** and kept up to date with **[@ARLeviss](https://github.com/ARLeviss)**. They rebuilt the
+plugins for Linux and redrew the whole Sunshine app without a browser, and they've followed release after release. All credit for Real Garages VI on Linux is theirs.
+**We're teaming up with them** to make Linux an official part of the mod.
+
+- Get it from PengVIn's mod catalog. Its page says which version it's at; new features arrive there a little later.
+- Something wrong on Linux? Please report it [to the port](https://git.gtahub.st/pengvin-community/pengvin-community-mods/issues), not here.
+- A save made with 0.30.0 or later can't open Sunshine in a port older than 0.30.0. Back up your saves if you use both.
 
 ## Install
 
@@ -246,6 +257,12 @@ Found a bug, know a spot that should be a lot, or have an idea?
 [Open an issue](https://github.com/korpsicle/real-garages-vi/issues/new/choose): there's a short form for each.
 Lots that make it in are credited in the release notes.
 
+### Languages
+
+The French and Spanish are a first version, translated by Claude. If you speak one of them and a line sounds wrong, you can fix it without any tools:
+open [French](languages/fr.txt) or [Spanish](languages/es.txt) on GitHub, press the pencil, change the line after the `=`, and propose the change. Keep every
+`{name}` as it is. Or open an issue with the line and how it should read. Whoever helps is credited.
+
 ## Credits
 
 - Vehicle models, mod slots, part names, the list of parts saves use, kit presets and factory-look parts: [Kerosene](https://github.com/ACDevkit/Kerosene) (MIT; see
@@ -260,6 +277,7 @@ Lots that make it in are credited in the release notes.
   Putting a picture on the handset was worked out by vise-trailer (bagelshootingvertigo) and
   [Palmshift](https://github.com/Piixell/Palmshift) (Piixell).
 - The app's faster pictures, and the browser that starts with the phone: [FeelFried](https://github.com/FeelFried)'s [pull request](https://github.com/korpsicle/real-garages-vi/pull/12).
+- **Real Garages VI on Linux:** the [PengVIn port](https://git.gtahub.st/pengvin-community/pengvin-community-mods/src/branch/main/real-garages-vi) by **[@gw1337x](https://github.com/gw1337x)** and **[@ARLeviss](https://github.com/ARLeviss)**: the plugins for Linux, the Sunshine app drawn without a browser, and the testing in game.
 - Built on [VISE](https://github.com/letilav0/VISE) by letilav0 (MIT; see [third_party/LICENSE-VISE.txt](third_party/LICENSE-VISE.txt)).
 - The Rust libraries in the phone host, with their licences: [third_party/phone-host-crates.md](third_party/phone-host-crates.md).
 
@@ -281,6 +299,8 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.30.1:** Sunshine in French and Spanish. From 0.30.0, copying the `scripts` folder is enough.
+  - **French and Spanish.** The app, Marv's texts, Rafi and his garage follow the game's language. The app's Settings has a Language choice if you want another one than the game's.
 - **0.30.0:** back up your saves first: once you've saved with it, that save can't go back to 0.2x.
   - **The app is made for big collections.** Home shows what's out and your lots side by side; All Vehicles sorts the rest by lot, name, type or newest.
   - **Pictures of your vehicles** in the app: the game's own, one for each model. Copy the `plugins` folder too: `rgvi-pictures.asi` is new.

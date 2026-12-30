@@ -17,6 +17,8 @@ local Slots = require("real_garages_shop_slots")
 local Prices = require("real_garages_shop_prices")
 local Trip = require("real_garages_shop_trip")
 local Lines = require("real_garages_shop_lines")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Visit = {}
 
@@ -50,7 +52,7 @@ end
 function Visit.open(car: string)
 	local groups, by_group, count = Slots.build_slots(car)
 	if count == 0 then
-		Now.note("Rafi: nothing I can change on this one.")
+		Now.note(T("Rafi: nothing I can change on this one."))
 		local all, known, hidden = G.slots_of(car), 0, 0
 		for _, hash in all do
 			local si = Names.SLOT_INFO[hash]
@@ -65,7 +67,7 @@ function Visit.open(car: string)
 	local ok, cam = pcall(G.N, "CAMERA::CREATE_CAMERA_WITH_PARAMS", "u32,v3,v3,f32,b,i32->i32", Camera.CAM_HASH,
 		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 50.0, true, Camera.ROT_ORDER)
 	if not ok or type(cam) ~= "number" or cam == 0 then
-		Now.note("Rafi: can't set up the camera.")
+		Now.note(T("Rafi: can't set up the camera."))
 		Now.say("camera create failed: " .. tostring(cam))
 		return
 	end
@@ -217,7 +219,7 @@ function Visit.close(why: string)
 	end
 	Sunshine.hold(nil, Core.visit_parts(s.touched, gone, s.built or {}, G.TRACKERS, own, sure))
 	Now.view = nil
-	if s.bought > 0 then Now.note(string.format("Rafi: %d part%s fitted.", s.bought, if s.bought == 1 then "" else "s")) end
+	if s.bought > 0 then Now.note(if s.bought == 1 then T("Rafi: 1 part fitted.") else T("Rafi: {n} parts fitted.", { n = s.bought })) end
 	Now.say(string.format("closed (%s): %d bought, %d put back", why, s.bought, put_back))
 end
 

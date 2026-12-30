@@ -7,6 +7,8 @@ local GameUI = require("game_ui") -- VISE's: map styles of our own, so the lots 
 local Live = require("real_garages_live")
 local Facts = require("real_garages_facts")
 local Lots = require("real_garages_lots")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Marks = {}
 
@@ -51,7 +53,7 @@ function Marks.tick_parked(c: Core.Car, r: Live.Run, inside: string?)
 	if r.blip then return end
 	local style = mark_style(c.model)
 	if style then
-		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style, text = Facts.car_title(c) .. " (loot in the trunk)" })
+		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style, text = T("{car} (loot in the trunk)", { car = Facts.car_title(c) }) })
 		if ok and type(id) == "number" then r.blip = { id = id, ui = true, x = x, y = y }; return end
 	end
 	r.blip = { id = G.blip_add(Data.delivery.blip_style, x, y, z) or 0, ui = false, x = x, y = y }

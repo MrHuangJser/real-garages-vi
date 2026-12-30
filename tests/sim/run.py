@@ -4,6 +4,8 @@
   python tests/sim/run.py LUAU --against COMMIT     the same sessions on COMMIT's scripts too: every game call, log line and
                                                     save must be the same, in the same order
   python tests/sim/run.py LUAU --update-from COMMIT  sessions that start on COMMIT's scripts and update to these
+  python tests/sim/run.py LUAU --lang fr            the game in that language: no errors, Rafi's menu fits, and the saves and
+                                                    payments are the same as in English; lists the texts it has no words for
   --seeds N (default 12), --ticks N (default 1200)   how many sessions, and how long
 
 LUAU is the luau program (github.com/luau-lang/luau releases). Sessions run side by side. It proves nothing about the
@@ -75,7 +77,10 @@ def ordered(text):
     return re.sub(r'\bfor ([^=\n]*?) in (.+?) do\b', r'for \1 in ORDERED(\2) do', text)
 
 
-def bundle(src, seed, ticks, path, before=None):
+LANGS = {'en': 0x08659ED8, 'fr': 0xAA176149, 'es': 0xC15B10C4}
+
+
+def bundle(src, seed, ticks, path, before=None, lang='en'):
     """one file: each script and module as a function, then the world. Returns the first line of each part."""
     parts, at, line = [], {}, 1
 
@@ -84,7 +89,7 @@ def bundle(src, seed, ticks, path, before=None):
         parts.append(text)
         line += text.count('\n')
 
-    add(f'local SEED, TICKS = {seed}, {ticks}\nlocal MODULES: any, SCRIPTS: any = {{}}, {{}}\n' + ORDERED)
+    add(f'local SEED, TICKS, LANG = {seed}, {ticks}, {LANGS[lang]}\nlocal MODULES: any, SCRIPTS: any = {{}}, {{}}\n' + ORDERED)
     for name, text in sorted(src.items()):
         if name == 'real_garages_phone':
             continue
@@ -125,12 +130,25 @@ def session(luau, path, coverage):
     return '\n'.join(lines), cwd / 'coverage.out'
 
 
+def kept(trace):
+    return '\n'.join(x for x in trace.split('\n') if re.match(r'(save|store|unstore) |VISE::_BANK|== ', x))
+
+
+def without_language(trace):
+    """a version from before the languages doesn't ask the game for its own"""
+    # the prints between the calls come a little earlier or later then
+    lines = [re.sub(r',(?:lang|lang_choice|lang_game)=[^,}]*(?=[,}])', '', x) for x in trace.split('\n')
+             if not re.search(r'GET_CURRENT_LANGUAGE|\] language: |^(STATUS|PILE|CARS|LONG|moves:|[A-Z ]+ checked)', x)]
+    return re.sub(r'(END seed \d+: )\d+ calls', r'\1 calls', '\n'.join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('luau')
     ap.add_argument('--against')
     ap.add_argument('--update-from', help='each session starts on this commit\'s scripts, then updates to the ones here: '
                     'every vehicle, its look and its receipt must come over')
+    ap.add_argument('--lang', choices=['fr', 'es'])
     ap.add_argument('--seeds', type=int, default=12)
     ap.add_argument('--ticks', type=int, default=1200)
     ap.add_argument('--keep', help='folder for the traces (default: a temporary one, deleted)')
@@ -141,14 +159,14 @@ def main():
     work = pathlib.Path(a.keep or tmp.name).resolve()
     work.mkdir(parents=True, exist_ok=True)
     new = sources(None)
-    old = sources(a.against) if a.against else None
+    old = sources(a.against) if a.against else new if a.lang else None
     before = sources(a.update_from) if a.update_from else None
     jobs, maps = [], {}
     for seed in range(1, a.seeds + 1):
         for tag, src in (('new', new), ('old', old)):
             if src is not None:
                 p = work / f'{tag}{seed}.luau'
-                maps[tag, seed] = bundle(src, seed, a.ticks, p, before)
+                maps[tag, seed] = bundle(src, seed, a.ticks, p, before, a.lang if a.lang and tag == 'new' else 'en')
                 jobs.append((tag, seed, p))
     # every session is a program of its own; two cores are left for the rest of the PC
     with ThreadPoolExecutor(max(1, min(8, (os.cpu_count() or 4) - 2))) as pool:
@@ -170,7 +188,7 @@ def main():
                 print('  ' + x)
         for e in errs[:8]:
             bad += 1
-            print('  ' + e[:300])
+            print('  ' + e[:900 if 'fullest page' in e else 300])
         if a.keep:
             (work / f'new{seed}.txt').write_text(text, encoding='utf-8')
         if old is not None:
@@ -178,6 +196,11 @@ def main():
             if a.keep:
                 (work / f'old{seed}.txt').write_text(was, encoding='utf-8')
             same = re.sub(r'\bline \d+(?=: )', 'line', text)
+            if a.lang:
+                # the words differ, what's kept and paid doesn't
+                was, same = kept(was), kept(same)
+            elif 'real_garages_language' not in old:
+                same, was = without_language(same), without_language(was)
             if was != same:
                 bad += 1
                 x, y = was.split('\n'), same.split('\n')
@@ -190,6 +213,9 @@ def main():
             for m in re.finditer(r'^DA:(\d+),(\d+)', cov.read_text(), re.M):
                 n = int(m[1])
                 hits[n] = hits.get(n, 0) + int(m[2])
+    if a.lang:
+        for x in sorted({x for (t, _), r in out.items() if t == 'new' for x in r[0].split('\n') if x.startswith('MISSED ')}):
+            print(x)
     if before:
         # a check that saw nothing to bring over proves nothing
         moved = [re.findall(r'^UPDATE saved.*?: (\d+) vehicle\(s\), (\d+) look\(s\), (\d+) receipt', t, re.M) for (t, _) in out.values()]
@@ -201,7 +227,7 @@ def main():
     ran = total = 0
     lines_of = maps['new', 1]
     for name, (start, count) in lines_of.items():
-        if name == 'world' or re.match(r'real_garages_((modelparts|partnames|partcodes)_\d|(fees|models|codes|presets|versions|extras|slots|bodyparts|marvtexts)$)', name):
+        if name == 'world' or re.match(r'real_garages_((modelparts|partnames|partcodes)_\d|(fees|models|codes|presets|versions|extras|slots|bodyparts|marvtexts|lang_[a-z]+)$)', name):
             continue
         mine = {n - start + 1: h for n, h in hits.items() if start <= n < start + count}
         ran += sum(1 for h in mine.values() if h)

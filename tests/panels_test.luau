@@ -59,7 +59,7 @@ do
 		if name == "real_garages_core" then return { times = function(n, x) return n * x end } end
 		if name == "real_garages_data" then return { garage = { prices = { remove = 50, scrap = 100, wear = {}, class = { Super = 2 }, slots = { { "hood", 1800 } }, step = 0.08, step_max = 1.6, cap = 10000 } }, scuba = { price = 1 } } end
 		if name == "real_garages_shop_panels" then return PANELS end
-		if name == "real_garages_shop_names" then return { part_name = function(x) return if x == 3 then "Damaged Hood 1" else "Hood " .. x end } end
+		if name == "real_garages_shop_names" then local function name(x) return if x == 3 then "Damaged Hood 1" else "Hood " .. x end; return { part_name = name, show = name } end
 		return if name == "real_garages_shop_slots" then { armor_price = {}, scuba = {} } elseif name == "real_garages_shop_parts" then { is_kit = function() return false end } else {}
 	end)
 	local page: any = { name = "Hood", parts = hood }

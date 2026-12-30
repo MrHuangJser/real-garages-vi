@@ -14,10 +14,13 @@ local Facts = require("real_garages_facts")
 local Notices = require("real_garages_notices")
 local Lots = require("real_garages_lots")
 local Books = require("real_garages_books")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Mail = {}
 
-Marv.load(require("real_garages_marvtexts") :: any)
+Marv.load(require("real_garages_marvtexts") :: any, Lang)
+Messages.load(Lang)
 
 -- What Marv's messages may ask about the game (real_garages_messages).
 local function money(n: number): string
@@ -110,7 +113,7 @@ end
 -- and the phone's conversation want every one of them again each second or so (2026-12-24, the script was stopped for it).
 local shown: { [string]: any }, shown_n = {}, 0
 function Mail.render_msg(rec: Core.Msg): any?
-	local key = rec.id .. "|" .. rec.read .. "|" .. (rec.lot or "") .. "|" .. (rec.param or "")
+	local key = Lang.code .. "|" .. rec.id .. "|" .. rec.read .. "|" .. (rec.lot or "") .. "|" .. (rec.param or "")
 	if shown[key] then return shown[key] end
 	local m = render(rec)
 	if m then
@@ -143,7 +146,7 @@ end
 
 -- Which of his texts you want: "all", "some" (what matters) or "none".
 function Mail.set_texts(want: any): (boolean, string?)
-	if want ~= "all" and want ~= "some" and want ~= "none" then return false, "No such choice." end
+	if want ~= "all" and want ~= "some" and want ~= "none" then return false, T("No such choice.") end
 	local s = Live.state :: Core.State
 	if want == (s.texts or "all") then return true, nil end
 	local t = Core.copy(s)
@@ -207,7 +210,7 @@ function Mail.tick_messages()
 	msg_check_t = Live.clock + 1
 	sync_chat()
 	local did = Chat.poll()
-	if did == "read" then Mail.read_all() elseif did == "call" then Notices.notice("I don't do calls. Check your messages.") end
+	if did == "read" then Mail.read_all() elseif did == "call" then Notices.notice(T("I don't do calls. Check your messages.")) end
 	local due: { any } = Messages.due(Live.state :: Core.State, Mail.msg_ctx)
 	local open = {} -- "every lot" is every one this player can know of
 	for _, l in Data.lots do if Live.lot_open(l) then table.insert(open, l) end end

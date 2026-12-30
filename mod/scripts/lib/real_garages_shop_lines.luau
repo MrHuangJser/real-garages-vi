@@ -2,6 +2,8 @@
 -- He works at Euroform Automotive and does this on the side: his supervisor mustn't know (never Marv, it isn't his place). By day he's at
 -- work in town, so at Wild Hog Point in those hours he took the day off (user, 2026-12-27).
 
+local Lang = require("real_garages_lang")
+
 local Lines = {}
 
 local WORK_FROM, WORK_TO = 8, 18 -- his hours at Euroform
@@ -55,7 +57,7 @@ function Lines.greet(hog: boolean, hour: number, kind: string?, now: number, rol
 	local i = roll(#says)
 	if i == last[list] then i = i % #says + 1 end
 	last[list] = i
-	return "Rafi: " .. says[i]
+	return "Rafi: " .. Lang.t(says[i])
 end
 
 return Lines

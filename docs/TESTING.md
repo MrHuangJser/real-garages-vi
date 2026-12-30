@@ -60,6 +60,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Phone app and buttons | 9, 33, 91, 101, 110, 123, 125 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
+| Languages | 126 |
 | Rafi's Garage: the visit, menu, camera, light | 14, 20, 25, 34, 35, 36, 37, 44, 52, 64, 83, 84, 90 |
 | Rafi's Garage: parts, presets, trackers, armor | 15, 17, 18, 21, 40, 53, 57, 60, 61, 62, 63, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 86, 87, 88, 89, 92, 93, 94, 95, 96, 97, 100, 104, 105, 106, 113, 120, 121, 122 |
 | Trunks and Loadout | 16, 19, 114 |
@@ -391,5 +392,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 124. **Move.** A parked vehicle's page, Move: to another space on its lot (free), standing beside it: the view tilts up and it's on the new space, once, with its loot. To another lot from far away: the price or a free run, and it's there when you come.
     To the lot you're standing on. A plane only gets stands it fits. Wanted, or sitting in it: it says why not. Drive it to another lot and leave it there: its own lot stays the same. Save and load.
 125. **Pictures of vehicles** (needs `rgvi-pictures.asi`). The first time, they show within seconds of opening the app, on the rows and at the top of a vehicle's page. A trailer keeps its drawing. The log names the game's file and how many were made.
+126. **Languages.** Settings, Language, Français: the app changes at once, and so do the next notice, Marv's texts and the names on the map markers. At Rafi's: every page fits, nothing runs into the prices or off the chart, no letters missing in the headings and hints; a paint, a preset and a plate say the right thing.
+    The same in Español. Pick English, then Same as the Game: English again. Restart the game: the choice is kept. With the game itself in French or Spanish: Sunshine follows it, also when it's changed while playing (Spanish has two: Spain and Latin America). `vise.log` has a `language:` line and no errors.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

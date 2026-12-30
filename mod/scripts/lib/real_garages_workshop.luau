@@ -5,6 +5,8 @@
 local Data = require("real_garages_data")
 local G = require("real_garages_game")
 local Live = require("real_garages_live")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Workshop = {}
 
@@ -253,8 +255,8 @@ function Workshop.forget()
 end
 
 function Workshop.set_platform(want: any): (boolean, string?)
-	if type(want) ~= "boolean" then return false, "No such choice." end
-	if vise.storage.set(OFF, not want) == false then return false, "Couldn't save that." end
+	if type(want) ~= "boolean" then return false, T("No such choice.") end
+	if vise.storage.set(OFF, not want) == false then return false, T("Couldn't save that.") end
 	off = not want
 	Live.say("workshop: platform " .. (if want then "on" else "off"))
 	return true, nil

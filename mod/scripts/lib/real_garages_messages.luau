@@ -10,7 +10,11 @@
 -- "letter", "driver"). {lot}, {car} and {blurb} are filled in from the message's parameter or its lot; {price} is
 -- the driver's price (ctx.driver_price). matters: still comes with "Only what matters" picked in Settings.
 
+local T: (string, { [string]: any }?) -> string = nil :: any -- Lang.t, given by load: the tests have no require by name
+
 local Messages = {}
+
+function Messages.load(lang: any) T = lang.t end
 
 Messages.from = { name = "Marv Tolliver", firm = "Tolliver & Associates" }
 
@@ -295,11 +299,11 @@ function Messages.put(text: string, what: string, with: string): string
 end
 
 local function fill(text: string, param: string?, lot: any?, ctx: Ctx?): string
-	text = Messages.put(text, "{price}", (ctx and ctx.driver_price) or "a fee")
+	text = Messages.put(text, "{price}", (ctx and ctx.driver_price) or T("a fee"))
 	text = Messages.put(text, "{lot}", (lot and lot.name) or param or "")
 	text = Messages.put(text, "{id}", (lot and lot.id) or "")
-	text = Messages.put(text, "{car}", param or "vehicle")
-	text = Messages.put(text, "{blurb}", (lot and lot.blurb) or "")
+	text = Messages.put(text, "{car}", param or T("vehicle"))
+	text = Messages.put(text, "{blurb}", (lot and T(lot.blurb)) or "")
 	if string.find(text, "  ", 1, true) then text = string.gsub(text, "  +", " ") end
 	return text
 end
@@ -313,7 +317,7 @@ function Messages.render(rec: { id: string, read: string, param: string? }, ctx:
 		for _, l in ctx.lots do if l.id == rec.param then lot = l end end
 	end
 	-- the preview is only the start of it: "..." says there's more to read
-	local preview, text = fill(m.preview, rec.param, lot, ctx), fill(m.text, rec.param, lot, ctx)
+	local preview, text = fill(T(m.preview), rec.param, lot, ctx), fill(T(m.text), rec.param, lot, ctx)
 	if preview ~= text then preview = string.gsub(preview, "%.*$", "") .. "..." end
 	return {
 		id = rec.id, read = rec.read == "r",

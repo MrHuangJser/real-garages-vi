@@ -11,6 +11,8 @@ local Restore = require("real_garages_shop_restore")
 local Wear = require("real_garages_wear")
 local Paint = require("real_garages_shop_paint")
 local Panels = require("real_garages_shop_panels")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 Paint.label(Names.preset_label)
 Panels.label(Names.preset_label)
 Restore.label(Names.preset_label)
@@ -196,7 +198,7 @@ function Slots.shut(car: string, slot: Parts.Slot): boolean
 	return (slot.hash == LAYER_2 or slot.hash == Panels.SKIRTS) and slot.original == 0 and G.slot_locked(car, slot.hash)
 end
 function Slots.shut_why(slot: Parts.Slot): string
-	return if slot.hash == Panels.SKIRTS then "Rafi: it needs side skirts first." else "Rafi: needs a livery that takes a second layer. Try another one first."
+	return T(if slot.hash == Panels.SKIRTS then "Rafi: it needs side skirts first." else "Rafi: needs a livery that takes a second layer. Try another one first.")
 end
 local model_parts: { [number]: any } = {}
 

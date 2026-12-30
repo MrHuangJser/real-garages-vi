@@ -1,0 +1,4322 @@
+# Real Garages VI in another language. The English line, and under it "= " and the translation. Change only the lines with =.
+# {car}, {lot}, {n} and the like are filled in by the game: keep each one, wherever it fits in your sentence.
+# Nothing after the = leaves that line in English. Names of places, makers and people stay as they are.
+# The notices of the game cut a line at about 40 letters, and Rafi's menu is narrow: keep those as short as the English.
+# How to send in a correction: README.md, "Languages".
+
+# ==============================================================================================================
+# phone app
+# The app on the phone.
+
+Sunshine
+= Sunshine
+
+Storage & Registry
+= Storage & Registry
+
+We're closed
+= C'est fermé
+
+Attorneys at Law · Business Formation · Discretion
+= Avocats · Création de sociétés · Discrétion
+
+You're about to have more cars than parking. In Leonida that's a problem: tickets, tows, the impound, and a DMV that takes it personally.
+= Vous aurez bientôt plus de voitures que de places où les garer. En Leonida, c'est un problème : amendes, remorquages, fourrière, et une administration qui en fait une affaire personnelle.
+
+Here's my idea. We form a company:
+= Voici mon idée. On crée une société :
+
+Sunshine Storage & Registry LLC
+= Sunshine Storage & Registry LLC
+
+. Your company buys the lots, your company registers the cars, and when the state comes asking, it asks a filing cabinet in my office.
+= . Votre société achète les terrains, votre société immatricule les voitures, et quand l'État vient poser des questions, il les pose à une armoire dans mon bureau.
+
+My fee for the paperwork is a one-time
+= Mes honoraires pour la paperasse, une fois pour toutes :
+
+. After that, you're in business.
+= . Après ça, vous êtes en affaires.
+
+FILED
+= CLASSÉ
+
+Form the LLC ·
+= Créer la société ·
+
+My Vehicles
+= Mes véhicules
+
+No vehicles on file
+= Aucun véhicule au dossier
+
+Drive one to your lot and register it.
+= Amenez-en un sur votre terrain et immatriculez-le.
+
+Everything's parked
+= Tout est garé
+
+Vehicles you take out show up here.
+= Les véhicules que vous sortez s'affichent ici.
+
+My Lots
+= Mes terrains
+
+You don't own a lot yet
+= Vous n'avez pas encore de terrain
+
+Browse the listings below.
+= Voyez les annonces ci-dessous.
+
+All Vehicles
+= Tous les véhicules
+
+Form your LLC
+= Créer votre société
+
+Marv's letter ·
+= La lettre de Marv ·
+
+Lots for Sale
+= Terrains à vendre
+
+Marv Tolliver
+= Marv Tolliver
+
+Tolliver & Associates
+= Tolliver & Associates
+
+Hire a driver
+= Engager un chauffeur
+
+Spending
+= Dépenses
+
+Settings
+= Réglages
+
+About
+= À propos
+
+Activity, version
+= Activité, version
+
+Lot
+= Terrain
+
+A to Z
+= A à Z
+
+Type
+= Type
+
+Newest
+= Récents
+
+Owned
+= À vous
+
+Buy
+= Acheter
+
+Set GPS
+= Régler le GPS
+
+Spaces
+= Places
+
+Status
+= Statut
+
+Kept at
+= Gardé à
+
+Distance
+= Distance
+
+Condition
+= État
+
+Spent on it
+= Dépensé dessus
+
+Deliver to me
+= Me le livrer
+
+Move to another space
+= Changer de place
+
+Add scuba gear
+= Ajouter du matériel de plongée
+
+Cancel registration
+= Annuler l'immatriculation
+
+No free space fits it
+= Aucune place libre ne convient
+
+Free one up, or buy another lot.
+= Libérez-en une, ou achetez un autre terrain.
+
+Spent with Sunshine
+= Dépensé chez Sunshine
+
+Recent
+= Récent
+
+Nothing yet
+= Encore rien
+
+Fees and deliveries show up here.
+= Les frais et les livraisons s'affichent ici.
+
+Sunshine keeps its own books: these payments aren't in the bank's history. Totals are kept for good, the list holds the latest.
+= Sunshine tient ses propres comptes : ces paiements ne figurent pas dans l'historique de la banque. Les totaux sont gardés pour de bon, la liste montre les derniers.
+
+Tolliver & Associates · Attorney at Law
+= Tolliver & Associates · Avocat
+
+Nothing Marv sends is kept in your game's own messages.
+= Rien de ce que Marv envoie n'est gardé dans les messages du jeu.
+
+Marv's Texts
+= Les messages de Marv
+
+All
+= Tous
+
+Business, jokes and opinions
+= Affaires, blagues et opinions
+
+Only What Matters
+= Seulement l'important
+
+Deliveries, money and new lots
+= Livraisons, argent et nouveaux terrains
+
+None
+= Aucun
+
+Marv stays out of your phone
+= Marv n'encombre pas votre téléphone
+
+You won't miss out: his offers and listings are always in this app. Each save has its own setting.
+= Vous ne manquerez rien : ses offres et ses annonces sont toujours dans cette appli. Chaque sauvegarde a son propre réglage.
+
+Rafi at Wild Hog Point
+= Rafi à Wild Hog Point
+
+Built Up
+= Aménagé
+
+A floating deck at the dock, a shelter and lights at the workshop
+= Un ponton flottant au quai, un abri et des lumières à l'atelier
+
+Left As It Was
+= Laissé tel quel
+
+Nothing built there. Rafi works all the same.
+= Rien n'y est construit. Rafi travaille quand même.
+
+The same for all your saves.
+= Le même pour toutes vos sauvegardes.
+
+Language
+= Langue
+
+Same as the Game
+= Comme le jeu
+
+For this app, Marv, Rafi and his garage. The same for all your saves.
+= Pour cette appli, Marv, Rafi et son garage. La même pour toutes vos sauvegardes.
+
+Sunshine Storage & Registry is the Real Garages VI mod. Your vehicles are on file with Sunshine, kept by the mod in your story save. If the mod is removed they wait in its records, and they're back as you left them when it's installed again.
+= Sunshine Storage & Registry, c'est le mod Real Garages VI. Vos véhicules ont leur dossier chez Sunshine, tenu par le mod dans votre sauvegarde. Si le mod est retiré, ils attendent dans ses registres, et vous les retrouvez comme vous les avez laissés quand il est réinstallé.
+
+Activity
+= Activité
+
+Cancel
+= Annuler
+
+Free
+= Gratuit
+
+{n} ft
+= {n} pi
+
+{n} mi
+= {n} mi
+
+{n} free
+= {n} libres
+
+Sort by
+= Trier par
+
+Space {n}
+= Place {n}
+
+up to {n} ft
+= jusqu'à {n} pi
+
+Boat
+= Bateau
+
+On its way
+= En route
+
+Out
+= Dehors
+
+Cash
+= Liquide
+
+not enough
+= pas assez
+
+This takes BuckMe
+= Il faut BuckMe
+
+after {price}
+= après : {price}
+
+Arriving in {n} s
+= Arrive dans {n} s
+
+Arriving any moment
+= Arrive d'un instant à l'autre
+
+Delivered · {away} from you
+= Livré · à {away} de vous
+
+Delivered near you
+= Livré près de vous
+
+Out with you
+= Sorti avec vous
+
+Wrecked, {away} from you
+= Épave, à {away} de vous
+
+Wrecked
+= Épave
+
+On its way back to {lot}
+= Repart vers {lot}
+
+Left {away} from you
+= Laissé à {away} de vous
+
+Out · last seen with you
+= Dehors · vu en dernier avec vous
+
+Our script is not running.
+= Notre script ne tourne pas.
+
+We don't know you yet. Somebody will be in touch.
+= On ne vous connaît pas encore. Quelqu'un vous contactera.
+
+1 Vehicle
+= 1 véhicule
+
+{n} Vehicles
+= {n} véhicules
+
+1 Lot for Sale
+= 1 terrain à vendre
+
+{n} Lots for Sale
+= {n} terrains à vendre
+
+Messages
+= Messages
+
+My Vehicle
+= Mon véhicule
+
+Move To
+= Déplacer vers
+
+Pick a Space
+= Choisir une place
+
+For Sale
+= À vendre
+
+My Lot
+= Mon terrain
+
+Other
+= Autre
+
+Newest First
+= Les plus récents d'abord
+
+Its lot now
+= Son terrain actuel
+
+{away} from there
+= à {away} de là
+
+Kept at {lot}
+= Gardé à {lot}
+
+a free run
+= une course gratuite
+
+free
+= libre
+
+Move vehicle
+= Déplacer un véhicule
+
+Move the {car}?
+= Déplacer {car} ?
+
+From {lot}, {space}, to {to}, {place}. That's where it's kept from now on.
+= De {lot}, {space}, à {to}, {place}. C'est là que sera sa place désormais.
+
+It's one of {name}'s free runs.
+= C'est l'une des courses gratuites de {name}.
+
+Move it
+= Déplacer
+
+{car} is now kept at {lot}.
+= {car} : désormais gardé à {lot}.
+
+Vehicle moved.
+= Véhicule déplacé.
+
+Register this vehicle
+= Immatriculer ce véhicule
+
+Register with Sunshine
+= Immatriculer chez Sunshine
+
+kept at {lot}
+= gardé à {lot}
+
+can have scuba gear
+= peut avoir du matériel de plongée
+
+on Marv
+= offert par Marv
+
+est.
+= env.
+
+On file
+= Au dossier
+
+This vehicle is registered with Sunshine.
+= Ce véhicule est immatriculé chez Sunshine.
+
+Not registered
+= Non immatriculé
+
+Off the books
+= Hors registre
+
+Registration
+= Immatriculation
+
+Advanced tracker on board. Take it to Rafi's Garage first.
+= Traceur avancé à bord. Passez d'abord chez Rafi's Garage.
+
+Tracker on board. Take it to Rafi's Garage first.
+= Traceur à bord. Passez d'abord chez Rafi's Garage.
+
+Out and About
+= De sortie
+
+{n} on file · by lot, name or type
+= {n} au dossier · terrain, nom, type
+
+Drive one to {lot} and register it.
+= Amenez-en un à {lot} et immatriculez-le.
+
+Buy a lot first, then register vehicles there.
+= Achetez d'abord un terrain, puis immatriculez-y des véhicules.
+
+Full
+= Complet
+
+{n} available
+= {n} disponibles
+
+You own every lot on the market
+= Tous les terrains du marché sont à vous
+
+Sold
+= Vendu
+
+{away} away
+= à {away}
+
+{spaces} used
+= {spaces}
+
+Empty
+= Vide
+
+Vehicle
+= Véhicule
+
+Left
+= Laissé
+
+Lot is
+= Terrain
+
+{away} from you
+= à {away} de vous
+
+Like new
+= Comme neuf
+
+Repair
+= Réparer
+
+Replace
+= Remplacer
+
+Rebuild
+= Reconstruire
+
+free run
+= course gratuite
+
+Set GPS to it
+= GPS vers le véhicule
+
+Set GPS to {space}
+= GPS vers {space}
+
+Set GPS to its space
+= GPS vers sa place
+
+Sunshine is bringing it round by water, as close as it can get to you. It'll be marked on your map.
+= Sunshine l'amène par la mer, aussi près de vous que possible. Il sera indiqué sur votre carte.
+
+Sunshine is bringing it to a road near you. It'll be marked on your map.
+= Sunshine l'amène sur une route près de vous. Il sera indiqué sur votre carte.
+
+Waiting for you nearby, marked on your map.
+= Il vous attend tout près, indiqué sur votre carte.
+
+Waiting where you left it. Sunshine doesn't deliver aircraft: you fly it out.
+= Il attend là où vous l'avez laissé. Sunshine ne livre pas les aéronefs : c'est vous qui le sortez.
+
+Waiting on its space. Get in and drive it away whenever you like.
+= Il attend sur sa place. Montez et partez quand vous voulez.
+
+Set it down on a free spot at its helipad or hangar to put it away, or leave it anywhere: it stays there, marked on your map.
+= Posez-le sur un emplacement libre de son hélipad ou de son hangar pour le ranger, ou laissez-le n'importe où : il y reste, indiqué sur votre carte.
+
+Bring it back to a free space at your lot to park it, or leave it anywhere: it stays there, marked on your map.
+= Ramenez-le sur une place libre de votre terrain pour le garer, ou laissez-le n'importe où : il y reste, indiqué sur votre carte.
+
+It stays where you left it, marked on your map, until you use another boat of yours.
+= Il reste où vous l'avez laissé, indiqué sur votre carte, jusqu'à ce que vous preniez un autre de vos bateaux.
+
+It stays where you left it, marked on your map, until you use another helicopter of yours. Sunshine doesn't deliver aircraft.
+= Il reste où vous l'avez laissé, indiqué sur votre carte, jusqu'à ce que vous preniez un autre de vos hélicoptères. Sunshine ne livre pas les aéronefs.
+
+It stays where you left it, marked on your map, until you use another plane of yours. Sunshine doesn't deliver aircraft.
+= Il reste où vous l'avez laissé, indiqué sur votre carte, jusqu'à ce que vous preniez un autre de vos avions. Sunshine ne livre pas les aéronefs.
+
+It stays where you left it, marked on your map, until you use another motorcycle of yours.
+= Elle reste où vous l'avez laissée, indiquée sur votre carte, jusqu'à ce que vous preniez une autre de vos motos.
+
+It stays where you left it, marked on your map. Sunshine leaves {n} cars out: one more, and the one you haven't used the longest goes back to its space.
+= Il reste où vous l'avez laissé, indiqué sur votre carte. Sunshine laisse {n} voitures dehors : une de plus, et celle qui n'a pas servi depuis le plus longtemps retourne à sa place.
+
+Sunshine is bringing it back to its space.
+= Sunshine le ramène à sa place.
+
+Sunshine can replace it right here, with its paint and parts.
+= Sunshine peut le remplacer ici même, avec sa peinture et ses pièces.
+
+Sunshine can rebuild it, with its paint and parts, and put it back on its space.
+= Sunshine peut le reconstruire, avec sa peinture et ses pièces, et le remettre à sa place.
+
+Have it delivered: it comes back rebuilt, with its paint and parts.
+= Faites-le livrer : il revient reconstruit, avec sa peinture et ses pièces.
+
+{left} of {n} free runs left today
+= {left} courses gratuites sur {n} aujourd'hui
+
+driver & mechanic
+= chauffeur et mécano
+
+{price} all told
+= {price} en tout
+
+Fees, deliveries and repairs
+= Frais, livraisons et réparations
+
+{kind} refund
+= {kind}, remboursement
+
+today
+= aujourd'hui
+
+yesterday
+= hier
+
+{n} days ago
+= il y a {n} jours
+
+View the listings
+= Voir les annonces
+
+Read the letter
+= Lire la lettre
+
+Open the lot
+= Ouvrir le terrain
+
+Hire {name}
+= Engager {name}
+
+Open
+= Ouvrir
+
+Marv's texts: all
+= Messages de Marv : tous
+
+Marv's texts: only what matters
+= Messages de Marv : seulement l'important
+
+Marv's texts: none
+= Messages de Marv : aucun
+
+Sunshine isn't in the game's language yet: English
+= Sunshine ne parle pas encore la langue du jeu : anglais
+
+Sunshine doesn't deliver aircraft.
+= Sunshine ne livre pas les aéronefs.
+
+The state doesn't register boats, so Marv documents it his way: {price} a foot, {n} ft.
+= L'État n'immatricule pas les bateaux, alors Marv s'en occupe à sa façon : {price} le pied, {n} pi.
+
+That's a {what}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country.
+= Type : {what}. Marv ne facture pas au pied ce qui peut riposter : c'est le prix pour qu'il ne figure sur aucune liste du pays.
+
+Marv files aircraft his way, by size: {price} a foot, {n} ft.
+= Marv classe les aéronefs à sa façon, selon la taille : {price} le pied, {n} pi.
+
+Military hardware goes on the books at triple.
+= Le matériel militaire entre au registre au triple du prix.
+
+The state won't register this one, so Marv files it his way. That costs extra.
+= L'État refuse d'immatriculer celui-ci, alors Marv s'en occupe à sa façon. Ça coûte plus cher.
+
+The fee is an estimate for this model.
+= Le prix est une estimation pour ce modèle.
+
+Sunshine Registry
+= Registre Sunshine
+
+Register the {car}?
+= Immatriculer {car} ?
+
+It's kept at {lot}.
+= Gardé à {lot}.
+
+Pay & Register
+= Payer et immatriculer
+
+Add scuba gear, {price}
+= Ajouter du matériel de plongée, {price}
+
+On deck, ready to dive.
+= Sur le pont, prêt à plonger.
+
+Replaces the cargo on board now.
+= Remplace le chargement actuel.
+
+Registered, with scuba gear on deck. Tie it up in a free slip to keep it there.
+= Immatriculé, avec du matériel de plongée sur le pont. Amarrez-le à une place libre pour l'y garder.
+
+Registered. Tie it up in a free slip to keep it there.
+= Immatriculé. Amarrez-le à une place libre pour l'y garder.
+
+Registered. Set it down on a free spot there to keep it there.
+= Immatriculé. Posez-le sur un emplacement libre là-bas pour l'y garder.
+
+Registered. Leave it on a free space at the lot to park it.
+= Immatriculé. Laissez-le sur une place libre du terrain pour le garer.
+
+Registered.
+= Immatriculé.
+
+Buy property
+= Acheter un bien
+
+{spaces}, owned by Sunshine Storage & Registry LLC.
+= {spaces}, propriété de Sunshine Storage & Registry LLC.
+
+Property bought.
+= Terrain acheté.
+
+Form Sunshine Storage & Registry LLC?
+= Créer Sunshine Storage & Registry LLC ?
+
+A one-time fee for the paperwork.
+= Des frais uniques pour la paperasse.
+
+Pay Marv
+= Payer Marv
+
+Paperwork's filed. Sunshine Storage & Registry is in business.
+= Le dossier est déposé. Sunshine Storage & Registry est en affaires.
+
+Sunshine is in business.
+= Sunshine est en affaires.
+
+{lot} is set as your destination.
+= {lot} : destination réglée.
+
+Destination set.
+= Destination réglée.
+
+Your {car} is set as your destination.
+= Votre {car} : destination réglée.
+
+Sunshine Repairs
+= Réparations Sunshine
+
+Repair the {car}?
+= Réparer {car} ?
+
+Replace the {car}?
+= Remplacer {car} ?
+
+Fixed right where it stands.
+= Réparé sur place.
+
+The wreck goes, and yours is back in its place with its paint and parts.
+= L'épave disparaît, et le vôtre reprend sa place, avec sa peinture et ses pièces.
+
+Pay & Repair
+= Payer et réparer
+
+Pay & Replace
+= Payer et remplacer
+
+Rebuild the {car}?
+= Reconstruire {car} ?
+
+Back on its space at {lot}, with its paint and parts.
+= De retour à sa place à {lot}, avec sa peinture et ses pièces.
+
+Pay & Rebuild
+= Payer et reconstruire
+
+Your {car} is back on its space.
+= Votre {car} a retrouvé sa place.
+
+Rebuilt.
+= Reconstruit.
+
+Your {car} goes back to its space.
+= Votre {car} retourne à sa place.
+
+Sunshine Delivery
+= Livraison Sunshine
+
+Deliver the {car}?
+= Livrer {car} ?
+
+Delivery {price} ({n} mi) + repairs {repairs}.
+= Livraison {price} ({n} mi) + réparations {repairs}.
+
+Delivery {price} ({n} mi).
+= Livraison {price} ({n} mi).
+
+Brought to a road near you and marked on your map.
+= Amené sur une route près de vous et indiqué sur votre carte.
+
+Pay & Deliver
+= Payer et livrer
+
+{name} is bringing your {car}.
+= {name} amène votre {car}.
+
+Your {car} is on its way.
+= Votre {car} est en route.
+
+{name} is on the way.
+= {name} est en route.
+
+Delivery on its way.
+= Livraison en route.
+
+Sunshine Marine
+= Sunshine Marine
+
+Scuba gear for the {car}?
+= Matériel de plongée pour {car} ?
+
+You have to be at the boat.
+= Vous devez être près du bateau.
+
+Pay & Add
+= Payer et ajouter
+
+Scuba gear is going on deck.
+= On installe le matériel de plongée.
+
+Take the {car} off the books?
+= Rayer {car} du registre ?
+
+There's no refund. The vehicle stays where it is as an ordinary car.
+= Pas de remboursement. Le véhicule reste où il est, comme une voiture ordinaire.
+
+Cancel it
+= Rayer
+
+{car} is off the books.
+= {car} : rayé du registre.
+
+Registration cancelled.
+= Immatriculation annulée.
+
+Put {name} on retainer?
+= Prendre {name} à votre service ?
+
+Driver & mechanic: {n} free deliveries a day, repaired on the way. Cars from crime scenes cleaned up before the tow truck.
+= Chauffeur et mécano : {n} livraisons gratuites par jour, réparations en chemin. Les voitures laissées sur les lieux d'un crime disparaissent avant la dépanneuse.
+
+{name} is on the payroll.
+= {name} fait partie du personnel.
+
+script not running
+= le script ne tourne pas
+
+script v{n}
+= script v{n}
+
+{used} of {n} slips
+= Quais pris : {used} sur {n}
+
+1 slip it fits
+= 1 place à quai convient
+
+{n} slips it fits
+= {n} places à quai conviennent
+
+Slip {n}
+= Quai {n}
+
+1 Boat Slip
+= 1 place à quai
+
+{n} Boat Slips
+= {n} places à quai
+
+{used} of {n} stands
+= Places prises : {used} sur {n}
+
+1 stand it fits
+= 1 place d'avion convient
+
+{n} stands it fits
+= {n} places d'avion conviennent
+
+Stand {n}
+= Hangar {n}
+
+1 Aircraft Stand
+= 1 place d'avion
+
+{n} Aircraft Stands
+= {n} places d'avion
+
+{used} of {n} pads
+= Hélipads pris : {used} sur {n}
+
+1 pad it fits
+= 1 place d'hélipad convient
+
+{n} pads it fits
+= {n} places d'hélipad conviennent
+
+Pad {n}
+= Hélipad {n}
+
+1 Helipad
+= 1 hélipad
+
+{n} Helipads
+= {n} hélipads
+
+{used} of {n} spaces
+= Places prises : {used} sur {n}
+
+1 space it fits
+= 1 place convient
+
+{n} spaces it fits
+= {n} places conviennent
+
+1 Parking Space
+= 1 place de parking
+
+{n} Parking Spaces
+= {n} places de parking
+
+Parked
+= Garé
+
+With you
+= Avec vous
+
+Going home
+= Sur le retour
+
+Delivered
+= Livré
+
+Delivery
+= Livraison
+
+Repairs
+= Réparations
+
+Staff
+= Personnel
+
+LLC
+= Société
+
+Previous or next lot
+= Terrain précédent ou suivant
+
+Previous or next letter
+= Lettre précédente ou suivante
+
+Previous or next type
+= Type précédent ou suivant
+
+You own {lot}. Bring a boat there to register it.
+= {lot} est à vous. Amenez-y un bateau pour l'immatriculer.
+
+You own {lot}. Bring a plane or helicopter there to register it.
+= {lot} est à vous. Amenez-y un avion ou un hélicoptère pour l'immatriculer.
+
+You own {lot}. Land a helicopter there to register it.
+= {lot} est à vous. Posez-y un hélicoptère pour l'immatriculer.
+
+You own {lot}. Drive a vehicle or fly a helicopter there to register it.
+= {lot} est à vous. Amenez-y un véhicule ou un hélicoptère pour l'immatriculer.
+
+You own {lot}. Drive a vehicle there to register it.
+= {lot} est à vous. Amenez-y un véhicule pour l'immatriculer.
+
+Boats
+= Bateaux
+
+Coupes & Sedans
+= Coupés et berlines
+
+Emergency & Military
+= Secours et armée
+
+Helicopters
+= Hélicoptères
+
+Industrial & Utility
+= Industriels et utilitaires
+
+Motorcycles & Bicycles
+= Motos et vélos
+
+Muscle
+= Muscle cars
+
+Off-Road
+= Tout-terrain
+
+Planes
+= Avions
+
+SUVs & Pickups
+= SUV et pick-up
+
+Sports
+= Sportives
+
+Sports Classics
+= Sportives classiques
+
+Super
+= Supercars
+
+Trailers & Trains
+= Remorques et trains
+
+Vans & Buses
+= Vans et bus
+
+Unknown
+= Inconnu
+
+Armed helicopter
+= Hélicoptère armé
+
+Attack helicopter
+= Hélicoptère d'attaque
+
+Fighter jet
+= Avion de chasse
+
+standard
+= standard
+
+large
+= grand
+
+oversize
+= très grand
+
+giant
+= géant
+
+
+# ==============================================================================================================
+# calls and notices
+# What the app and the game's notices say. The notices (*) show about 40 letters.
+
+Sunshine couldn't answer: {why}
+= Sunshine n'a pas pu répondre : {why}
+
+full
+= complet
+
+{lot} is full.
+= {lot} est complet.
+
+takes standard size
+= taille standard seulement
+
+takes up to {size}
+= jusqu'à : {size}
+
+This one's {size}. The free spaces at {lot} take standard size vehicles.
+= Taille de ce véhicule : {size}. Les places libres à {lot} sont de taille standard.
+
+This one's {size}. The free spaces at {lot} take vehicles up to {most}.
+= Taille de ce véhicule : {size}. Les places libres à {lot} vont jusqu'à : {most}.
+
+takes up to {n} ft
+= jusqu'à {n} pi
+
+At {n} ft it's too big for {lot}. It takes up to {most} ft.
+= Avec {n} pi, c'est trop grand pour {lot}, qui va jusqu'à {most} pi.
+
+Marv: the state already has this one on its books. I don't do seconds.
+= Marv : l'État a déjà celui-ci au registre. Je ne passe pas en second.
+
+Marv: that one's yours already, and everybody in the Keys knows it. Bring me another.
+= Marv : celui-là est déjà à vous, et tout le monde le sait dans les Keys. Amenez-m'en un autre.
+
+Marv: it's still carrying a tracker. Take it to Rafi's Garage first.
+= Marv : il a encore un traceur. Passez d'abord chez Rafi's Garage.
+
+Helicopter
+= Hélicoptère
+
+Plane
+= Avion
+
+Marv: you need a Sunshine lot to keep it at first.
+= Marv : il vous faut d'abord un terrain Sunshine où le garder.
+
+Marv: no lot you own has a free space for this one.
+= Marv : aucun de vos terrains n'a de place libre pour celui-ci.
+
+Bring it to one of your Sunshine slips to register it.
+= Amenez-le à l'une de vos places à quai Sunshine pour l'immatriculer.
+
+Land it at one of your Sunshine helipads or hangars to register it.
+= Posez-le sur l'un de vos hélipads ou hangars Sunshine pour l'immatriculer.
+
+Bring it to one of your Sunshine hangars to register it.
+= Amenez-le à l'un de vos hangars Sunshine pour l'immatriculer.
+
+Drive it to one of your Sunshine lots, or Rafi's Garage, to register it.
+= Amenez-le sur l'un de vos terrains Sunshine, ou chez Rafi's Garage, pour l'immatriculer.
+
+{name}, driver & mechanic
+= {name}, chauffeur et mécano
+
+Your LLC is already formed.
+= Votre société existe déjà.
+
+Form your LLC first.
+= Créez d'abord votre société.
+
+No such lot.
+= Ce terrain n'existe pas.
+
+You already own {lot}.
+= {lot} est déjà à vous.
+
+You need a Sunshine space first.
+= Il vous faut d'abord une place Sunshine.
+
+Get in the vehicle you want to register.
+= Montez dans le véhicule à immatriculer.
+
+This vehicle is already registered.
+= Ce véhicule est déjà immatriculé.
+
+The scuba gear doesn't go on this one any more.
+= Le matériel de plongée ne va plus sur celui-ci.
+
+No such vehicle.
+= Ce véhicule n'existe pas.
+
+One moment. It's being put on.
+= Un instant. On l'installe.
+
+Wait until it's here.
+= Attendez qu'il soit là.
+
+Go to your boat first.
+= Allez d'abord à votre bateau.
+
+Not on a wreck. Have it fixed first.
+= Pas sur une épave. Faites-la d'abord réparer.
+
+Its build didn't load. Load your save again.
+= Sa configuration n'a pas chargé. Rechargez votre partie.
+
+It has scuba gear, or can't have any.
+= Il a déjà du matériel de plongée, ou ne peut pas en avoir.
+
+vehicle
+= véhicule
+
+Your {car} is already on its way.
+= Votre {car} est déjà en route.
+
+Your {car} is being seen to. One moment.
+= On s'occupe de votre {car}. Un instant.
+
+Not with the cops on you. Lose them first.
+= Pas avec les flics aux trousses. Semez-les d'abord.
+
+Finish up at Rafi's first.
+= Finissez d'abord chez Rafi.
+
+Marv's guys don't fly. Get closer to it.
+= Les gars de Marv ne volent pas. Approchez-vous.
+
+It's right here, and there's nothing to fix.
+= Il est juste là, et il n'y a rien à réparer.
+
+Get out of the wreck first.
+= Sortez d'abord de l'épave.
+
+Stop first.
+= Arrêtez-vous d'abord.
+
+One moment. Your last order is being paid back.
+= Un instant. On vous rembourse votre dernière commande.
+
+{name} already works for you.
+= {name} travaille déjà pour vous.
+
+Marv only puts staff on a company that owns land.
+= Marv ne donne du personnel qu'à une société qui a un terrain.
+
+Nobody's seen it since you took it out, so there's no telling where it is.
+= Personne ne l'a vu depuis que vous l'avez sorti : impossible de dire où il est.
+
+There's no telling where it is.
+= Impossible de dire où il est.
+
+The map wouldn't take the destination.
+= La carte a refusé la destination.
+
+No such property.
+= Ce bien n'existe pas.
+
+Something went wrong: {why}
+= Un problème est survenu : {why}
+
+Sunshine's records are full.
+= Les dossiers de Sunshine sont pleins.
+
+No save space left: other mods use it.
+= Plus de place : d'autres mods l'occupent.
+
+Couldn't write Sunshine's records.
+= Impossible d'écrire les dossiers.
+
+Delivery called off.
+= Livraison annulée.
+
+Called off. Try again.
+= Annulé. Réessayez.
+
+Order lost. Your free run is back.
+= Commande perdue. Course rendue.
+
+Order lost. Money back.
+= Commande perdue. Remboursé.
+
+Your {car} is as good as new.
+= Votre {car} est comme neuf.
+
+{name} brought your {car}.
+= {name} a amené votre {car}.
+
+Your {car} is here.
+= Votre {car} est là.
+
+You got to it first. Money back.
+= Vous l'avez trouvé avant nous. Remboursé.
+
+No open water near you.
+= Pas d'eau libre près de vous.
+
+No road near you to bring it to.
+= Pas de route près de vous où l'amener.
+
+Your {car} is rebuilt, on its space.
+= Votre {car} : reconstruit, à sa place.
+
+Repair called off. Money back.
+= Réparation annulée. Remboursé.
+
+Called off. Money back.
+= Annulé. Remboursé.
+
+Not enough cash, and not enough in BuckMe.
+= Pas assez de liquide, ni sur BuckMe.
+
+This takes BuckMe. You don't have it yet, or it's empty.
+= Il faut BuckMe. Vous ne l'avez pas encore, ou il est vide.
+
+Not enough in BuckMe.
+= Pas assez sur BuckMe.
+
+BuckMe can't be reached right now.
+= BuckMe est injoignable pour l'instant.
+
+That didn't go through. Try again in a moment.
+= Ça n'est pas passé. Réessayez dans un instant.
+
+BuckMe's busy. Try again in a moment.
+= BuckMe est occupé. Réessayez dans un instant.
+
+BuckMe didn't take the payment.
+= BuckMe a refusé le paiement.
+
+No scuba gear. Registration paid back.
+= Pas de plongée. Immat. remboursée.
+
+The scuba gear didn't fit. Money back.
+= Ça n'allait pas dessus. Remboursé.
+
+No such choice.
+= Ce choix n'existe pas.
+
+Couldn't save that.
+= Impossible de l'enregistrer.
+
+Load a story save to open Sunshine.
+= Chargez une partie du mode histoire pour ouvrir Sunshine.
+
+{lot} (for sale)
+= {lot} (à vendre)
+
+I don't do calls. Check your messages.
+= Pas d'appels. Lisez vos messages.
+
+{car} (loot in the trunk)
+= {car} (butin dans le coffre)
+
+Bring it back to its space first.
+= Ramenez-le d'abord à sa place.
+
+One moment. It's being seen to.
+= Un instant. On s'en occupe.
+
+Have it fixed first.
+= Faites-le d'abord réparer.
+
+It's the last one you used. Drive another one first.
+= C'est le dernier que vous avez pris. Prenez-en d'abord un autre.
+
+Get out of it first.
+= Sortez-en d'abord.
+
+There's someone in it.
+= Il y a quelqu'un dedans.
+
+You're standing on {space}.
+= Vous êtes sur l'emplacement : {space}.
+
+Something's parked on {space}.
+= Quelque chose est garé ici : {space}.
+
+That space isn't free any more.
+= Cette place n'est plus libre.
+
+The price has changed. Have another look.
+= Le prix a changé. Regardez encore.
+
+Delivery called off. Try again.
+= Livraison annulée. Réessayez.
+
+Sunshine isn't open: {why}
+= Sunshine est fermé : {why}
+
+Marv: we haven't met. I'll be in touch.
+= Marv : on ne se connaît pas. Je vous contacterai.
+
+No car here.
+= Pas de voiture ici.
+
+Already registered.
+= Déjà immatriculé.
+
+Marv: take the tracker out first.
+= Marv : retirez d'abord le traceur.
+
+Marv can't take this one.
+= Marv ne peut pas prendre celui-ci.
+
+No free space there.
+= Aucune place libre là-bas.
+
+No app: another phone mod may be in the way. See the README.
+= Pas d'appli : un autre mod de téléphone gêne peut-être. Voir le README.
+
+Two Sunshine apps? Delete only the folder scripts\phone_kit\apps\sunshine
+= Deux applis Sunshine ? Supprimez seulement le dossier scripts\phone_kit\apps\sunshine
+
+No app: VISE is out of date. Update it to {version} or later.
+= Pas d'appli : VISE n'est pas à jour. Il faut la version {version} ou plus.
+
+No app: some files are missing. Reinstall the mod.
+= Pas d'appli : il manque des fichiers. Réinstallez le mod.
+
+Builds not loaded. Load your save again.
+= Configurations non chargées. Rechargez.
+
+Closed. VISE can't reach your saves.
+= Fermé. VISE n'atteint pas vos parties.
+
+Closed. Other mods fill your save.
+= Fermé. D'autres mods ont pris la place.
+
+Sunshine's records in this save can't be read: {why}
+= Impossible de lire les registres de Sunshine dans cette sauvegarde : {why}
+
+One moment. Sunshine is reading your records.
+= Un instant. Sunshine lit vos dossiers.
+
+Other mods use all the space VISE has in your save. Take one out and start the game again to open Sunshine.
+= D'autres mods utilisent toute la place de VISE dans votre sauvegarde. Retirez-en un et relancez le jeu pour ouvrir Sunshine.
+
+VISE can't reach your story saves, so Sunshine has nowhere to keep its records. Update VISE, or turn on Story Save Blobs in its settings, then start the game again.
+= VISE n'a pas accès à vos sauvegardes du mode histoire : Sunshine n'a nulle part où tenir ses registres. Mettez VISE à jour, ou activez Story Save Blobs dans ses réglages, puis relancez le jeu.
+
+Registrations
+= Immatriculations
+
+Deliveries
+= Livraisons
+
+Lots
+= Terrains
+
+standard size
+= taille standard
+
+up to large
+= jusqu'à grand
+
+up to oversize
+= jusqu'à très grand
+
+any size
+= toutes tailles
+
+Sunshine doesn't register trailers or trains.
+= Sunshine n'immatricule ni remorques ni trains.
+
+VISE couldn't read them, load the save again
+= VISE n'a pas pu les lire, rechargez la partie
+
+Scuba gear
+= Matériel de plongée
+
+The phone app isn't running. See real_garages_phone.log.
+= L'appli ne tourne pas. Voir real_garages_phone.log.
+
+
+# ==============================================================================================================
+# lots
+# The listings.
+
+Foreclosed storefront. Two spaces out front, no questions asked.
+= Local commercial saisi. Deux places devant, aucune question.
+
+The yard behind Chip's Body Shop, between the spare parts. Chip rents it cheap and doesn't ask.
+= La cour derrière Chip's Body Shop, entre les pièces détachées. Chip loue pas cher et ne demande rien.
+
+Abandoned lot, room for three behind the neighbours' rides, cheap for a reason: the house across the street belongs to a gang. Lock your doors, and mind the trash on the way out.
+= Terrain abandonné, de quoi en garer trois derrière les voitures des voisins, et pas cher pour une raison : la maison d'en face est à un gang. Fermez vos portières, et attention aux ordures en sortant.
+
+A whole row on the second floor, next to where the Ocean Beach street racers meet. Gated, covered, and the best-looking cars in Vice City parked next to yours.
+= Toute une rangée au deuxième niveau, à côté du rendez-vous des coureurs de rue d'Ocean Beach. Fermé, couvert, et les plus belles voitures de Vice City garées à côté des vôtres.
+
+Slips 33 and 34, the last two at the very end of a very long pier. Nobody wants the walk, so nobody asks who's renting them.
+= Les places 33 et 34, les deux dernières, tout au bout d'un très long ponton. Personne ne veut marcher jusque-là, alors personne ne demande qui les loue.
+
+Slips 33-34: far end of the pier.
+= Quais 33 et 34 : au bout du ponton.
+
+Slip 1, alone at the end of Pier 3, with deep water and room for anything that floats. The harbormaster calls it the Admiral's Berth and charges like it.
+= La place 1, seule au bout du Pier 3, en eau profonde, avec de quoi loger tout ce qui flotte. Le capitaine du port l'appelle le Quai de l'Amiral, et la facture en conséquence.
+
+An old government strip, fenced off and left to the weeds. Whatever they tested out here, nobody comes sniffing around anymore, and nobody asks what's parked on the apron or the pad.
+= Une vieille piste du gouvernement, clôturée et livrée aux mauvaises herbes. Quoi qu'ils aient testé ici, plus personne ne vient fouiner, et personne ne demande ce qui est garé sur le tarmac ou l'hélipad.
+
+1 Aircraft Stand (up to 72 ft) · 1 Helipad
+= 1 place d'avion (jusqu'à 72 pi) · 1 hélipad
+
+The spot beside the house. It isn't on any lease, and Marv would know.
+= La place à côté de la maison. Elle n'est sur aucun bail, et Marv est bien placé pour le savoir.
+
+The whole paddock, twenty-two bays in one long row, right by the track. Marv heard about it from Ben. The raceway needed cash, and nobody asked why.
+= Tout le paddock, vingt-deux places sur une longue rangée, juste au bord de la piste. C'est Ben qui en a parlé à Marv. Le circuit avait besoin d'argent, et personne n'a demandé pourquoi.
+
+Got a tip from Ben: {lot} is for sale, all twenty-two bays. The raceway needs cash. I didn't ask why, and neither did Ben. That's manners. Details are in the app.
+= Un tuyau de Ben : {lot} est à vendre, les vingt-deux places. Le circuit a besoin d'argent. Je n'ai pas demandé pourquoi, et Ben non plus. Ça s'appelle le savoir-vivre. Les détails sont dans l'appli.
+
+Five spaces outside the old Monarch Fiber building, which nobody will rent. People say it's haunted, and that you hear things at night. Marv says haunted is cheap, and ghosts don't drive.
+= Cinq places devant l'ancien bâtiment Monarch Fiber, que personne ne veut louer. On dit qu'il est hanté, et qu'on y entend des choses la nuit. Marv dit que hanté, c'est pas cher, et que les fantômes ne conduisent pas.
+
+Another one from Ben: {lot}. Five spaces, and nobody will rent the building because they say it's haunted. Haunted is cheap, and ghosts don't drive. Details are in the app.
+= Encore un tuyau de Ben : {lot}. Cinq places, et personne ne veut louer le bâtiment parce qu'il serait hanté. Hanté, c'est pas cher, et les fantômes ne conduisent pas. Les détails sont dans l'appli.
+
+Four spots up in the hills, all dirt and some of it rough. Made for trucks, hunters and off-roaders. Leave the sports car in the city, Marv isn't paying for the tow.
+= Quatre places dans les collines, rien que de la terre, et parfois accidentée. Fait pour les pick-up, les chasseurs et les tout-terrain. Laissez la sportive en ville, Marv ne paiera pas la dépanneuse.
+
+Three spots in the middle of the valet circle, right at the front door. The bricks might be for walking, but nobody's ever seen anyone do it. Park like you own the building.
+= Trois places au milieu du rond-point des voituriers, juste devant l'entrée. Les pavés sont peut-être pour les piétons, mais personne n'en a jamais vu un. Garez-vous comme si l'immeuble était à vous.
+
+Eighteen holes and a herd of dinosaurs nobody got quite right, closed since the owner was indicted for investment fraud. Eleven spaces, and the old driving range makes a fine helipad. Marv says skip the evenings.
+= Dix-huit trous et un troupeau de dinosaures pas très ressemblants, fermé depuis que le propriétaire a été inculpé de fraude. Onze places, et l'ancien practice fait un très bon hélipad. Marv conseille d'éviter les soirées.
+
+{lot}. Mini golf with dinosaurs, till the feds came for the owner. Investment fraud. Eleven spaces, and you can land a helicopter on the old driving range. It's cheap, and the dinosaurs stay.
+= {lot}. Un minigolf avec des dinosaures, jusqu'à ce que les fédéraux viennent chercher le propriétaire. Fraude à l'investissement. Onze places, et on peut poser un hélicoptère sur l'ancien practice. C'est pas cher, et les dinosaures restent.
+
+11 Parking Spaces · 1 Helipad
+= 11 places de parking · 1 hélipad
+
+A truck lot on a private road off SR-120, out in the caladium fields. The trucks all say Southern Charm, nobody can say what the pumps are for, and the office is a shack on wheels. Eight spaces for whatever fits nowhere else: buses, semis, even a dump truck. Marv says be polite to the neighbors.
+= Un parking à camions sur une route privée près de la SR-120, au milieu des champs de caladiums. Les camions portent tous le nom Southern Charm, personne ne sait à quoi servent les pompes, et le bureau est une cabane sur roues. Huit places pour ce qui n'entre nulle part ailleurs : bus, semi-remorques, même une benne géante. Marv dit d'être poli avec les voisins.
+
+{lot}. A truck lot out in the caladium fields, for whatever fits nowhere else. Buses, semis, a dump truck. Nobody knows what the pumps are for. The neighbors ride motorcycles and keep odd hours. Wave, keep walking.
+= {lot}. Un parking à camions au milieu des champs de caladiums, pour ce qui n'entre nulle part ailleurs. Bus, semi-remorques, une benne géante. Personne ne sait à quoi servent les pompes. Les voisins roulent à moto et vivent à des heures bizarres. Saluez de la main et ne vous arrêtez pas.
+
+
+# ==============================================================================================================
+# Marv, business
+# Marv Tolliver, a lawyer who bends the rules: dry, quick, polite to the client. A preview is a notice too (*).
+
+Marv Tolliver, attorney. I handle Brian's paperwork.
+= Marv Tolliver, avocat. Je gère Brian.
+
+Marv Tolliver, attorney. I handle Brian's paperwork, which is a full-time job and a cry for help. There's a parking space at the house in Key Lento that isn't on any lease. It's yours, no charge. Put a car on it and I'll file the first one free. Brian says you're reliable. Brian says that about everybody, but I'm an optimist.
+= Marv Tolliver, avocat. Je m'occupe des papiers de Brian, ce qui est un emploi à plein temps et un appel à l'aide. Il y a une place de parking à la maison de Key Lento qui ne figure sur aucun bail. Elle est à vous, gratuitement. Mettez-y une voiture et j'immatricule la première sans frais. Brian dit qu'on peut compter sur vous. Brian dit ça de tout le monde, mais je suis d'un naturel optimiste.
+
+Found you a parking space.
+= Je vous ai trouvé une place de parking.
+
+Found you a parking space. It's at the house in Key Lento, it isn't on any lease, and I'd know, I do Brian's paperwork. It's the company's now. No charge. Don't get used to it.
+= Je vous ai trouvé une place de parking. Elle est à la maison de Key Lento, elle n'est sur aucun bail, et je le saurais, je fais les papiers de Brian. Elle appartient à la société maintenant. Gratuit. N'en prenez pas l'habitude.
+
+The {car} is on file.
+= {car} : au dossier.
+
+The {car} is on file. If anybody asks, you've always owned it. That's the last free thing you'll ever get from a lawyer, so frame it. The next one costs what the state charges, and I take BuckMe.
+= {car} : c'est au dossier. Si on vous demande, vous l'avez toujours eu. C'est la dernière chose gratuite que vous aurez d'un avocat, alors encadrez-la. La prochaine coûte ce que demande l'État, et je prends BuckMe.
+
+Remember the free parking? That was me being friendly.
+= La place gratuite ? J'étais gentil.
+
+Remember the free parking? That was me being friendly. This is me being a lawyer. You've outgrown Brian's driveway. My letter's in the Sunshine app.
+= Vous vous souvenez de la place gratuite ? Là, j'étais gentil. Maintenant, je suis avocat. L'allée de Brian ne vous suffit plus. Ma lettre est dans l'appli Sunshine.
+
+Got a business idea for you. My letter's in the Sunshine app.
+= J'ai une idée. Lisez ma lettre.
+
+Got a business idea for you. Read my letter in the Sunshine app, then we talk money.
+= J'ai une idée d'affaire pour vous. Lisez ma lettre dans l'appli Sunshine, ensuite on parlera argent.
+
+Paperwork's filed. You're a corporation now.
+= C'est déposé. Vous êtes une société.
+
+Paperwork's filed. Congratulations, you're a corporation. Corporations need real estate, so I took the liberty: the listings are in the app. The sellers take BuckMe. Everybody takes BuckMe.
+= Le dossier est déposé. Félicitations, vous êtes une société. Une société a besoin d'immobilier, alors j'ai pris la liberté : les annonces sont dans l'appli. Les vendeurs prennent BuckMe. Tout le monde prend BuckMe.
+
+You own dirt. Put a car on it.
+= Un terrain à vous. Garez-y une voiture.
+
+You're a landowner. Drive something nice to {lot} and register it there. The company's name goes on the paperwork, not yours. That's the beauty of it.
+= Vous voilà propriétaire. Amenez quelque chose de beau à {lot} et immatriculez-le là-bas. C'est le nom de la société qui va sur les papiers, pas le vôtre. C'est toute la beauté de la chose.
+
+The {car} is company property now.
+= {car} : à la société maintenant.
+
+The {car} is officially company property. If anybody asks, it's a business expense. If the cops ask, you've never heard of me.
+= Votre {car} appartient officiellement à la société. Si on vous demande, c'est une note de frais. Si les flics vous demandent, vous n'avez jamais entendu parler de moi.
+
+About who's been bringing your cars around.
+= À propos de celui qui livre vos voitures.
+
+About deliveries. The guy who's been bringing your cars around is a cousin of a client. $20 and $30 a mile, BuckMe if you're short on cash, writes 'pizza' in the note, smells like a bowling alley. He'll fix a dent if you pay for the parts and don't ask where they came from. You're a corporation now. Corporations have staff. For {price}, one time, I'll put Rafi on retainer: driver and mechanic, five runs a day on the house, every car comes back running like the showroom. And if one of yours ends up at a crime scene, Rafi gets there before the tow truck. No impound, no paperwork with the company's name on it. Think of it as insurance for the LLC.
+= À propos des livraisons. Le type qui vous amène vos voitures est le cousin d'un client. 20 $ et 30 $ le mile, BuckMe si vous manquez de liquide, il écrit « pizza » en objet et il sent le bowling. Il répare une bosse si vous payez les pièces et ne demandez pas d'où elles viennent. Vous êtes une société maintenant. Une société a du personnel. Pour {price}, une seule fois, je prends Rafi à l'année : chauffeur et mécano, cinq courses par jour offertes, chaque voiture revient comme à la sortie du showroom. Et si l'une des vôtres finit sur les lieux d'un crime, Rafi arrive avant la dépanneuse. Pas de fourrière, pas de papiers au nom de la société. Voyez ça comme une assurance pour la société.
+
+Rafi's on the payroll.
+= Rafi est dans l'équipe.
+
+Rafi's on the payroll. Five runs a day, fixed on the way. He doesn't talk much and he never saw anything. Exactly how I like my employees.
+= Rafi est dans l'équipe. Cinq courses par jour, réparations en chemin. Il ne parle pas beaucoup et il n'a jamais rien vu. Exactement comme j'aime mes employés.
+
+Rafi has a side business. I know nothing about it.
+= Rafi a une autre activité. J'ignore tout.
+
+Rafi has a side business I'm professionally obligated to know nothing about. Nights and weekends he borrows a bay at Euroform Automotive and parts anything with wheels, including the cars the shops won't touch. Pull up at the back door and he'll take it upstairs where the light's good. He'll show you anything for free, but he only bolts it on if the car's on the books. And if he makes a mess of it, he'll put it back the way it left the factory and give you your money back. I didn't tell you that part. It's bad for business.
+= Rafi a une autre activité que ma profession m'oblige à ignorer. Les nuits et les week-ends, il emprunte un box chez Euroform Automotive et il équipe tout ce qui a des roues, y compris les voitures que les ateliers refusent. Présentez-vous à la porte de derrière et il la montera à l'étage, là où la lumière est bonne. Il vous montrera tout gratuitement, mais il ne visse que si la voiture est au registre. Et s'il fait n'importe quoi, il la remet comme à la sortie d'usine et vous rend votre argent. Je ne vous ai rien dit. C'est mauvais pour les affaires.
+
+Five vehicles. The IRS calls that a fleet.
+= Cinq véhicules. Le fisc dit : une flotte.
+
+Five vehicles. The IRS calls that a fleet. I call it billable hours. Keep it up.
+= Cinq véhicules. Le fisc appelle ça une flotte. J'appelle ça des heures facturables. Continuez.
+
+I'm not going to ask where you got a fighter jet.
+= Un avion de chasse ? Je ne demande rien.
+
+I'm not going to ask where you got a fighter jet. I am going to bill you like I know. The {car} is on file as an agricultural aircraft, crop dusting, very seasonal. Don't fly it over the courthouse, and if anybody in a uniform calls, the company leases parking spaces. That's all we do.
+= Je ne vais pas demander où vous avez trouvé un avion de chasse. Je vais vous facturer comme si je le savais. {car} : au dossier comme avion agricole, épandage, très saisonnier. Ne survolez pas le tribunal, et si quelqu'un en uniforme appelle, la société loue des places de parking. C'est tout ce qu'on fait.
+
+A helicopter with rockets isn't a helicopter. It's a foreign policy.
+= Des roquettes ? C'est de la diplomatie.
+
+A helicopter with rockets on it isn't a helicopter, it's a foreign policy. The {car} is filed as a crop sprayer. If anybody asks what it sprays, you've never heard of me.
+= Un hélicoptère avec des roquettes, ce n'est plus un hélicoptère, c'est une politique étrangère. {car} : au dossier comme pulvérisateur agricole. Si on demande ce qu'il pulvérise, vous n'avez jamais entendu parler de moi.
+
+Mounted guns. On a helicopter. Registered to a parking company.
+= Des mitrailleuses. Pour un parking.
+
+Mounted guns. On a helicopter. Registered to an LLC that rents parking spaces. The {car} is on file as aerial security equipment, and that one cost me a favor I didn't want to spend.
+= Des mitrailleuses. Sur un hélicoptère. Au nom d'une société qui loue des places de parking. {car} : au dossier comme équipement de sécurité aérienne, et celui-là m'a coûté un service que je ne voulais pas dépenser.
+
+New listing: {lot}.
+= Nouvelle annonce : {lot}.
+
+{lot} is full. I know a guy who knows a guy with more land. Check the listings.
+= {lot} est complet. Je connais un type qui connaît un type qui a d'autres terrains. Regardez les annonces.
+
+Been holding this one back till you were ready for it: {lot}. Prime spots, right at the front door. It's in the app, and I'm not telling anyone else.
+= Je gardais celui-ci pour le jour où ce serait le bon moment : {lot}. Des places de choix, juste devant l'entrée. C'est dans l'appli, et je n'en parle à personne d'autre.
+
+New listing came across my desk: {lot}. {blurb} Details are in the app.
+= Une nouvelle annonce est arrivée sur mon bureau : {lot}. {blurb} Les détails sont dans l'appli.
+
+a fee
+= des frais
+
+
+# ==============================================================================================================
+# Marv, about what you do
+# His texts about your vehicles. Every {name} has to be there, once or more.
+
+The {car} is filed. The form asks for body type, and I looked at the form for a while. Rafi says it's "a truck, but, you know." I don't know. Nobody knows. I wrote "truck." If the state wants more than that, the state can go and look at it.
+= Votre {car} est au dossier. Le formulaire demande le type de carrosserie, et je l'ai regardé un bon moment. Rafi dit que c'est « un camion, mais, vous voyez ». Je ne vois pas. Personne ne voit. J'ai écrit « camion ». Si l'État en veut plus, l'État n'a qu'à aller voir lui-même.
+
+Registered the {car}. Under "contents" I put "none to counsel's knowledge," which is the most honest sentence I've filed this year. Please don't improve my knowledge.
+= {car} : immatriculé. À « contenu », j'ai mis « néant, à la connaissance de l'avocat », et c'est la phrase la plus honnête que j'aie déposée cette année. Merci de ne pas enrichir mes connaissances.
+
+Your {car} is company property. I asked Rafi what kind of business has a truck like that. He said "which kind do you want?" and I have decided that was a joke.
+= Votre {car} appartient à la société. J'ai demandé à Rafi quel genre d'entreprise a un camion comme ça. Il a dit « vous voulez laquelle ? » et j'ai décidé que c'était une blague.
+
+The {car}: filed, stamped, parked at {lot}. If there's another company's name on the side, that is a licensing matter and I don't do licensing. If there isn't, even better. Don't tell me which.
+= {car} : classé, tamponné, garé à {lot}. S'il y a le nom d'une autre société sur le côté, c'est une question de licence et je ne fais pas les licences. S'il n'y en a pas, encore mieux. Ne me dites pas lequel des deux.
+
+Commercial vehicle, commercial rate, {fee}. The clerk asked what we haul. I said "within the legal limit." She said that wasn't an answer. I said it was the only one she was getting.
+= Véhicule commercial, tarif commercial, {fee}. L'employée a demandé ce qu'on transporte. J'ai dit « dans les limites légales ». Elle a dit que ce n'était pas une réponse. J'ai dit qu'elle n'en aurait pas d'autre.
+
+There are about fifty kinds of {car} and you've got one of them. Flatbed, box, something with a crane, I don't know and I don't care. The form has one line. I wrote "{car}." The line is full. We're done.
+= Il existe une cinquantaine de sortes de {car} et vous en avez une. Plateau, fourgon, un machin avec une grue, je ne sais pas et je m'en moque. Le formulaire a une ligne. J'ai écrit « {car} ». La ligne est pleine. On a fini.
+
+Rafi started describing what's on the back of the {car}. I told him I bill by the minute. He stopped. So whatever's on the back of it, that's registered too.
+= Rafi a commencé à me décrire ce qu'il y a à l'arrière de votre {car}. Je lui ai dit que je facture à la minute. Il s'est arrêté. Donc quoi qu'il y ait à l'arrière, c'est immatriculé aussi.
+
+The {car} is on file as a "service vehicle." The form wants to know what service. I put "ongoing."
+= Votre {car} est au dossier comme « véhicule de service ». Le formulaire veut savoir quel service. J'ai mis « en cours ».
+
+Another van. You know how it looks when a parking company owns a van? Like a van. That's the trouble with vans. It's filed. Keep the back doors closed when I'm on the phone with people.
+= Encore un van. Vous savez de quoi ça a l'air, une société de parking qui possède un van ? D'un van. C'est le problème avec les vans. Il est au dossier. Gardez les portes arrière fermées quand je suis au téléphone avec des gens.
+
+I've registered the {car} without asking what it says on the side, because Rafi started to tell me and I hung up. Whoever they are, they haven't called. Let's be grateful.
+= {car} : immatriculé, sans demander ce qui est écrit sur le côté, parce que Rafi a commencé à me le dire et j'ai raccroché. Qui que ce soit, ils n'ont pas appelé. Soyons reconnaissants.
+
+You registered a bus. I'd like to be clear that the company is not a transit authority. If people get on, that's between you and them. Do not collect fares. Fares are a whole different license.
+= Vous avez immatriculé un bus. Je tiens à préciser que la société n'est pas une régie de transport. Si des gens montent, c'est entre vous et eux. N'encaissez pas de tickets. Les tickets, c'est une tout autre licence.
+
+The Taco Van is filed as a vehicle, not as a restaurant. That's an important difference and it's about six inspectors wide. If you sell one single taco, I was never here.
+= Le Taco Van est au dossier comme véhicule, pas comme restaurant. C'est une différence importante, large d'environ six inspecteurs. Si vous vendez un seul taco, je n'ai jamais existé.
+
+The {car} is filed. Is it a mail truck? A bakery? I don't know, I didn't look, and I'll say that under oath with a clear conscience. You have no idea how rare that is for me.
+= Votre {car} est au dossier. Un camion postal ? Une boulangerie ? Je ne sais pas, je n'ai pas regardé, et je le dirai sous serment la conscience tranquille. Vous n'imaginez pas comme c'est rare pour moi.
+
+I have registered many things. Tonight I registered a {car} to a parking company. It's down as "retired fleet, decorative." Rafi asked if the lights work. I asked Rafi not to ask me things in writing.
+= J'ai immatriculé bien des choses. Ce soir, j'ai immatriculé ceci au nom d'une société de parking : {car}. C'est noté « flotte réformée, décoratif ». Rafi a demandé si les gyrophares marchent. J'ai demandé à Rafi de ne rien me demander par écrit.
+
+About the {car}. There are people whose whole job is knowing where those are. I've listed it as surplus. If one of those people finds you in it, your line is "surplus." Not a sentence. Just the word, and then my number.
+= À propos de votre {car}. Il y a des gens dont tout le métier est de savoir où sont ces choses-là. Je l'ai noté comme surplus. Si l'un d'eux vous trouve dedans, votre réplique est « surplus ». Pas une phrase. Juste le mot, et ensuite mon numéro.
+
+The ambulance is filed as a "wide van with history." You are not a medical provider. If someone waves you down, you are a parking company, and you're very sorry, and you keep driving.
+= L'ambulance est au dossier comme « van large avec un passé ». Vous n'êtes pas un professionnel de santé. Si quelqu'un vous fait signe, vous êtes une société de parking, vous êtes vraiment désolé, et vous continuez à rouler.
+
+A fire engine. Good. Fine. I've put it under "water features." If there's a fire, you did not see it, because if you saw it there's an argument that you're responsible, and I'd have to make that argument go away.
+= Un camion de pompiers. Bon. Très bien. Je l'ai classé dans « jeux d'eau ». S'il y a un incendie, vous ne l'avez pas vu, parce que si vous l'avez vu, on peut plaider que vous êtes responsable, et il faudrait que je fasse disparaître cet argument.
+
+The Riot is registered as a "crowd-friendly passenger vehicle." I didn't enjoy typing it. The clerk didn't enjoy reading it. {fee}, and worth it, because nobody will ever ask me to explain it twice.
+= Le Riot est immatriculé comme « véhicule de tourisme adapté aux foules ». Je n'ai pas aimé le taper. L'employée n'a pas aimé le lire. {fee}, et ça les vaut, parce que personne ne me demandera jamais de l'expliquer deux fois.
+
+You've registered a Stockade. I have one question and I'm not going to ask it. It's filed as a "secure van." If it came with anything in the back, that's a find, and finds are a tax matter, and I don't do tax over text.
+= Vous avez immatriculé un Stockade. J'ai une question et je ne vais pas la poser. Il est au dossier comme « van sécurisé ». S'il y avait quelque chose à l'arrière, c'est une trouvaille, les trouvailles relèvent du fisc, et je ne fais pas de fiscalité par message.
+
+You registered a tank. I've been a member of the bar for a long time and today I looked up whether a tank needs turn signals. It's on the books as a "tracked agricultural vehicle, heavy." Don't take it to {lot} through anything. Go around things.
+= Vous avez immatriculé un char. Je suis au barreau depuis longtemps, et aujourd'hui j'ai vérifié si un char a besoin de clignotants. Il est au registre comme « engin agricole à chenilles, lourd ». Pour l'amener à {lot}, ne passez à travers rien. Contournez les choses.
+
+The APC is an "all-weather people carrier." Technically every word of that is true, which is rare for us. Rafi walked around it twice and asked who's going to change the oil. I told him he is.
+= L'APC est un « transport de personnes tous temps ». Techniquement, chaque mot est vrai, ce qui est rare chez nous. Rafi en a fait deux fois le tour et a demandé qui allait faire la vidange. Je lui ai dit que c'était lui.
+
+The Patriot is filed. The state sees a big car. I see a big car. If there's anything on it that a big car wouldn't have, take it up with Rafi, and take it up quietly.
+= Le Patriot est au dossier. L'État voit une grosse voiture. Je vois une grosse voiture. S'il y a dessus quelque chose qu'une grosse voiture n'aurait pas, voyez ça avec Rafi, et voyez ça discrètement.
+
+The {car} is registered. I'm required to ask how you acquired it. I'm asking. Now I'm not listening. Thank you, that's in the file.
+= Votre {car} est au registre. Je suis tenu de demander comment vous l'avez obtenu. Je demande. Maintenant, je n'écoute plus. Merci, c'est au dossier.
+
+The {car} is on the books. It's the first thing you've bought that a real company would own. I got a little emotional. Then I remembered who I was dealing with and added a clause about property lines.
+= Votre {car} est au registre. C'est la première chose que vous achetez qu'une vraie société posséderait. J'en étais un peu ému. Puis je me suis rappelé à qui j'avais affaire et j'ai ajouté une clause sur les limites de propriété.
+
+The Dump doesn't fit on the form. I don't mean legally, I mean the box for dimensions has three digits. I've registered most of it. Drive as if the rest is registered too.
+= Le Dump ne tient pas sur le formulaire. Je ne parle pas de la loi, je parle de la case des dimensions, qui a trois chiffres. J'en ai immatriculé la plus grande partie. Conduisez comme si le reste l'était aussi.
+
+Farm equipment. So now we're agricultural, and there are subsidies for that. Don't get excited, I've already applied. If a man comes to look at your crops, the crops failed. It was very sad.
+= Du matériel agricole. Donc maintenant on est agriculteurs, et il y a des subventions pour ça. Ne vous emballez pas, j'ai déjà fait la demande. Si un homme vient voir vos récoltes, elles ont été perdues. C'était très triste.
+
+The Airtug belongs at an airport. That's not an opinion, it's more or less its name. I've filed it as a "small tractor." If an airport calls, we'll be surprised together.
+= L'Airtug a sa place dans un aéroport. Ce n'est pas un avis, c'est à peu près son nom. Je l'ai classé comme « petit tracteur ». Si un aéroport appelle, on sera surpris ensemble.
+
+Registered one golf cart. Do you know what the filing fee is on a golf cart? It's {fee}, because I still have to put on a tie.
+= Une voiturette de golf, immatriculée. Vous savez ce que coûte le dossier d'une voiturette de golf ? {fee}, parce que je dois quand même mettre une cravate.
+
+The {car} is filed. My firm's position on motorcycles is a list of phone numbers, starting with a hospital. I'll send it separately.
+= Votre {car} est au dossier. La position de mon cabinet sur les motos, c'est une liste de numéros de téléphone qui commence par un hôpital. Je vous l'envoie séparément.
+
+One motorcycle for the company. I put "courier services." If anybody stops you, you're carrying documents. I can give you some documents. I have so many documents.
+= Une moto pour la société. J'ai mis « services de coursier ». Si on vous arrête, vous transportez des documents. Je peux vous donner des documents. J'ai tellement de documents.
+
+You've registered a bicycle. I want you to know I read the whole statute, and you don't have to. Nobody has to. I've processed it anyway, because I'd already opened the file, and an open file is a billable file.
+= Vous avez immatriculé un vélo. Sachez que j'ai lu toute la loi, et que vous n'êtes pas obligé. Personne ne l'est. Je l'ai traité quand même, parce que j'avais déjà ouvert le dossier, et un dossier ouvert est un dossier facturable.
+
+The {car} is registered under maritime rules, and maritime rules are the best rules. Half of them were written by people who also didn't want to be found. Keep the paperwork dry. That's the whole of my advice.
+= Votre {car} est immatriculé selon les règles maritimes, et les règles maritimes sont les meilleures. La moitié a été écrite par des gens qui, eux non plus, ne voulaient pas qu'on les trouve. Gardez les papiers au sec. C'est tout mon conseil.
+
+The company has a boat. I've put it down as "client entertainment." I'm a client's lawyer. I'm just saying, I'm free on Sunday.
+= La société a un bateau. Je l'ai mis en « réception de clients ». Je suis l'avocat d'un client. Je dis ça comme ça, je suis libre dimanche.
+
+Boat's filed at {lot}. If the coast guard hails you, you stop, you smile, and you say "leisure." If they ask what kind of leisure, you've already said too much.
+= Le bateau est au dossier à {lot}. Si les garde-côtes vous hèlent, vous vous arrêtez, vous souriez, et vous dites « loisirs ». S'ils demandent quel genre de loisirs, vous en avez déjà trop dit.
+
+You own an airplane, or the company does, and you're standing near it. I've filed it as "elevated parking." Read that again. I'm proud of that one.
+= Vous possédez un avion, ou la société en possède un, et vous vous tenez à côté. Je l'ai classé comme « stationnement en hauteur ». Relisez ça. Je suis fier de celle-là.
+
+The {car} is on the books at {lot}. They wanted a flight plan. I told them it's a storage company and the helicopter is being stored. When it's in the air, it's being stored higher.
+= Votre {car} est au registre à {lot}. Ils voulaient un plan de vol. Je leur ai dit que c'est une société de gardiennage et que l'hélicoptère est gardé. Quand il est en l'air, il est gardé plus haut.
+
+Two rules for the {car}. Don't land it on anything that has a lobby. And if you do, don't give them my card.
+= Deux règles pour votre {car}. Ne vous posez sur rien qui ait un hall d'entrée. Et si vous le faites, ne leur donnez pas ma carte.
+
+The {car} is a company car now. Executive transport. That makes you an executive. Executives obey the speed limit, or they have a man like me, and either way it costs you.
+= Votre {car} est désormais une voiture de fonction. Transport de direction. Ça fait de vous un dirigeant. Les dirigeants respectent les limitations de vitesse, ou ils ont un homme comme moi, et dans les deux cas ça vous coûte.
+
+Filed the {car}. The clerk asked who the registered driver is. I said it varies. She said she bets it does. I think she likes us.
+= {car} : classé. L'employée a demandé qui est le conducteur déclaré. J'ai dit que ça varie. Elle a dit qu'elle n'en doutait pas. Je crois qu'elle nous aime bien.
+
+The {car} is a classic, and I've filed it as an "appreciating asset." Do you know what that means? It means the more it leaks, the more it's worth. I wish I worked like that.
+= Votre {car} est un classique, et je l'ai classé comme « actif qui s'apprécie ». Vous savez ce que ça veut dire ? Que plus ça fuit, plus ça vaut cher. J'aimerais fonctionner comme ça.
+
+Rafi wouldn't let me put "old" on the form for the {car}. He made me write "period." He stood there until I did it. I've never seen him care about anything before.
+= Rafi n'a pas voulu que je mette « vieux » sur le formulaire de votre {car}. Il m'a fait écrire « d'époque ». Il est resté là jusqu'à ce que je le fasse. Je ne l'avais jamais vu tenir à quoi que ce soit.
+
+I've filed the {car} as "used." That's a generous word and I used all of it. Take it by Rafi before anybody from the state sees it, or before it falls off its own registration.
+= J'ai classé votre {car} comme « usagé ». C'est un mot généreux et je l'ai utilisé en entier. Passez chez Rafi avant que quelqu'un de l'État le voie, ou avant qu'il tombe de sa propre immatriculation.
+
+Filed the Cherry Popper Boxville. That's an ice cream company, and I've met their lawyers. Cold people. So we're not selling anything, we're "preserving a brand." If a child walks up to the vehicle, you're closed. If a health inspector walks up, you're also closed.
+= Le Cherry Popper Boxville est au dossier. C'est un marchand de glaces, et j'ai rencontré leurs avocats. Des gens froids. Donc on ne vend rien, on « préserve une marque ». Si un enfant s'approche du véhicule, vous êtes fermé. Si un inspecteur sanitaire s'approche, vous êtes fermé aussi.
+
+The Enforcer Coquette is registered. A name like that does half my work for me: nobody reads "Enforcer" on a form and asks a follow-up question. They just stamp it.
+= La Enforcer Coquette est immatriculée. Un nom pareil fait la moitié de mon travail : personne ne lit « Enforcer » sur un formulaire pour ensuite poser une question. On tamponne, c'est tout.
+
+Somebody, somewhere, is filling in a very long form about a missing Tempesta. I've filled in a short one. Ours got there first. That's most of what the law is.
+= Quelqu'un, quelque part, remplit un très long formulaire au sujet d'une Tempesta disparue. J'en ai rempli un court. Le nôtre est arrivé en premier. C'est l'essentiel du droit.
+
+You want me to walk into a government office and register something called the Stolen Valor. Out loud. To a woman named Denise. I did it, and Denise and I aren't speaking.
+= Vous voulez que j'entre dans un bureau de l'administration pour immatriculer quelque chose qui s'appelle le Stolen Valor. À voix haute. Devant une dame nommée Denise. Je l'ai fait, et Denise et moi ne nous parlons plus.
+
+I typed "Narcos Cavalcade" into a state computer today. I typed it slowly. I've asked for it to be listed as "Cavalcade, trim level N." If they ask what the N stands for, it's "nice."
+= J'ai tapé « Narcos Cavalcade » dans un ordinateur de l'État aujourd'hui. Je l'ai tapé lentement. J'ai demandé qu'on le note « Cavalcade, finition N ». Si on demande ce que veut dire le N, c'est « noble ».
+
+It is called the Getaway Grouse. It's in the name. If this ever reaches a jury, I'm going to have to stand up and say those words, and twelve people are going to look at you. Filed as "Grouse."
+= Ça s'appelle le Getaway Grouse. C'est dans le nom : « getaway », la fuite. Si jamais ça arrive devant un jury, il faudra que je me lève et que je prononce ces mots, et douze personnes vont vous regarder. Au dossier comme « Grouse ».
+
+The Gravekeeper Walton is on file. I didn't ask. Rafi didn't ask. Rafi crossed himself, though, and I billed you for the time that took.
+= Le Gravekeeper Walton est au dossier. Je n'ai pas demandé. Rafi n'a pas demandé. Rafi a fait le signe de croix, en revanche, et je vous ai facturé le temps que ça a pris.
+
+The Preacher's Moocher is registered. Religious vehicles get certain exemptions in this state, and by coincidence I'm ordained. It took ten minutes and it cost less than parking. Bless you. That's {fee}.
+= Le Preacher's Moocher est immatriculé. Les véhicules religieux ont droit à certaines exemptions dans cet État, et par coïncidence je suis ordonné. Ça a pris dix minutes et coûté moins cher que le stationnement. Soyez béni. Ça fera {fee}.
+
+A Love Fist Youga. I saw them once. I was young, I had hair, it had plans. It's filed, no charge for the memory, regular charge for everything else.
+= Un Love Fist Youga. Je les ai vus une fois. J'étais jeune, j'avais des cheveux, ils avaient des projets. C'est au dossier, le souvenir est offert, le reste est au tarif habituel.
+
+You bought the band's plane. I've registered the Love Fist Shamal as a "touring asset." Don't touch anything soft in there. That's not legal advice, it's just advice.
+= Vous avez acheté l'avion du groupe. J'ai immatriculé le Love Fist Shamal comme « matériel de tournée ». Ne touchez à rien de mou là-dedans. Ce n'est pas un conseil juridique, c'est juste un conseil.
+
+The Third Eye Youga is on the books. The form asks how many eyes, that's a joke, the form doesn't ask that. I've been at this desk since six.
+= Le Third Eye Youga est au registre. Le formulaire demande combien d'yeux, c'est une blague, le formulaire ne demande pas ça. Je suis à ce bureau depuis six heures du matin.
+
+I've registered the "Acid" Youga and I'd like it noted that I put the quotation marks there. If an officer asks, it's a cleaning company.
+= J'ai immatriculé le « Acid » Youga et je tiens à ce qu'il soit noté que les guillemets sont de moi. Si un agent demande, c'est une entreprise de nettoyage.
+
+The Shrimp and Save Shifter is filed. I called the store to see if they were missing one. They put me on hold. I've decided that being on hold for eleven minutes is consent.
+= Le Shrimp and Save Shifter est au dossier. J'ai appelé le magasin pour voir s'il leur en manquait un. Ils m'ont mis en attente. J'ai décidé que onze minutes d'attente valaient consentement.
+
+The 1776 Phantom is registered. The clerk stood up. I stood up. Nobody knew when to sit down again. It's the smoothest filing I've ever done. Buy more flags.
+= Le 1776 Phantom est immatriculé. L'employée s'est levée. Je me suis levé. Personne ne savait quand se rasseoir. C'est le dossier le plus fluide que j'aie jamais déposé. Achetez plus de drapeaux.
+
+An Immortal BMX. I've filed bicycles and I've filed estates, and this is the first time I wasn't sure which form to take. No engine, no plates, no end date. {fee}.
+= Un Immortal BMX. J'ai immatriculé des vélos et j'ai réglé des successions, et c'est la première fois que j'hésite sur le formulaire. Pas de moteur, pas de plaques, pas de date de fin. {fee}.
+
+You're aware you can be a millionaire and also have a car. The Millionaire BMX is on the books. I put it under "executive transport" and the computer asked if I was sure.
+= Vous savez qu'on peut être millionnaire et avoir aussi une voiture. Le Millionaire BMX est au registre. Je l'ai mis dans « transport de direction » et l'ordinateur m'a demandé si j'étais sûr.
+
+The GILF Windsor. I asked Rafi what it stands for. Rafi told me. I've filed it as "Windsor," and I'd like us never to discuss it, and I'd like Rafi to stop sending me pictures of it.
+= La GILF Windsor. J'ai demandé à Rafi ce que ça veut dire. Rafi me l'a dit. Je l'ai classée comme « Windsor », j'aimerais qu'on n'en parle jamais, et j'aimerais que Rafi arrête de m'en envoyer des photos.
+
+I looked for a Dr. Sheehan, to be thorough. There isn't one, or there are nine, depending on the board you ask. The airboat is yours. Don't accept patients.
+= J'ai cherché un Dr Sheehan, par acquit de conscience. Il n'y en a pas, ou il y en a neuf, selon l'ordre qu'on interroge. L'hydroglisseur est à vous. N'acceptez pas de patients.
+
+Swampy Sal's Caddy is registered to the company. I tried to reach Sal about the transfer. I'm told you don't reach Sal, Sal reaches you. So that's something to look forward to.
+= Le Caddy de Swampy Sal est au nom de la société. J'ai essayé de joindre Sal pour le transfert. On me dit qu'on ne joint pas Sal, c'est Sal qui vous joint. Voilà quelque chose à attendre avec impatience.
+
+On the form there's a line for "previous owner," and the car is called Raul's Tempesta, so I had a pretty good idea what to write. I left it blank. If a Raul comes by, be polite and be brief.
+= Sur le formulaire il y a une ligne « ancien propriétaire », et la voiture s'appelle Raul's Tempesta, donc j'avais une assez bonne idée de quoi écrire. Je l'ai laissée vide. Si un Raul passe, soyez poli et soyez bref.
+
+Cousin Carlo's Akane is filed. Whose cousin? Don't tell me. In my experience, when a car comes from somebody's cousin, everybody has a cousin and nobody has a receipt.
+= La Cousin Carlo's Akane est au dossier. Le cousin de qui ? Ne me le dites pas. D'expérience, quand une voiture vient d'un cousin, tout le monde a un cousin et personne n'a de reçu.
+
+The Princess Jubilee is on the books. I was going to make a remark and then I remembered who pays my invoices. Congratulations, Your Highness.
+= La Princess Jubilee est au registre. J'allais faire une remarque, puis je me suis rappelé qui paie mes factures. Félicitations, Votre Altesse.
+
+The DIY Chavos. "Do it yourself" is what people tell me right before they become clients. It's registered. Let Rafi check anything that's supposed to stop.
+= La DIY Chavos. « Do it yourself », à faire soi-même : c'est ce que les gens me disent juste avant de devenir clients. Elle est immatriculée. Laissez Rafi vérifier tout ce qui est censé freiner.
+
+The Cultist Nightblade is filed as a "faith-based motorcycle." If you're starting something, talk to me first. There's very good money in it, and the paperwork is lovely.
+= La Cultist Nightblade est au dossier comme « moto confessionnelle ». Si vous fondez quelque chose, parlez-m'en d'abord. Ça rapporte très bien, et la paperasse est charmante.
+
+I registered the Spec Ops Boomazoom, and then I called a colleague to make sure a Boomazoom is a real thing. It is. He's worried about me.
+= J'ai immatriculé le Spec Ops Boomazoom, puis j'ai appelé un confrère pour vérifier qu'un Boomazoom existe vraiment. Ça existe. Il s'inquiète pour moi.
+
+You have a tactical golf cart. I'd love to know the tactic. Filed under "grounds maintenance," at {lot}, for {fee}, by a man with a law degree.
+= Vous avez une voiturette de golf tactique. J'aimerais bien connaître la tactique. Classée dans « entretien des espaces verts », à {lot}, pour {fee}, par un homme qui a fait du droit.
+
+The form asked for condition and the name already says Trash, so for once I'm not hiding anything. The Trash Rebel is on file. It's the most truthful document in my office.
+= Le formulaire demandait l'état et le nom dit déjà Trash, alors pour une fois je ne cache rien. Le Trash Rebel est au dossier. C'est le document le plus sincère de mon bureau.
+
+The Peppermint Stanier is filed. Under "distinguishing features" I wrote "the name." If you plan on not being noticed, plan on a different car.
+= Le Peppermint Stanier est au dossier. À « signes particuliers », j'ai écrit « le nom ». Si vous comptez passer inaperçu, comptez sur une autre voiture.
+
+Another DriveShaft. At some point the state is going to ask if we're a dealership. We're not. We're enthusiasts. Enthusiasts don't pay dealer tax. {car}, filed.
+= Encore un DriveShaft. Un jour, l'État va nous demander si on est concessionnaires. On ne l'est pas. On est des passionnés. Les passionnés ne paient pas la taxe des concessionnaires. {car}, classé.
+
+I've registered the {car} and I'd like you to know there's no box on the form for "beer." I looked. There's one for "hazardous liquids," and I left it alone, out of respect.
+= {car} : immatriculé, et sachez qu'il n'y a pas de case « bière » sur le formulaire. J'ai cherché. Il y en a une pour « liquides dangereux », et je n'y ai pas touché, par respect.
+
+The {car} is on the books. Between the names on your cars and the noises Rafi describes, I had to check whether we need a zoo license. We're under the limit. Barely.
+= Votre {car} est au registre. Entre les noms de vos voitures et les bruits que décrit Rafi, j'ai dû vérifier s'il nous faut une licence de zoo. On est sous la limite. De justesse.
+
+The {car}. That's not a car, that's a car with a name, and named things have histories. I've filed it, I've dated it, and I've written "acquired in good faith," which is my favorite kind of fiction.
+= {car}. Ce n'est pas une voiture, c'est une voiture avec un nom, et ce qui a un nom a un passé. Je l'ai classée, je l'ai datée, et j'ai écrit « acquise de bonne foi », ma forme de fiction préférée.
+
+Rafi called me about the {car} before you did. He said, "Marv, you have to see it." I don't have to see it. That's the entire basis of our arrangement. It's registered.
+= Rafi m'a appelé au sujet de votre {car} avant vous. Il a dit : « Marv, il faut que tu voies ça. » Je n'ai pas à voir ça. C'est toute la base de notre arrangement. C'est immatriculé.
+
+There aren't many of those around, the {car}. That's good for value and bad for being hard to identify. Filed at {lot}. Maybe don't take that one to anything with cameras.
+= Il n'y en a pas beaucoup, des comme ça : {car}. C'est bon pour la valeur et mauvais pour la discrétion. Au dossier à {lot}. Évitez peut-être de l'amener là où il y a des caméras.
+
+Rafi tells me your {car} had an aftermarket navigation accessory, which he has removed for performance reasons. That is the sentence. Please learn it.
+= Rafi me dit que votre {car} avait un accessoire de navigation non d'origine, qu'il a retiré pour des raisons de performance. Voilà la phrase. Merci de l'apprendre.
+
+Rafi rebuilt the {car} last night, and he sent me a photo at four in the morning with no words. I've updated the file to say "minor cosmetic work." If anybody compares the two, the light was bad.
+= Rafi a refait votre {car} la nuit dernière, et il m'a envoyé une photo à quatre heures du matin, sans un mot. J'ai mis à jour le dossier : « travaux esthétiques mineurs ». Si quelqu'un compare les deux, la lumière était mauvaise.
+
+So the {car} started out as a regular {model}. Rafi had a different opinion about it. Legally that's a gray area. I like gray areas. I have an office in one. Paperwork's amended.
+= Donc votre {car} était au départ un modèle ordinaire : {model}. Rafi avait un autre avis. Légalement, c'est une zone grise. J'aime les zones grises. J'ai un bureau dans l'une d'elles. Les papiers sont corrigés.
+
+Rafi says you put the {car} back to factory and he gave you your money back. He's never given me money back. I've known him nine years.
+= Rafi dit que vous avez fait remettre votre {car} comme à l'usine et qu'il vous a rendu votre argent. Il ne m'a jamais rendu d'argent. Je le connais depuis neuf ans.
+
+I had the {car} down as a total loss. I'd written something nice. Now Rafi says it's back and it's fine, so I've crossed out "destroyed" and written "misplaced."
+= J'avais noté votre {car} en perte totale. J'avais écrit quelque chose de beau. Maintenant Rafi dit que c'est revenu et que tout va bien, alors j'ai rayé « détruit » et écrit « égaré ».
+
+I do Rafi's books, so I see what you've put into the {car}. I'm not going to say the number. I will say that my first house had a garage and two bathrooms.
+= Je tiens les comptes de Rafi, donc je vois ce que vous avez mis dans votre {car}. Je ne dirai pas le chiffre. Je dirai que ma première maison avait un garage et deux salles de bains.
+
+Rafi told me what he fitted to the {car}, and I've entered it as "weatherproofing." Leonida gets a lot of weather. Some of it is quite small and goes very fast.
+= Rafi m'a dit ce qu'il a monté sur votre {car}, et je l'ai inscrit comme « protection contre les intempéries ». Il y a beaucoup d'intempéries en Leonida. Certaines sont très petites et vont très vite.
+
+Ten vehicles. I've stopped calling it a collection in the filings, a collection sounds like a hobby. It's now "the portfolio." Say it at a dinner. See what happens.
+= Dix véhicules. J'ai arrêté d'écrire « collection » dans les dossiers, une collection, ça fait passe-temps. C'est désormais « le portefeuille ». Dites-le à un dîner. Vous verrez.
+
+You've put a million dollars through this company. I printed the page and looked at it. I'm not going to frame it, because it's evidence, but I thought about it.
+= Vous avez fait passer un million de dollars par cette société. J'ai imprimé la page et je l'ai regardée. Je ne vais pas l'encadrer, parce que c'est une preuve, mais j'y ai pensé.
+
+Cars, a boat and an aircraft. Land, sea and air. There are countries that can't say that. If you ever feel like having a flag, I know a guy who knows treaties.
+= Des voitures, un bateau et un aéronef. Terre, mer et air. Il y a des pays qui ne peuvent pas en dire autant. Si un jour vous avez envie d'un drapeau, je connais un type qui s'y connaît en traités.
+
+You own every lot I've ever found you. I called my guy, and he called his guy, and his guy retired. Give us some time. In the meantime, nobody in Leonida parks like you do.
+= Tous les terrains que je vous ai trouvés sont à vous. J'ai appelé mon type, il a appelé son type, et son type a pris sa retraite. Laissez-nous du temps. En attendant, personne en Leonida ne se gare comme vous.
+
+I've looked at the list for {lot}. I'd like you to imagine that list being read out loud, by someone else, in a quiet room. That's all. That's the message.
+= J'ai regardé la liste pour {lot}. J'aimerais que vous imaginiez cette liste lue à voix haute, par quelqu'un d'autre, dans une pièce silencieuse. C'est tout. C'est le message.
+
+The {car} is off the books. As far as the company is concerned, it never met you. I'm told that's also how it feels when I stop representing people.
+= Votre {car} n'est plus au registre. Pour la société, vous ne vous êtes jamais croisés. On me dit que c'est aussi l'effet que ça fait quand j'arrête de représenter quelqu'un.
+
+{car}, filed, {lot}, {fee}. No jokes. Some days I'm just a lawyer.
+= {car}, classé, {lot}, {fee}. Pas de blague. Certains jours, je ne suis qu'un avocat.
+
+A {car}. A normal one. I checked it twice because it was you. Nothing wrong with it. I almost called to ask if you were all right.
+= {car}. Normal. J'ai vérifié deux fois parce que c'était vous. Rien à signaler. J'ai failli appeler pour savoir si vous alliez bien.
+
+The {car} is on the books. The clerk said "that's it?" She's starting to expect things from us. I don't love that.
+= Votre {car} est au registre. L'employée a dit « c'est tout ? » Elle commence à attendre des choses de nous. Je n'aime pas trop ça.
+
+I registered the {car} between two divorces and a boat fire. It was the nicest part of my day. Drive safe. Or drive fast and call me, I'm flexible.
+= J'ai immatriculé votre {car} entre deux divorces et un incendie de bateau. C'était le meilleur moment de ma journée. Conduisez prudemment. Ou conduisez vite et appelez-moi, je suis souple.
+
+Your {car} belongs to the company now. If you ever get tired of it, don't sell it, don't lend it, and for the love of God don't burn it. Call me first. There's an order you do those in.
+= Votre {car} est à la société maintenant. Si un jour vous vous en lassez, ne le vendez pas, ne le prêtez pas, et pour l'amour du ciel ne le brûlez pas. Appelez-moi d'abord. Il y a un ordre pour ces choses-là.
+
+Filed the {car}. You know what I like about it? If I described it to a police officer, he'd stop writing halfway through. Buy more like that.
+= {car} : classé. Vous savez ce que j'aime là-dedans ? Si je le décrivais à un policier, il arrêterait d'écrire à la moitié. Achetez-en d'autres comme ça.
+
+Year of manufacture, 1932. The computer wouldn't take it. The list starts later than that. I had to go down to the basement, where there's a man with a ledger, and I think he's been waiting for this.
+= Année de fabrication, 1932. L'ordinateur n'en a pas voulu. La liste commence plus tard. J'ai dû descendre au sous-sol, où il y a un homme avec un registre, et je crois qu'il attendait ça depuis longtemps.
+
+The {car} is from {year}. In {year} you registered a car by telling somebody about it. I miss a time I wasn't there for. Filed, with considerably more paper.
+= Votre {car} date de {year}. En {year}, on immatriculait une voiture en en parlant à quelqu'un. J'ai la nostalgie d'une époque que je n'ai pas connue. Classé, avec nettement plus de papier.
+
+A {year} {car}. No airbags, no computer, nothing in it that reports to anybody. As your attorney I'm worried. As your attorney I'm also delighted.
+= {car}, {year}. Pas d'airbags, pas d'ordinateur, rien là-dedans qui rende compte à qui que ce soit. En tant qu'avocat, je m'inquiète. En tant qu'avocat, je suis aussi ravi.
+
+{year}. The {car} is exempt from about half the rules, because the rules hadn't been thought of yet. That's my favorite kind of exempt. It's on file at {lot}.
+= {year}. Votre {car} échappe à la moitié des règles, parce que les règles n'avaient pas encore été inventées. C'est ma façon préférée d'y échapper. Au dossier à {lot}.
+
+Your {year} {car} is filed as "historic." I checked what we can't do with a historic vehicle, and it's mostly "commercial use" and "fun." So let's keep both of those to ourselves.
+= Votre {car}, {year}, est au dossier comme « historique ». J'ai vérifié ce qu'on ne peut pas faire avec un véhicule historique, et c'est surtout « usage commercial » et « s'amuser ». Alors gardons les deux pour nous.
+
+The {car}, {year}. I asked Rafi if it would pass emissions. He laughed until he had to sit down. I've ticked "exempt," and I'm fairly sure that's true.
+= {car}, {year}. J'ai demandé à Rafi si ça passerait le contrôle antipollution. Il a ri jusqu'à devoir s'asseoir. J'ai coché « exempté », et je suis à peu près sûr que c'est vrai.
+
+A {year} {car}. Everything built that year was heavy, thirsty and hard to explain, and I went to law school with some of it. Filed.
+= {car}, {year}. Tout ce qu'on construisait cette année-là était lourd, assoiffé et difficile à expliquer, et j'ai fait mon droit avec quelques exemplaires. Classé.
+
+The {car} is a {year}. This is Leonida. A car from {year} has seen things, and nobody who was there is going to testify. The history section says "one careful owner." It always says that.
+= Votre {car} date de {year}. On est en Leonida. Une voiture de {year} a vu des choses, et aucun de ceux qui étaient là ne va témoigner. À la rubrique historique, il est écrit « un seul propriétaire, soigneux ». C'est toujours écrit ça.
+
+Filed the {year} {car}. Rafi went quiet and said they don't make them like that anymore. I said there are regulations about why. He hasn't called me back.
+= {car}, {year} : classé. Rafi s'est tu, puis il a dit qu'on n'en fait plus des comme ça. J'ai dit qu'il y a des lois qui expliquent pourquoi. Il ne m'a pas rappelé.
+
+The {car} is a {year}. The state calls that "used," the collectors call it "modern classic," and there are about four thousand dollars between those words. I used the right one.
+= Votre {car} date de {year}. L'État appelle ça « occasion », les collectionneurs « classique moderne », et il y a environ quatre mille dollars entre ces deux mots. J'ai pris le bon.
+
+A {year} {car}. I had a client with one of those. Lovely man. He's allowed visitors now. Yours is filed at {lot}, so let's do better than he did.
+= {car}, {year}. J'ai eu un client qui avait la même. Un homme charmant. Il a droit aux visites maintenant. Le vôtre est au dossier à {lot}, alors faisons mieux que lui.
+
+The {car} has been working since {year}, and nobody knows what at. I didn't look in the back. After that many years, whatever's in there has rights. Filed.
+= Votre {car} travaille depuis {year}, et personne ne sait à quoi. Je n'ai pas regardé à l'arrière. Après tant d'années, ce qui s'y trouve a des droits. Classé.
+
+A {year} Stockade. If somebody left something in the back in {year}, I believe the clock ran out on it. Don't quote me. Do check the back.
+= Un Stockade de {year}. Si quelqu'un a laissé quelque chose à l'arrière en {year}, je crois qu'il y a prescription. Ne me citez pas. Mais vérifiez l'arrière.
+
+A tractor from {year}. In tractor years that's a teenager. Agricultural vehicle, agricultural rate, and I've told the state that we farm. If anyone asks what, it's "seasonal."
+= Un tracteur de {year}. En années de tracteur, c'est un adolescent. Véhicule agricole, tarif agricole, et j'ai dit à l'État qu'on cultive. Si on demande quoi, c'est « de saison ».
+
+The form asks if the {car} is a "late model." It's a {year}. I said yes. I've been late with worse.
+= Le formulaire demande si votre {car} est un « modèle récent ». Il date de {year}. J'ai dit oui. J'ai déjà été en retard pour pire.
+
+
+# ==============================================================================================================
+# Rafi says
+# Rafi, a mechanic moonlighting behind his supervisor's back: short and friendly.
+
+Pull her in. Supervisor's at lunch.
+= Rentre-la. Le chef est au déjeuner.
+
+Quick, before my supervisor's back.
+= Vite, avant que le chef revienne.
+
+If anyone asks, you're here for an oil change.
+= Si on demande, t'es là pour une vidange.
+
+You again? Good. Beats doing my actual job.
+= Encore toi ? Tant mieux. Ça me change de mon vrai boulot.
+
+Keep it down. I'm supposed to be doing inventory.
+= Pas trop de bruit. Je suis censé faire l'inventaire.
+
+You're lucky I'm still here.
+= T'as de la chance que je sois encore là.
+
+After hours. Nobody signs anything.
+= C'est fermé. Personne ne signe rien.
+
+Supervisor's gone home. Shop's ours.
+= Le chef est rentré. L'atelier est à nous.
+
+I told them I'm working late. Technically true.
+= Je leur ai dit que je bosse tard. Techniquement, c'est vrai.
+
+Took the day off. Don't tell my supervisor.
+= J'ai pris ma journée. Dis rien au chef.
+
+If Euroform calls, I'm sick.
+= Si Euroform appelle, je suis malade.
+
+Best sick day I've had all week.
+= Mon meilleur arrêt maladie de la semaine.
+
+No supervisor, no time clock. Love it out here.
+= Pas de chef, pas de pointeuse. J'adore ici.
+
+Could've called first. I live here, you know.
+= T'aurais pu appeler. J'habite ici, tu sais.
+
+Watch your step, half the lights are out.
+= Regarde où tu marches, la moitié des lampes sont mortes.
+
+I was about to turn in. Come on, let's see it.
+= J'allais me coucher. Allez, montre-moi ça.
+
+No neighbors out here. Make all the noise you want.
+= Pas de voisins ici. Fais tout le bruit que tu veux.
+
+Tie her up. I'll get my tools.
+= Amarre-le. Je prends mes outils.
+
+Try not to hit my pontoon.
+= Essaie de pas cogner mon ponton.
+
+Engines off, please. I like my hat.
+= Coupe les moteurs. Je tiens à ma casquette.
+
+Never did wings before this job. Don't worry about it.
+= J'avais jamais fait d'ailes avant ce boulot. T'inquiète pas.
+
+Wait for the blades. I'm serious.
+= Attends que les pales s'arrêtent. Je rigole pas.
+
+You blew my lunch into the ocean.
+= T'as envoyé mon déjeuner dans l'océan.
+
+No Euroform cut out here. Twenty percent off.
+= Ici, Euroform prend rien. Vingt pour cent de moins.
+
+Home prices. Twenty percent less than in town.
+= Prix maison. Vingt pour cent de moins qu'en ville.
+
+
+# ==============================================================================================================
+# Rafi's Garage
+# His menu. Room is short: keep it near the length of the English. Titles are shown in capitals.
+
+ROAD
+= ROUTE
+
+OFF-ROAD
+= TOUT-TERRAIN
+
+Select
+= Choisir
+
+Hold B  Exit
+= Maintenir B  Sortir
+
+Back
+= Retour
+
+Right stick
+= Stick droit
+
+Look
+= Regarder
+
+Turn
+= Tourner
+
+Rev
+= Gaz
+
+Zoom
+= Zoom
+
+D-pad right
+= Croix droite
+
+Not registered: look all you like, Sunshine cars keep parts.
+= Non immatriculé : regarde tout, mais rien n'y reste.
+
+Registered: Rafi's work stays on this car.
+= Immatriculé : le travail de Rafi reste dessus.
+
+Out of Rafi's range: the tracker's live again.
+= Hors de portée de Rafi : le traceur émet.
+
+Rafi's jammer needs rgvi-jammer.asi in the plugins folder.
+= Le brouilleur de Rafi a besoin de rgvi-jammer.asi dans le dossier plugins.
+
+Rafi's jammer: tracker blocked.
+= Brouilleur de Rafi : traceur bloqué.
+
+Rafi: that takes your scuba gear off. Press again if you're sure.
+= Rafi : ça enlève ton matériel de plongée. Appuie encore si t'es sûr.
+
+Rafi: that can take your scuba gear off. Press again if you're sure.
+= Rafi : ça peut enlever ton matériel de plongée. Appuie encore si t'es sûr.
+
+TRACKER
+= TRACEUR
+
+DAMAGED
+= ABÎMÉ
+
+CHEAP PAINT
+= PEINTURE BAS PRIX
+
+Remove Tracker & Register
+= Retirer le traceur et immatriculer
+
+Presets
+= Préréglages
+
+Leave Rafi's
+= Quitter Rafi
+
+Register
+= Immatriculer
+
+Keep it at
+= Garder à
+
+OWNED
+= À TOI
+
+NEW, ARMED
+= NEUF, ARMÉ
+
+NEW
+= NEUF
+
+NEW CAR
+= VOITURE NEUVE
+
+NOT YET
+= PAS ENCORE
+
+WON'T FIT
+= NE VA PAS
+
+LOCKED
+= BLOQUÉ
+
+Stock
+= D'origine
+
+FREE
+= GRATUIT
+
+Rafi: that one won't go on this vehicle.
+= Rafi : celle-là va pas sur ce véhicule.
+
+Already on.
+= Déjà monté.
+
+Register this car with Sunshine to keep parts.
+= Immatricule-le chez Sunshine pour garder les pièces.
+
+That didn't go through.
+= Ça n'est pas passé.
+
+Back to stock.
+= Retour à l'origine.
+
+{part} fitted.
+= {part} : monté.
+
+Rafi: your own paint's back.
+= Rafi : t'as retrouvé ta peinture.
+
+that lot
+= ce terrain
+
+Marv: {lot} only {why}.
+= Marv : {lot}, {why}.
+
+Marv: {lot} is full.
+= Marv : {lot} est complet.
+
+{why} It's {price}.
+= {why} C'est {price}.
+
+Marv: on the books, kept at {lot}, {space}. {price}
+= Marv : au registre, gardé à {lot}, {space}. {price}
+
+(tracker out: {price})
+= (traceur retiré : {price})
+
+Rafi: tracker's out. Nobody's following this one. {price}
+= Rafi : traceur retiré. Plus personne te suit. {price}
+
+Rafi: nothing to fix on this one.
+= Rafi : rien à réparer dessus.
+
+Rafi: let me finish this first.
+= Rafi : laisse-moi finir ça d'abord.
+
+Rafi: good as new. {price}
+= Rafi : comme neuf. {price}
+
+Rafi: hang on, still putting that build on.
+= Rafi : attends, je monte encore l'autre.
+
+Rafi: let's fix it up first. My services, Repair Vehicle, then the presets.
+= Rafi : on répare d'abord. Mes services, Réparer le véhicule, puis les préréglages.
+
+Rafi: it's on the state's books. I can't swap that one out.
+= Rafi : il est au registre de l'État. Celui-là, je peux pas l'échanger.
+
+Rafi: factory fresh. {price} back.
+= Rafi : sorti d'usine. {price} rendus.
+
+Rafi: back to how it left the factory.
+= Rafi : comme à la sortie d'usine.
+
+Rafi: couldn't do that one.
+= Rafi : j'ai pas pu faire celui-là.
+
+Rafi: can't build that one whole yet. Not taking your money for half a car.
+= Rafi : je peux pas encore le monter en entier. Je prends pas ton argent pour une moitié de voiture.
+
+{name}: built.
+= {name} : monté.
+
+Rafi: that cheap paint comes off first.
+= Rafi : la peinture bas prix part d'abord.
+
+{panel}: painted.
+= {panel} : peint.
+
+{panel}: back as it was.
+= {panel} : comme avant.
+
+Rafi: working on it, {n} of {of}.
+= Rafi : j'y travaille, {n} sur {of}.
+
+Rafi: it's all like new.
+= Rafi : tout est comme neuf.
+
+Rafi: there. Looks like it's been through a war.
+= Rafi : voilà. On dirait qu'il a fait la guerre.
+
+Rafi: done, all of it.
+= Rafi : fini, tout est fait.
+
+Rafi: panels are back as they were.
+= Rafi : les panneaux sont comme avant.
+
+Rafi: let me see if it goes on.
+= Rafi : voyons si ça se monte.
+
+Not kept: it shows until the car's put away.
+= Pas gardé : visible jusqu'à ce qu'il soit rangé.
+
+Guns included. A fresh one: same papers, none of this one's parts.
+= Armes comprises. Un neuf : mêmes papiers, aucune de tes pièces.
+
+A fresh one: same papers, none of this one's parts.
+= Un neuf : mêmes papiers, aucune de tes pièces.
+
+No way back to stock here.
+= Pas de retour à l'origine ici.
+
+No going back to stock here once changed: pick one you like.
+= Pas de retour à l'origine une fois changé : choisis-en une qui te plaît.
+
+Rafi can't build this one whole yet: it comes out with no body.
+= Rafi peut pas encore le monter en entier : il sort sans carrosserie.
+
+A fresh car: same papers, none of this car's parts.
+= Voiture neuve : mêmes papiers, aucune de tes pièces.
+
+Rafi swaps in a fresh car for this build: same papers, none of this car's parts.
+= Rafi prend une voiture neuve pour ça : mêmes papiers, aucune pièce de celle-ci.
+
+A preset is a whole build: paint, parts and livery.
+= Un préréglage est complet : peinture, pièces et livrée.
+
+Left and right: 10 at a time.
+= Gauche et droite : 10 à la fois.
+
+{n}% off
+= -{n} %
+
+Air bags: use Ride Height.
+= Suspension à air : voir Hauteur.
+
+Comes with air suspension.
+= Livré avec suspension à air.
+
+Air bags from the rear.
+= Suspension à air de l'arrière.
+
+Static suspension.
+= Suspension fixe.
+
+{color}'s Shift
+= Reflet {color}
+
+Most affect handling.
+= La plupart changent la tenue.
+
+Some affect handling.
+= Certains changent la tenue.
+
+Some add power.
+= Certains : plus de puissance.
+
+Engine {n}, fitted now.
+= Moteur {n}, déjà monté.
+
+Engine {n}. Fitted now: {now}.
+= Moteur {n}. Monté : {now}.
+
+As built
+= D'usine
+
+Whole Car
+= Toute la voiture
+
+Restore Paint
+= Restaurer la peinture
+
+Restore Everything
+= Tout restaurer
+
+Repair Vehicle
+= Réparer le véhicule
+
+Remove Tracker
+= Retirer le traceur
+
+Back to Factory Look
+= Retour à l'usine
+
+Nothing to do
+= Rien à faire
+
+Rafi: who did this to it? I'll get your own paint back.
+= Rafi : qui lui a fait ça ? Je te remets ta peinture.
+
+Rafi: can't tell what was under that respray. Pick a new paint.
+= Rafi : je vois pas ce qu'il y avait dessous. Choisis une peinture.
+
+Rafi: whoever sprayed that can take it off.
+= Rafi : que celui qui a peint ça l'enlève.
+
+Rafi: nothing worn on this one. I can fix that too, if you like them rough.
+= Rafi : rien d'usé là-dessus. Je peux arranger ça aussi, si tu les aimes fatiguées.
+
+Rafi: like new or a rust bucket, your call. Won't go any faster.
+= Rafi : neuve ou tas de rouille, c'est toi qui vois. Ça ira pas plus vite.
+
+ON
+= MIS
+
+Everything at once. Pick a single place to see it first.
+= Tout d'un coup. Choisis un seul endroit pour voir d'abord.
+
+Looks only: it drives the same.
+= Juste l'aspect : la conduite ne change pas.
+
+Mixed
+= Mélange
+
+As Fitted
+= Comme monté
+
+On no panel
+= Sur aucun panneau
+
+{color}, 1 panel
+= {color}, 1 panneau
+
+{color}, {n} panels
+= {color}, {n} panneaux
+
+Wheels
+= Roues
+
+Paint Shop
+= Atelier peinture
+
+Whole Car paints all but the wheels. Two-Tone and Accent go on the panels you pick.
+= Toute la voiture : tout sauf les roues. Bicolore et Accent vont sur les panneaux choisis.
+
+Color
+= Couleur
+
+Color Layout: how much of the rim takes the color.
+= Répartition : la part de la jante qui prend la couleur.
+
+Finish
+= Finition
+
+Shift Color
+= Couleur du reflet
+
+Put Panels Back
+= Remettre les panneaux
+
+1 panel is in Two-Tone or Accent, with a paint of its own.
+= 1 panneau est en Bicolore ou Accent, avec sa propre peinture.
+
+{n} panels are in Two-Tone or Accent, with a paint of their own.
+= {n} panneaux sont en Bicolore ou Accent, avec leur propre peinture.
+
+Pick the panels it goes on, then its color and finish.
+= Choisis les panneaux, puis la couleur et la finition.
+
+Pick a panel to paint it, {price}. Pick one that's ON to take it off, free.
+= Choisis un panneau à peindre, {price}. Un panneau MIS s'enlève, gratuit.
+
+All, A to Z
+= Toutes, de A à Z
+
+All Colors
+= Toutes les couleurs
+
+What the paint turns to in the light, named after the color it comes with.
+= Ce que la peinture devient à la lumière, du nom de la couleur d'où ça vient.
+
+Each from light to dark.
+= Du clair au foncé.
+
+SPEED
+= VITESSE
+
+ACCELERATION
+= ACCÉLÉRATION
+
+ASPHALT HANDLING
+= TENUE ASPHALTE
+
+OFF-ROAD HANDLING
+= TENUE TOUT-TERRAIN
+
+STRENGTH
+= SOLIDITÉ
+
+TAKE OFF
+= ENLEVER
+
+Rafi: one second, still putting the last one back.
+= Rafi : une seconde, je remets encore l'autre.
+
+Rafi: give me a letter or two.
+= Rafi : donne-moi une lettre ou deux.
+
+Rafi: off it comes. The state's got you a new one.
+= Rafi : je l'enlève. L'État t'en donne une neuve.
+
+Sunshine couldn't write that down. Your money's back.
+= Sunshine n'a pas pu le noter. Tu es remboursé.
+
+Rafi: {text}. That's you.
+= Rafi : {text}. C'est tout toi.
+
+Rafi: there's no plate on it to put that on.
+= Rafi : y a pas de plaque où mettre ça.
+
+Rafi: can't do letters on this one.
+= Rafi : je peux pas faire les lettres là-dessus.
+
+Rafi: that build needs a car fresh off the line.
+= Rafi : il faut une voiture sortie d'usine pour ça.
+
+Rafi: there's no room in your save to keep it. Not taking your money.
+= Rafi : plus de place dans ta sauvegarde pour le garder. Je prends pas ton argent.
+
+Rafi: it needs side skirts first.
+= Rafi : il faut d'abord des bas de caisse.
+
+Rafi: needs a livery that takes a second layer. Try another one first.
+= Rafi : il faut une livrée à deux couches. Essaies-en une autre d'abord.
+
+Sunshine isn't running.
+= Sunshine ne tourne pas.
+
+Rafi: couldn't get a fresh one. Nothing's changed.
+= Rafi : pas trouvé de neuve. Rien n'a changé.
+
+Rafi: couldn't get a fresh one. Your money's back.
+= Rafi : pas trouvé de neuve. Je t'ai remboursé.
+
+Rafi: a fresh one, straight from the factory.
+= Rafi : un neuf, droit de l'usine.
+
+Rafi: back to how it left the factory, on a fresh car.
+= Rafi : comme à la sortie d'usine, sur une voiture neuve.
+
+{name}: built on a fresh one.
+= {name} : monté sur un neuf.
+
+{name}: built on a fresh car.
+= {name} : monté sur une voiture neuve.
+
+Rafi: nothing I can change on this one.
+= Rafi : je peux rien changer sur celui-là.
+
+Rafi: can't set up the camera.
+= Rafi : impossible d'installer la caméra.
+
+Rafi: 1 part fitted.
+= Rafi : 1 pièce montée.
+
+Rafi: {n} parts fitted.
+= Rafi : {n} pièces montées.
+
+Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart.
+= Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour, ou mettez frame_gen_compat = off dans vise.ini et relancez.
+
+Livery & Stickers
+= Livrée et stickers
+
+Custom Plate
+= Plaque perso
+
+A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. Back to Factory Look still pays you back for them.
+= Un préréglage peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles. Retour à l'usine te les rembourse quand même.
+
+How the tires look. Grip has its own page.
+= L'aspect des pneus. Adhérence : à part.
+
+Lower 2.0 in or more: air suspension.
+= Dès -2.0 po : suspension à air.
+
+Front only. Adds to Ride Height.
+= Avant seul. S'ajoute à la hauteur.
+
+Rear only. Adds to Ride Height.
+= Arrière seul. S'ajoute à la hauteur.
+
+The whole wheel, tire included.
+= La roue entière, pneu compris.
+
+How much is rim, the rest is tire.
+= La part de jante, le reste est pneu.
+
+How wide the wheels are.
+= La largeur des roues.
+
+How far out the wheels sit.
+= À quel point les roues dépassent.
+
+Where the rim sits in the tire.
+= La place de la jante dans le pneu.
+
+How far the wheels lean.
+= L'inclinaison des roues.
+
+Front only. Adds to Camber.
+= Avant seul. S'ajoute au carrossage.
+
+Rear only. Adds to Camber.
+= Arrière seul. S'ajoute au carrossage.
+
+What the tires hold on. Doesn't show.
+= Où les pneus tiennent. Invisible.
+
+The tires' pattern. Only looks.
+= Le motif des pneus. Aspect seul.
+
+The tires' sides. Only looks.
+= Le flanc des pneus. Aspect seul.
+
+Grip and handling. Doesn't show.
+= Adhérence et tenue. Invisible.
+
+More power.
+= Plus de puissance.
+
+Faster gear changes.
+= Vitesses plus rapides.
+
+Only looks: braking stays the same.
+= Aspect seul : le freinage reste pareil.
+
+How far the wheels steer.
+= L'angle de braquage.
+
+What it changes isn't known.
+= Effet inconnu.
+
+Body
+= Carrosserie
+
+Two-Tone
+= Bicolore
+
+Accent
+= Accent
+
+Fourth Paint
+= Quatrième peinture
+
+In Two-Tone
+= En Bicolore
+
+In Accent
+= En Accent
+
+In Fourth Paint
+= En quatrième peinture
+
+Color Layout
+= Répartition
+
+Brake Calipers
+= Étriers
+
+Shows on pearl and flip finishes only.
+= Visible sur finitions nacrées et Flip.
+
+Shows only with a Premium Metallic, Pearlescent or Flip finish on this paint.
+= Visible seulement avec une finition métallisée premium, nacrée ou Flip sur cette peinture.
+
+What the paint turns to in the light.
+= Ce que la peinture devient à la lumière.
+
+Shows on the panels it's on.
+= Visible sur ses panneaux.
+
+Shows on the panels you put it on, one page back.
+= Visible sur les panneaux où tu la mets, une page en arrière.
+
+A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off.
+= Un préréglage peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles.
+
+Takes armor and bulletproofing off.
+= Enlève le blindage et le pare-balles.
+
+Paint & Wraps
+= Peinture et déco
+
+Plates
+= Plaques
+
+Up and down: the letter. Left and right: the place.
+= Haut et bas : la lettre. Gauche et droite : la place.
+
+Rafi's Services
+= Services de Rafi
+
+Hold to exit
+= Maintenir : sortir
+
+
+# ==============================================================================================================
+# names of parts and pages
+# At the end of a name the game adds a number or a side by itself.
+
+Performance
+= Performances
+
+Engine
+= Moteur
+
+Brakes
+= Freins
+
+Transmission
+= Transmission
+
+Suspension
+= Suspension
+
+Nitrous / Boost
+= Nitro / Boost
+
+Engine Tune
+= Réglage moteur
+
+Weight
+= Poids
+
+Drivetrain
+= Motricité
+
+Induction
+= Suralimentation
+
+Air Intakes
+= Prises d'air
+
+Race Prep
+= Préparation course
+
+Pro Builds
+= Montages pro
+
+Air Filter
+= Filtre à air
+
+Camshafts
+= Arbres à cames
+
+Cooling
+= Refroidissement
+
+Cylinder Head
+= Culasse
+
+Performance Exhaust
+= Échappement sport
+
+Exhaust Manifold
+= Collecteur d'échappement
+
+Fuel System
+= Alimentation
+
+Ignition
+= Allumage
+
+Intake Manifold
+= Collecteur d'admission
+
+Pistons
+= Pistons
+
+Valves
+= Soupapes
+
+Wheels & Tires
+= Roues et pneus
+
+Rims
+= Jantes
+
+Wheel Size
+= Taille des roues
+
+Rim Size
+= Taille des jantes
+
+Wheel Width
+= Largeur des roues
+
+Camber
+= Carrossage
+
+Track Width
+= Voie
+
+Rim Offset
+= Déport des jantes
+
+Wheel Spacing
+= Écartement des roues
+
+Ride Height
+= Hauteur de caisse
+
+Tires
+= Pneus
+
+Tire Sidewall
+= Flanc des pneus
+
+Tire Tread
+= Sculpture des pneus
+
+Tire Grip
+= Adhérence des pneus
+
+Tire Removal
+= Retrait des pneus
+
+Tire Lettering
+= Lettrage des pneus
+
+Center Caps
+= Cache-moyeux
+
+Rim Cap Stickers
+= Stickers de cache-moyeu
+
+Rim Livery
+= Livrée des jantes
+
+Rim Colorway
+= Couleurs des jantes
+
+Factory Rims
+= Jantes d'usine
+
+Rim Paint Type
+= Type de peinture des jantes
+
+Brake Discs
+= Disques de frein
+
+Calipers
+= Étriers
+
+Caliper Stickers
+= Stickers d'étrier
+
+Caliper Angle
+= Angle des étriers
+
+Brake Sets
+= Kits de freins
+
+Primary Paint
+= Peinture principale
+
+Secondary Paint
+= Deuxième peinture
+
+Third Paint
+= Troisième peinture
+
+Fifth Paint
+= Cinquième peinture
+
+Primary Premix
+= Prémélange principal
+
+Secondary Premix
+= Deuxième prémélange
+
+Third Premix
+= Troisième prémélange
+
+Fourth Premix
+= Quatrième prémélange
+
+Fifth Premix
+= Cinquième prémélange
+
+Factory Paint
+= Peinture d'usine
+
+Paint Type
+= Type de peinture
+
+Livery / Wrap
+= Livrée / Covering
+
+Livery Layer
+= Couche de livrée
+
+Trim
+= Garnitures
+
+Stickers
+= Stickers
+
+Sticker
+= Sticker
+
+Partner Tags
+= Tags de partenaire
+
+Boat Name
+= Nom du bateau
+
+Boat Number
+= Numéro du bateau
+
+Boat Number Removal
+= Retrait du numéro
+
+Sign Colour
+= Couleur de l'enseigne
+
+Emergency Number
+= Numéro d'urgence
+
+Flight Number
+= Numéro de vol
+
+Taxi Number
+= Numéro de taxi
+
+Train Number
+= Numéro de train
+
+Bus Route Signs
+= Panneaux de ligne de bus
+
+Dealer Window Banner
+= Bannière de vitre
+
+Dealer Price Sticker
+= Sticker de prix
+
+Dealer Window Sticker
+= Sticker de vitre
+
+Headlight Stickers
+= Stickers de phare
+
+Outboard Stickers
+= Stickers de hors-bord
+
+Train Route Signs
+= Panneaux de ligne de train
+
+Truck Back Stickers
+= Stickers arrière
+
+Warning Stickers
+= Stickers d'avertissement
+
+L Plate
+= Plaque d'apprenti
+
+Side Window Stickers
+= Stickers de vitre latérale
+
+Windscreen Stickers
+= Stickers de pare-brise
+
+Rear Window Stickers
+= Stickers de lunette
+
+Sun Strip
+= Bandeau pare-soleil
+
+Rear Window Decal
+= Déco de lunette
+
+Bike Colorway
+= Couleurs de la moto
+
+Bike Engine Colorway
+= Couleurs du moteur
+
+Bike Exhaust Colorway
+= Couleurs de l'échappement
+
+Bike Trim Colorway
+= Couleurs des garnitures
+
+Boat Paint Layout
+= Schéma de peinture
+
+Aero Cover Stickers
+= Stickers de cache aéro
+
+Badge Stickers
+= Stickers de badge
+
+Spoiler Stickers
+= Stickers d'aileron
+
+Sticker Pack
+= Pack de stickers
+
+Hood
+= Capot
+
+Trunk
+= Coffre
+
+Front Bumper
+= Pare-chocs avant
+
+Rear Bumper
+= Pare-chocs arrière
+
+Side Skirts
+= Bas de caisse
+
+Spoiler
+= Aileron
+
+Fenders
+= Ailes
+
+Roof
+= Toit
+
+Doors
+= Portes
+
+Aero
+= Aéro
+
+Aerials
+= Antennes
+
+Bull Bars
+= Pare-buffles
+
+Snorkel
+= Snorkel
+
+Towing
+= Attelage
+
+Truck Bed
+= Benne
+
+Cargo
+= Chargement
+
+Curb Feelers
+= Palpeurs de trottoir
+
+Badges
+= Badges
+
+Plaques
+= Écussons
+
+Exhaust
+= Échappement
+
+Exhaust Flames
+= Flammes d'échappement
+
+Exterior Props
+= Accessoires extérieurs
+
+Bodywork
+= Tôlerie
+
+Chassis
+= Châssis
+
+Styling
+= Style
+
+Windows
+= Vitres
+
+Factory Suspension
+= Suspension d'usine
+
+Factory Truck Bed
+= Benne d'usine
+
+Lights
+= Éclairage
+
+Headlights
+= Phares
+
+Rim Lights
+= Éclairage des jantes
+
+Roof Lights
+= Feux de toit
+
+Bed Lights
+= Feux de benne
+
+Headlight Tint
+= Teinte des phares
+
+Tail Light Tint
+= Teinte des feux arrière
+
+Searchlight
+= Projecteur
+
+Windows & Interior
+= Vitres et intérieur
+
+Window Tint
+= Vitres teintées
+
+Windscreen Tint
+= Teinte du pare-brise
+
+Rear Windscreen Tint
+= Teinte de la lunette
+
+Window Tint Layout
+= Répartition des teintes
+
+Factory Window Tint
+= Teinte d'usine
+
+Interior
+= Intérieur
+
+Seats
+= Sièges
+
+Steering Wheel
+= Volant
+
+Steering Wheel Stickers
+= Stickers de volant
+
+Steering Rack
+= Crémaillère
+
+Speakers
+= Enceintes
+
+Radio
+= Radio
+
+Interior Props
+= Accessoires intérieurs
+
+Door Props
+= Accessoires de porte
+
+Engine Bay Colorway
+= Couleurs du compartiment moteur
+
+Engine Bay Layout
+= Compartiment moteur
+
+Interior Colorway
+= Couleurs de l'intérieur
+
+Interior Layout
+= Agencement intérieur
+
+Police & Emergency
+= Police et secours
+
+Tracker
+= Traceur
+
+Sirens
+= Sirènes
+
+Interior Sirens
+= Sirènes intérieures
+
+Light Bar
+= Rampe lumineuse
+
+Siren Sound
+= Son de la sirène
+
+Plate Text
+= Texte de la plaque
+
+Plate Style
+= Style de plaque
+
+Advanced
+= Avancé
+
+Dirt
+= Saleté
+
+Flag
+= Drapeau
+
+Rental
+= Location
+
+Wear
+= Usure
+
+Loose Cargo
+= Chargement en vrac
+
+Plate Mount
+= Support de plaque
+
+Hood Catches
+= Attaches de capot
+
+Interior Trim
+= Garnitures intérieures
+
+Shifter Head
+= Pommeau de levier
+
+Seat Material
+= Matière des sièges
+
+Upholstery Coverage
+= Étendue de la sellerie
+
+Light Bulbs
+= Ampoules
+
+Front Bumper Material
+= Matière pare-chocs avant
+
+Rear Bumper Material
+= Matière pare-chocs arrière
+
+Mirror Material
+= Matière des rétroviseurs
+
+Roof Material
+= Matière du toit
+
+Spoiler Material
+= Matière de l'aileron
+
+Exterior Trim Material
+= Matière des garnitures
+
+Hood Material
+= Matière du capot
+
+Brake Caliper Color
+= Couleur des étriers
+
+Preset Looks
+= Looks préréglés
+
+Front Splitter
+= Lame avant
+
+Roll Cage
+= Arceau
+
+Roof Scoop
+= Prise d'air de toit
+
+Canards
+= Canards
+
+Rear Diffuser
+= Diffuseur arrière
+
+Roof Attachments
+= Accessoires de toit
+
+Rear Underglow Color
+= Couleur néon arrière
+
+Front Underglow Color
+= Couleur néon avant
+
+Side Underglow Color
+= Couleur néon latéral
+
+Frame Color
+= Couleur du cadre
+
+Turn Signal Tint
+= Teinte des clignotants
+
+Exhaust Tip Color
+= Couleur des sorties
+
+Side Steps
+= Marchepieds
+
+Bed Cage
+= Arceau de benne
+
+Skid Plate
+= Protection inférieure
+
+Wheelie Bar
+= Barre anti-wheeling
+
+Mirrors
+= Rétroviseurs
+
+Handguards
+= Protège-mains
+
+Front Mudguard
+= Garde-boue avant
+
+Rear Mudguard
+= Garde-boue arrière
+
+Sprocket
+= Couronne
+
+Tank Cap
+= Bouchon de réservoir
+
+Plate Position
+= Position de la plaque
+
+Spare Wheel Mount
+= Support de roue de secours
+
+Sump Guard
+= Protège-carter
+
+Forks
+= Fourche
+
+Windshield
+= Pare-brise
+
+Handlebars
+= Guidon
+
+Sissy Bar
+= Sissy bar
+
+Rear Extras
+= Extras arrière
+
+Drag Chute
+= Parachute de freinage
+
+Stitching Color
+= Couleur des coutures
+
+Fork & Handlebar Color
+= Couleur fourche et guidon
+
+Factory Fork Color
+= Couleur de fourche d'usine
+
+Tow Charm
+= Pendentif de remorquage
+
+Rear Fairing
+= Carénage arrière
+
+Front Fairing
+= Carénage avant
+
+Truck Nuts
+= Truck nuts
+
+Nerf Bars
+= Barres latérales
+
+Mast
+= Mât
+
+Exterior Finish
+= Finition extérieure
+
+Aero Cover Kit
+= Kit de caches aéro
+
+Engine Bay Finish
+= Finition du compartiment
+
+Engine Finish
+= Finition du moteur
+
+Left Front Seat
+= Siège avant gauche
+
+Right Front Seat
+= Siège avant droit
+
+Interior Fittings
+= Équipement intérieur
+
+Center Console
+= Console centrale
+
+Outboard Motor
+= Moteur hors-bord
+
+Grille
+= Calandre
+
+Utility Rack
+= Rack utilitaire
+
+Mudflaps
+= Bavettes
+
+Other Mudflaps
+= Autres bavettes
+
+Aerial Mount
+= Support d'antenne
+
+Truck Bed Fittings
+= Équipement de benne
+
+Other Bed Fittings
+= Autre équipement de benne
+
+Roof Extension
+= Extension de toit
+
+Rear Box
+= Coffre arrière
+
+Wheel Arches
+= Passages de roue
+
+Rear Intake
+= Prise d'air arrière
+
+Front Aero Cover
+= Cache aéro avant
+
+Rear Aero Cover
+= Cache aéro arrière
+
+Truck Back Graffiti
+= Graffitis arrière
+
+Turret
+= Tourelle
+
+Utility Mount
+= Support utilitaire
+
+Siren Bar
+= Barre de sirènes
+
+Tool Box
+= Boîte à outils
+
+Foot Step
+= Marchepied
+
+Rust & Wear
+= Rouille et usure
+
+Bucket Wear
+= Usure du godet
+
+Engine Wear
+= Usure du moteur
+
+Hydraulics Wear
+= Usure hydraulique
+
+Hydraulics Wear (Left 2)
+= Usure hydraulique (gauche 2)
+
+Hydraulics Wear (Right 2)
+= Usure hydraulique (droite 2)
+
+Trailer Mudflaps
+= Bavettes de remorque
+
+Truck Bed Lights
+= Feux de benne
+
+Headlight Case
+= Boîtier de phare
+
+Body Shell
+= Coque
+
+Roof Spoiler
+= Aileron de toit
+
+Body Trim
+= Garnitures ext.
+
+Bumper Reflectors
+= Réflecteurs
+
+Tire Look
+= Aspect des pneus
+
+Shock Reservoir Color
+= Couleur du réservoir d'amortisseur
+
+Plate Reader
+= Lecteur de plaques
+
+Siren Lights
+= Feux de sirène
+
+No Plate
+= Sans plaque
+
+Engine Upgrade Stage
+= Moteur, niveau
+
+No Plate Holder
+= Sans support de plaque
+
+No Mirrors
+= Sans rétroviseurs
+
+No Left Mirror
+= Sans rétro gauche
+
+Preset Look
+= Look préréglé
+
+Its own
+= D'origine
+
+No Mount
+= Sans support
+
+No Right Mirror
+= Sans rétro droit
+
+Scuba Gear
+= Matériel de plongée
+
+Loaded
+= Chargé
+
+Preset
+= Préréglage
+
+Livery
+= Livrée
+
+Handling Setup
+= Réglage de conduite
+
+Spring & Shock Color
+= Couleur ressorts et amortisseurs
+
+Door Material
+= Matière des portes
+
+Fender Material
+= Matière des ailes
+
+Trunk Material
+= Matière du coffre
+
+Body Shell Material
+= Matière de la coque
+
+Side Skirt Material
+= Matière des bas de caisse
+
+Fender
+= Aile
+
+Body Kit
+= Kit carrosserie
+
+Widebody Kit
+= Kit élargi
+
+Remove
+= Retirer
+
+Remove Left
+= Retirer à gauche
+
+Remove Right
+= Retirer à droite
+
+Scrapyard
+= Casse
+
+Scrapyard Left
+= Casse, gauche
+
+Scrapyard Right
+= Casse, droite
+
+Damaged
+= Endommagé
+
+Road Setup
+= Réglage route
+
+Off-Road Setup
+= Réglage tout-terrain
+
+All-Round Setup
+= Réglage polyvalent
+
+Loose Setup
+= Réglage souple
+
+Standard Setup
+= Réglage standard
+
+Whites & Creams
+= Blancs et crèmes
+
+Grays
+= Gris
+
+Blacks
+= Noirs
+
+Reds
+= Rouges
+
+Pinks
+= Roses
+
+Oranges & Coppers
+= Oranges et cuivres
+
+Browns & Tans
+= Bruns et beiges
+
+Yellows & Golds
+= Jaunes et ors
+
+Greens
+= Verts
+
+Teals
+= Turquoises
+
+Blues
+= Bleus
+
+Purples
+= Violets
+
+Brushed Metal
+= Métal brossé
+
+Chrome
+= Chrome
+
+Fine Flake Glitter
+= Paillettes fines
+
+Fine Flake Glitter Flip
+= Paillettes fines Flip
+
+Flip
+= Flip
+
+Gloss
+= Brillant
+
+Large Flake Glitter
+= Grosses paillettes
+
+Large Flake Glitter Flip
+= Grosses paillettes Flip
+
+Matte Metallic
+= Métallisé mat
+
+Medium Flake Glitter
+= Paillettes moyennes
+
+Medium Flake Glitter Flip
+= Paillettes moyennes Flip
+
+Pearlescent
+= Nacré
+
+Premium Metallic
+= Métallisé premium
+
+Satin Metallic
+= Métallisé satiné
+
+Smooth Gloss
+= Brillant lisse
+
+Solid Matte
+= Uni mat
+
+Solid Metallic
+= Uni métallisé
+
+Solid Satin
+= Uni satiné
+
+Primary Paint Finish
+= Finition principale
+
+Primary Paint Shift
+= Reflet principal
+
+Secondary Paint Finish
+= Deuxième finition
+
+Secondary Paint Shift
+= Deuxième reflet
+
+Third Paint Finish
+= Troisième finition
+
+Third Paint Shift
+= Troisième reflet
+
+Fourth Paint Finish
+= Quatrième finition
+
+Fourth Paint Shift
+= Quatrième reflet
+
+In the Primary Paint
+= Dans la peinture principale
+
+In the Secondary Paint
+= Dans la deuxième peinture
+
+In the Third Paint
+= Dans la troisième peinture
+
+In the Fourth Paint
+= Dans la quatrième peinture
+
+Cheap Respray
+= Peinture bas prix
+
+Like New
+= Comme neuf
+
+Good
+= Bon
+
+Used
+= Usagé
+
+Worn
+= Usé
+
+Badly Worn
+= Très usé
+
+Worn Out
+= Hors d'usage
+
+Paintwork
+= Peinture
+
+Body Panels
+= Panneaux
+
+Lower {n} in
+= Abaisser {n} po
+
+Raise {n} in
+= Relever {n} po
+
+Smaller {n} in
+= Plus petit {n} po
+
+Bigger {n} in
+= Plus grand {n} po
+
+Rim {n}%
+= Jante {n} %
+
+Narrower {n} in
+= Plus étroit {n} po
+
+Wider {n} in
+= Plus large {n} po
+
+In {n} in
+= Rentré {n} po
+
+Out {n} in
+= Sorti {n} po
+
+Lean out {n} deg
+= Incliné dehors {n}°
+
+Lean in {n} deg
+= Incliné dedans {n}°
+
+Standard Grip
+= Adhérence standard
+
+Sport Grip
+= Adhérence sport
+
+Race & Drift Grip
+= Adhérence course et drift
+
+Drag Grip
+= Adhérence dragster
+
+Rally & Sand Grip
+= Adhérence rallye et sable
+
+All-Terrain Grip
+= Adhérence tout-terrain
+
+Off-Road & Mud Grip
+= Adhérence terrain et boue
+
+The Bison's Own Grip
+= Adhérence du Bison
+
+Motorcycle Grip
+= Adhérence moto
+
+Sport Motorcycle Grip
+= Adhérence moto sport
+
+Off-Road Motorcycle Grip
+= Adhérence moto tout-terrain
+
+Bicycle Grip
+= Adhérence vélo
+
+Unknown Grip
+= Adhérence inconnue
+
+Standard Disc
+= Disque standard
+
+Sport Disc
+= Disque sport
+
+Track Disc
+= Disque circuit
+
+Race Disc
+= Disque course
+
+Other Disc
+= Autre disque
+
+Rear Caliper
+= Étrier arrière
+
+Front Caliper
+= Étrier avant
+
+{n}-Piston Stock
+= {n} pistons d'origine
+
+{n}-Piston
+= {n} pistons
+
+Paint
+= Peinture
+
+Style
+= Style
+
+Plate
+= Plaque
+
+Font Type
+= Police
+
+Light
+= Feu
+
+Seat
+= Siège
+
+Wheel
+= Roue
+
+Door
+= Porte
+
+Tread
+= Sculpture
+
+Track
+= Voie
+
+Height
+= Hauteur
+
+Width
+= Largeur
+
+Spacing
+= Écartement
+
+Aerial
+= Antenne
+
+Mudflap
+= Bavette
+
+Load
+= Chargement
+
+Painted
+= Peint
+
+Modern
+= Moderne
+
+Standard
+= Standard
+
+Custom
+= Personnalisé
+
+Classic
+= Classique
+
+Damaged Hood
+= Capot endommagé
+
+Damaged Front Bumper
+= Pare-chocs avant endommagé
+
+Damaged Rear Bumper
+= Pare-chocs arrière endommagé
+
+Damaged Trunk
+= Coffre endommagé
+
+Damaged Grill
+= Calandre endommagée
+
+Damaged Front Left Fender
+= Aile avant gauche endommagée
+
+Damaged Front Right Fender
+= Aile avant droite endommagée
+
+Twin Stripe
+= Double bande
+
+Twin Stripe Shaded
+= Double bande ombrée
+
+Twin Stripe Outlined
+= Double bande à contour
+
+Side Stripe
+= Bande latérale
+
+Wide Stripe
+= Bande large
+
+Luxury Stripe
+= Bande luxe
+
+Sports Stripe
+= Bande sport
+
+Stock Rear Bumper
+= Pare-chocs arrière d'origine
+
+Stock Truck Bed
+= Benne d'origine
+
+Vented Hood
+= Capot ventilé
+
+Street Hood
+= Capot street
+
+Stripped Hood
+= Capot allégé
+
+Custom Skirts
+= Bas de caisse spéciaux
+
+Street Skirts
+= Bas de caisse street
+
+Curved Skirt
+= Bas de caisse courbés
+
+Custom Splitter
+= Lame spéciale
+
+Standard Splitter
+= Lame standard
+
+Street Splitter
+= Lame street
+
+Custom Exhaust
+= Échappement spécial
+
+Street Exhaust
+= Échappement street
+
+Custom Seat
+= Siège spécial
+
+Custom Bumper
+= Pare-chocs spécial
+
+Modern Bumper
+= Pare-chocs moderne
+
+Off-Road Bumper
+= Pare-chocs tout-terrain
+
+Custom Wing
+= Aileron spécial
+
+Race Wing
+= Aileron course
+
+Small Wing
+= Petit aileron
+
+Flat Wing
+= Aileron plat
+
+Angled Wing
+= Aileron incliné
+
+Ducktail
+= Becquet
+
+Large Ducktail
+= Grand becquet
+
+Roof Rack
+= Galerie de toit
+
+Modern Roof Rack
+= Galerie moderne
+
+Classic Roof Rack
+= Galerie classique
+
+Standard Roof Rack
+= Galerie standard
+
+Roof Bars
+= Barres de toit
+
+Modern Roof Bars
+= Barres de toit modernes
+
+Roof Rails
+= Rails de toit
+
+Roof Box
+= Coffre de toit
+
+Tow Hook
+= Crochet de remorquage
+
+Tow Hitch
+= Attelage
+
+Winch
+= Treuil
+
+Small Roof Scoop
+= Petite prise d'air de toit
+
+Custom Diffuser
+= Diffuseur spécial
+
+Race Diffuser
+= Diffuseur course
+
+Street Diffuser
+= Diffuseur street
+
+Simple Diffuser
+= Diffuseur simple
+
+Modern Side Steps
+= Marchepieds modernes
+
+Full Side Steps
+= Marchepieds complets
+
+Bug Catcher
+= Déflecteur d'insectes
+
+Overriders
+= Butoirs
+
+Mystery Paint Job
+= Peinture mystère
+
+Grip
+= Adhérence
+
+Caliper
+= Étrier
+
+Security
+= Sécurité
+
+Armor
+= Blindage
+
+Body Armor
+= Blindage de caisse
+
+Bulletproof Tires
+= Pneus pare-balles
+
+Bulletproof Glass
+= Vitres pare-balles
+
+Armor Level
+= Blindage niveau
+
+Interior Respray
+= Peinture intérieure
+
+Exterior Respray
+= Peinture extérieure
+
+Boat Interior Respray
+= Peinture intérieure
+
+Boat Respray
+= Peinture du bateau
+
+Chassis Respray
+= Peinture du châssis
+
+Rim Respray
+= Peinture des jantes
+
+Paint Wear
+= Usure de la peinture
+
+Factory Trim Preset
+= Garniture d'usine
+
+Factory Interior Config
+= Intérieur d'usine
+
+Factory Paint Color
+= Couleur d'usine
+
+Factory Wheel Layout
+= Roues d'usine
+
+Factory Engine Colourway
+= Moteur d'usine
+
+Interior Colormatch Stitching
+= Coutures assorties
+
+Interior Colormatch Exterior
+= Intérieur assorti
+
+Exterior Colormatch Trim
+= Garnitures assorties
+
+Exterior Colormatch Neon
+= Néon assorti
+
+Double Bash Bar
+= Double pare-chocs tubulaire
+
+Single Bash Bar
+= Pare-chocs tubulaire
+
+Double Rear Bash Bars
+= Double tube arrière
+
+Single Rear Bash Bar
+= Tube arrière
+
+Brake Preset
+= Freins
+
+Brake Set
+= Kit de freins
+
+Wheel Set
+= Jeu de roues
+
+Roof Light
+= Feu de toit
+
+Interior Prop
+= Accessoire intérieur
+
+Door Prop
+= Accessoire de porte
+
+Intake
+= Prise d'air
+
+Badge
+= Badge
+
+Badge Sticker
+= Sticker de badge
+
+Spoiler Sticker
+= Sticker d'aileron
+
+Bolted Tow Hook
+= Crochet boulonné
+
+Triple Emergency Lights
+= Triple feux d'urgence
+
+Five Emergency Lights
+= Cinq feux d'urgence
+
+Aggressive Off-Road Bumper
+= Pare-chocs tout-terrain agressif
+
+Tall Off-Road Bumper
+= Pare-chocs tout-terrain haut
+
+Modern Off-Road Bumper
+= Pare-chocs tout-terrain moderne
+
+Reinforced Wheelie Bar
+= Barre anti-wheeling renforcée
+
+Single Wheelie Bar
+= Barre anti-wheeling simple
+
+Double Wheelie Bars
+= Barres anti-wheeling doubles
+
+Ball Tow Hitch
+= Boule d'attelage
+
+Modern Roof Box
+= Coffre de toit moderne
+
+Double Spare Wheel Mount
+= Double support de roue
+
+Exposed Air Filter
+= Filtre à air apparent
+
+Dual Square Exhausts
+= Double échappement carré
+
+Side Facing Exhausts
+= Échappements latéraux
+
+Rear Facing Exhausts
+= Échappements arrière
+
+Angular Diffuser
+= Diffuseur anguleux
+
+Flat Diffuser
+= Diffuseur plat
+
+Race Splitter
+= Lame course
+
+Simple Splitter
+= Lame simple
+
+Race Skirts
+= Bas de caisse course
+
+Race Hood
+= Capot course
+
+Drag Wing
+= Aileron dragster
+
+GT Wing
+= Aileron GT
+
+Sports Wing
+= Aileron sport
+
+Curved Wing
+= Aileron courbé
+
+Stock Roof
+= Toit d'origine
+
+Large Bore Exhaust
+= Gros échappement
+
+Tuner Exhaust
+= Échappement tuning
+
+Oval Exhausts
+= Échappements ovales
+
+Plain Gloss Carbon
+= Carbone brillant
+
+Plain Dry Carbon
+= Carbone brut
+
+Forged Gloss Carbon
+= Carbone forgé brillant
+
+Forged Dry Carbon
+= Carbone forgé brut
+
+Black Plastic
+= Plastique noir
+
+Transparent Sunstrip
+= Bandeau transparent
+
+Two Tone
+= Bicolore
+
+Damaged Fuel Tank
+= Réservoir endommagé
+
+Racing Build - Standard
+= Montage course - standard
+
+Racing Build - Advanced
+= Montage course - avancé
+
+Racing Build - Elite
+= Montage course - élite
+
+Off-Road Build - Standard
+= Montage tout-terrain - standard
+
+Off-Road Build - Advanced
+= Montage tout-terrain - avancé
+
+Off-Road Build - Elite
+= Montage tout-terrain - élite
+
+Hot Rod Build - Standard
+= Montage hot rod - standard
+
+Hot Rod Build - Advanced
+= Montage hot rod - avancé
+
+Hot Rod Build - Elite
+= Montage hot rod - élite
+
+Donk Build - Standard
+= Montage donk - standard
+
+Donk Build - Advanced
+= Montage donk - avancé
+
+Donk Build - Elite
+= Montage donk - élite
+
+Street Racing Build - Standard
+= Montage course de rue - standard
+
+Street Racing Build - Advanced
+= Montage course de rue - avancé
+
+Street Racing Build - Elite
+= Montage course de rue - élite
+
+Luxury Build - Standard
+= Montage luxe - standard
+
+Luxury Build - Advanced
+= Montage luxe - avancé
+
+Luxury Build - Elite
+= Montage luxe - élite
+
+Lowrider Build - Standard
+= Montage lowrider - standard
+
+Lowrider Build - Advanced
+= Montage lowrider - avancé
+
+Lowrider Build - Elite
+= Montage lowrider - élite
+
+Muscle Build - Standard
+= Montage muscle - standard
+
+Muscle Build - Advanced
+= Montage muscle - avancé
+
+Muscle Build - Elite
+= Montage muscle - élite
+
+Retro Build - Standard
+= Montage rétro - standard
+
+Retro Build - Advanced
+= Montage rétro - avancé
+
+Retro Build - Elite
+= Montage rétro - élite
+
+Classic Build - Standard
+= Montage classique - standard
+
+Classic Build - Advanced
+= Montage classique - avancé
+
+Classic Build - Elite
+= Montage classique - élite
+
+(Front)
+= (avant)
+
+(Rear)
+= (arrière)
+
+(Left)
+= (gauche)
+
+(Right)
+= (droite)
+
+(Full)
+= (entier)
+
+(Large)
+= (grand)
+
+(Medium)
+= (moyen)
+
+(Small)
+= (petit)
+
+(Pickup)
+= (pick-up)

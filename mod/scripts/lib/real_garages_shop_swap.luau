@@ -7,6 +7,8 @@ local Light = require("real_garages_shop_light")
 local Prices = require("real_garages_shop_prices")
 local Trip = require("real_garages_shop_trip")
 local Visit = require("real_garages_shop_visit")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Swap = {}
 
@@ -118,7 +120,7 @@ function Swap.swap_fail(why: string)
 	else
 		Light.set_player_control(true)
 	end
-	Now.note(if w.factory then "Rafi: couldn't get a fresh one. Nothing's changed." else "Rafi: couldn't get a fresh one. Your money's back.")
+	Now.note(T(if w.factory then "Rafi: couldn't get a fresh one. Nothing's changed." else "Rafi: couldn't get a fresh one. Your money's back."))
 	Trip.fade.hold = 0.2
 end
 
@@ -290,8 +292,8 @@ function Swap.tick_swap(dt: number)
 			Now.shop.preset_browsed = true -- a free repair on the way out, like any preset visit
 		end
 		if not w.factory then Sunshine.tell_marv("preset", new) end
-		Now.note(if w.factory then (if w.flies then "Rafi: a fresh one, straight from the factory." else "Rafi: back to how it left the factory, on a fresh car.")
-			elseif w.flies then w.name .. ": built on a fresh one." else w.name .. ": built on a fresh car.")
+		Now.note(if w.factory then T(if w.flies then "Rafi: a fresh one, straight from the factory." else "Rafi: back to how it left the factory, on a fresh car.")
+			else T(if w.flies then "{name}: built on a fresh one." else "{name}: built on a fresh car.", { name = Lang.name(w.name) }))
 		Trip.fade.hold = 0.2
 	end
 end

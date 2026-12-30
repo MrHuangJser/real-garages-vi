@@ -12,6 +12,8 @@ local Mail = require("real_garages_mail")
 local Out = require("real_garages_out")
 local App = require("real_garages_app")
 local Workshop = require("real_garages_workshop")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Rafi = {}
 
@@ -29,7 +31,7 @@ end
 pcall(vise.exports.provide, "real_garages.garage", function(h: string?)
 	local b = Lots.garage_bay()
 	local out: any = { name = Data.garage.name, x = b[1], y = b[2], z = b[3], heading = b[4], radius = garage_radius(),
-		dev = App.DEV, open = Live.gen ~= nil, inside = Data.garage.inside, inside_max = Data.garage.inside_max,
+		dev = App.DEV, lang = Lang.code, open = Live.gen ~= nil, inside = Data.garage.inside, inside_max = Data.garage.inside_max,
 		long_exit = Data.garage.long_exit, long_min = Data.garage.long_min,
 		door = Data.garage.door, gen = Live.gen, free = Live.options.free, times = Live.options.times, armor = Live.options.armor, book = if Live.state then (Live.state :: Core.State).book else nil,
 		receipts_in = Live.state ~= nil and (Live.state :: Core.State).receipts_in == true }
@@ -97,7 +99,7 @@ end)
 
 -- b: { spent, cash } or nil for none. imported: with the last of what the old shared file had. True, or false and why.
 pcall(vise.exports.provide, "real_garages.receipt_set", function(key: string?, b: any, imported: boolean?)
-	if not Live.state then return false, Live.closed end
+	if not Live.state then return false, T(Live.closed) end
 	local s = Live.state :: Core.State
 	local id = if key then tonumber(string.match(key, "^ss:(%d+):")) else nil
 	if id and b and not Core.car(s, id) then return true end -- not on our books any more: nothing to keep
@@ -165,13 +167,13 @@ end)
 -- Registering at Rafi's (0.11.0). offer: what Marv would charge for h and the lots it could go to. register: puts h
 -- on the books at that lot (its first free space). The shop takes the tracker out right after.
 local function rafi_offer(h: string): any
-	if not Live.state then return { why = "Sunshine isn't open: " .. tostring(Live.closed) } end
+	if not Live.state then return { why = T("Sunshine isn't open: {why}", { why = T(tostring(Live.closed)) }) } end
 	local s = Live.state :: Core.State
-	if not Core.in_business(s) then return { why = "Marv: we haven't met. I'll be in touch." } end
-	if not G.exists(h) then return { why = "No car here." } end
+	if not Core.in_business(s) then return { why = T("Marv: we haven't met. I'll be in touch.") } end
+	if not G.exists(h) then return { why = T("No car here.") } end
 	local o = App.current_offer(s, h)
 	if o and o.registered then return { registered = o.registered } end
-	return o or { why = "No car here." }
+	return o or { why = T("No car here.") }
 end
 
 pcall(vise.exports.provide, "real_garages.reg_offer", function(h: string)
@@ -227,13 +229,13 @@ end)
 
 pcall(vise.exports.provide, "real_garages.reg_register", function(h: string, lot_id: string, tracker: number?)
 	local o = rafi_offer(h)
-	if o.registered then return { ok = false, why = "Already registered." } end
+	if o.registered then return { ok = false, why = T("Already registered.") } end
 	-- tracker: Rafi takes it out once this is paid; his price, on the same bill
-	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = "Marv: take the tracker out first." } end
-	if not o.ok then return { ok = false, why = o.why or "Marv can't take this one." } end
+	if not tracker and #G.trackers_on(h) > 0 then return { ok = false, why = T("Marv: take the tracker out first.") } end
+	if not o.ok then return { ok = false, why = o.why or T("Marv can't take this one.") } end
 	local pick = nil
 	for _, l in o.lots or {} do if l.id == lot_id and l.slot then pick = l end end
-	if not pick then return { ok = false, why = "No free space there." } end
+	if not pick then return { ok = false, why = T("No free space there.") } end
 	local ok, why = App.register_car(Live.state :: Core.State, h, Live.LOTS[pick.id], pick.slot, o, tracker)
 	if not ok then return { ok = false, why = why } end
 	return { ok = true, lot = pick.name, space = pick.space, fee = o.fee }

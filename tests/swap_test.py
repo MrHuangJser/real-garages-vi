@@ -13,10 +13,11 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 swap = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'mod/scripts/lib/real_garages_shop_swap.luau'
 def lib(name):
-    return (ROOT / f'mod/scripts/lib/{name}.luau').read_text(encoding='utf-8').replace('--!strict\n', '')
+    return (ROOT / f'mod/scripts/lib/{name}.luau').read_text(encoding='utf-8').replace('--!strict\n', '').replace('require("real_garages_lang")', 'LANG')
 
 
-text = ('local INSIDE_TALLY = { 0, 0 }\nlocal VIEWS = (function(): any\n' + lib('real_garages_views') + '\nend)()\n'
+text = ('local LANG = (function(): any\n' + lib('real_garages_lang') + '\nend)()\n'
+        + 'local INSIDE_TALLY = { 0, 0 }\nlocal VIEWS = (function(): any\n' + lib('real_garages_views') + '\nend)()\n'
         + 'local CAMERA = function(vise: any, require: any): any\n' + lib('real_garages_shop_camera') + '\nend\n'
         + (ROOT / 'tests/inside_test.luau').read_text(encoding='utf-8') + '\n'
         + 'local PAINT = (function(require: any): any\n' + lib('real_garages_shop_paint') + '\nend)(function(_)\n' + lib('real_garages_paints') + '\nend)\n'
@@ -35,7 +36,7 @@ text = ('local INSIDE_TALLY = { 0, 0 }\nlocal VIEWS = (function(): any\n' + lib(
         + (ROOT / 'tests/arms_test.luau').read_text(encoding='utf-8') + '\n'
         + 'local PANELS = (function(require: any): any\n' + lib('real_garages_shop_panels') + '\nend)(function(_)\n' + lib('real_garages_panels') + '\nend)\n'
         + (ROOT / 'tests/panels_test.luau').read_text(encoding='utf-8') + '\n'
-        + 'local SWAP = function(vise: any, require: any): any\n' + swap.read_text(encoding='utf-8') + '\nend\n'
+        + 'local SWAP = function(vise: any, require: any): any\n' + swap.read_text(encoding='utf-8').replace('require("real_garages_lang")', 'LANG') + '\nend\n'
         + 'local PARTS = function(require: any): any\n' + (ROOT / 'mod/scripts/lib/real_garages_shop_parts.luau').read_text(encoding='utf-8') + '\nend\n'
         + (ROOT / 'tests/undo_test.luau').read_text(encoding='utf-8') + '\n'
         + (ROOT / 'tests/swap_test.luau').read_text(encoding='utf-8'))

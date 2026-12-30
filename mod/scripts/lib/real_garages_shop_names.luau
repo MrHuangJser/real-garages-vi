@@ -3,6 +3,8 @@
 local G = require("real_garages_game")
 local Now = require("real_garages_shop_now")
 local Order = require("real_garages_order")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 Order.load(require("real_garages_sizes"))
 
 local Names = {}
@@ -79,13 +81,13 @@ end
 -- the line under a ride height, stock too: no longer than "10 at a time", which it replaces: the page has no letters left beside the chart
 -- on_car: every part on it, for the rear one that brings air bags on its own
 function Names.air_line(slot: number, item: number, on_car: { [number]: boolean }?): string?
-	if slot == 0x5DABD1FE or slot == 0xD2BA6A19 then return "Air bags: use Ride Height." end -- (one end doesn't always bring them: user)
+	if slot == 0x5DABD1FE or slot == 0xD2BA6A19 then return T("Air bags: use Ride Height.") end -- (one end doesn't always bring them: user)
 	if slot ~= 0xE6DE018F then return nil end
-	if Order.has_air(item) then return "Comes with air suspension." end
+	if Order.has_air(item) then return T("Comes with air suspension.") end
 	for x in on_car or {} do
-		if Order.has_air(x) and G.slot_of_part(x) == 0xD2BA6A19 then return "Air bags from the rear." end
+		if Order.has_air(x) and G.slot_of_part(x) == 0xD2BA6A19 then return T("Air bags from the rear.") end
 	end
-	return "Static suspension."
+	return T("Static suspension.")
 end
 
 function Names.part_name(h: number): string
@@ -113,6 +115,26 @@ function Names.part_name(h: number): string
 	end
 	name_cache[h] = name
 	return name
+end
+
+-- A part's name as the player reads it. Never for telling parts apart: that's part_name, which is always the English one.
+-- In another language it's ours if the list has it, else English (the game's own words can't be had: research/languages.md).
+function Names.show(h: number): string
+	local english = Names.part_name(h)
+	local name, found = Lang.name(english)
+	if found then return name end
+	local color = string.match(english, "^(.+)'s Shift$")
+	if color then return T("{color}'s Shift", { color = Lang.name(color) }) end
+	return english
+end
+
+-- The longest of the lines under the list of pages, in the player's language
+local about_code, about_most = "", ""
+function Names.about_most(): string
+	if about_code == Lang.code then return about_most end
+	about_code, about_most = Lang.code, T(Names.ABOUT_MOST)
+	for _, line in Names.ABOUT do if Lang.letters(T(line)) > Lang.letters(about_most) then about_most = T(line) end end
+	return about_most
 end
 
 -- What a part adds to the engine ("+20", "+10%"), or nil: nothing in the game's files says it does.
@@ -143,9 +165,9 @@ end
 -- a page for looks whose parts change stats too: it stays where the game has it and says so (user, 2026-12-26). The same line on every
 -- row, or the number of rows would change with it.
 function Names.also_line(slot: any): string?
-	if slot.hash == 0x8CB81681 then return "Most affect handling." end -- Spoiler: 387 of 395
-	if slot.hash == 0xF6A0EA1C then return "Some affect handling." end -- Aero: 3 of 7
-	if slot.hash == 0x80116E55 and has_gains(slot) then return "Some add power." end -- Exhaust: 8 of 547
+	if slot.hash == 0x8CB81681 then return T("Most affect handling.") end -- Spoiler: 387 of 395
+	if slot.hash == 0xF6A0EA1C then return T("Some affect handling.") end -- Aero: 3 of 7
+	if slot.hash == 0x80116E55 and has_gains(slot) then return T("Some add power.") end -- Exhaust: 8 of 547
 	return nil
 end
 
@@ -153,7 +175,7 @@ function Names.gain_line(slot: any, item: number): string?
 	if not has_gains(slot) then return nil end
 	local now = if slot.original == 0 then "+0" else (Names.engine_gain(slot.original) or "+0")
 	local this = if item == 0 then "+0" else (Names.engine_gain(item) or "+0")
-	return if item == slot.original then "Engine " .. this .. ", fitted now." else string.format("Engine %s. Fitted now: %s.", this, now)
+	return if item == slot.original then T("Engine {n}, fitted now.", { n = this }) else T("Engine {n}. Fitted now: {now}.", { n = this, now = now })
 end
 
 -- Names from the game (research, dev installs only): X on a part asks the game for its words two ways, its

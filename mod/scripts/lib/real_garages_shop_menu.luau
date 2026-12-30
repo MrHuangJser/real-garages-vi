@@ -23,6 +23,8 @@ local Swap = require("real_garages_shop_swap")
 local Perf = require("real_garages_shop_perf")
 local Chart = require("real_garages_shop_chart")
 local PlatePage = require("real_garages_shop_plate")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Menu = {}
 
@@ -31,7 +33,12 @@ local ROTATE_DEG_S, PITCH_DEG_S, ZOOM_M_S = 110, 55, 4.0
 local LENS_DEG_S = 30 -- zooming from inside the car
 local PITCH_MIN, PITCH_MAX = 3, 65 -- degrees above the car
 Menu.MOST_PIECES = 390 -- the game draws 400 script sprites a frame, and every letter is one; the kit keeps to 360 unless told
-Menu.HINTS = 51 -- what the hints take at most, on the first page: 24 letters, 26 for the buttons (_shop_draw), the bar while B is held
+-- What the hints take at most (_shop_draw): 26 for the buttons and their letters; on the first page also the bar while B is held (in English 51 and 44).
+function Menu.hints(first: boolean): number
+	local n = 26 + (if first then 1 else 0)
+	for _, word in { "Select", if first then "Hold to exit" else "Back", "Turn", "Zoom" } do n += Chart.pieces(T(word)) end
+	return n
+end
 local ROWS_SHOWN, ROWS_FEWEST = 8, 5
 -- a page of parts longer than this only has the rows near the highlight made: some have 1,700, and all of them twice a frame
 -- would be past the steps VISE allows
@@ -62,7 +69,7 @@ local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: an
 		cost[i] = 1 + math.min(Chart.pieces(r.text), 32) + math.min(Chart.pieces(right), 22) + (if r.tick then 2 else 0) + (if r.standout then 1 else 0)
 	end
 	-- the dark side 2, the highlight 2, the scroll bar 2, the count 7, the balance's icon 1; the first page's hints are 7 longer
-	local room = Menu.MOST_PIECES - 14 - (if s.level == 1 then Menu.HINTS else Menu.HINTS - 7) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else Chart.pieces(s.place or "Rafi's Garage")) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
+	local room = Menu.MOST_PIECES - 14 - Menu.hints(s.level == 1) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else Chart.pieces(s.place or "Rafi's Garage")) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
 		- (if foot ~= "" then 1 else 0) -- (the strip behind the notice)
 		- (if s.level == 2 then 22 else 0)
 	local fit = fewest
@@ -127,10 +134,10 @@ local function gear_warning(s: any, service: string?, item: number?): string?
 	if not s.keeps then return nil end
 	if s.level == 3 then
 		if item == nil or not Slots.scuba[s.slot.original] or Slots.scuba[item] then return nil end
-		return "Rafi: that takes your scuba gear off. Press again if you're sure."
+		return T("Rafi: that takes your scuba gear off. Press again if you're sure.")
 	end
 	if (s.level == 5 or service == "factory") and Slots.has_scuba(s.base) then
-		return "Rafi: that can take your scuba gear off. Press again if you're sure."
+		return T("Rafi: that can take your scuba gear off. Press again if you're sure.")
 	end
 	return nil
 end
@@ -143,41 +150,41 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	if s.level == 1 then
 		for _, e in root_of(s) do
 			if e.kind == "group" and e.group == Restore.GROUP then
-				table.insert(rows, { text = e.group, right = if s.tracker then "TRACKER" elseif s.damaged then "DAMAGED" elseif PaintShop.resprayed(s) then "CHEAP PAINT" else nil })
+				table.insert(rows, { text = T(e.group), right = if s.tracker then T("TRACKER") elseif s.damaged then T("DAMAGED") elseif PaintShop.resprayed(s) then T("CHEAP PAINT") else nil })
 			elseif e.kind == "group" then
-				table.insert(rows, { text = e.group, right = if e.group == PaintShop.GROUP then nil else tostring(#s.by_group[e.group] + (if e.group == PlatePage.GROUP and s.keeps and not s.game then 1 else 0)) })
+				table.insert(rows, { text = T(e.group), right = if e.group == PaintShop.GROUP then nil else tostring(#s.by_group[e.group] + (if e.group == PlatePage.GROUP and s.keeps and not s.game then 1 else 0)) })
 			elseif e.kind == "register" then
-				table.insert(rows, { text = if s.tracker then "Remove Tracker & Register" else "Register with Sunshine",
+				table.insert(rows, { text = T(if s.tracker then "Remove Tracker & Register" else "Register with Sunshine"),
 					right = Prices.tag(s.reg.fee + (if s.tracker then Prices.tracker_price(s) else 0)) })
 			elseif e.kind == "presets" then
-				table.insert(rows, { text = "Presets", right = tostring(#s.presets) })
-			else table.insert(rows, { text = "Leave Rafi's" }) end
+				table.insert(rows, { text = T("Presets"), right = tostring(#s.presets) })
+			else table.insert(rows, { text = T("Leave Rafi's") }) end
 		end
 		return rows, s.title
 	elseif s.level == 4 then
 		-- where Marv keeps it: your lots, nearest first
 		for _, l in s.reg.lots do
-			table.insert(rows, { text = l.name, right = if l.slot then string.upper(l.space) else string.upper(l.why or "full") })
+			table.insert(rows, { text = l.name, right = Lang.upper(if l.slot then l.space else l.why or T("full")) })
 		end
-		return rows, "Register  >  Keep it at"
+		return rows, T("Register") .. "  >  " .. T("Keep it at")
 	elseif s.level == 6 then
 		return PaintShop.rows(s)
 	elseif s.level == PlatePage.LEVEL then
 		return PlatePage.rows(s)
 	elseif s.level == 5 then
 		for _, p in s.presets do
-			table.insert(rows, { text = p.label, standout = p.standout, tick = p.hash == s.ver,
-				right = if p.hash == s.ver then "OWNED" elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then (if p.armed then "NEW, ARMED  " elseif s.flies then "NEW  " else "NEW CAR  ") .. Prices.tag(Prices.build_price(s, p)) else "NOT YET") elseif Presets.preset_wont[p.hash] then "WON'T FIT"
+			table.insert(rows, { text = Lang.name(p.label), standout = p.standout, tick = p.hash == s.ver,
+				right = if p.hash == s.ver then T("OWNED") elseif Swap.needs_new_car(s, p) then (if (Swap.SWAP_READY or s.dev) then T(if p.armed then "NEW, ARMED" elseif s.flies then "NEW" else "NEW CAR") .. "  " .. Prices.tag(Prices.build_price(s, p)) else T("NOT YET")) elseif Presets.preset_wont[p.hash] then T("WON'T FIT")
 					else Prices.tag(Prices.preset_price(s, p)) })
 		end
-		return rows, "Presets"
+		return rows, T("Presets")
 	elseif s.level == 2 then
 		if PlatePage.on(s) then table.insert(rows, PlatePage.row(s)) end
 		for _, slot in s.by_group[s.group] do
 			local cur = slot.on
-			table.insert(rows, { text = slot.name, right = if cur ~= 0 then Names.part_name(cur) elseif Slots.shut(s.car, slot) then "LOCKED" else slot.stock or "Stock" })
+			table.insert(rows, { text = Lang.name(slot.name), right = if cur ~= 0 then Names.show(cur) elseif Slots.shut(s.car, slot) then T("LOCKED") else T(slot.stock or "Stock") })
 		end
-		return rows, s.group
+		return rows, T(s.group)
 	end
 	local slot: Parts.Slot = s.slot
 	local list, off = list_of(s), if slot.no_stock then 0 else 1
@@ -186,15 +193,15 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 		rows = table.create(#list + off, BLANK)
 		from, to = math.max(1, s.sel[3] - off - NEAR), math.min(#list, s.sel[3] - off + NEAR)
 	end
-	if off == 1 then rows[1] = { text = slot.stock or "Stock", right = "FREE", tick = slot.original == 0 } end
+	if off == 1 then rows[1] = { text = T(slot.stock or "Stock"), right = T("FREE"), tick = slot.original == 0 } end
 	for i = from, to do
 		local p = list[i]
-		rows[i + off] = { text = Names.part_name(p), swatch = Paint.swatch(p),
-			right = if slot.original == p then "OWNED" elseif Slots.won_t_fit[p] then "WON'T FIT"
+		rows[i + off] = { text = Names.show(p), swatch = Paint.swatch(p),
+			right = if slot.original == p then T("OWNED") elseif Slots.won_t_fit[p] then T("WON'T FIT")
 				else Prices.tag(Prices.price_of(s, slot, i)),
 			tick = slot.original == p }
 	end
-	return rows, s.crumb or (s.group .. "  >  " .. slot.name)
+	return rows, s.crumb or (T(s.group) .. "  >  " .. Lang.name(slot.name))
 end
 
 local function item_at(s: any, row: number): number
@@ -234,13 +241,13 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 	local paid, why, cash = true, nil, 0
 	if item ~= slot.original and s.keeps and price > 0 and not Slots.won_t_fit[item] then paid, why, cash = Prices.pay_for_work(s, price) end
 	if Slots.won_t_fit[item] then
-		Now.note("Rafi: that one won't go on this vehicle.")
+		Now.note(T("Rafi: that one won't go on this vehicle."))
 	elseif item == slot.original then
-		Now.note("Already on.")
+		Now.note(T("Already on."))
 	elseif not s.keeps then
-		Now.note("Register this car with Sunshine to keep parts.")
+		Now.note(T("Register this car with Sunshine to keep parts."))
 	elseif not paid then
-		Now.note(why or "That didn't go through.")
+		Now.note(why or T("That didn't go through."))
 	else
 		if price > 0 then Prices.book_add(s, slot.name .. ": " .. Names.part_name(item), price, cash) end
 		if slot.hash == Slots.ARMOR[1].slot and item ~= 0 then Sunshine.tell_marv("armor", s.car) end
@@ -261,7 +268,7 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 		s.bought += 1
 		s.kit_dirty = false
 		s.base_t = if slot.paint or done then 0.4 else 1.0 -- what's on the car a moment from now is the new "came in with"
-		Now.note(done or (if item == 0 then "Back to stock." else Names.part_name(item) .. " fitted."))
+		Now.note(done or (if item == 0 then T("Back to stock.") else T("{part} fitted.", { part = Names.show(item) })))
 		Now.say(string.format("bought %s: %s", slot.name, if item == 0 then "stock" else Names.part_name(item)))
 	end
 end
@@ -271,7 +278,7 @@ local function restore_paint(s: any)
 	if not PaintShop.resprayed(s) then return end
 	local price = Prices.price_of(s, PaintShop.OLD_PAINT, 1)
 	local paid, why, cash = Prices.pay_for_work(s, price)
-	if not paid then Now.note(why or "That didn't go through."); return end
+	if not paid then Now.note(why or T("That didn't go through.")); return end
 	local items = {}
 	for x in s.base do table.insert(items, x) end
 	local base, color = {}, nil
@@ -286,7 +293,7 @@ local function restore_paint(s: any)
 	s.bought_slot = nil
 	Parts.settle(s)
 	s.base_t = 0.4 -- (counted once it's all on: then every page says what's on again)
-	Now.note("Rafi: your own paint's back.")
+	Now.note(T("Rafi: your own paint's back."))
 	Now.say("restored the paint under a cheap respray: " .. (color or "?"))
 end
 
@@ -550,7 +557,7 @@ function Menu.tick_shop(dt: number)
 				Slots.won_t_fit[fc.item] = true
 				Now.say(string.format("won't fit: %s (%08X)", Names.part_name(fc.item), fc.item))
 				local _, aimed = aim_of(s)
-				if aimed == fc.item then Now.note("Rafi: that one won't go on this vehicle.") end
+				if aimed == fc.item then Now.note(T("Rafi: that one won't go on this vehicle.")) end
 			end
 		end
 	end
@@ -609,11 +616,11 @@ function Menu.tick_shop(dt: number)
 			local l = s.reg.lots[s.sel[4]]
 			local total = s.reg.fee + (if s.tracker then Prices.tracker_price(s) else 0)
 			if not (l and l.slot) then
-				Now.note(string.format("Marv: %s %s.", if l then l.name else "that lot",
-					if l and l.why and l.why ~= "full" then "only " .. l.why else "is full"))
+				local lot = if l then l.name else T("that lot")
+				Now.note(if l and l.why and not l.full then T("Marv: {lot} only {why}.", { lot = lot, why = l.why }) else T("Marv: {lot} is full.", { lot = lot }))
 			elseif not G.can_pay(total) then
 				local _, no = G.can_pay(total)
-				Now.note(string.format("%s It's %s.", tostring(no), Prices.money(total)))
+				Now.note(T("{why} It's {price}.", { why = tostring(no), price = Prices.money(total) }))
 			else
 				-- one bill for both: two payments in a row, and the bank refuses the second (G.pay)
 				local cut = s.tracker == true
@@ -629,8 +636,8 @@ function Menu.tick_shop(dt: number)
 					s.keeps, s.reg = true, nil
 					s.book_key = Prices.book_key(papers)
 					s.level, s.sel[1], s.top[1] = 1, 1, 1
-					Now.note(string.format("Marv: on the books, kept at %s, %s. %s%s", tostring(r.lot), tostring(r.space),
-						Prices.money(r.fee or 0), if cut then " (tracker out: " .. Prices.money(Prices.tracker_price(s)) .. ")" else ""))
+					Now.note(T("Marv: on the books, kept at {lot}, {space}. {price}", { lot = tostring(r.lot), space = tostring(r.space), price = Prices.money(r.fee or 0) })
+						.. (if cut then " " .. T("(tracker out: {price})", { price = Prices.money(Prices.tracker_price(s)) }) else ""))
 					Now.say(string.format("registered here at %s, %s, for %s", tostring(r.lot), tostring(r.space), Prices.money(r.fee or 0)))
 				else
 					Now.note(tostring(r.why))
@@ -644,7 +651,7 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "register" then
 			s.reg = Sunshine.reg_offer(s.car) or s.reg -- spaces may have changed since the car came in
 			if not s.reg.ok then
-				Now.note(s.reg.why or "Marv can't take this one.")
+				Now.note(s.reg.why or T("Marv can't take this one."))
 			else
 				local first = 1
 				for i, l in s.reg.lots do if l.slot then first = i; break end end
@@ -654,11 +661,11 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "tracker" then
 			local paid, why = G.pay(Prices.tracker_price(s))
 			if not paid then
-				Now.note(why or "That didn't go through.")
+				Now.note(why or T("That didn't go through."))
 			else
 				Parts.strip_tracker(s)
 				s.tracker, s.clean = false, true
-				Now.note("Rafi: tracker's out. Nobody's following this one. " .. Prices.money(Prices.tracker_price(s)))
+				Now.note(T("Rafi: tracker's out. Nobody's following this one. {price}", { price = Prices.money(Prices.tracker_price(s)) }))
 				Now.say("tracker removed for " .. Prices.money(Prices.tracker_price(s)))
 				Sunshine.tell_marv("tracker", s.car)
 				check_car(s)
@@ -666,37 +673,37 @@ function Menu.tick_shop(dt: number)
 		elseif extra == "repair" then
 			check_car(s)
 			if not s.damaged then
-				Now.note("Rafi: nothing to fix on this one.")
+				Now.note(T("Rafi: nothing to fix on this one."))
 			elseif Parts.at_work(s) then
-				Now.note("Rafi: let me finish this first.")
+				Now.note(T("Rafi: let me finish this first."))
 			else
 				local price = Prices.repair_price(s)
 				local paid, why = G.pay(price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or T("That didn't go through."))
 				else
 					G.repair(s.car)
 					G.refit.start(s.car)
 					s.damaged = false
-					Now.note("Rafi: good as new. " .. Prices.money(price))
+					Now.note(T("Rafi: good as new. {price}", { price = Prices.money(price) }))
 					Now.say("repaired for " .. Prices.money(price))
 					s.check_t = 1.5 -- the game takes a moment to report the new health
 					Buttons.again(s.again)
 				end
 			end
 		elseif extra == "leave" and s.preset_settle then
-			Now.note("Rafi: hang on, still putting that build on.") -- its parts would count as only looked at
+			Now.note(T("Rafi: hang on, still putting that build on.")) -- its parts would count as only looked at
 		elseif extra == "leave" then
 			leave()
 		elseif extra == "presets" and (s.base_t or Parts.ordered(s) or Parts.buying()) then
-			Now.note("Rafi: let me finish this first.") -- a preset looked at meanwhile would become the car's own
+			Now.note(T("Rafi: let me finish this first.")) -- a preset looked at meanwhile would become the car's own
 		elseif extra == "presets" then
 			check_car(s)
 			if s.damaged then
 				-- some presets come without tyres (world-only builds): after one, the car drove on its rims (sparks,
 				-- grinding) until repaired, tyres on or not (2026-12-21). Leaving the page repairs it for free, so the
 				-- page opens only on a sound car (else it'd be a free repair).
-				Now.note("Rafi: let's fix it up first. My services, Repair Vehicle, then the presets.")
+				Now.note(T("Rafi: let's fix it up first. My services, Repair Vehicle, then the presets."))
 			else
 				s.preset_browsed = true
 				s.level = 5
@@ -707,12 +714,12 @@ function Menu.tick_shop(dt: number)
 			end
 		elseif extra == "factory" then
 			if not s.keeps then
-				Now.note("Register this car with Sunshine to keep parts.")
+				Now.note(T("Register this car with Sunshine to keep parts."))
 			elseif not s.factory_t and Parts.at_work(s) then
 				-- Restore Everything's jobs are paid for one at a time: the rest would be charged, and go on, over the factory's
-				Now.note("Rafi: let me finish this first.")
+				Now.note(T("Rafi: let me finish this first."))
 			elseif not s.factory_t and (Swap.on_other_kit(s) or s.stuck) and s.game then
-				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
+				Now.note(T("Rafi: it's on the state's books. I can't swap that one out."))
 			elseif not s.factory_t and (Swap.on_other_kit(s) or s.stuck) then
 				-- on another kit: the factory preset can't go on over it (the body goes); a fresh car from the factory, and the money
 				-- back once it's there (Swap)
@@ -745,9 +752,9 @@ function Menu.tick_shop(dt: number)
 						G.refund(b.spent, b.cash)
 						Now.say(string.format("factory look: refunded %s", Prices.money(b.spent)))
 						Sunshine.tell_marv("factory", s.car)
-						Now.note("Rafi: factory fresh. " .. Prices.money(b.spent) .. " back.") -- short: the first page is full of pieces already
+						Now.note(T("Rafi: factory fresh. {price} back.", { price = Prices.money(b.spent) })) -- short: the first page is full of pieces already
 					else
-						Now.note("Rafi: back to how it left the factory.")
+						Now.note(T("Rafi: back to how it left the factory."))
 					end
 					Prices.book_put(s.book_key, { spent = 0, cash = 0 })
 					Now.say(string.format("factory look: preset %08X applied", s.factory))
@@ -757,7 +764,7 @@ function Menu.tick_shop(dt: number)
 						s.title = Sunshine.set_version(s.car, 0) or s.base_title
 					end
 				else
-					Now.note("Rafi: couldn't do that one.")
+					Now.note(T("Rafi: couldn't do that one."))
 					Now.say("factory look failed: " .. tostring(err))
 				end
 			end
@@ -766,20 +773,20 @@ function Menu.tick_shop(dt: number)
 			if not p or s.preset_settle then
 				-- still settling from the last one
 			elseif p.hash == s.ver and not s.shown_preset then
-				Now.note("Already on.")
+				Now.note(T("Already on."))
 			elseif Presets.preset_wont[p.hash] then
-				Now.note("Rafi: that one won't go on this vehicle.")
+				Now.note(T("Rafi: that one won't go on this vehicle."))
 			elseif not s.keeps then
-				Now.note("Register this car with Sunshine to keep parts.")
+				Now.note(T("Register this car with Sunshine to keep parts."))
 			elseif Swap.needs_new_car(s, p) and not (Swap.SWAP_READY or s.dev) then
-				Now.note("Rafi: can't build that one whole yet. Not taking your money for half a car.")
+				Now.note(T("Rafi: can't build that one whole yet. Not taking your money for half a car."))
 			elseif Swap.needs_new_car(s, p) and s.game then
-				Now.note("Rafi: it's on the state's books. I can't swap that one out.")
+				Now.note(T("Rafi: it's on the state's books. I can't swap that one out."))
 			elseif Swap.needs_new_car(s, p) then
 				local price = Prices.build_price(s, p)
 				local paid, why, cash = Prices.pay_for_work(s, price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or T("That didn't go through."))
 				else
 					Prices.book_add(s, "Preset: " .. p.name, price, cash)
 					Now.say(string.format("bought preset %s (%08X) for %s: a fresh car", p.name, p.hash, Prices.money(price)))
@@ -789,7 +796,7 @@ function Menu.tick_shop(dt: number)
 				local price = Prices.preset_price(s, p)
 				local paid, why, cash = Prices.pay_for_work(s, price)
 				if not paid then
-					Now.note(why or "That didn't go through.")
+					Now.note(why or T("That didn't go through."))
 				else
 					Prices.book_add(s, "Preset: " .. p.name, price, cash)
 					if not (s.pv and s.pv.p == p) and s.shown_preset ~= p.hash then Presets.start_preset(s, p) end
@@ -797,17 +804,17 @@ function Menu.tick_shop(dt: number)
 					s.title = Sunshine.set_version(s.car, p.hash) or (if p.named then p.name else s.base_title)
 					s.bought += 1
 					s.preset_settle = 1.5
-					Now.note(p.name .. ": built.")
+					Now.note(T("{name}: built.", { name = Lang.name(p.name) }))
 					Now.say(string.format("bought preset %s (%08X) for %s", p.name, p.hash, Prices.money(price)))
 					Sunshine.tell_marv("preset", s.car)
 				end
 			end
 		elseif s.level == 1 and entry and entry.kind == "group" and s.preset_settle then
-			Now.note("Rafi: hang on, still putting that build on.") -- the pages would show the parts it had before
+			Now.note(T("Rafi: hang on, still putting that build on.")) -- the pages would show the parts it had before
 		elseif s.level == 1 and entry and entry.kind == "group" then
 			s.group = entry.group
 			if s.group == PaintShop.GROUP and PaintShop.resprayed(s) then
-				Now.note("Rafi: that cheap paint comes off first.")
+				Now.note(T("Rafi: that cheap paint comes off first."))
 				s.group = Restore.GROUP
 				PaintShop.open_restore(s)
 			elseif s.group == PaintShop.GROUP then
@@ -837,28 +844,28 @@ function Menu.tick_shop(dt: number)
 					s.slot = p.slot
 					if on then PaintShop.remember(s, p.slot) end
 					buy(s, p.slot, if on then p.on else PaintShop.before(p), if on then Prices.price_of(s, p.slot, table.find(p.slot.parts, p.on) or 1) else 0,
-						p.name .. (if on then ": painted." else ": back as it was."))
+						T(if on then "{panel}: painted." else "{panel}: back as it was.", { panel = Lang.name(p.name) }))
 				end)
 			elseif row and row.wear and PaintShop.restoring(s) then
 				-- a place still waiting for the last pick would end up as that one, the others as this one (user, 2026-12-26)
-				Now.note("Rafi: let me finish this first.")
+				Now.note(T("Rafi: let me finish this first."))
 			elseif row and row.wear then
 				if row.old_paint then Parts.order(s, PaintShop.OLD_PAINT :: any, function() restore_paint(s) end) end
-				if #row.wear == 0 and not row.old_paint then Now.note("Already on.") end
+				if #row.wear == 0 and not row.old_paint then Now.note(T("Already on.")) end
 				local all, level = #row.wear > 1, row.level or 0
 				for i, w in row.wear do
 					Parts.order(s, w.slot, function()
 						s.slot = w.slot
-						buy(s, w.slot, w.item, Prices.price_of(s, w.slot, 1), if not all then w.slot.place .. ": " .. string.lower(Restore.WORDS[level]) .. "."
-							elseif i < #row.wear then string.format("Rafi: working on it, %d of %d.", i, #row.wear) -- done when it's done
-							elseif level == 0 then "Rafi: it's all like new." elseif level > 2 then "Rafi: there. Looks like it's been through a war." else "Rafi: done, all of it.")
+						buy(s, w.slot, w.item, Prices.price_of(s, w.slot, 1), if not all then T(w.slot.place) .. ": " .. string.lower(T(Restore.WORDS[level])) .. "."
+							elseif i < #row.wear then T("Rafi: working on it, {n} of {of}.", { n = i, of = #row.wear }) -- done when it's done
+							else T(if level == 0 then "Rafi: it's all like new." elseif level > 2 then "Rafi: there. Looks like it's been through a war." else "Rafi: done, all of it."))
 					end)
 				end
 			elseif row and row.all_back then
 				for _, p in row.all_back do
 					Parts.order(s, p.slot, function()
 						s.slot = p.slot
-						buy(s, p.slot, PaintShop.before(p), 0, "Rafi: panels are back as they were.")
+						buy(s, p.slot, PaintShop.before(p), 0, T("Rafi: panels are back as they were."))
 					end)
 				end
 			end
@@ -884,7 +891,7 @@ function Menu.tick_shop(dt: number)
 			local function go() buy(s, slot, item, price) end
 			if s.keeps and not Slots.won_t_fit[item] and Parts.try_first(s, slot, item, go) then
 				if s.preview_t <= 0 and not s.fit_check then s.preview_t = 0.01 end -- not being tried yet
-				Now.note("Rafi: let me see if it goes on.")
+				Now.note(T("Rafi: let me see if it goes on."))
 			else
 				Parts.order(s, slot, go)
 			end
@@ -899,7 +906,7 @@ function Menu.tick_shop(dt: number)
 			local slot: Parts.Slot = s.slot
 			s.touched[slot.hash] = slot
 			if slot.no_stock and slot.original == 0 and s.shown and slot.on ~= 0 then
-				Now.note("Not kept: it shows until the car's put away.")
+				Now.note(T("Not kept: it shows until the car's put away."))
 			end
 			if not s.base_t then Parts.settle(s, if slot.no_stock and s.shown then Slots.redraw_part(s, slot) else nil) end
 			s.preview_t = 0
@@ -935,32 +942,32 @@ function Menu.tick_shop(dt: number)
 	local about = if page then Names.ABOUT[page.hash] else nil
 	local air = if s.level == 3 then Names.air_line(s.slot.hash, item_at(s, s.sel[3]), s.base) else nil
 	local warn = if s.level == 5 and s.flies and s.presets[s.sel[5]] and Swap.needs_new_car(s, s.presets[s.sel[5]]) then
-			(if s.presets[s.sel[5]].armed and not s.armed then "Guns included. A fresh one: same papers, none of this one's parts." -- short: with 8 long rows the page passed 400 pieces
-				else "A fresh one: same papers, none of this one's parts.")
-		elseif s.level == 5 and s.keeps then (if panel then PRESET_WARN_SHORT else PRESET_WARN)
+			(if s.presets[s.sel[5]].armed and not s.armed then T("Guns included. A fresh one: same papers, none of this one's parts.") -- short: with 8 long rows the page passed 400 pieces
+				else T("A fresh one: same papers, none of this one's parts."))
+		elseif s.level == 5 and s.keeps then (if panel then T(PRESET_WARN_SHORT) else T(PRESET_WARN))
 		elseif s.level == 6 then shop_note
-		elseif s.level == PlatePage.LEVEL then PlatePage.HINT
-		elseif s.level == 3 and paint_note then paint_note
-		elseif s.level == 3 and s.slot.no_stock then (if panel then "No way back to stock here." else "No going back to stock here once changed: pick one you like.")
+		elseif s.level == PlatePage.LEVEL then T(PlatePage.HINT)
+		elseif s.level == 3 and paint_note then T(paint_note)
+		elseif s.level == 3 and s.slot.no_stock then (if panel then T("No way back to stock here.") else T("No going back to stock here once changed: pick one you like."))
 		elseif s.level == 5 and s.presets[s.sel[5]] and s.presets[s.sel[5]].kit then
-			(if not (Swap.SWAP_READY or s.dev) then "Rafi can't build this one whole yet: it comes out with no body."
-				elseif panel then "A fresh car: same papers, none of this car's parts."
-				else "Rafi swaps in a fresh car for this build: same papers, none of this car's parts.")
-		elseif s.level == 5 and not panel then "A preset is a whole build: paint, parts and livery."
-		elseif s.level == 2 and about then about
+			(if not (Swap.SWAP_READY or s.dev) then T("Rafi can't build this one whole yet: it comes out with no body.")
+				elseif panel then T("A fresh car: same papers, none of this car's parts.")
+				else T("Rafi swaps in a fresh car for this build: same papers, none of this car's parts."))
+		elseif s.level == 5 and not panel then T("A preset is a whole build: paint, parts and livery.")
+		elseif s.level == 2 and about then T(about)
 		elseif air then air
-		elseif s.level == 3 and #list > LONG_PAGE then "Left and right: 10 at a time."
+		elseif s.level == 3 and #list > LONG_PAGE then T("Left and right: 10 at a time.")
 		elseif s.level == 3 then (if panel then nil else Names.gain_line(s.slot, item_at(s, s.sel[3]))) or Names.also_line(s.slot)
 		else nil
 	-- (the longest notice the page can have: it changes with the row, and the rows shouldn't)
-	local foot = if s.level == 5 and not s.keeps then "A fresh car: same papers, none of this car's parts."
-		elseif s.level == 2 and (s.group == "Wheels & Tires" or s.group == "Performance") then Names.ABOUT_MOST
-		else warn or (if s.level == 1 and not s.keeps then "Not registered: look all you like, Sunshine cars keep parts." else "")
+	local foot = if s.level == 5 and not s.keeps then T("A fresh car: same papers, none of this car's parts.")
+		elseif s.level == 2 and (s.group == "Wheels & Tires" or s.group == "Performance") then Names.about_most()
+		else warn or (if s.level == 1 and not s.keeps then T("Not registered: look all you like, Sunshine cars keep parts.") else "")
 	if panel and s.level == 2 then
 		-- what's fitted, on the highlighted row only: with it on all of them 3 of Body's 22 rows fitted (user, 2026-12-25)
 		for i, r in list do if i ~= s.sel[2] then r.right = nil end end
 	end
-	if s.level == 1 and s.off then crumb ..= string.format("  -  %d%% off", s.off) end
+	if s.level == 1 and s.off then crumb ..= "  -  " .. T("{n}% off", { n = s.off }) end
 	local shown = rows_that_fit(s, list, crumb, panel, foot)
 	s.rows_shown = shown
 	local at, last_top = s.sel[s.level], math.max(1, #list - shown + 1)
@@ -968,8 +975,8 @@ function Menu.tick_shop(dt: number)
 	-- the heading, as the game's shops have it: where you came from in grey, where you are in white
 	local parent, here = string.match(crumb, "^(.-)  >  (.+)$")
 	if s.level == 1 then parent, here = nil, s.place or "Rafi's Garage" elseif not parent then parent, here = s.place or "Rafi's Garage", crumb end
-	Now.view = { title = string.upper(here), parent = if parent then string.upper(parent) else nil,
-		sub = if s.level == 1 then string.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
+	Now.view = { title = Lang.upper(here), parent = if parent then Lang.upper(parent) else nil,
+		sub = if s.level == 1 then Lang.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], shown = shown, panel = panel, keeps = s.keeps, level = s.level,
 		warn = warn }
 end

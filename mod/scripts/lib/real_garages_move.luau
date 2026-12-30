@@ -10,6 +10,8 @@ local Lots = require("real_garages_lots")
 local Books = require("real_garages_books")
 local Parked = require("real_garages_parked")
 local Out = require("real_garages_out")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Move = {}
 
@@ -80,18 +82,18 @@ end
 
 -- Why it can't be moved right now, or nil.
 local function not_now(c: Core.Car, r: Live.Run): string?
-	if c.state ~= "parked" then return "Bring it back to its space first." end
-	if Live.garage_hold then return "Finish up at Rafi's first." end
-	if G.wanted() > 0 then return "Not with the cops on you. Lose them first." end
-	if Live.sky or r.verify or r.moving or (Live.delivery and Live.delivery.id == c.id) or (Live.job and Live.job.id == c.id) then return "One moment. It's being seen to." end
-	if c.eng == 0 and c.body == 0 then return "Have it fixed first." end
+	if c.state ~= "parked" then return T("Bring it back to its space first.") end
+	if Live.garage_hold then return T("Finish up at Rafi's first.") end
+	if G.wanted() > 0 then return T("Not with the cops on you. Lose them first.") end
+	if Live.sky or r.verify or r.moving or (Live.delivery and Live.delivery.id == c.id) or (Live.job and Live.job.id == c.id) then return T("One moment. It's being seen to.") end
+	if c.eng == 0 and c.body == 0 then return T("Have it fixed first.") end
 	-- without the plugin the game keeps the last one you used, and would put it back where it stood
-	if Facts.is_last(c) then return "It's the last one you used. Drive another one first." end
+	if Facts.is_last(c) then return T("It's the last one you used. Drive another one first.") end
 	local h = r.copy
 	if G.exists(h) then
-		if G.current_vehicle() == h then return "Get out of it first." end
-		if G.wrecked(h :: string) then return "Have it fixed first." end
-		if not G.driver_free(h :: string) then return "There's someone in it." end
+		if G.current_vehicle() == h then return T("Get out of it first.") end
+		if G.wrecked(h :: string) then return T("Have it fixed first.") end
+		if not G.driver_free(h :: string) then return T("There's someone in it.") end
 	end
 	return nil
 end
@@ -101,10 +103,10 @@ local function in_the_way(c: Core.Car, r: Live.Run, at: { number }, name: string
 	local px, py, pz = G.pos(G.me())
 	local d = G.dist(px, py, pz, at[1], at[2], at[3])
 	if d > NEAR_M then return nil end
-	if d < 5 + (G.dims(c.model) or 5) / 2 then return "You're standing on " .. name .. "." end
+	if d < 5 + (G.dims(c.model) or 5) / 2 then return T("You're standing on {space}.", { space = name }) end
 	local v, big = Parked.touching(c, r, at) -- (a big one: anything its outline would touch)
 	if not big then v = G.any_car_at(at[1], at[2], at[3], Facts.clearance(c.model)) end
-	if v and v ~= r.copy then return "Something's parked on " .. name .. "." end
+	if v and v ~= r.copy then return T("Something's parked on {space}.", { space = name }) end
 	return nil
 end
 
@@ -135,7 +137,7 @@ end
 -- Checked first, then paid and written in one go, then moved. total, free: what the player was shown. False and why, or true.
 function Move.go(s: Core.State, id: number?, lot_id: any, slot: number?, total: number?, free: any): (boolean, string?)
 	local c = id and Core.car(s, id :: number)
-	if not c then return false, "No such vehicle." end
+	if not c then return false, T("No such vehicle.") end
 	local r = Live.run(c.id)
 	local why = not_now(c, r)
 	if why then return false, why end
@@ -143,8 +145,8 @@ function Move.go(s: Core.State, id: number?, lot_id: any, slot: number?, total: 
 	local name: string? = nil
 	for _, p in Move.places(s, c) do if p.lot == lot_id then place = p end end
 	if place then for _, sp in place.spaces do if sp.i == slot then name = sp.name end end end
-	if not place or not name then return false, "That space isn't free any more." end
-	if total ~= place.total or (free == true) ~= place.free then return false, "The price has changed. Have another look." end
+	if not place or not name then return false, T("That space isn't free any more.") end
+	if total ~= place.total or (free == true) ~= place.free then return false, T("The price has changed. Have another look.") end
 	local lot = Live.LOTS[place.lot]
 	local to = Lots.slots(lot)[slot :: number]
 	why = in_the_way(c, r, to, name :: string)
@@ -153,7 +155,7 @@ function Move.go(s: Core.State, id: number?, lot_id: any, slot: number?, total: 
 	local px, py, pz = G.pos(G.me())
 	local sky = G.exists(r.copy) and (Out.in_sight(r.copy) or G.dist(px, py, pz, to[1], to[2], to[3]) < SHOWN_M)
 	local inside = G.current_vehicle()
-	if sky and inside and Out.speed_of(inside) > 1 then return false, "Stop first." end
+	if sky and inside and Out.speed_of(inside) > 1 then return false, T("Stop first.") end
 
 	local t = Core.copy(s)
 	local mine = Core.car(t, c.id) :: Core.Car

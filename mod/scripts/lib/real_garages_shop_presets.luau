@@ -5,6 +5,8 @@ local Data = require("real_garages_data")
 local Versions = require("real_garages_versionlist")
 local Now = require("real_garages_shop_now")
 local Parts = require("real_garages_shop_parts")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Presets = {}
 
@@ -86,7 +88,7 @@ function Presets.tick_preset(s: any, dt: number)
 					Presets.preset_wont[p.hash] = true
 					Now.say(string.format("preset %s (%08X%s) didn't go on: none of its %d own parts show", p.name, p.hash,
 						if p.kit then string.format(", kit %08X", p.kit) else "", #p.fp))
-					Now.note(if p.kit then "Rafi: that build needs a car fresh off the line." else "Rafi: that one won't go on this vehicle.")
+					Now.note(T(if p.kit then "Rafi: that build needs a car fresh off the line." else "Rafi: that one won't go on this vehicle."))
 				else
 					Now.say(string.format("preset %s (%08X) on: %d of %d own parts show", p.name, p.hash, seen, #p.fp))
 				end

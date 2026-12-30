@@ -11,6 +11,8 @@ local Sunshine = require("real_garages_shop_sunshine")
 local Parts = require("real_garages_shop_parts")
 local Slots = require("real_garages_shop_slots")
 local Panels = require("real_garages_shop_panels")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Prices = {}
 
@@ -87,7 +89,7 @@ end
 
 -- a price on a menu row
 function Prices.tag(n: number): string
-	return if n == 0 then "FREE" else Prices.money(n)
+	return if n == 0 then T("FREE") else Prices.money(n)
 end
 
 function Prices.repair_price(s: any): number
@@ -170,7 +172,7 @@ end
 
 -- Pays for work that goes in his book and on the car's look: not taken when the save has no room to keep them.
 function Prices.pay_for_work(s: any, price: number): (boolean, string?, number)
-	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, "Rafi: there's no room in your save to keep it. Not taking your money.", 0 end
+	if price > 0 and not Sunshine.room(string.sub(s.book_key or "ss:", 1, 3) == "ss:") then return false, T("Rafi: there's no room in your save to keep it. Not taking your money."), 0 end
 	return G.pay(price)
 end
 

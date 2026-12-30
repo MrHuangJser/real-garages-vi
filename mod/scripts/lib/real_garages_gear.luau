@@ -8,6 +8,8 @@ local Live = require("real_garages_live")
 local Facts = require("real_garages_facts")
 local Notices = require("real_garages_notices")
 local Books = require("real_garages_books")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Gear = {}
 
@@ -108,7 +110,7 @@ local function failed(f: Fitting, c: Core.Car)
 	G.refund(back, if f.cash then back else 0)
 	if undo then undo.forget(c.id) end
 	Live.say(string.format("%s: the scuba gear %08X didn't go on, %s$%d back", title, f.part, if undo then "not registered, " else "", back))
-	Notices.sunshine(if undo then "No scuba gear. Registration paid back." else "The scuba gear didn't fit. Money back.")
+	Notices.sunshine(T(if undo then "No scuba gear. Registration paid back." else "The scuba gear didn't fit. Money back."))
 end
 
 -- Whether this one's gear is still being put on

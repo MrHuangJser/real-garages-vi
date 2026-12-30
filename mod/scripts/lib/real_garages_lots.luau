@@ -6,16 +6,26 @@ local G = require("real_garages_game")
 local GameUI = require("game_ui") -- VISE's: map styles of our own, so the lots show on the pause map
 local Live = require("real_garages_live")
 local Notices = require("real_garages_notices")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Lots = {}
 
 -- What a lot calls its spaces: its own names, else Space 1, 2, ...
 function Lots.space_name(lot: any, i: number): string
-	if lot and lot.space_names and lot.space_names[i] then return lot.space_names[i] end
-	if lot and Core.lot_takes(lot, "water") then return "Slip " .. i end
-	if lot and Core.lot_takes(lot, "plane") then return "Stand " .. i end
-	if lot and Core.lot_takes(lot, "heli") then return "Pad " .. i end
-	return "Space " .. i
+	if lot and lot.space_names and lot.space_names[i] then return (Lang.name(lot.space_names[i])) end
+	if lot and Core.lot_takes(lot, "water") then return T("Slip {n}", { n = i }) end
+	if lot and Core.lot_takes(lot, "plane") then return T("Stand {n}", { n = i }) end
+	if lot and Core.lot_takes(lot, "heli") then return T("Pad {n}", { n = i }) end
+	return T("Space {n}", { n = i })
+end
+
+-- All of a lot's own names, or nil when it has none.
+function Lots.space_names(lot: any): { string }?
+	if not lot.space_names then return nil end
+	local out = {}
+	for i in lot.space_names do out[i] = Lots.space_name(lot, i) end
+	return out
 end
 
 -- Slots: the lot's data, or slots placed in game with the dev tools (kept in vise.storage while testing).
@@ -114,7 +124,7 @@ local function lot_blip_add(kind: string, name: string, x: number, y: number, z:
 	local style = (Lots.lot_styles :: { [string]: number })[kind]
 	if style then
 		local ok, id = pcall(GameUI.blip, { coords = { x = x, y = y, z = z }, style = style,
-			text = if kind == "for_sale" then name .. " (for sale)" else name })
+			text = if kind == "for_sale" then T("{lot} (for sale)", { lot = name }) else name })
 		if ok and type(id) == "number" then return id, true end
 	end
 	local plain = (Data.blips :: any)[kind]
@@ -263,7 +273,7 @@ function Lots.tick_gates(dt: number)
 		local e = lot.entrance
 		if e and lot.entrance_note and not gate_said[lot.id] and G.dist(px, py, pz, e[1], e[2], e[3]) < GATE_M then
 			gate_said[lot.id] = true
-			Notices.sunshine(lot.entrance_note)
+			Notices.sunshine(T(lot.entrance_note))
 		end
 	end
 end

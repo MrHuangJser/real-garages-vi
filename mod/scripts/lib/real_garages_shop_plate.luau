@@ -7,6 +7,8 @@ local Now = require("real_garages_shop_now")
 local Parts = require("real_garages_shop_parts")
 local Prices = require("real_garages_shop_prices")
 local Sunshine = require("real_garages_shop_sunshine")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Page = {}
 
@@ -20,7 +22,7 @@ local LETTERS = Plates.LETTERS
 -- Whether this car can have one: the row is on the Plates page then.
 function Page.on(s: any): boolean return s.group == Page.GROUP and s.keeps == true and not s.game end
 
-function Page.row(s: any): any return { text = Page.NAME, right = s.custom or "None" } end
+function Page.row(s: any): any return { text = T(Page.NAME), right = s.custom or T("None") } end
 
 function Page.look(): any return LOOK end
 
@@ -65,7 +67,7 @@ function Page.rows(s: any): ({ any }, string)
 	end
 	local now = text_of(p)
 	return { { text = table.concat(out), tick = now ~= nil and now == s.custom,
-		right = if now == nil then (if s.custom then "TAKE OFF" else "") elseif now == s.custom then "OWNED" else Prices.tag(Prices.plate_price(s)) } }, Page.GROUP .. "  >  " .. Page.NAME
+		right = if now == nil then (if s.custom then T("TAKE OFF") else "") elseif now == s.custom then T("OWNED") else Prices.tag(Prices.plate_price(s)) } }, T(Page.GROUP) .. "  >  " .. T(Page.NAME)
 end
 
 function Page.press(s: any, got: { [string]: boolean })
@@ -115,23 +117,23 @@ function Page.buy(s: any)
 	if not p.ready then return end
 	local text = text_of(p)
 	if Parts.settling() or s.base_t then
-		Now.note("Rafi: one second, still putting the last one back.")
+		Now.note(T("Rafi: one second, still putting the last one back."))
 	elseif not text then
-		if not s.custom then Now.note("Rafi: give me a letter or two."); return end
+		if not s.custom then Now.note(T("Rafi: give me a letter or two.")); return end
 		Page.drop(s, true)
-		if s.custom then Now.note("That didn't go through."); return end
+		if s.custom then Now.note(T("That didn't go through.")); return end
 		p.was, p.shown, s.plate_was = s.plate_text, false, s.plate_text
 		s.bought += 1
-		Now.note("Rafi: off it comes. The state's got you a new one.")
+		Now.note(T("Rafi: off it comes. The state's got you a new one."))
 	elseif text == s.custom then
-		Now.note("Already on.")
+		Now.note(T("Already on."))
 	else
 		local price = Prices.plate_price(s)
 		local paid, why, cash = Prices.pay_for_work(s, price)
-		if not paid then Now.note(why or "That didn't go through."); return end
+		if not paid then Now.note(why or T("That didn't go through.")); return end
 		if not Sunshine.set_plate(s.car, text) then
 			if price > 0 then G.refund(price, cash) end
-			Now.note("Sunshine couldn't write that down. Your money's back.")
+			Now.note(T("Sunshine couldn't write that down. Your money's back."))
 			return
 		end
 		if price > 0 then Prices.book_add(s, "Custom Plate: " .. text, price, cash) end
@@ -144,7 +146,7 @@ function Page.buy(s: any)
 		s.bought += 1
 		p.shown, p.show_t = false, nil
 		Plates.put(s.car, text, "at Rafi's")
-		Now.note("Rafi: " .. text .. ". That's you.")
+		Now.note(T("Rafi: {text}. That's you.", { text = text }))
 		Now.say(string.format("custom plate \"%s\" for %s", text, Prices.money(price)))
 	end
 end
@@ -159,7 +161,7 @@ function Page.tick(s: any, dt: number)
 	if not p.ready then
 		p.t += dt
 		if p.none or p.t > ANSWER_S then
-			Now.note(if p.none then "Rafi: there's no plate on it to put that on." else "Rafi: can't do letters on this one.")
+			Now.note(T(if p.none then "Rafi: there's no plate on it to put that on." else "Rafi: can't do letters on this one."))
 			s.plate, s.level = nil, 2
 		end
 	elseif p.show_t and not Parts.settling() and Parts.landed() and not s.base_t then

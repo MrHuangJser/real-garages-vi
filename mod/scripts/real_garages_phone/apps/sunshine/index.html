@@ -294,14 +294,14 @@
   <section class="screen" id="s-letter" hidden>
     <div class="gap"></div>
     <div class="paper">
-      <div class="lh"><div class="firm">TOLLIVER &amp; ASSOCIATES</div><div class="what">Attorneys at Law · Business Formation · Discretion</div></div>
+      <div class="lh"><div class="firm" data-own>TOLLIVER &amp; ASSOCIATES</div><div class="what">Attorneys at Law · Business Formation · Discretion</div></div>
       <p>You're about to have more cars than parking. In Leonida that's a problem: tickets, tows, the impound, and a DMV
         that takes it personally.</p>
       <p>Here's my idea. We form a company: <b>Sunshine Storage &amp; Registry LLC</b>. Your company buys the lots,
         your company registers the cars, and when the state comes asking, it asks a filing cabinet in my office.</p>
       <p>My fee for the paperwork is a one-time <b class="llc-fee">$25,000</b>. After that, you're in business.</p>
-      <div class="sign">Marv</div>
-      <div class="signed">Marv Tolliver, Esq.</div>
+      <div class="sign" data-own>Marv</div>
+      <div class="signed" data-own>Marv Tolliver, Esq.</div>
       <div class="stamp" id="paid" hidden>FILED</div>
     </div>
     <div class="gap"></div>
@@ -347,7 +347,7 @@
       <button class="row" id="to-tools"><span class="ic"><span data-svg="info"></span></span>
         <div class="tx"><div class="t" id="tools-t">About</div><div class="d" id="tools-d">Activity, version</div></div><span class="chev" data-svg="chev"></span></button>
     </div>
-    <div class="about" id="about">korpsicle/real-garages-vi v0.30.0</div>
+    <div class="about" id="about" data-own>korpsicle/real-garages-vi v0.30.1</div>
   </section>
 
   <!-- Every vehicle, sorted -->
@@ -458,6 +458,14 @@
       <button class="row" data-platform="false"><div class="tx"><div class="t">Left As It Was</div><div class="d">Nothing built there. Rafi works all the same.</div></div><span class="tick" data-svg="check"></span></button>
     </div>
     <div class="fine">The same for all your saves.</div>
+    <div class="section">Language</div>
+    <div class="stack">
+      <button class="row" data-lang="auto"><div class="tx"><div class="t">Same as the Game</div><div class="d" id="lang-auto"></div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-lang="en"><div class="tx"><div class="t" data-own>English</div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-lang="fr"><div class="tx"><div class="t" data-own>Français</div></div><span class="tick" data-svg="check"></span></button>
+      <button class="row" data-lang="es"><div class="tx"><div class="t" data-own>Español</div></div><span class="tick" data-svg="check"></span></button>
+    </div>
+    <div class="fine">For this app, Marv, Rafi and his garage. The same for all your saves.</div>
   </section>
 
   <!-- About -->
@@ -488,17 +496,57 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  const VERSION = '0.30.0'; // keep in step with the repo's VERSION file
+  const VERSION = '0.30.1'; // keep in step with the repo's VERSION file
   const $ = (id) => document.getElementById(id);
   const dollars = (n) => '$' + Number(n).toLocaleString('en-US');
-  const price = (n) => (Number(n) === 0 ? 'Free' : dollars(n));
+  const price = (n) => (Number(n) === 0 ? t('Free') : dollars(n));
   const why = (e) => (e && e.message ? e.message : String(e));
   const show = (el, on) => { if (el.hidden === !!on) el.hidden = !on; };
   const setText = (el, t) => { t = t == null ? '' : String(t); if (el.textContent !== t) el.textContent = t; };
   // Distances as the game's map shows them: feet up close, miles further out.
   function imperial(m) {
     const ft = m * 3.28084, mi = m / 1609.344;
-    return mi < 0.1 ? `${Math.round(ft / 10) * 10} ft` : `${mi.toFixed(mi < 10 ? 1 : 0)} mi`;
+    return mi < 0.1 ? t('{n} ft', { n: Math.round(ft / 10) * 10 }) : t('{n} mi', { n: mi.toFixed(mi < 10 ? 1 : 0) });
+  }
+  // ---- the player's language ----------------------------------------------------------------------------------
+  // English is in the page, where it's used, and is the key: t('{n} free', { n: 3 }). The other languages come from languages/*.txt
+  // (tools/gen_lang.py) as lang/<code>.js, loaded when the script says which. What isn't translated stays English.
+  const WORDS = {}; // code -> { english: translated }, filled in by lang/<code>.js
+  let lang = 'en', words = null;
+  function t(english, args) {
+    let out = (words && words[english]) || english;
+    if (args) out = out.replace(/\{(\w+)\}/g, (all, k) => (k in args ? args[k] : all));
+    return out;
+  }
+  // The text written in the page itself, each piece kept with its English, so it can change again.
+  const fixed = [];
+  function findFixed() {
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement.closest('script, svg, [data-own]')) continue;
+      const key = n.data.replace(/\s+/g, ' ').trim();
+      if (/[A-Za-z]{2}/.test(key)) fixed.push({ n, key, pre: /^\s/.test(n.data) ? ' ' : '', post: /\s$/.test(n.data) ? ' ' : '' });
+    }
+  }
+  const askedFor = {};
+  function speak(code) {
+    if (!code || code === lang) return;
+    if (code !== 'en' && !WORDS[code]) { // loaded once; this comes round again when it's here
+      if (askedFor[code]) return;
+      askedFor[code] = true;
+      const el = document.createElement('script');
+      el.src = `lang/${code}.js`;
+      el.onload = () => { if (last && last.lang === code) { speak(code); draw(); } };
+      el.onerror = () => phone.log('no words for ' + code);
+      document.head.append(el);
+      return;
+    }
+    lang = code; words = code === 'en' ? null : WORDS[code];
+    document.documentElement.lang = code;
+    for (const f of fixed) if (f.n.isConnected) f.n.data = f.pre + t(f.key) + f.post;
+    $('sorts').setAttribute('aria-label', t('Sort by'));
+    // made once with words in them: made again
+    $('offer-box').dataset.kind = ''; $('offer-box').innerHTML = ''; $('listings').innerHTML = '';
   }
   // A test preview (outside the game) sets window.SSR_DEMO to answer the script's calls.
   const call = (fn, ...a) => (window.SSR_DEMO ? window.SSR_DEMO(fn, ...a) : phone.call(fn, ...a));
@@ -534,19 +582,24 @@
   const isHeli = (c) => c.kind ? c.kind === 'heli' : c.category === 'Helicopters';
   const vIcon = (c) => isBoat(c) ? 'boat' : isHeli(c) ? 'heli' : isAir(c) ? 'plane' : isBike(c) ? 'bike' : 'car';
   // a lot's spaces, a marina's slips, a hangar's bays or a helipad's pads: the word, and one space's own name
-  const UNITS = { water: ['slip', 'slips', 'Slip ', 'Boat Slip'], hangar: ['stand', 'stands', 'Stand ', 'Aircraft Stand'],
-    helipad: ['pad', 'pads', 'Pad ', 'Helipad'], land: ['space', 'spaces', 'Space ', 'Parking Space'] };
+  // (whole phrases, so another language can put its words in its own order)
+  const UNITS = {
+    water: { used: '{used} of {n} slips', one: '1 slip it fits', fits: '{n} slips it fits', name: 'Slip {n}', single: '1 Boat Slip', many: '{n} Boat Slips' },
+    hangar: { used: '{used} of {n} stands', one: '1 stand it fits', fits: '{n} stands it fits', name: 'Stand {n}', single: '1 Aircraft Stand', many: '{n} Aircraft Stands' },
+    helipad: { used: '{used} of {n} pads', one: '1 pad it fits', fits: '{n} pads it fits', name: 'Pad {n}', single: '1 Helipad', many: '{n} Helipads' },
+    land: { used: '{used} of {n} spaces', one: '1 space it fits', fits: '{n} spaces it fits', name: 'Space {n}', single: '1 Parking Space', many: '{n} Parking Spaces' } };
   const unitOf = (l) => UNITS[l && l.water ? 'water' : (l && l.air) || 'land'];
-  const unit = (l, n) => unitOf(l)[n === 1 ? 0 : 1];
-  const spaceName = (l, i) => (l && l.names && list(l.names)[i - 1]) || (unitOf(l)[2] + i);
+  const usedOf = (l) => t(unitOf(l).used, { used: l.used, n: l.slots });
+  const spaceName = (l, i) => (l && l.names && list(l.names)[i - 1]) || t(unitOf(l).name, { n: i });
+  const spaceOf = (c) => c.space || t('Space {n}', { n: c.slot });
   // "2 Boat Slips · up to 62 ft", "3 Parking Spaces"
-  const spacesLine = (l) => (l.spaces_text || `${l.slots} ${unitOf(l)[3]}${l.slots === 1 ? '' : 's'}${l.max_ft ? ` · up to ${l.max_ft} ft` : ''}`) + (l.sizes ? ` · ${l.sizes}` : '');
+  const spacesLine = (l) => (l.spaces_text || t(l.slots === 1 ? unitOf(l).single : unitOf(l).many, { n: l.slots }) + (l.max_ft ? ` · ${t('up to {n} ft', { n: l.max_ft })}` : '')) + (l.sizes ? ` · ${l.sizes}` : '');
   // "Boat, 39 ft", "Helicopter, 44 ft", else the category
-  const sizeLine = (o) => o.armed ? `${o.armed.label}, ${o.air.feet} ft` : o.boat ? `Boat, ${o.boat.feet} ft` : o.air ? `${o.air.what}, ${o.air.feet} ft` : o.size ? `${o.category}, ${o.size}` : o.category;
+  const sizeLine = (o) => o.armed ? `${o.armed.label}, ${t('{n} ft', { n: o.air.feet })}` : o.boat ? `${t('Boat')}, ${t('{n} ft', { n: o.boat.feet })}` : o.air ? `${o.air.what}, ${t('{n} ft', { n: o.air.feet })}` : o.size ? `${t(o.category)}, ${o.size}` : t(o.category);
   const STATE = { parked: 'Parked', with_you: 'With you', out: 'Out', wrecked: 'Wrecked', home: 'Going home', delivered: 'Delivered' };
   // a car on its way to you shows as that, whatever it was before
   const stateOf = (c) => (c.coming != null ? 'coming' : c.state);
-  const stateName = (c) => (c.coming != null ? 'On its way' : STATE[c.state] || 'Out');
+  const stateName = (c) => (c.coming != null ? t('On its way') : t(STATE[c.state] || 'Out'));
 
   // ---- screens and the B button -----------------------------------------------------------------------------
   // A screen is the page's hash, so B (the browser's back) returns from a vehicle to the list, then out of the app.
@@ -626,9 +679,9 @@
     const bank = last && last.bank >= 0 ? last.bank : null;
     // as the game does it: under $1,000 in cash while your pocket has it, else BuckMe (Core.in_cash)
     const cash = last && last.cash >= 0 ? last.cash : 0;
-    const from = amount > 0 && amount < 1000 && cash >= amount ? ['Cash', cash] : ['BuckMe', bank];
-    setText($('sh-bal'), amount == null || from[1] == null ? '' : from[1] < amount ? from[1] ? `BuckMe ${dollars(from[1])} · not enough` : 'This takes BuckMe'
-      : `${from[0]} ${dollars(from[1])} · after ${dollars(from[1] - amount)}`);
+    const from = amount > 0 && amount < 1000 && cash >= amount ? [t('Cash'), cash] : ['BuckMe', bank];
+    setText($('sh-bal'), amount == null || from[1] == null ? '' : from[1] < amount ? from[1] ? `BuckMe ${dollars(from[1])} · ${t('not enough')}` : t('This takes BuckMe')
+      : `${from[0]} ${dollars(from[1])} · ${t('after {price}', { price: dollars(from[1] - amount) })}`);
   }
   $('sh-yes').addEventListener('click', () => sheetDone && sheetDone(true));
   $('sh-no').addEventListener('click', () => sheetDone && sheetDone(false));
@@ -688,17 +741,19 @@
   const list = (x) => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
 
   function carLine(c) {
-    if (c.coming != null) return c.coming > 0 ? `Arriving in ${c.coming} s` : 'Arriving any moment';
-    if (c.state === 'delivered') return c.away != null ? `Delivered · ${imperial(c.away)} from you` : 'Delivered near you';
-    if (c.state === 'parked') return `${c.lot_name} · ${c.space || ('Space ' + c.slot)}`;
-    if (c.state === 'with_you') return 'Out with you';
-    if (c.state === 'wrecked') return c.away != null ? `Wrecked, ${imperial(c.away)} from you` : 'Wrecked';
-    if (c.state === 'home') return `On its way back to ${c.lot_name}`;
-    return c.away != null ? `Left ${imperial(c.away)} from you` : 'Out · last seen with you';
+    const away = c.away != null ? imperial(c.away) : '';
+    if (c.coming != null) return c.coming > 0 ? t('Arriving in {n} s', { n: c.coming }) : t('Arriving any moment');
+    if (c.state === 'delivered') return away ? t('Delivered · {away} from you', { away }) : t('Delivered near you');
+    if (c.state === 'parked') return `${c.lot_name} · ${spaceOf(c)}`;
+    if (c.state === 'with_you') return t('Out with you');
+    if (c.state === 'wrecked') return away ? t('Wrecked, {away} from you', { away }) : t('Wrecked');
+    if (c.state === 'home') return t('On its way back to {lot}', { lot: c.lot_name });
+    return away ? t('Left {away} from you', { away }) : t('Out · last seen with you');
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------
   let last = null;
+  const NAMES = { en: 'English', fr: 'Français', es: 'Español' }; // each in its own language
   // A lot's picture on its card. Loaded when it comes into view; the drawing under it shows if there's none.
   function photo(art, id) {
     if (art.dataset.lot === id) return;
@@ -760,6 +815,7 @@
 
   function draw() {
     const s = last;
+    if (s && s.lang) speak(s.lang);
     let r = route();
     let screenId;
     if (!s || !s.open) screenId = 's-closed';
@@ -777,15 +833,16 @@
     }
 
     if (s && s.open) fill(s, r);
-    if (screenId === 's-closed') setText($('closed-why'), !s ? 'Our script is not running.' : s.open ? "We don't know you yet. Somebody will be in touch." : s.why);
+    if (screenId === 's-closed') setText($('closed-why'), !s ? t('Our script is not running.') : s.open ? t("We don't know you yet. Somebody will be in touch.") : s.why);
 
     // the header: the wordmark at home, a title elsewhere
     const nSale = s && s.lots ? s.lots.filter((l) => !l.owned).length : 0;
-    const titles = { 's-all': `${s && s.cars ? s.cars.length : 0} Vehicles`, 's-market': `${nSale} Lot${nSale === 1 ? '' : 's'} for Sale`, 's-tools': 'About', 's-settings': 'Settings',
-      's-letter': 'Tolliver & Associates', 's-thread': 'Messages', 's-car': 'My Vehicle', 's-move': 'Move To', 's-moveto': 'Pick a Space', 's-lot': ((s && s.lots) || []).some((l) => l.id === route().id && !l.owned) ? 'For Sale' : 'My Lot', 's-spend': 'Spending' };
-    const t = titles[screenId];
-    show($('bar-word'), !t); show($('bar-title'), !!t);
-    setText($('bar-title'), t || '');
+    const nCars = s && s.cars ? s.cars.length : 0;
+    const titles = { 's-all': nCars === 1 ? t('1 Vehicle') : t('{n} Vehicles', { n: nCars }), 's-market': nSale === 1 ? t('1 Lot for Sale') : t('{n} Lots for Sale', { n: nSale }), 's-tools': t('About'), 's-settings': t('Settings'),
+      's-letter': 'Tolliver & Associates', 's-thread': t('Messages'), 's-car': t('My Vehicle'), 's-move': t('Move To'), 's-moveto': t('Pick a Space'), 's-lot': ((s && s.lots) || []).some((l) => l.id === route().id && !l.owned) ? t('For Sale') : t('My Lot'), 's-spend': t('Spending') };
+    const title = titles[screenId];
+    show($('bar-word'), !title); show($('bar-title'), !!title);
+    setText($('bar-title'), title || '');
     if (s && s.open && s.bank >= 0) { setText($('bank'), dollars(s.bank)); show($('bank'), true); } else show($('bank'), false);
 
     const screen = $(screenId);
@@ -821,8 +878,8 @@
   const SORTS = {
     lot: { hint: 'Previous or next lot', group: (c) => c.lot_name, cars: (a, b) => a.slot - b.slot },
     name: { hint: 'Previous or next letter', group: (c) => (/^[a-z]/i.test(c.title) ? c.title[0].toUpperCase() : '0-9'), cars: byName },
-    type: { hint: 'Previous or next type', group: (c) => c.category || 'Other', cars: byName },
-    new: { hint: '', group: () => 'Newest First', cars: (a, b) => b.id - a.id },
+    type: { hint: 'Previous or next type', group: (c) => t(c.category || 'Other'), cars: byName },
+    new: { hint: '', group: () => t('Newest First'), cars: (a, b) => b.id - a.id },
   };
   function drawAll(s) {
     const how = SORTS[sortBy];
@@ -835,8 +892,8 @@
     if (sortBy === 'lot') for (const l of s.lots) groups.set(l.name, []); // (in the order of the listings)
     for (const c of s.cars) { const k = how.group(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
     let out = [...groups].filter(([, cars]) => cars.length).map(([k, cars]) => ({ id: sortBy + ':' + k, k, cars: cars.sort(how.cars) }));
-    if (sortBy !== 'lot') out = out.sort((a, b) => a.k.localeCompare(b.k, 'en'));
-    setText($('all-hint-t'), how.hint); show($('all-hint'), !!how.hint && out.length > 1);
+    if (sortBy !== 'lot') out = out.sort((a, b) => a.k.localeCompare(b.k, lang));
+    setText($('all-hint-t'), t(how.hint)); show($('all-hint'), !!how.hint && out.length > 1);
     keyedList($('all-groups'), out, () => {
       const el = document.createElement('div');
       el.dataset.group = '';
@@ -847,14 +904,14 @@
       keyedList(el.lastElementChild, g.cars, carRow, (row, c) => {
         drawCar(row, c);
         // under its lot's name, only the space
-        if (sortBy === 'lot' && stateOf(c) === 'parked') setText(row.querySelector('.d'), c.space || ('Space ' + c.slot));
+        if (sortBy === 'lot' && stateOf(c) === 'parked') setText(row.querySelector('.d'), spaceOf(c));
       });
     });
   }
 
   // Moving a vehicle: the script says which lots have a free space it fits, which spaces, and what each costs.
   let moves = null, movesAsked = null, moving = false;
-  const toWhere = (m, l) => (m.here ? 'Its lot now' : `${imperial(m.miles * 1609.344)} from there`) + ` · ${list(m.spaces).length} ${unit(l, list(m.spaces).length)} it fits`;
+  const toWhere = (m, l) => (m.here ? t('Its lot now') : t('{away} from there', { away: imperial(m.miles * 1609.344) })) + ` · ${t(list(m.spaces).length === 1 ? unitOf(l).one : unitOf(l).fits, { n: list(m.spaces).length })}`;
   function drawMove(s, r) {
     const c = s.cars.find((x) => String(x.id) === r.id);
     if (!c || moving) return; // (on its way back to the vehicle's page: leaving here twice would go too far)
@@ -864,7 +921,7 @@
       call('ssr.moves', c.id).then((m) => { if (movesAsked === at) { m = list(m); moves = typeof m[0] === 'string' ? list(JSON.parse(m.join(''))) : m; draw(); } }, (e) => { movesAsked = null; toast(why(e), true); goBack(); });
     }
     const all = (moves || []).map((m) => ({ id: m.lot, m, l: s.lots.find((x) => x.id === m.lot) })).filter((x) => x.l);
-    setText($('move-t'), c.title); setText($('move-d'), `Kept at ${c.lot_name} · ${c.space || ('Space ' + c.slot)}`);
+    setText($('move-t'), c.title); setText($('move-d'), `${t('Kept at {lot}', { lot: c.lot_name })} · ${spaceOf(c)}`);
     show($('move-none'), !!moves && !all.length);
     keyedList($('move-lots'), all, (x) => {
       const b = document.createElement('button');
@@ -883,21 +940,21 @@
     });
     const to = r.sub && all.find((x) => x.id === r.sub);
     if (!to) { if (r.sub && moves) goBack(); return; }
-    setText($('moveto-t'), to.l.name); setText($('moveto-d'), `${c.title} · ${price(to.m.total)}${to.m.free ? ' · a free run' : ''}`);
+    setText($('moveto-t'), to.l.name); setText($('moveto-d'), `${c.title} · ${price(to.m.total)}${to.m.free ? ` · ${t('a free run')}` : ''}`);
     keyedList($('move-spaces'), list(to.m.spaces).map((x) => ({ id: to.id + ':' + x.i, x })), (it) => row('pin', () => { const m = (moves || []).find((y) => y.lot === route().sub); if (m) moveTo(m, it.x); }), (el, it) => {
-      setText(el.querySelector('.t'), it.x.name); setText(el.querySelector('.d'), 'Free');
+      setText(el.querySelector('.t'), it.x.name); setText(el.querySelector('.d'), t('free').replace(/^./, (c) => c.toUpperCase())); // ("Free" is a price)
     });
   }
   async function moveTo(m, x) {
     const r = route(), c = last && last.cars.find((y) => String(y.id) === r.id);
     const l = last && last.lots.find((y) => y.id === m.lot);
     if (!c || !l || moving) return;
-    const ok = await confirmSheet({ k: 'Move vehicle', t: `Move the ${c.title}?`,
-      d: `From ${c.lot_name}, ${c.space || ('Space ' + c.slot)}, to ${l.name}, ${x.name}. That's where it's kept from now on.${m.free ? ` It's one of ${last.driver.name}'s free runs.` : ''}`,
-      amount: m.total, yes: 'Move it' });
+    const ok = await confirmSheet({ k: t('Move vehicle'), t: t('Move the {car}?', { car: c.title }),
+      d: t("From {lot}, {space}, to {to}, {place}. That's where it's kept from now on.", { lot: c.lot_name, space: spaceOf(c), to: l.name, place: x.name }) + (m.free ? ' ' + t("It's one of {name}'s free runs.", { name: last.driver.name }) : ''),
+      amount: m.total, yes: t('Move it') });
     if (!ok) return;
     moving = true;
-    if (!await act('ssr.move', [c.id, m.lot, x.i, m.total, !!m.free], `${c.title} is now kept at ${l.name}.`, 'Vehicle moved.')) { moving = false; movesAsked = null; draw(); return; }
+    if (!await act('ssr.move', [c.id, m.lot, x.i, m.total, !!m.free], t('{car} is now kept at {lot}.', { car: c.title, lot: l.name }), t('Vehicle moved.'))) { moving = false; movesAsked = null; draw(); return; }
     addEventListener('hashchange', () => { moving = false; }, { once: true });
     history.go(r.sub ? -2 : -1); // back on its page
   }
@@ -917,8 +974,8 @@
       if (kind === 'ok') {
         const b = document.createElement('button');
         b.className = 'offer';
-        b.innerHTML = `<div class="glow"></div><div class="k">Register this vehicle</div><div class="big"></div><div class="d"></div>
-          <div class="fee"></div><div class="cta"><span data-svg="chev"></span><span>Register with Sunshine</span></div>`;
+        b.innerHTML = `<div class="glow"></div><div class="k">${t('Register this vehicle')}</div><div class="big"></div><div class="d"></div>
+          <div class="fee"></div><div class="cta"><span data-svg="chev"></span><span>${t('Register with Sunshine')}</span></div>`;
         b.addEventListener('click', register);
         box.appendChild(b);
       } else if (kind) {
@@ -934,23 +991,23 @@
       const el = box.firstChild;
       setText(el.querySelector('.big'), o.title);
       if (kind === 'ok') {
-        setText(el.querySelector('.d'), `${sizeLine(o)} · kept at ${o.lot}${o.scuba ? ' · can have scuba gear' : ''}`);
-        setText(el.querySelector('.fee'), price(o.fee) + (o.gift ? ' · on Marv' : o.estimate ? ' est.' : ''));
+        setText(el.querySelector('.d'), `${sizeLine(o)} · ${t('kept at {lot}', { lot: o.lot })}${o.scuba ? ` · ${t('can have scuba gear')}` : ''}`);
+        setText(el.querySelector('.fee'), price(o.fee) + (o.gift ? ` · ${t('on Marv')}` : o.estimate ? ' ' + t('est.') : ''));
       } else if (kind === 'registered') {
-        setText(el.querySelector('.k'), 'On file'); setText(el.querySelector('.d'), 'This vehicle is registered with Sunshine.');
+        setText(el.querySelector('.k'), t('On file')); setText(el.querySelector('.d'), t('This vehicle is registered with Sunshine.'));
       } else {
-        setText(el.querySelector('.k'), 'Not registered');
-        setText(el.querySelector('.d'), [sizeLine(o), o.fee != null ? `${o.off_books ? 'Off the books' : 'Registration'} ${price(o.fee)}${o.estimate ? ' (est.)' : ''}` : '', o.tracker ? '' : o.why].filter(Boolean).join(' · '));
+        setText(el.querySelector('.k'), t('Not registered'));
+        setText(el.querySelector('.d'), [sizeLine(o), o.fee != null ? `${t(o.off_books ? 'Off the books' : 'Registration')} ${price(o.fee)}${o.estimate ? ` (${t('est.')})` : ''}` : '', o.tracker ? '' : o.why].filter(Boolean).join(' · '));
       }
       // a tracker on the car: Marv won't take it until Rafi has it out (red icon advanced, yellow standard, as the HUD)
       const trk = el.querySelector('.trk');
       if (trk) {
-        const t = kind === 'no' && o.tracker ? (o.tracker === 'advanced' ? 'advanced' : 'standard') : '';
-        show(trk, !!t);
-        if (t) {
-          const want = 'trk ' + t;
+        const what = kind === 'no' && o.tracker ? (o.tracker === 'advanced' ? 'advanced' : 'standard') : '';
+        show(trk, !!what);
+        if (what) {
+          const want = 'trk ' + what;
           if (trk.className !== want) trk.className = want;
-          setText(trk.querySelector('.tt'), `${t === 'advanced' ? 'Advanced tracker' : 'Tracker'} on board. Take it to Rafi's Garage first.`);
+          setText(trk.querySelector('.tt'), t(what === 'advanced' ? "Advanced tracker on board. Take it to Rafi's Garage first." : "Tracker on board. Take it to Rafi's Garage first."));
         }
       }
     }
@@ -961,16 +1018,16 @@
     const few = s.cars.length <= FEW;
     const cars = s.cars.filter((c) => few || stateOf(c) !== 'parked').sort((a, b) => carSort(a) - carSort(b) || a.id - b.id);
     keyedList($('cars'), cars, carRow, drawCar);
-    setText($('cars-t'), few ? 'My Vehicles' : 'Out and About');
+    setText($('cars-t'), t(few ? 'My Vehicles' : 'Out and About'));
     setText($('car-count'), cars.length ? String(cars.length) : '');
     show($('cars-empty'), s.cars.length === 0);
     show($('cars-parked'), !few && cars.length === 0);
     show($('all-gap'), !few); show($('all-box'), !few);
-    setText($('all-d'), `${s.cars.length} on file · by lot, name or type`);
+    setText($('all-d'), t('{n} on file · by lot, name or type', { n: s.cars.length }));
     if (r.name === 'all') drawAll(s);
     if (r.name === 'move') drawMove(s, r); else movesAsked = null; // (asked again each time: a free run may be gone, a space taken)
     const mine = s.lots.filter((l) => l.owned);
-    setText($('cars-empty-d'), mine.length ? `Drive one to ${mine[0].name} and register it.` : 'Buy a lot first, then register vehicles there.');
+    setText($('cars-empty-d'), mine.length ? t('Drive one to {lot} and register it.', { lot: mine[0].name }) : t('Buy a lot first, then register vehicles there.'));
 
     // lots you own
     keyedList($('my-lots'), mine, (l) => {
@@ -982,15 +1039,15 @@
       return b;
     }, (el, l) => {
       const free = l.slots - l.used;
-      setText(el.querySelector('.free'), free > 0 ? `${free} free` : 'Full');
+      setText(el.querySelector('.free'), free > 0 ? t('{n} free', { n: free }) : t('Full'));
       setText(el.querySelector('.n'), l.name);
-      setText(el.querySelector('.w'), `${l.used} of ${l.slots} ${unit(l, l.slots)}` + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
+      setText(el.querySelector('.w'), usedOf(l) + (l.distance != null ? ` · ${imperial(l.distance)}` : ''));
       drawSpaces(el.querySelector('.spaces'), l, s);
     });
     setText($('lot-count'), mine.length > 1 ? String(mine.length) : '');
     show($('lots-empty'), mine.length === 0);
     const forSale = s.lots.filter((l) => !l.owned).length;
-    setText($('market-d'), forSale ? `${forSale} available` : 'You own every lot on the market');
+    setText($('market-d'), forSale ? t('{n} available', { n: forSale }) : t('You own every lot on the market'));
 
     // listings
     keyedList($('listings'), s.lots, (l) => {
@@ -999,7 +1056,7 @@
       b.innerHTML = `<div class="art"><div class="s"></div><div class="ground"></div><span class="palm" style="left:14px" data-svg="palm"></span>
           <span class="palm" style="right:10px;transform:scaleX(-1) scale(.8);transform-origin:bottom" data-svg="palm"></span></div>
         <div class="banner"></div><div class="card" style="border:0;border-radius:0"><div class="body">
-        <div class="big"></div><div class="price"></div><div class="owned">Owned</div><div class="blurb"></div>
+        <div class="big"></div><div class="price"></div><div class="owned">${t('Owned')}</div><div class="blurb"></div>
         <div class="line"><span data-svg="car"></span><span class="sp"></span></div>
         <div class="line"><span data-svg="pin"></span><span class="wh"></span></div></div></div>`;
       photo(b.querySelector('.art'), l.id);
@@ -1011,14 +1068,14 @@
       return b;
     }, (el, l) => {
       const ban = el.querySelector('.banner');
-      setText(ban, l.owned ? 'Sold' : 'For Sale');
+      setText(ban, t(l.owned ? 'Sold' : 'For Sale'));
       ban.className = 'banner' + (l.owned ? '' : ' sale');
       setText(el.querySelector('.big'), l.name);
       setText(el.querySelector('.price'), price(l.price)); show(el.querySelector('.price'), !l.owned);
       show(el.querySelector('.owned'), l.owned);
       setText(el.querySelector('.blurb'), l.blurb || ''); show(el.querySelector('.blurb'), !!l.blurb);
       setText(el.querySelector('.sp'), spacesLine(l));
-      setText(el.querySelector('.wh'), [l.area, l.distance != null ? `${imperial(l.distance)} away` : ''].filter(Boolean).join(' · '));
+      setText(el.querySelector('.wh'), [l.area, l.distance != null ? t('{away} away', { away: imperial(l.distance) }) : ''].filter(Boolean).join(' · '));
     });
 
     // one lot
@@ -1029,22 +1086,22 @@
         if (!art.firstChild) { art.innerHTML = '<div class="s"></div><div class="ground"></div><span class="palm" style="left:14px" data-svg="palm"></span>'; hydrate(art); }
         photo(art, l.id);
         setText($('lot-name'), l.name);
-        setText($('lot-banner'), l.owned ? 'Owned' : 'For Sale');
+        setText($('lot-banner'), t(l.owned ? 'Owned' : 'For Sale'));
         $('lot-banner').className = 'banner' + (l.owned ? '' : ' sale');
-        setText($('lot-buy'), 'Buy · ' + price(l.price)); show($('lot-buy'), !l.owned);
+        setText($('lot-buy'), t('Buy') + ' · ' + price(l.price)); show($('lot-buy'), !l.owned);
         show($('lot-cars-k'), l.owned); show($('lot-cars'), l.owned); show($('lot-bar'), l.owned);
         setText($('lot-blurb'), l.blurb || ''); show($('lot-blurb'), !!l.blurb);
-        setText($('lot-spaces'), l.owned ? `${l.used} of ${l.slots} ${unit(l, l.slots)} used`
+        setText($('lot-spaces'), l.owned ? t('{spaces} used', { spaces: usedOf(l) })
           : spacesLine(l));
-        setText($('lot-where'), [l.area, l.distance != null ? `${imperial(l.distance)} away` : ''].filter(Boolean).join(' · ') || '—');
+        setText($('lot-where'), [l.area, l.distance != null ? t('{away} away', { away: imperial(l.distance) }) : ''].filter(Boolean).join(' · ') || '—');
         drawSpaces($('lot-bar'), l, s);
         const spaces = Array.from({ length: l.slots }, (_, i) => {
           const c = s.cars.find((x) => x.lot === l.id && x.slot === i + 1);
           return { id: (i + 1) + ':' + (c ? c.id : ''), n: i + 1, c };
         });
         keyedList($('lot-cars'), spaces, (sp) => sp.c ? row(vIcon(sp.c), () => go('car/' + sp.c.id)) : row('dot', null), (el, sp) => {
-          setText(el.querySelector('.t'), sp.c ? sp.c.title : 'Empty');
-          setText(el.querySelector('.d'), spaceName(l, sp.n) + (!sp.c ? ' · free' : sp.c.state === 'parked' ? '' : ' · ' + carLine(sp.c)));
+          setText(el.querySelector('.t'), sp.c ? sp.c.title : t('Empty'));
+          setText(el.querySelector('.d'), spaceName(l, sp.n) + (!sp.c ? ' · ' + t('free') : sp.c.state === 'parked' ? '' : ' · ' + carLine(sp.c)));
           if (sp.c) { chipOn(el, stateOf(sp.c), stateName(sp.c)); el.querySelector('.ic').classList.add('car'); carPic(el.querySelector('.ic'), sp.c.pic); }
         });
       }
@@ -1061,38 +1118,41 @@
         if ($('car-hero-ic').dataset.svg !== ic) { $('car-hero-ic').dataset.svg = ic; $('car-hero-ic').innerHTML = SVG[ic]; }
         carPic(hero, c.pic);
         setText($('car-title'), c.title);
-        setText($('car-cat'), c.category || 'Vehicle');
+        setText($('car-cat'), t(c.category || 'Vehicle'));
         setText($('car-state'), stateName(c));
         setText($('car-lot'), `${c.lot_name} · ${c.space || spaceName(s.lots.find((x) => x.id === c.lot), c.slot)}`);
         const out = c.state !== 'parked';
-        setText($('car-dist-k'), out && c.away != null ? 'Left' : 'Lot is');
+        setText($('car-dist-k'), out && c.away != null ? t('Left') : t('Lot is'));
         const d = out && c.away != null ? c.away : c.distance;
-        setText($('car-dist'), d == null ? '—' : `${imperial(d)} from you`);
+        setText($('car-dist'), d == null ? '—' : t('{away} from you', { away: imperial(d) }));
         const q = c.quote || {};
         setText($('car-spent'), dollars(c.spent || 0));
-        setText($('car-cond'), q.damage > 0 ? (q.damage >= 95 ? 'Wrecked' : `${100 - q.damage}%`) : 'Like new');
-        setText($('car-deliver'), ({ repair: 'Repair', replace: 'Replace', rebuild: 'Rebuild' }[q.action] || 'Deliver to me') + ' · ' + (q.free ? 'free run' : price(q.total || 0)));
+        setText($('car-cond'), q.damage > 0 ? (q.damage >= 95 ? t('Wrecked') : `${100 - q.damage}%`) : t('Like new'));
+        setText($('car-deliver'), t({ repair: 'Repair', replace: 'Replace', rebuild: 'Rebuild' }[q.action] || 'Deliver to me') + ' · ' + (q.free ? t('free run') : price(q.total || 0)));
         // near you it's fixed or replaced on the spot, else delivered; aircraft fly in and are never delivered
         show($('car-deliver'), !!q.action && c.coming == null && !(q.action === 'deliver' && c.state === 'with_you'));
-        setText($('car-gps'), c.state === 'parked' ? `Set GPS to ${c.space || 'its space'}` : 'Set GPS to it');
+        setText($('car-gps'), c.state !== 'parked' ? t('Set GPS to it') : c.space ? t('Set GPS to {space}', { space: c.space }) : t('Set GPS to its space'));
         show($('car-gps'), c.state !== 'with_you' && c.coming == null);
         show($('car-move'), stateOf(c) === 'parked');
-        setText($('car-scuba'), `Add scuba gear · ${price(s.scuba_price)}`);
+        setText($('car-scuba'), `${t('Add scuba gear')} · ${price(s.scuba_price)}`);
         show($('car-scuba'), (c.scuba === 'add' || c.scuba === 'swap') && c.coming == null && c.state !== 'wrecked');
-        if (c.coming != null) setText($('car-hint'), isBoat(c) ? 'Sunshine is bringing it round by water, as close as it can get to you. It\'ll be marked on your map.' : 'Sunshine is bringing it to a road near you. It\'ll be marked on your map.');
-        else setText($('car-hint'), {
+        if (c.coming != null) setText($('car-hint'), t(isBoat(c) ? "Sunshine is bringing it round by water, as close as it can get to you. It'll be marked on your map." : "Sunshine is bringing it to a road near you. It'll be marked on your map."));
+        else setText($('car-hint'), t({
           delivered: 'Waiting for you nearby, marked on your map.',
           parked: isAir(c) ? 'Waiting where you left it. Sunshine doesn\'t deliver aircraft: you fly it out.'
             : 'Waiting on its space. Get in and drive it away whenever you like.',
           with_you: isAir(c) ? 'Set it down on a free spot at its helipad or hangar to put it away, or leave it anywhere: it stays there, marked on your map.'
             : 'Bring it back to a free space at your lot to park it, or leave it anywhere: it stays there, marked on your map.',
-          out: isBoat(c) || isAir(c) || isBike(c) ? `It stays where you left it, marked on your map, until you use another ${isBoat(c) ? 'boat' : isHeli(c) ? 'helicopter' : isAir(c) ? 'plane' : 'motorcycle'} of yours.${isAir(c) ? ' Sunshine doesn\'t deliver aircraft.' : ''}`
-            : `It stays where you left it, marked on your map. Sunshine leaves ${s.keep || 2} cars out: one more, and the one you haven\'t used the longest goes back to its space.`,
+          out: isBoat(c) ? 'It stays where you left it, marked on your map, until you use another boat of yours.'
+            : isHeli(c) ? "It stays where you left it, marked on your map, until you use another helicopter of yours. Sunshine doesn't deliver aircraft."
+            : isAir(c) ? "It stays where you left it, marked on your map, until you use another plane of yours. Sunshine doesn't deliver aircraft."
+            : isBike(c) ? 'It stays where you left it, marked on your map, until you use another motorcycle of yours.'
+            : "It stays where you left it, marked on your map. Sunshine leaves {n} cars out: one more, and the one you haven't used the longest goes back to its space.",
           home: 'Sunshine is bringing it back to its space.',
           wrecked: q.action === 'replace' ? 'Sunshine can replace it right here, with its paint and parts.'
             : isAir(c) ? 'Sunshine can rebuild it, with its paint and parts, and put it back on its space.'
             : 'Have it delivered: it comes back rebuilt, with its paint and parts.',
-        }[c.state] || '');
+        }[c.state] || '', { n: s.keep || 2 }));
       }
     }
 
@@ -1106,15 +1166,15 @@
     const dr = s.driver;
     show($('to-driver'), !!dr && (dr.hired || dr.offered));
     if (dr) {
-      setText($('driver-t'), dr.hired ? dr.name : 'Hire a driver');
-      setText($('driver-d'), dr.hired ? `${dr.left} of ${dr.per_day} free runs left today` : `${dr.name} · driver & mechanic · ${price(dr.price)}`);
+      setText($('driver-t'), dr.hired ? dr.name : t('Hire a driver'));
+      setText($('driver-d'), dr.hired ? t('{left} of {n} free runs left today', { left: dr.left, n: dr.per_day }) : `${dr.name} · ${t('driver & mechanic')} · ${price(dr.price)}`);
       // hired, it's just his status: nothing to open
       show($('driver-chev'), !dr.hired);
       $('to-driver').classList.toggle('info', !!dr.hired);
     }
     const sp = s.spending || { total: 0, kinds: [], recent: [] };
     const kinds = list(sp.kinds), recent = list(sp.recent);
-    setText($('spend-d'), sp.total > 0 ? `${dollars(sp.total)} all told` : 'Fees, deliveries and repairs');
+    setText($('spend-d'), sp.total > 0 ? t('{price} all told', { price: dollars(sp.total) }) : t('Fees, deliveries and repairs'));
     setText($('spend-total'), dollars(sp.total));
     const kindsBox = $('spend-kinds');
     kindsBox.textContent = '';
@@ -1130,11 +1190,11 @@
     const KIND = { reg: 'Registration', delivery: 'Delivery', repair: 'Repairs', lot: 'Lot', driver: 'Staff', llc: 'LLC' };
     // keyed, so a refresh keeps the entries (and the d-pad's place on them); the same payment twice gets #2
     const seenTx = new Map();
-    const txs = recent.map((t) => {
-      const k = `${t.kind}|${t.amount}|${t.what}|${t.ago}`;
+    const txs = recent.map((tx) => {
+      const k = `${tx.kind}|${tx.amount}|${tx.what}|${tx.ago}`;
       const n = (seenTx.get(k) || 0) + 1;
       seenTx.set(k, n);
-      return Object.assign({ id: k + '#' + n }, t);
+      return Object.assign({ id: k + '#' + n }, tx);
     });
     keyedList($('spend-recent'), txs, () => {
       const row = document.createElement('div');
@@ -1142,12 +1202,13 @@
       row.tabIndex = 0;
       row.innerHTML = '<div class="tx"><div class="t"></div><div class="d"></div></div><div class="amt"></div>';
       return row;
-    }, (row, t) => {
-      setText(row.querySelector('.t'), t.what);
-      setText(row.querySelector('.d'), `${KIND[t.kind] || t.kind}${t.amount < 0 ? ' refund' : ''} · ${t.ago === 0 ? 'today' : t.ago === 1 ? 'yesterday' : t.ago + ' days ago'}`);
+    }, (row, tx) => {
+      setText(row.querySelector('.t'), tx.what);
+      const kind = t(KIND[tx.kind] || tx.kind);
+      setText(row.querySelector('.d'), `${tx.amount < 0 ? t('{kind} refund', { kind }) : kind} · ${tx.ago === 0 ? t('today') : tx.ago === 1 ? t('yesterday') : t('{n} days ago', { n: tx.ago })}`);
       const amt = row.querySelector('.amt');
-      amt.className = 'amt' + (t.amount < 0 ? ' back' : '');
-      setText(amt, (t.amount < 0 ? '+' : '−') + dollars(Math.abs(t.amount)));
+      amt.className = 'amt' + (tx.amount < 0 ? ' back' : '');
+      setText(amt, (tx.amount < 0 ? '+' : '−') + dollars(Math.abs(tx.amount)));
     });
     show($('spend-empty'), recent.length === 0);
 
@@ -1166,8 +1227,8 @@
       setText(el.querySelector('.tx'), m.text);
       el.classList.toggle('new', !m.read || seenUnread.has(m.id));
       let go_ = el.querySelector('.go');
-      const label = !m.link ? '' : m.link === 'market' ? 'View the listings' : m.link === 'letter' ? 'Read the letter' : m.link.startsWith('lot/') ? 'Open the lot'
-        : m.link === 'driver' ? (s.driver && s.driver.hired ? '' : `Hire ${s.driver ? s.driver.name : 'him'}`) : 'Open';
+      const label = !m.link ? '' : m.link === 'market' ? t('View the listings') : m.link === 'letter' ? t('Read the letter') : m.link.startsWith('lot/') ? t('Open the lot')
+        : m.link === 'driver' ? (!s.driver || s.driver.hired ? '' : t('Hire {name}', { name: s.driver.name })) : t('Open');
       if (label && !go_) { go_ = document.createElement('div'); go_.className = 'go'; go_.innerHTML = '<span></span>'; go_.appendChild(svgEl('chev')); el.appendChild(go_); }
       if (go_) { setText(go_.querySelector('span'), label); show(go_, !!label); }
     });
@@ -1179,7 +1240,7 @@
 
     // settings
     const texts = s.texts || 'all';
-    setText($('settings-d'), "Marv's texts: " + { all: 'all', some: 'only what matters', none: 'none' }[texts]);
+    setText($('settings-d'), t({ all: "Marv's texts: all", some: "Marv's texts: only what matters", none: "Marv's texts: none" }[texts]));
     for (const b of document.querySelectorAll('[data-texts]')) {
       const on = b.dataset.texts === texts;
       b.setAttribute('role', 'radio');
@@ -1187,6 +1248,15 @@
       show(b.querySelector('.tick'), on);
     }
 
+    // the language: which one "Same as the Game" means now, and that one isn't there
+    const picked = s.lang_choice || 'auto';
+    setText($('lang-auto'), s.lang_game ? NAMES[s.lang_game] : t("Sunshine isn't in the game's language yet: English"));
+    for (const b of document.querySelectorAll('[data-lang]')) {
+      const on = b.dataset.lang === picked;
+      b.setAttribute('role', 'radio');
+      if (b.getAttribute('aria-checked') !== String(on)) b.setAttribute('aria-checked', String(on));
+      show(b.querySelector('.tick'), on);
+    }
     for (const b of document.querySelectorAll('[data-platform]')) {
       const on = b.dataset.platform === String(s.platform !== false);
       b.setAttribute('role', 'radio');
@@ -1207,27 +1277,34 @@
   async function register() {
     const o = last && last.current;
     if (!o || !o.ok) return;
-    const ok = await confirmSheet({ k: 'Sunshine Registry', t: `Register the ${o.title}?`,
-      d: `It's kept at ${o.lot}.${o.boat ? ` The state doesn't register boats, so Marv documents it his way: $${o.boat.per_foot} a foot, ${o.boat.feet} ft.` : o.armed ? ` That's a ${o.armed.label.toLowerCase()}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country. Sunshine doesn't deliver aircraft.` : o.air ? ` Marv files aircraft his way, by size: $${o.air.per_foot.toLocaleString('en-US')} a foot, ${o.air.feet} ft.${o.off_books ? ' Military hardware goes on the books at triple.' : ''} Sunshine doesn't deliver aircraft.` : o.off_books ? " The state won't register this one, so Marv files it his way. That costs extra." : o.estimate ? ' The fee is an estimate for this model.' : ''}`, amount: o.fee, yes: 'Pay & Register',
-      extra: o.scuba && { t: `Add scuba gear, ${price(o.scuba.price)}`, amount: o.scuba.price,
-        d: `On deck, ready to dive.${o.scuba.swaps ? ' Replaces the cargo on board now.' : ''}` } });
-    if (ok) act('ssr.register', ok === 'extra' ? ['scuba'] : [], ok === 'extra' ? 'Registered, with scuba gear on deck. Tie it up in a free slip to keep it there.'
+    const foot = (o.air || o.boat || {}).per_foot, at = { price: foot ? dollars(foot) : '', n: (o.air || o.boat || {}).feet };
+    const no = t("Sunshine doesn't deliver aircraft.");
+    const about = o.boat ? t("The state doesn't register boats, so Marv documents it his way: {price} a foot, {n} ft.", at)
+      : o.armed ? t("That's a {what}. Marv doesn't charge by the foot for something that shoots back: this is what it costs to keep it off every list in the country.", { what: o.armed.label.toLowerCase() }) + ' ' + no
+      : o.air ? t('Marv files aircraft his way, by size: {price} a foot, {n} ft.', at) + (o.off_books ? ' ' + t('Military hardware goes on the books at triple.') : '') + ' ' + no
+      : o.off_books ? t("The state won't register this one, so Marv files it his way. That costs extra.") : o.estimate ? t('The fee is an estimate for this model.') : '';
+    const ok = await confirmSheet({ k: t('Sunshine Registry'), t: t('Register the {car}?', { car: o.title }),
+      d: t("It's kept at {lot}.", { lot: o.lot }) + (about ? ' ' + about : ''), amount: o.fee, yes: t('Pay & Register'),
+      extra: o.scuba && { t: t('Add scuba gear, {price}', { price: price(o.scuba.price) }), amount: o.scuba.price,
+        d: t('On deck, ready to dive.') + (o.scuba.swaps ? ' ' + t('Replaces the cargo on board now.') : '') } });
+    if (ok) act('ssr.register', ok === 'extra' ? ['scuba'] : [], t(ok === 'extra' ? 'Registered, with scuba gear on deck. Tie it up in a free slip to keep it there.'
       : o.boat ? 'Registered. Tie it up in a free slip to keep it there.'
       : o.air ? 'Registered. Set it down on a free spot there to keep it there.'
-      : 'Registered. Leave it on a free space at the lot to park it.', 'Registered.');
+      : 'Registered. Leave it on a free space at the lot to park it.'), t('Registered.'));
   }
   async function buyLot(l) {
-    const ok = await confirmSheet({ k: 'Buy property', t: l.name, d: `${spacesLine(l)}, owned by Sunshine Storage & Registry LLC.`,
-      amount: l.price, yes: 'Buy' });
+    const ok = await confirmSheet({ k: t('Buy property'), t: l.name, d: t('{spaces}, owned by Sunshine Storage & Registry LLC.', { spaces: spacesLine(l) }),
+      amount: l.price, yes: t('Buy') });
     // bought from its own page, which then shows it as yours
-    const bring = l.water ? 'Bring a boat there' : l.air === 'hangar' ? 'Bring a plane or helicopter there'
-      : l.air === 'helipad' ? 'Land a helicopter there' : l.pad ? 'Drive a vehicle or fly a helicopter there' : 'Drive a vehicle there';
-    if (ok) act('ssr.buy_lot', [l.id], `You own ${l.name}. ${bring} to register it.`, 'Property bought.');
+    const bring = l.water ? 'You own {lot}. Bring a boat there to register it.' : l.air === 'hangar' ? 'You own {lot}. Bring a plane or helicopter there to register it.'
+      : l.air === 'helipad' ? 'You own {lot}. Land a helicopter there to register it.' : l.pad ? 'You own {lot}. Drive a vehicle or fly a helicopter there to register it.'
+      : 'You own {lot}. Drive a vehicle there to register it.';
+    if (ok) act('ssr.buy_lot', [l.id], t(bring, { lot: l.name }), t('Property bought.'));
   }
   $('form-llc').addEventListener('click', async () => {
-    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: 'Form Sunshine Storage & Registry LLC?',
-      d: 'A one-time fee for the paperwork.', amount: last ? last.llc_fee : 25000, yes: 'Pay Marv' });
-    if (ok) act('ssr.form_llc', [], "Paperwork's filed. Sunshine Storage & Registry is in business.", 'Sunshine is in business.');
+    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: t('Form Sunshine Storage & Registry LLC?'),
+      d: t('A one-time fee for the paperwork.'), amount: last ? last.llc_fee : 25000, yes: t('Pay Marv') });
+    if (ok) act('ssr.form_llc', [], t("Paperwork's filed. Sunshine Storage & Registry is in business."), t('Sunshine is in business.'));
   });
   $('lot-buy').addEventListener('click', () => {
     const l = last && last.lots.find((x) => x.id === route().id);
@@ -1235,11 +1312,11 @@
   });
   $('lot-gps').addEventListener('click', () => {
     const l = last && last.lots.find((x) => x.id === route().id);
-    if (l) act('ssr.gps_lot', [l.id], `${l.name} is set as your destination.`, 'Destination set.');
+    if (l) act('ssr.gps_lot', [l.id], t('{lot} is set as your destination.', { lot: l.name }), t('Destination set.'));
   });
   $('car-gps').addEventListener('click', () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
-    if (c) act('ssr.gps', [c.id], `Your ${c.title} is set as your destination.`, 'Destination set.');
+    if (c) act('ssr.gps', [c.id], t('Your {car} is set as your destination.', { car: c.title }), t('Destination set.'));
   });
   $('car-deliver').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
@@ -1248,9 +1325,9 @@
     if (q.action === 'repair' || q.action === 'replace') {
       const rep = q.action === 'repair';
       if (!q.free && q.total > 0) {
-        const ok = await confirmSheet({ k: 'Sunshine Repairs', t: `${rep ? 'Repair' : 'Replace'} the ${c.title}?`,
-          d: rep ? 'Fixed right where it stands.' : 'The wreck goes, and yours is back in its place with its paint and parts.',
-          amount: q.total, yes: rep ? 'Pay & Repair' : 'Pay & Replace' });
+        const ok = await confirmSheet({ k: t('Sunshine Repairs'), t: t(rep ? 'Repair the {car}?' : 'Replace the {car}?', { car: c.title }),
+          d: t(rep ? 'Fixed right where it stands.' : 'The wreck goes, and yours is back in its place with its paint and parts.'),
+          amount: q.total, yes: t(rep ? 'Pay & Repair' : 'Pay & Replace') });
         if (!ok) return;
       }
       act('ssr.deliver', [c.id]); // the app stays open through the look at the sky (user, 2026-12-23)
@@ -1258,46 +1335,46 @@
     }
     if (q.action === 'rebuild') {
       if (!q.free && q.total > 0) {
-        const ok = await confirmSheet({ k: 'Sunshine Repairs', t: `Rebuild the ${c.title}?`,
-          d: `Back on its space at ${c.lot_name}, with its paint and parts.`, amount: q.total, yes: 'Pay & Rebuild' });
+        const ok = await confirmSheet({ k: t('Sunshine Repairs'), t: t('Rebuild the {car}?', { car: c.title }),
+          d: t('Back on its space at {lot}, with its paint and parts.', { lot: c.lot_name }), amount: q.total, yes: t('Pay & Rebuild') });
         if (!ok) return;
       }
-      act('ssr.deliver', [c.id], `Your ${c.title} is back on its space.`, 'Rebuilt.');
+      act('ssr.deliver', [c.id], t('Your {car} is back on its space.', { car: c.title }), t('Rebuilt.'));
       return;
     }
+    const back = c.sends ? ' ' + t('Your {car} goes back to its space.', { car: c.sends }) : '';
     if (!q.free && q.total > 0) {
-      const parts = [`Delivery ${price(q.delivery)} (${q.miles} mi)`];
-      if (q.repair > 0) parts.push(`repairs ${dollars(q.repair)}`);
-      const ok = await confirmSheet({ k: 'Sunshine Delivery', t: `Deliver the ${c.title}?`,
-        d: parts.join(' + ') + '. Brought' + ' to a road near you and marked on your map.' + (c.sends ? ` Your ${c.sends} goes back to its space.` : ''), amount: q.total, yes: q.total ? 'Pay & Deliver' : 'Deliver' });
+      const bill = { price: price(q.delivery), n: q.miles, repairs: dollars(q.repair) };
+      const ok = await confirmSheet({ k: t('Sunshine Delivery'), t: t('Deliver the {car}?', { car: c.title }),
+        d: (q.repair > 0 ? t('Delivery {price} ({n} mi) + repairs {repairs}.', bill) : t('Delivery {price} ({n} mi).', bill))
+          + ' ' + t('Brought to a road near you and marked on your map.') + back, amount: q.total, yes: t('Pay & Deliver') });
       if (!ok) return;
     }
     const dr = last.driver;
-    const back = c.sends ? ` Your ${c.sends} goes back to its space.` : '';
-    act('ssr.deliver', [c.id], (q.free ? `${dr.name} is bringing your ${c.title}.` : `Your ${c.title} is on its way.`) + back,
-      q.free ? `${dr.name} is on the way.` : 'Delivery on its way.');
+    act('ssr.deliver', [c.id], (q.free ? t('{name} is bringing your {car}.', { name: dr.name, car: c.title }) : t('Your {car} is on its way.', { car: c.title })) + back,
+      q.free ? t('{name} is on the way.', { name: dr.name }) : t('Delivery on its way.'));
   });
   $('car-scuba').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
     if (!c) return;
-    const ok = await confirmSheet({ k: 'Sunshine Marine', t: `Scuba gear for the ${c.title}?`,
-      d: `On deck, ready to dive. You have to be at the boat.${c.scuba === 'swap' ? ' Replaces the cargo on board now.' : ''}`, amount: last.scuba_price, yes: 'Pay & Add' });
-    if (ok) act('ssr.add_scuba', [c.id], 'Scuba gear is going on deck.');
+    const ok = await confirmSheet({ k: t('Sunshine Marine'), t: t('Scuba gear for the {car}?', { car: c.title }),
+      d: t('On deck, ready to dive.') + ' ' + t('You have to be at the boat.') + (c.scuba === 'swap' ? ' ' + t('Replaces the cargo on board now.') : ''), amount: last.scuba_price, yes: t('Pay & Add') });
+    if (ok) act('ssr.add_scuba', [c.id], t('Scuba gear is going on deck.'));
   });
   $('car-cancel').addEventListener('click', async () => {
     const c = last && last.cars.find((x) => String(x.id) === route().id);
     if (!c) return;
-    const ok = await confirmSheet({ k: 'Cancel registration', t: `Take the ${c.title} off the books?`,
-      d: 'There\'s no refund. The vehicle stays where it is as an ordinary car.', yes: 'Cancel it', danger: true });
-    if (ok) act('ssr.unregister', [c.id], `${c.title} is off the books.`, 'Registration cancelled.');
+    const ok = await confirmSheet({ k: t('Cancel registration'), t: t('Take the {car} off the books?', { car: c.title }),
+      d: t("There's no refund. The vehicle stays where it is as an ordinary car."), yes: t('Cancel it'), danger: true });
+    if (ok) act('ssr.unregister', [c.id], t('{car} is off the books.', { car: c.title }), t('Registration cancelled.'));
   });
   async function hireDriver() {
     const dr = last && last.driver;
     if (!dr || dr.hired) return;
-    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: `Put ${dr.name} on retainer?`,
-      d: `Driver & mechanic: ${dr.per_day} free deliveries a day, repaired on the way. Cars from crime scenes cleaned up before the tow truck.`,
-      amount: dr.price, yes: 'Pay Marv' });
-    if (ok) act('ssr.hire_driver', [], `${dr.name} is on the payroll.`, `${dr.name} is on the payroll.`.slice(0, 40));
+    const ok = await confirmSheet({ k: 'Tolliver & Associates', t: t('Put {name} on retainer?', { name: dr.name }),
+      d: t('Driver & mechanic: {n} free deliveries a day, repaired on the way. Cars from crime scenes cleaned up before the tow truck.', { n: dr.per_day }),
+      amount: dr.price, yes: t('Pay Marv') });
+    if (ok) act('ssr.hire_driver', [], t('{name} is on the payroll.', { name: dr.name }), t('{name} is on the payroll.', { name: dr.name }).slice(0, 40));
   }
   $('to-driver').addEventListener('click', () => { if (last && last.driver && !last.driver.hired) hireDriver(); });
   $('to-letter').addEventListener('click', () => go('letter'));
@@ -1308,11 +1385,13 @@
   $('to-mail').addEventListener('click', () => go('mail'));
   $('to-settings').addEventListener('click', () => go('settings'));
   for (const b of document.querySelectorAll('[data-texts]')) b.addEventListener('click', () => act('ssr.set_texts', [b.dataset.texts]));
+  for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => act('ssr.set_language', [b.dataset.lang]));
   for (const b of document.querySelectorAll('[data-platform]')) b.addEventListener('click', () => act('ssr.set_platform', [b.dataset.platform === 'true']));
   $('to-tools').addEventListener('click', () => go('tools'));
   $('to-spend').addEventListener('click', () => go('spend'));
 
   hydrate(document);
+  findFixed();
 
   // The right stick scrolls (our script reads it while the app is open and sends how far).
   // The right stick: the game script sends its push (-1..1, already shaped); the page scrolls smoothly at that speed
@@ -1341,8 +1420,8 @@
     let text = about;
     try {
       const v = await call('ssr.version');
-      text = typeof v !== 'string' ? `${about} · script not running` : v === VERSION ? about : `${about} · script v${v}`;
-    } catch (e) { text = `${about} · script not running`; }
+      text = typeof v !== 'string' ? `${about} · ${t('script not running')}` : v === VERSION ? about : `${about} · ${t('script v{n}', { n: v })}`;
+    } catch (e) { text = `${about} · ${t('script not running')}`; }
     setText($('about'), text); setText($('about2'), text);
   })();
 

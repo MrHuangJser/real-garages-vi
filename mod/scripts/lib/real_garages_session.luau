@@ -11,6 +11,8 @@ local Sky = require("real_garages_sky")
 local Marks = require("real_garages_marks")
 local Mail = require("real_garages_mail")
 local Notices = require("real_garages_notices")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Session = {}
 
@@ -69,7 +71,7 @@ function Session.open()
 	end
 	if Live.records.unread then
 		Live.say("some looks in the save couldn't be read: they're kept as they are, and come back when it's loaded again")
-		Notices.sunshine("Builds not loaded. Load your save again.")
+		Notices.sunshine(T("Builds not loaded. Load your save again."))
 	end
 	Live.pending, Live.next_msg_t = {}, Live.clock + Mail.MSG_GAP_S
 	table.clear(Mail.marv_queue)
@@ -113,13 +115,13 @@ function Session.sync(dt: number)
 			if not told_unreached then
 				told_unreached = true
 				Live.say("VISE has no way to the story's saves (save_get: unavailable): Sunshine stays closed. See its \"save blob\" lines")
-				Notices.sunshine("Closed. VISE can't reach your saves.")
+				Notices.sunshine(T("Closed. VISE can't reach your saves."))
 			end
 		end
 		if taken and not told_taken then
 			told_taken = true
 			Live.say("no name left for Sunshine's records in the save: other mods have all of VISE's")
-			Notices.sunshine("Closed. Other mods fill your save.")
+			Notices.sunshine(T("Closed. Other mods fill your save."))
 		end
 		return
 	end
@@ -144,7 +146,7 @@ function Session.sync(dt: number)
 	else s, err, lost = Live.records.load(g, payload) end
 	if not s then
 		Live.state = nil
-		Live.closed = "Sunshine's records in this save can't be read: " .. tostring(err)
+		Live.closed = T("Sunshine's records in this save can't be read: {why}", { why = T(tostring(err)) })
 		Live.say(Live.closed)
 		return
 	end

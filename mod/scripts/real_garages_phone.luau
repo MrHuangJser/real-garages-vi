@@ -261,7 +261,9 @@ local function open(id: string)
 	if open_app then close("another app") end
 	if not host_ok then
 		to_host({ t = "hello" }) -- so it may be back for the next try
-		pcall(vise.gameui.notice, "tip", "Sunshine", "The phone app isn't running. See real_garages_phone.log.", nil, 5)
+		local text = "The phone app isn't running. See real_garages_phone.log."
+		local ok, said = pcall(vise.exports.call, "real_garages.words", text) -- in the player's language, from the main script
+		pcall(vise.gameui.notice, "tip", "Sunshine", if ok and type(said) == "string" then said else text, nil, 5)
 		return
 	end
 	open_app, newest_seq, closing, opened_at, lost_at = id, 0, false, vise.time.clock(), nil

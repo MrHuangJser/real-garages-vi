@@ -7,6 +7,8 @@ local Facts = require("real_garages_facts")
 local Lots = require("real_garages_lots")
 local Books = require("real_garages_books")
 local Marks = require("real_garages_marks")
+local Lang = require("real_garages_lang")
+local T = Lang.t
 
 local Parked = {}
 
@@ -132,7 +134,7 @@ function Parked.tick_spawn(dt: number)
 				Live.say(Facts.car_title(c) .. ": the model didn't load; not shown on the lot this time")
 				local d = Live.job.deliver
 				r.stopped = true; G.model_done(Live.job.model); Live.job = nil
-				if d then Live.drop_delivery("the model didn't load", "Called off. Try again.") end
+				if d then Live.drop_delivery("the model didn't load", T("Called off. Try again.")) end
 			end
 			return
 		end
@@ -165,7 +167,7 @@ function Parked.tick_spawn(dt: number)
 			Live.say(Facts.car_title(c) .. ": the game refused to create it (" .. tostring(why) .. ")")
 			local d = Live.job.deliver
 			r.stopped = true; G.model_done(Live.job.model); Live.job = nil
-			if d then Live.drop_delivery("the game refused to create it", "Called off. Try again.") end
+			if d then Live.drop_delivery("the game refused to create it", T("Called off. Try again.")) end
 			return
 		end
 		Live.job.phase, Live.job.t = "find", 0
@@ -212,7 +214,7 @@ function Parked.tick_spawn(dt: number)
 		elseif Live.job.t > (if Live.job.build == "built" then BUILT_WAIT_S else FIND_WAIT_S) then
 			if Live.job.deliver then
 				G.model_done(Live.job.model); Live.job = nil
-				Live.drop_delivery("the car was made but not found", "Delivery called off. Try again.")
+				Live.drop_delivery("the car was made but not found", T("Delivery called off. Try again."))
 				return
 			end
 			Live.say(Facts.car_title(c) .. ": created, but not found on its spot")

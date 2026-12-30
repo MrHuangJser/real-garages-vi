@@ -5,6 +5,8 @@
 -- same once the vehicle is gone or rebuilt. It also remembers which texts he has sent (Core's `said`), so he doesn't
 -- repeat himself until he has run out.
 
+local Lang: any = nil -- real_garages_lang, given by load: the tests have no require by name
+
 local Marv = {}
 
 Marv.CHANCE = 0.25 -- how often an ordinary vehicle gets a text
@@ -22,7 +24,8 @@ export type Subject = { car: string, model: string?, year: number?, fee: string?
 local by_id: { [string]: { n: number, text: string } } = {}
 
 -- the words (real_garages_marvtexts), given by the script or a test
-function Marv.load(texts: { { string } })
+function Marv.load(texts: { { string } }, lang: any)
+	Lang = lang
 	by_id = {}
 	for n, t in texts do by_id[t[1]] = { n = n, text = t[2] } end
 end
@@ -254,17 +257,18 @@ end
 function Marv.text(id: string, about: Subject?, lot: string?): string?
 	local t = by_id[id] and by_id[id].text
 	if not t then return nil end
+	t = Lang.t(t)
 	local needs_car, needs_lot = Marv.uses(id)
 	if (needs_car and not about) or (needs_lot and not lot) then return nil end
 	if about then
 		local a = about :: Subject
 		if string.find(t, "{year}", 1, true) and not a.year then return nil end
-		-- "a {car}" before a vowel
-		if string.find(a.car, "^[AEIO]") then t = string.gsub(t, "%f[%a]([Aa]) {car}", "%1n {car}") end
+		-- "a {car}" before a vowel, in English
+		if Lang.code == "en" and string.find(a.car, "^[AEIO]") then t = string.gsub(t, "%f[%a]([Aa]) {car}", "%1n {car}") end
 		t = string.gsub(t, "{car}", function() return a.car end)
 		t = string.gsub(t, "{model}", function() return a.model or a.car end)
 		t = string.gsub(t, "{year}", function() return tostring(a.year) end)
-		t = string.gsub(t, "{fee}", function() return a.fee or "a fee" end)
+		t = string.gsub(t, "{fee}", function() return a.fee or Lang.t("a fee") end)
 	end
 	return (string.gsub(t, "{lot}", function() return lot or "" end))
 end

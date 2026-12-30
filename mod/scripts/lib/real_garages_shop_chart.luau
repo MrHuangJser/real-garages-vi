@@ -5,6 +5,9 @@
 -- Everything here is in units of a screen 1080 high, measured on a 2576x1449 screenshot of the game's (2026-12-24).
 -- The game draws 400 script sprites a frame and every letter is one: most() says what the chart may need, draw() stays in what's left.
 
+local Lang = require("real_garages_lang")
+local T = Lang.t
+
 local Chart = {}
 
 local kit_ok, Kit: any = pcall(require, "ui_kit_draw")
@@ -23,25 +26,27 @@ local EASE = 9 -- how fast the bars slide to a new value
 
 local function pieces(s: string): number
 	local _, spaces = string.gsub(s, " ", "")
-	return #s - spaces
+	return Lang.letters(s) - spaces
 end
 Chart.pieces = pieces
 
 local function color(c: { number }, a: number): { number } return { c[1], c[2], c[3], a } end
 
-local FRAME = 5 + 5 * 6 + 12 + 2 -- the backgrounds; per bar its frame, track, fill, marker (2) and number's tab; ROAD and OFF-ROAD, and their tabs
+local FRAME = 5 + 5 * 6 + 2 -- the backgrounds; per bar its frame, track, fill, marker (2) and number's tab; the tabs of the two ratings (their words: ratings)
 local CHANGE = 6 -- a changed number: its part of the bar, tab, arrow and up to three digits
+
+local function ratings(): number return pieces(T("ROAD")) + pieces(T("OFF-ROAD")) end
 
 -- The most it may take for this vehicle. changes: on a page where parts are looked at.
 function Chart.most(p: any, changes: boolean): number
-	local n = FRAME + (if changes then 4 * CHANGE + 2 * 4 else 0) + 5 * 3 + 6 + pieces(p.title)
+	local n = FRAME + ratings() + (if changes then 4 * CHANGE + 2 * 4 else 0) + 5 * 3 + 6 + pieces(p.title)
 	for _, b in p.bars do n += pieces(b.name) end
 	return n + (if p.class then pieces(p.class) else 0)
 end
 
 -- What it takes as it is now. Counted short, the header went missing with room to spare (2026-12-25).
 function Chart.needs(p: any): number
-	local n = FRAME + pieces(p.title) + (if p.class then pieces(p.class) else 0)
+	local n = FRAME + ratings() + pieces(p.title) + (if p.class then pieces(p.class) else 0)
 	local function add(value: string, change: number, places: string)
 		n += #value + (if change ~= 0 then 3 + #string.format(places, math.abs(change)) else 0)
 	end
@@ -74,7 +79,7 @@ function Chart.draw(p: any, room: number, dt: number)
 	local left, right = x0 + PAD, x0 + PAD + BAR_W
 	local spare = room - Chart.needs(p)
 	-- short of pieces: first the class goes, then the numbers beside the arrows, the name last
-	local class = if p.class and spare >= 0 then string.upper(p.class) else nil
+	local class = if p.class and spare >= 0 then Lang.upper(p.class) else nil
 	if p.class and not class then spare += pieces(p.class) end
 	local numbers = spare >= 0
 	if not numbers then spare += digits(p) end
@@ -105,7 +110,7 @@ function Chart.draw(p: any, room: number, dt: number)
 	Kit.rect(x0, Y, W, HEAD_H, color(NAVY, 0.96))
 	Kit.rect(x0, Y, W, 3, color(ACCENT, 1))
 	if class then put(class, left, Y + 15, 15, "condensed", GREY) end
-	if names then put(string.upper(p.title), left, Y + (if class then 41 else 28), 18, "condensed", WHITE) end
+	if names then put(Lang.upper(p.title), left, Y + (if class then 41 else 28), 18, "condensed", WHITE) end
 	-- the body lets the scene through, darkest under the header
 	local body = Y + HEAD_H
 	Kit.rect(x0, body, W, BODY_H, color(NAVY, 0.55))
@@ -143,9 +148,9 @@ function Chart.draw(p: any, room: number, dt: number)
 	Kit.rect(x0, foot, W, FOOT_H, color(NAVY, 0.96))
 	local ty = foot + (FOOT_H - TAB_H) / 2
 	local xr = number(right, ty, string.format("%d", p.road), p.road_change, "%d")
-	put("ROAD", xr - 6, ty + 7, 16, "condensed", GREY, "right")
+	put(Lang.upper(T("ROAD")), xr - 6, ty + 7, 16, "condensed", GREY, "right")
 	xr = number(left + 210, ty, string.format("%d", p.off), p.off_change, "%d")
-	put("OFF-ROAD", xr - 6, ty + 7, 16, "condensed", GREY, "right")
+	put(Lang.upper(T("OFF-ROAD")), xr - 6, ty + 7, 16, "condensed", GREY, "right")
 end
 
 return Chart

@@ -1,0 +1,20 @@
+# A correction to a language file: is every line whole, with its {names}, and short enough where the game cuts it off?
+name: Languages
+
+on:
+  pull_request:
+    paths: ['languages/**']
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/gen_lang.py --lines

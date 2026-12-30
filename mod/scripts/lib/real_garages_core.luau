@@ -335,18 +335,19 @@ function Core.free_spaces(s: State, lot: any, n: number, kind: string, land: num
 end
 
 -- What a lot's listing says about size: nil for one without spaces for land vehicles.
-function Core.sizes_text(lot: any, n: number): string?
+-- say: puts words in the player's language (Lang.t)
+function Core.sizes_text(lot: any, n: number, say: (string) -> string): string?
 	local count, all = { 0, 0, 0, 0 }, 0
 	for i = 1, n do
 		if Core.slot_takes(lot, i, "land") then count[Core.slot_size(lot, i)] += 1; all += 1 end
 	end
 	if all == 0 then return nil end
-	if count[1] == all then return "standard size" end
-	if count[2] == all then return "up to large" end
-	if count[3] == all then return "up to oversize" end
-	if count[4] == all then return "any size" end
+	if count[1] == all then return say("standard size") end
+	if count[2] == all then return say("up to large") end
+	if count[3] == all then return say("up to oversize") end
+	if count[4] == all then return say("any size") end
 	local out = {}
-	for i = #count, 1, -1 do if count[i] > 0 then table.insert(out, count[i] .. " " .. Core.SIZES[i]) end end
+	for i = #count, 1, -1 do if count[i] > 0 then table.insert(out, count[i] .. " " .. say(Core.SIZES[i])) end end
 	return table.concat(out, ", ")
 end
 
