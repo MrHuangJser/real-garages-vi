@@ -54,7 +54,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Area | Steps |
 | --- | --- |
 | Loading, saves, more than one playthrough | 1, 10, 22, 42, 46, 50, 54, 55, 56 |
-| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112, 116, 117, 118, 119, 124 |
+| Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112, 116, 117, 118, 119, 124, 129 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85, 115 |
 | Phone app and buttons | 9, 33, 91, 101, 110, 123, 125, 127, 128 |
@@ -397,5 +397,6 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 127. **VISE running plugins from copies.** `enable_plugin_watch = true` under `[vise]` in `vise.ini`, `price_multiplier=0.5` in `plugins\real-garages-vi.ini`, the app's `cars` folder renamed; start the game: Sunshine opens, prices are half, vehicles have pictures,
     and `plugins\.vise-hot` has no `real-garages-vi.ini`. Then the same with the setting off. Put all three back.
 128. **The phone plugin swapped in the running game.** `enable_plugin_watch = true` in `vise.ini` before the start. Open Sunshine, give `plugins\rgvi-phone.asi` a new date: the app closes, opens again and takes buttons. The same a few times in a row with the phone out. No crash. Take the setting out.
+129. **Jason's Place from indoors.** Own Jason's Place and walk into the house: within a second its marker is gone from the screen and the map, in every room, and the other lots' are still on the map. Step out (porch, yard, the space itself): it's back. Save inside and load: still gone, and back outside.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

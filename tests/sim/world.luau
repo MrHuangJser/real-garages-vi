@@ -167,6 +167,7 @@ end
 N["ENTITY::DOES_ENTITY_EXIST"] = function(h) return ents[h] ~= nil end
 N["PLAYER::PLAYER_PED_ID"] = function() return me end
 N["ENTITY::GET_ENTITY_COORDS"] = function(h) local e = ents[h] or error("bad entity"); return e.x, e.y, e.z end
+N["INTERIOR::GET_INTERIOR_FROM_ENTITY"] = function(_h) return world.interior or 0 end
 N["ENTITY::GET_ENTITY_HEADING"] = function(h) return (ents[h] or error("bad entity")).h end
 N["ENTITY::GET_ENTITY_MODEL"] = function(h) return (ents[h] or error("bad entity")).model end
 N["PED::IS_PED_IN_ANY_VEHICLE"] = function() return inside ~= nil end
@@ -1379,6 +1380,38 @@ if not on_old then
 		world.story = 100
 		print("AFTER STORY checked")
 		table.remove(listeners["rgvi_phone.reply"], table.find(listeners["rgvi_phone.reply"], heard))
+	end
+	-- Jason's Place has no marker while you're in the house beside it, and every other lot keeps its own
+	do
+		local L = req("real_garages_live")
+		off(3000)
+		local p = ents[me]
+		local px, py, pz = p.x, p.y, p.z
+		local s2 = Core.new()
+		s2.llc, s2.lots.house = true, true
+		L.state = s2
+		local house = nil :: any
+		for _, l in Data.lots do if l.hide_inside_m then house = l end end
+		local at = house.slots[1]
+		local function look(room: number, away: number, on: boolean, when: string)
+			world.interior = room
+			p.x, p.y, p.z = at[1] + away, at[2], at[3]
+			wait(8) -- a second: sooner than the markers' own two
+			if (L.lot_blips[house.id] ~= nil) ~= on then note_error("the marker beside the house, " .. when .. ": " .. tostring(not on)) end
+			if not L.lot_blips["__garage"] then note_error("the marker beside the house, " .. when .. ": Rafi's is gone too") end
+		end
+		wait(25)
+		look(0, 10, true, "outside")
+		look(77, 10, false, "in the house")
+		wait(25)
+		look(78, 10, false, "in another room of it")
+		look(0, 10, true, "outside again")
+		look(77, 10, false, "in the house again")
+		look(77, 500, true, "in a building far from it")
+		world.interior = nil
+		p.x, p.y, p.z = px, py, pz
+		wait(8)
+		print("INDOORS checked")
 	end
 	-- a delivery that was paid for, and a load or a script reload before it comes: the money is back once, and only where it was paid
 	for _, eng in { 100, 0 } do -- some $100 in cash, and thousands with BuckMe

@@ -797,6 +797,7 @@ return {
 	["Rafi: 1 part fitted."] = "Rafi: 1 pieza puesta.",
 	["Rafi: {n} parts fitted."] = "Rafi: {n} piezas puestas.",
 	["Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart."] = "Rafi's Garage no puede mostrar su menú. Actualiza VISE, o pon frame_gen_compat = off en vise.ini y reinicia.",
+	["Rafi's Garage can't show its menu. Update VISE and restart."] = "Rafi's Garage no puede mostrar su menú. Actualiza VISE y reinicia.",
 	["Livery & Stickers"] = "Diseño y pegatinas",
 	["Custom Plate"] = "Matrícula propia",
 	["A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. Back to Factory Look still pays you back for them."] = "Un preajuste puede cambiar piezas que compraste, y quita blindaje, ruedas y cristales antibalas. Con Volver a fábrica te las devuelven igual.",

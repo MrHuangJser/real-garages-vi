@@ -230,7 +230,35 @@ local function tick_garage_blip()
 	Live.say(if id then "map marker on " .. Data.garage.name else "the game refused a map marker for " .. Data.garage.name)
 end
 
+-- A lot beside a house (hide_inside_m) has no marker while you're in the house. Looked at twice a second, and the markers right after a change.
+local INSIDE_S = 0.5
+local inside_t, inside_at = 0.0, 0
+local inside_of: string? = nil -- the lot whose marker is away
+local function tick_inside(dt: number)
+	inside_t -= dt
+	if inside_t > 0 then return end
+	inside_t = INSIDE_S
+	local s = Live.state :: Core.State
+	local now: string?, room = nil, 0
+	for _, lot in Data.lots do
+		local p = lot.hide_inside_m and s.lots[lot.id] and Lots.slots(lot)[1]
+		if p then
+			local x, y, z = G.pos(G.me())
+			if G.dist(x, y, z, p[1], p[2], p[3]) < lot.hide_inside_m then
+				room = G.interior()
+				if room ~= 0 then now = lot.id end
+			end
+		end
+	end
+	if room ~= inside_at then
+		inside_at = room
+		Live.say(if room ~= 0 then "indoors (" .. room .. ") by " .. tostring(now) .. ": no marker on it" else "outdoors again: its marker is back")
+	end
+	if now ~= inside_of then inside_of, Live.lot_blip_t = now, 0 end
+end
+
 function Lots.tick_lot_blips(dt: number)
+	if Live.state then tick_inside(dt) end
 	Live.lot_blip_t -= dt
 	if Live.lot_blip_t > 0 or not Live.state then return end
 	Live.lot_blip_t = 2
@@ -238,6 +266,7 @@ function Lots.tick_lot_blips(dt: number)
 	local s = Live.state :: Core.State
 	for _, lot in Data.lots do
 		local want = if s.lots[lot.id] then "owned" elseif s.llc and not lot.starter and Live.lot_open(lot) then "for_sale" else nil
+		if lot.id == inside_of then want = nil end
 		local have = Live.lot_blips[lot.id]
 		if have and have.kind ~= want then
 			if have.ui then pcall(GameUI.remove_blip, have.id) else G.blip_remove(have.id) end

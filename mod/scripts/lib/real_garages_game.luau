@@ -814,6 +814,12 @@ function G.velocity(h: string): (number, number, number)
 	return x, y, z
 end
 
+-- The number of the interior you're in, 0 outside (and when the game has no answer).
+function G.interior(): number
+	local ok, id = pcall(N, "INTERIOR::GET_INTERIOR_FROM_ENTITY", "h->i32", G.me())
+	return if ok and type(id) == "number" then id else 0
+end
+
 function G.wanted(): number
 	local ok, n = pcall(N, "PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", G.me())
 	return if ok and type(n) == "number" then n else 0

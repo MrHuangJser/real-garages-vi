@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.30.2", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.30.3", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -451,6 +451,7 @@ return {
 			blurb = "The spot beside the house. It isn't on any lease, and Marv would know.",
 			price = 0,
 			starter = true,
+			hide_inside_m = 60, -- no marker while you're indoors this close to it: it floats on the screen all the time you're in the house (user, 2026-12-30)
 			kinds = { "land" },
 			radius = 60,
 			slots = {

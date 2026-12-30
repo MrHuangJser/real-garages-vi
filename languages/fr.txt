@@ -2429,6 +2429,9 @@ Rafi: {n} parts fitted.
 Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart.
 = Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour, ou mettez frame_gen_compat = off dans vise.ini et relancez.
 
+Rafi's Garage can't show its menu. Update VISE and restart.
+= Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour et relancez.
+
 Livery & Stickers
 = Livrée et stickers
 

@@ -444,6 +444,8 @@ In since v0.6.0 (passed in game 2026-12-17).
 - Markers: the game's garage/property styles are short-range (radar and nearby destinations only), so lots use
   styles of our own parented to `BLIP_STYLE_SAFEHOUSE`, which the pause map shows (unfilterable), with the Sunshine
   logo and the lot's name. Parented to the garage style they stay short-range.
+- **No marker on Jason's Place while you're in the house** (user, 2026-12-30: the game keeps the marker floating on the screen as you walk around inside). A lot with `hide_inside_m` loses its
+  marker while `INTERIOR::GET_INTERIOR_FROM_ENTITY` gives an interior for you and you're that close to its space, so it's off the pause map too until you step out. Only that lot: one in a parking garage may count as indoors. The house is one interior, 140545, in every room (in game, 2026-12-30).
 - **Gellhorn Raceway Paddock** (2026-12-25, GitHub issue 8): one straight row of 22 bays, 792 ft long, marked from a parked car and squared up on an even 26 ft step. Passed in game full, no FPS trouble. You register anywhere along it (`radius` from `marker`, its middle).
   Cars come one at a time within 390 ft of you, so from the middle nearly the whole row is there. `tests/sim` fills every space of every lot: a status then goes through about 8,000 characters in a frame.
 - **A car sent home is moved, 0.8 m up and frozen,** then let down once the ground there answers (`G.land`, 2026-12-25: they hung in the air). On-ground alone says yes and does nothing: the physics has to be woken, as on Rafi's trip.

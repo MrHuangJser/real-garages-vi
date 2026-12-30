@@ -797,6 +797,7 @@ return {
 	["Rafi: 1 part fitted."] = "Rafi : 1 pièce montée.",
 	["Rafi: {n} parts fitted."] = "Rafi : {n} pièces montées.",
 	["Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart."] = "Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour, ou mettez frame_gen_compat = off dans vise.ini et relancez.",
+	["Rafi's Garage can't show its menu. Update VISE and restart."] = "Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour et relancez.",
 	["Livery & Stickers"] = "Livrée et stickers",
 	["Custom Plate"] = "Plaque perso",
 	["A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. Back to Factory Look still pays you back for them."] = "Un préréglage peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles. Retour à l'usine te les rembourse quand même.",

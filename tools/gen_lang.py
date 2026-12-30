@@ -265,6 +265,7 @@ def extra(rest, rafi):
     rest += [plain(x) for x in re.findall(r'return say\((' + STRING + r')\)', read('real_garages_core'))]
     rest += [plain(x) for x in re.findall(r'\] = ("Sunshine doesn\'t register[^"]*")', read('real_garages_data'))]
     rafi += ['Livery & Stickers', 'Custom Plate'] + [x for x in joined(between(strip_comments(read(SHOP + 'menu')), 'local PRESET_WARN =', '\n\n'))]
+    rafi += ["Rafi's Garage can't show its menu. Update VISE and restart."]  # the Linux version's own line, which takes its words from ours
     rest += ["VISE couldn't read them, load the save again", 'Scuba gear', "The phone app isn't running. See real_garages_phone.log."]
 
 
