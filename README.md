@@ -39,8 +39,8 @@ of its own; it's there whenever you come back. Spaces have sizes: trucks and amb
 Backwoods Camp or Dino Golf), and buses, semis and anything bigger go to Caladium Farm.
 
 **Your loadout in every trunk:** each Sunshine car's trunk has the game's own gear crate and Loadout, as a car
-registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. Motorcycles do the
-same at the back, without a crate. Box trucks, armored trucks and SUVs the game gives no trunk get one too, if they have a
+registered the game's way does: swap guns and clothes there, with the lean-in-and-grab. **Motorcycles** have
+the full Loadout too, at the back and without a crate: change clothes there, not only guns. Box trucks, armored trucks and SUVs the game gives no trunk get one too, if they have a
 working rear door. **Loot stays in the trunk:** bags you
 leave there are kept in your save, and a parked car with loot in it is marked on the map.
 
@@ -100,14 +100,16 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 <table>
   <tr>
-    <td><img src="docs/images/app-marv-letter.jpg" alt="Marv Tolliver's letter in the Sunshine app" width="200"></td>
-    <td><img src="docs/images/app-vehicles.jpg" alt="My Vehicles: registered cars and where they're kept" width="200"></td>
-    <td><img src="docs/images/app-vehicle.jpg" alt="A vehicle's page: status, lot, condition, delivery" width="200"></td>
-    <td><img src="docs/images/app-marv-rafi.jpg" alt="Marv's message offering Rafi, driver and mechanic" width="200"></td>
+    <td><img src="docs/images/app-marv-letter.jpg" alt="Marv Tolliver's letter in the Sunshine app" width="160"></td>
+    <td><img src="docs/images/app-home.jpg" alt="Home: what's out and your lots, side by side" width="160"></td>
+    <td><img src="docs/images/app-vehicles.jpg" alt="All Vehicles: every registered vehicle, sorted by lot" width="160"></td>
+    <td><img src="docs/images/app-vehicle.jpg" alt="A vehicle's page: status, lot, condition, delivery" width="160"></td>
+    <td><img src="docs/images/app-marv-rafi.jpg" alt="Marv's message offering Rafi, driver and mechanic" width="160"></td>
   </tr>
   <tr>
     <td align="center">Marv's letter</td>
-    <td align="center">Your vehicles</td>
+    <td align="center">Home</td>
+    <td align="center">All Vehicles</td>
     <td align="center">One vehicle</td>
     <td align="center">Marv offers Rafi</td>
   </tr>
