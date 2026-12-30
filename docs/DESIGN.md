@@ -311,6 +311,12 @@ Players should be able to check where the plugins and the phone host come from w
 - **Announced on Fluxer** (2026-12-28, user): `.github/workflows/announce.yml` posts the notes with a ping to everyone when a release is published, up to 3,500 characters and a link to the rest. A plain message, not an
   embed: Fluxer shows tables only there. Apart from the release itself, so a post that fails never holds one up. The webhook's address is a GitHub secret.
 
+## Where the plugins find their files (2026-12-30)
+With `enable_plugin_watch = true` in `vise.ini`, VISE runs plugins from copies in `plugins\.vise-hot`, so a rebuilt one can be swapped in while the game runs. It's off by default, but VIper's mod manager turns it
+on for everyone (GitHub issue 18: no Sunshine app, and settings nobody read). A plugin that looks for something beside itself (`rgvi_phone`, `rgvi_loadout`, `rgvi_pictures`) steps out of a folder of that name first. New ones have to do the same.
+**A plugin swapped in the running game** (a changed file in `plugins`): VISE stops the old copy, which stays in memory, and takes no message from it any more. So `rgvi_phone` waits for its reader thread before it lets go of VISE (without that the game could crash), and the new copy sends
+`{"t":"plugin"}` on `rgvi_phone.host`: the phone script closes an open app, whose host is gone, and it can be opened again at once.
+
 ## Settings (2026-12-22)
 `plugins/real-garages-vi.ini`, three settings, all normal by default. A file and not a page in the app: they're for players who
 don't mind the balance, and everyone else needn't see them (user). VISE scripts can't read files, so `rgvi-loadout.asi` (2.2.0)

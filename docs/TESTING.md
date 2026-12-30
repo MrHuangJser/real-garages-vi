@@ -57,7 +57,7 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 | Lots, registering, parking | 2, 3, 8, 11, 13, 41, 43, 79, 80, 81, 82, 102, 103, 111, 112, 116, 117, 118, 119, 124 |
 | Vehicles left in the world | 4, 26, 28, 39, 45, 107, 108 |
 | Delivery, GPS, damage and repairs | 5, 6, 7, 12, 24, 27, 51, 58, 59, 85, 115 |
-| Phone app and buttons | 9, 33, 91, 101, 110, 123, 125 |
+| Phone app and buttons | 9, 33, 91, 101, 110, 123, 125, 127, 128 |
 | Marv, the LLC, the starter deal | 30, 31, 49, 99 |
 | Money and settings | 23, 29, 47, 48, 98 |
 | Languages | 126 |
@@ -394,5 +394,8 @@ and after each step glance at the app and at `vise.log`. The numbers never chang
 125. **Pictures of vehicles** (needs `rgvi-pictures.asi`). The first time, they show within seconds of opening the app, on the rows and at the top of a vehicle's page. A trailer keeps its drawing. The log names the game's file and how many were made.
 126. **Languages.** Settings, Language, Français: the app changes at once, and so do the next notice, Marv's texts and the names on the map markers. At Rafi's: every page fits, nothing runs into the prices or off the chart, no letters missing in the headings and hints; a paint, a preset and a plate say the right thing.
     The same in Español. Pick English, then Same as the Game: English again. Restart the game: the choice is kept. With the game itself in French or Spanish: Sunshine follows it, also when it's changed while playing (Spanish has two: Spain and Latin America). `vise.log` has a `language:` line and no errors.
+127. **VISE running plugins from copies.** `enable_plugin_watch = true` under `[vise]` in `vise.ini`, `price_multiplier=0.5` in `plugins\real-garages-vi.ini`, the app's `cars` folder renamed; start the game: Sunshine opens, prices are half, vehicles have pictures,
+    and `plugins\.vise-hot` has no `real-garages-vi.ini`. Then the same with the setting off. Put all three back.
+128. **The phone plugin swapped in the running game.** `enable_plugin_watch = true` in `vise.ini` before the start. Open Sunshine, give `plugins\rgvi-phone.asi` a new date: the app closes, opens again and takes buttons. The same a few times in a row with the phone out. No crash. Take the setting out.
 
 Anything that fails: note the step, what you saw, and the time, so the log can be matched to it.

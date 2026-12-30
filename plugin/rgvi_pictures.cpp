@@ -30,7 +30,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "1.0.0";
+constexpr const char* kVersion = "1.0.1";
 constexpr ULONGLONG kLookAgainMs = 30000; // the store not found (the game may not have its files open yet): looked for again after this
 
 vise::Host g_api{nullptr};
@@ -173,7 +173,8 @@ std::wstring find_store()
 
 // ---- the app's folder ----------------------------------------------------------------------------------------------------
 
-// scripts\real_garages_phone\apps\sunshine beside our plugins folder; empty if the app isn't there
+// scripts\real_garages_phone\apps\sunshine beside our plugins folder; empty if the app isn't there. With enable_plugin_watch on,
+// VISE runs a copy of this plugin from plugins\.vise-hot, one folder further down (GitHub issue 18).
 std::wstring app_folder()
 {
     HMODULE self = nullptr;
@@ -184,6 +185,7 @@ std::wstring app_folder()
     for (int i = 0; i < 2; ++i) {
         const size_t cut = s.find_last_of(L"\\/");
         if (cut == s.npos) return {};
+        if (i == 1 && !_wcsicmp(s.c_str() + cut + 1, L".vise-hot")) --i; // the copies' folder doesn't count
         s.resize(cut);
     }
     s += L"\\scripts\\real_garages_phone\\apps\\sunshine";
@@ -338,6 +340,6 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
     }
     vise_handle_t h{};
     api.subscribe_event("rgvi.pictures.want", &on_want, nullptr, &h);
-    api.log(VISE_LOG_INFO, "rgvi-pictures 1.0.0 loaded");
+    api.log(VISE_LOG_INFO, std::string("rgvi-pictures ") + kVersion + " loaded");
     return VISE_OK;
 }

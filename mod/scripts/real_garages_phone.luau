@@ -366,6 +366,10 @@ vise.events.on("rgvi_phone.host", function(msg)
 		end
 		close("the web host stopped")
 		log("the web host stopped; see real_garages_phone.log")
+	elseif t == "plugin" then
+		-- VISE swapped rgvi-phone.asi in the running game: its host is gone, and the new one knows nothing of an open app
+		host_ok, warmed, again_at = true, false, nil
+		close("the phone plugin was swapped")
 	end
 end)
 

@@ -81,7 +81,7 @@
 
 namespace {
 
-constexpr const char* kVersion = "2.12.0";
+constexpr const char* kVersion = "2.12.1";
 
 // fn 0x1407BA630: entity from a script handle (16 bytes), or null; checks the entity class itself.
 constexpr uint64_t kEntityFromHandleRva = 0x007BA630;
@@ -673,7 +673,7 @@ constexpr char kIniText[] =
     "\r\n"
     "[settings]\r\n"
     "\r\n"
-    "; yes: Rafi also sells body armor (levels 1 to 4) and bulletproof tires and glass, for $60,000 to $150,000 each.\r\n"
+    "; yes: Rafi also sells body armor (levels 1 to 4) and bulletproof tires and glass, for $110,000 to $150,000 each.\r\n"
     "; No shop in the game sells these, and they're strong.\r\n"
     "armored_vehicles=no\r\n"
     "\r\n"
@@ -683,7 +683,8 @@ constexpr char kIniText[] =
     "; Every price times this number, 0 to 10: 0.5 is half price, 2 is double, 1 is normal.\r\n"
     "price_multiplier=1\r\n";
 
-// real-garages-vi.ini beside this plugin; empty when the plugin's own path can't be had.
+// real-garages-vi.ini in the plugins folder; empty when the plugin's own path can't be had. With enable_plugin_watch on, VISE
+// runs a copy of this plugin from plugins\.vise-hot: the plugins folder is then one up (GitHub issue 18).
 std::wstring ini_path()
 {
     HMODULE self = nullptr;
@@ -694,8 +695,12 @@ std::wstring ini_path()
     const DWORD n = GetModuleFileNameW(self, path, 2048);
     if (n == 0 || n >= 2048) return {};
     std::wstring dir(path, n);
-    const size_t cut = dir.find_last_of(L"\\/");
-    return cut == std::wstring::npos ? std::wstring{} : dir.substr(0, cut + 1) + L"real-garages-vi.ini";
+    size_t cut = dir.find_last_of(L"\\/");
+    if (cut == std::wstring::npos) return {};
+    dir.resize(cut);
+    cut = dir.find_last_of(L"\\/");
+    if (cut != std::wstring::npos && !_wcsicmp(dir.c_str() + cut + 1, L".vise-hot")) dir.resize(cut);
+    return dir + L"\\real-garages-vi.ini";
 }
 
 // Makes the file when there's none (never over one that's there).

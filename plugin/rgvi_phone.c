@@ -54,7 +54,8 @@ static void say(vise_log_level_t level, const char *fmt, ...)
     s.host->log(s.host->ctx, level, view(buf, strlen(buf)));
 }
 
-/* Folder of this DLL, and the folder above it (VISE's own). */
+/* VISE's plugins folder, and the folder above it (VISE's own). With enable_plugin_watch on (VIper's mod manager turns it
+ * on), VISE runs a copy of this DLL from plugins\.vise-hot: the plugins folder is then one up (GitHub issue 18). */
 static int find_dirs(void)
 {
     HMODULE self = NULL;
@@ -68,6 +69,9 @@ static int find_dirs(void)
     if (!slash)
         return 0;
     *slash = 0;
+    slash = wcsrchr(s.plugins_dir, L'\\');
+    if (slash && !_wcsicmp(slash + 1, L".vise-hot"))
+        *slash = 0;
     wcscpy_s(s.vise_dir, MAX_PATH, s.plugins_dir);
     slash = wcsrchr(s.vise_dir, L'\\');
     if (!slash)
@@ -251,14 +255,18 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host, vise_plugin_info_v1 *info)
     }
     *info = (vise_plugin_info_v1){
         sizeof(*info), VISE_ABI_MAJOR, VISE_ABI_MINOR,
-        view("rgvi-phone", 10), view("1.0.0", 5), view("korpsicle", 9)
+        view("rgvi-phone", 10), view("1.0.2", 5), view("korpsicle", 9)
     };
     say(VISE_LOG_INFO, "[rgvi-phone] plugin ready; the phone host starts with the first message");
+    /* When VISE swaps this plugin in a running game, the host went with the old one, and VISE takes no message from a plugin
+     * that has stopped: so the new one tells the script. At the game's start nobody listens yet. */
+    host->emit_event(host->ctx, view(EV_HOST, sizeof EV_HOST - 1), view("{\"t\":\"plugin\"}", 14), VISE_EVENT_EMIT_DEFERRED);
     return VISE_OK;
 }
 
 VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *host)
 {
+    int reader_done = 1;
     if (!s.host || host != s.host)
         return;
     host->unsubscribe_event(host->ctx, s.to_host_sub);
@@ -269,9 +277,13 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *host)
     }
     if (s.process && WaitForSingleObject(s.process, 1500) == WAIT_TIMEOUT)
         TerminateProcess(s.process, 0);
+    if (s.job) { CloseHandle(s.job); s.job = NULL; } /* takes the browser with it, so nothing holds the reader's pipe */
+    /* The reader still uses s.host for its last lines: it has to be done before that goes. */
+    if (s.reader && WaitForSingleObject(s.reader, 1000) != WAIT_OBJECT_0)
+        reader_done = 0;
     close_host_handles();
-    if (s.job) { CloseHandle(s.job); s.job = NULL; }
     LeaveCriticalSection(&s.lock);
     say(VISE_LOG_INFO, "[rgvi-phone] stopped");
-    s.host = NULL;
+    if (reader_done)
+        s.host = NULL;
 }

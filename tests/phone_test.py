@@ -11,7 +11,7 @@ import tempfile
 root = pathlib.Path(__file__).resolve().parent.parent
 STUB = r'''
 local clock, tick, listeners, hellos, loads, adds, said, answer = 0, nil, {}, 0, 0, 0, 0, "not_supported"
-local warms, out, dead, presses, opens = 0, false, false, 0, 0
+local warms, out, dead, presses, opens, closes = 0, false, false, 0, 0, 0
 local function emit(name, v)
 	if name == "rgvi_phone.to_host" and v.t == "hello" then
 		hellos += 1
@@ -19,6 +19,7 @@ local function emit(name, v)
 		for _, f in listeners["rgvi_phone.host"] do f({ t = "apps", list = { { id = "sunshine", label = "Sunshine", icon = "x.png" } } }) end
 	elseif name == "rgvi_phone.to_host" and v.t == "warm" then warms += 1
 	elseif name == "rgvi_phone.to_host" and v.t == "open" then opens += 1
+	elseif name == "rgvi_phone.to_host" and v.t == "close" then closes += 1
 	elseif name == "rgvi_phone.refused" then said += 1 end
 end
 local vise: any = {
@@ -91,6 +92,22 @@ run(0.1)
 presses = 1
 run(0.1)
 assert(opens == 2, "the app stays shut")''',
+    "the plugin swapped in a running game": '''answer = nil
+local function swapped() for _, f in listeners["rgvi_phone.host"] do f({ t = "plugin" }) end end
+swapped()
+run(5)
+out = true
+run(5)
+presses = 1
+run(0.1)
+assert(warms == 1 and opens == 1 and closes == 0, `{warms} early starts, opened {opens} times, closed {closes} times`)
+swapped() -- with the app open
+assert(closes == 1, "the app stays on the phone without its host")
+run(5)
+assert(warms == 2, "the new host's browser isn't started early")
+presses = 1
+run(0.1)
+assert(opens == 2, "the app doesn't open again")''',
 }
 script = (root / "mod/scripts/real_garages_phone.luau").read_text(encoding="utf-8")
 failed = 0

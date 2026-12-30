@@ -117,7 +117,7 @@ Prefer Wild Hog Point untouched? The Sunshine app's Settings take the platform a
 
 ![The pause map with Sunshine lot markers](docs/images/gallery-map.jpg)
 
-Version 0.30.1. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
+Version 0.30.2. See [the changelog](#changes) and [docs/DESIGN.md](docs/DESIGN.md) for how it works.
 
 ## Requirements
 
@@ -223,7 +223,8 @@ that the game ignores; reinstall, load a save made with the mod, and everything 
 - **No Sunshine app on the phone,** but Marv's notices show: `rgvi-phone.asi` or the `rgvi-phone` folder isn't in VISE's
   `plugins` folder (see Install), or your VISE is older than 0.7.0. A notice about a minute after a save
   loads says whether to update VISE or reinstall the mod. Check that `rgvi-phone-host.exe` is in the `rgvi-phone` folder too:
-  launchers only list the `.asi` files. If it's all there, please report it with `vise.log` and `real_garages_phone.log`.
+  launchers only list the `.asi` files. Up to 0.30.1 it's also missing when `vise.ini` has `enable_plugin_watch = true`, as VIper's mod manager sets it:
+  change it to `false` and restart the game. If it's all there, please report it with `vise.log` and `real_garages_phone.log`.
   If the notice says another phone mod may be in the way: one that loads before VISE, from your launcher's own `mods` folder, can block the app. LARP Phone (`larp_phone_web.dll`) is known to.
   Take it out of that folder and restart the game.
 - **The phone freezing with the app open** is fixed in 0.17.0 as far as we've seen. If it still happens, close and reopen the
@@ -301,6 +302,9 @@ No game files, art or fonts are included. The app's logos are drawn by `tools/ge
 
 ## Changes
 
+- **0.30.2:** a fix for players who installed VISE with VIper's mod manager. Copy the `plugins` folder too: three plugins are new.
+  - **The Sunshine app shows up with VIper.** VIper turns on a VISE setting (`enable_plugin_watch`) that kept the mod from finding its phone app, your `real-garages-vi.ini` and the folder for vehicle pictures.
+  - Updating the mod while the game runs, as VIper can do, no longer risks a crash or a frozen Sunshine app.
 - **0.30.1:** Sunshine in French and Spanish. From 0.30.0, copying the `scripts` folder is enough.
   - **French and Spanish.** The app, Marv's texts, Rafi and his garage follow the game's language. The app's Settings has a Language choice if you want another one than the game's.
 - **0.30.0:** back up your saves first: once you've saved with it, that save can't go back to 0.2x.
