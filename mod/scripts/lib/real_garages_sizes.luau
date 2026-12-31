@@ -244,11 +244,12 @@ return {
 		[0xDE31DD23] = true, [0xDF8D5D2E] = true, [0xE46BEB24] = true, [0xE85B7A27] = true, [0xF0A1FF57] = true, [0xF748095F] = true, [0xFED69BC0] = true,
 	},
 	nothing = {
-		[0x0479470C] = true, [0x075449EB] = true, [0x08912B7B] = true, [0x14D18E6B] = true, [0x1890EC64] = true, [0x18D1A8E5] = true, [0x2A7A4C36] = true, [0x33680B61] = true, [0x337F59A5] = true,
-		[0x33D4605E] = true, [0x40098841] = true, [0x44E89032] = true, [0x45FA2638] = true, [0x46501005] = true, [0x4D055823] = true, [0x5ACE4FFC] = true, [0x5D8EDFB2] = true, [0x621AE8C6] = true,
-		[0x6AA6D8B2] = true, [0x6C04AE77] = true, [0x73B3A434] = true, [0x7B524D12] = true, [0x7F9363ED] = true, [0x7FD1BE0B] = true, [0x800B7757] = true, [0x80DB8940] = true, [0x82548B49] = true,
-		[0x85859298] = true, [0x85D084F4] = true, [0x898BD17F] = true, [0x89CE9BCA] = true, [0x90782454] = true, [0x9B2674B4] = true, [0xA2AFE62A] = true, [0xA80CD6B9] = true, [0xAE856537] = true,
-		[0xC5B10419] = true, [0xCF4C59E0] = true, [0xD5471D36] = true, [0xDABC7393] = true, [0xDF13DEDD] = true, [0xE7430CA0] = true, [0xE9C70ED1] = true, [0xE9E22A28] = true, [0xF2E6ED55] = true,
-		[0xF621A912] = true, [0xFD4E14F5] = true,
+		[0x0479470C] = true, [0x075449EB] = true, [0x08912B7B] = true, [0x14D18E6B] = true, [0x15CD0335] = true, [0x1890EC64] = true, [0x18D1A8E5] = true, [0x2A7A4C36] = true, [0x33680B61] = true,
+		[0x337F59A5] = true, [0x33D4605E] = true, [0x40098841] = true, [0x44E89032] = true, [0x45FA2638] = true, [0x46501005] = true, [0x475CF7F3] = true, [0x4D055823] = true, [0x5ACE4FFC] = true,
+		[0x5D8EDFB2] = true, [0x621AE8C6] = true, [0x6AA6D8B2] = true, [0x6C04AE77] = true, [0x73B3A434] = true, [0x7B524D12] = true, [0x7F9363ED] = true, [0x7FD1BE0B] = true, [0x800B7757] = true,
+		[0x80DB8940] = true, [0x8178A2B9] = true, [0x82548B49] = true, [0x85859298] = true, [0x85D084F4] = true, [0x898BD17F] = true, [0x89CE9BCA] = true, [0x8E156D2E] = true, [0x90782454] = true,
+		[0x9B2674B4] = true, [0xA2AFE62A] = true, [0xA35D7C2A] = true, [0xA80CD6B9] = true, [0xAE856537] = true, [0xB7F9CF7E] = true, [0xC5B10419] = true, [0xCF4C59E0] = true, [0xD5471D36] = true,
+		[0xDABC7393] = true, [0xDF13DEDD] = true, [0xE672D444] = true, [0xE7430CA0] = true, [0xE9C70ED1] = true, [0xE9E22A28] = true, [0xF2E6ED55] = true, [0xF621A912] = true, [0xFA27ABF2] = true,
+		[0xFD4E14F5] = true,
 	},
 }

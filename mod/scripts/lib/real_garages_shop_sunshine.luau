@@ -70,4 +70,9 @@ function Sunshine.hold(h: string?, skipped: { number }?, kept: { number }?)
 	end
 end
 
+-- Rafi's still putting this car right after it left: its look can wait. Said again while it lasts.
+function Sunshine.fixing(h: string)
+	if vise.exports.has("real_garages.fixing") then pcall(vise.exports.call, "real_garages.fixing", h) end
+end
+
 return Sunshine

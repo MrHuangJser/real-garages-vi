@@ -19,6 +19,7 @@ Views.VIEWS = {
 	boot = { x = 0.5, y = 0.08, z = 0.7, yaw = 150, pitch = 20, dist = 3.4 },
 	exhaust = { x = 0.5, y = 0.02, z = 0.2, yaw = 158, pitch = 4, dist = 2.4 },
 	plate = { x = 0.5, y = 0.0, z = 0.4, yaw = 176, pitch = 6, dist = 2.0 },
+	plate_front = { x = 0.5, y = 1.0, z = 0.35, yaw = 4, pitch = 6, dist = 2.0 },
 	headlights = { x = 0.3, y = 0.95, z = 0.5, yaw = 32, pitch = 8, dist = 2.4 },
 	side_right = { x = 1.0, y = 0.5, z = 0.35, yaw = -80, pitch = 8, dist = 3.8 },
 	side = { x = 0.0, y = 0.5, z = 0.35, yaw = 80, pitch = 8, dist = 3.8 },
@@ -45,8 +46,8 @@ local WORDS: { { any } } = {
 	{ "skid plate", "front" }, { "sump guard", "side" }, { "front mudguard", "wheel_front" }, { "rear mudguard", "wheel_rear" }, { "fork", "wheel_front" },
 	{ "handlebar", "windscreen" }, { "handguard", "windscreen" }, { "windshield", "windscreen" }, { "mirror", "windscreen" }, { "sprocket", "wheel_rear" },
 	{ "sissy bar", "boot" }, { "rear extras", "boot" }, { "rear fairing", "rear" }, { "front fairing", "front" }, { "wheelie bar", "rear" }, { "drag chute", "rear" },
-	{ "spare wheel", "boot" }, { "bed cage", "boot" }, { "side steps", "side" }, { "nerf bars", "side" }, { "truck nuts", "rear" }, { "tow charm", "rear" },
-	{ "stitching", "seats" },
+	{ "spare wheel", "boot" }, { "bed cage", "boot" }, { "side steps", "side" }, { "nerf bars", "side" }, { "truck nuts", "rear" }, { "tow charm (front)", "front" }, { "tow charm", "rear" },
+	{ "stitching", "seats" }, { "headrest", "seats" }, { "belt print", "seats" }, { "cabin ", "interior" }, { "wheel lights", "wheel_front" },
 	{ "interior", "interior" }, { "door prop", "door_inside" }, { "seat", "seats" }, { "upholstery", "seats" }, { "roll cage", "seats" },
 	{ "steering", "steering" }, { "shifter", "console" }, { "radio", "console" }, { "speaker", "seats" },
 	{ "performance exhaust", false }, { "exhaust", "exhaust" },
@@ -56,7 +57,7 @@ local WORDS: { { any } } = {
 	{ "headlight", "headlights" }, { "bumper", "front" }, { "canard", "front" }, { "splitter", "front" }, { "grill", "front" },
 	{ "bull bar", "front" }, { "badge", "front" }, { "aerial", "roof" }, { "aero", "front" },
 	{ "hood", "bonnet" }, { "bonnet", "bonnet" }, { "snorkel", "bonnet" },
-	{ "plate", "plate" }, { "plaque", "boot" },
+	{ "front plate", "plate_front" }, { "plate", "plate" }, { "plaque", "boot" },
 	{ "light bar", "roof" }, { "siren sound", false }, { "siren", "roof" }, { "searchlight", "roof" }, { "roof", "roof" },
 	{ "windscreen", "windscreen" }, { "sun strip", "windscreen" }, { "window banner", "windscreen" },
 	{ "window", "windows" },
@@ -110,6 +111,12 @@ function Views.shop_hour(real: number, night: boolean): number?
 		return if real >= 21 or real < 1 then nil else 1
 	end
 	return if real >= 12 then 12 else nil
+end
+
+-- Whether the game moves its radio along when the clock goes from one time to another: from 5 minutes on, either way (it takes going back as
+-- going on to that hour the next day). Times in seconds of the day.
+function Views.moves_radio(from: number, to: number): boolean
+	return math.abs(to - from) >= 300
 end
 
 return Views

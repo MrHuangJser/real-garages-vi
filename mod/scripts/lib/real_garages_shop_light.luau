@@ -73,12 +73,37 @@ end
 -- Showroom light while the shop is open (2026-12-19, until there's an interior bay): noon on a paused clock, and the
 -- car dry (wetness and puddles overridden); the clock goes back to the time it was and the overrides are cleared on
 -- leaving. The weather type is left alone (no rain stopping yet: SET_WEATHER_TYPE's arguments aren't known).
+-- Setting the clock moves every radio station along by as much, so your song was another one (user, 2026-12-30). 0x6ECB2086C9366752 calls the
+-- next such move off, once: only before a jump that makes one, or it would wait for a later one (docs/research/radio.md).
+local function read(name: string): number
+	local ok, n = pcall(G.N, name, "->i32")
+	return if ok and type(n) == "number" then n else 0
+end
+local told = false
+local function set_clock(h: number, m: number)
+	local from = read("CLOCK::GET_CLOCK_HOURS") * 3600 + read("CLOCK::GET_CLOCK_MINUTES") * 60 + read("CLOCK::GET_CLOCK_SECONDS")
+	if Views.moves_radio(from, h * 3600 + m * 60) then
+		local ok, err = pcall(G.N, "0x6ECB2086C9366752", "->")
+		if not ok and not told then told = true; Now.say("the radio can't be held: " .. tostring(err)) end
+	end
+	pcall(G.N, "CLOCK::SET_CLOCK_TIME", "i32,i32,i32,b->", h, m, 0, false)
+end
+-- For the log: the song and where it is
+local function song(): string
+	local car = G.current_vehicle()
+	local ok, say = pcall(function(): string
+		local station = if car then G.N("AUDIO::_GET_ENTITY_RADIO_STATION", "h->u32", car) else 0
+		if station == 0 then return "off" end
+		return string.format("%08X at %.0f s", G.N("AUDIO::GET_CURRENT_TRACK_SOUND_NAME", "u32->u32", station), G.N("AUDIO::_GET_CURRENT_TRACK_TIME", "u32->f32", station))
+	end)
+	return if ok then say else "can't be read"
+end
 local function shop_clock(s: any, night: boolean)
 	if not s.clock then return end
 	local h, m = Views.shop_hour(s.clock[1], night), 0
 	if not h then h, m = s.clock[1], s.clock[2] end
-	pcall(G.N, "CLOCK::SET_CLOCK_TIME", "i32,i32,i32,b->", h, m, 0, false)
-	Now.say(string.format("clock: %02d:%02d shown, %02d:%02d really", h, m, s.clock[1], s.clock[2]))
+	set_clock(h, m)
+	Now.say(string.format("clock: %02d:%02d shown, %02d:%02d really; the song: %s", h, m, s.clock[1], s.clock[2], song()))
 end
 function Light.showroom(s: any, on: boolean)
 	if on then
@@ -93,7 +118,8 @@ function Light.showroom(s: any, on: boolean)
 		pcall(G.N, "MISC::_SET_WEATHER_PUDDLE_OVERRIDE", "f32->", 0.0)
 	else
 		if s.clock then
-			pcall(G.N, "CLOCK::SET_CLOCK_TIME", "i32,i32,i32,b->", s.clock[1], s.clock[2], 0, false)
+			set_clock(s.clock[1], s.clock[2])
+			Now.say(string.format("clock: back to %02d:%02d; the song: %s", s.clock[1], s.clock[2], song()))
 			pcall(G.N, "CLOCK::PAUSE_CLOCK", "b->", false)
 			s.clock = nil
 		end

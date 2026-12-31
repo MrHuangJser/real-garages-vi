@@ -142,7 +142,7 @@ Camera.Rev = { told = false,
 		["Exhaust Manifold"] = true, ["Fuel System"] = true, ["Ignition"] = true, ["Intake Manifold"] = true, ["Pistons"] = true, ["Valves"] = true,
 		["Nitrous / Boost"] = true, ["Transmission"] = true, ["Engine Bay Colorway"] = true, ["Engine Bay Layout"] = true, ["Engine Wear"] = true },
 	-- revving with the camera on the part and the bonnet shut (user, 2026-12-25)
-	OUTSIDE = { ["Exhaust"] = true, ["Exhaust Flames"] = true },
+	OUTSIDE = { ["Exhaust"] = true, ["Exhaust Flames"] = true, ["Exhaust Pops"] = true, ["Exhaust Sound 1"] = true, ["Exhaust Sound 2"] = true },
 }
 local function rev_call(name: string, sig: string, ...)
 	local ok, err = pcall(G.N, name, sig, ...)

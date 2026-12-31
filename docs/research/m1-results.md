@@ -2,6 +2,8 @@
 
 All on the 1.0.2.1 build, VISE 0.6.0, phone-kit 0.3.0, at the Vice Noveltease lot (2 spaces).
 
+**The first test, kept for what it learned.** How things work now is in `docs/design/`.
+
 ## Passed
 - Forming the LLC ($25,000) and buying the lot ($40,000), both charged from the bank.
 - Registering at the lot for the game's own fee: Zorrusso $87,400 (the scanner's price), Willard $7,200 (estimate).
@@ -19,7 +21,7 @@ All on the 1.0.2.1 build, VISE 0.6.0, phone-kit 0.3.0, at the Vice Noveltease lo
   ignored, as with M0's last-car rule). So a car left out is collected by moving the real car onto its slot
   (`SET_ENTITY_COORDS_NO_OFFSET`, heading), frozen until the player is within 120 m, then put on its wheels.
 - **A script reload loses every handle.** Out cars' last positions are kept in vise.storage so a reload finds them
-  again (`GET_CLOSEST_VEHICLE` at the spot, 10 m); a save load clears them (the world is rebuilt).
+  again (by a search at the spot, 10 m; since 2026-12-24 with `_GET_ENTITIES_NEAR_POINT`, never `GET_CLOSEST_VEHICLE`, which can hang the game: m0-lot.md); a save load clears them (the world is rebuilt).
 - **Empty Luau tables reach the page as `{}`**, not `[]`.
 - Registration fees: mods don't change the game's fee (stock and modded Zorrusso both $87,400). gta6bible.com's list
   agrees with every fee scanned; the plain Montagne ($2,650) isn't on it.

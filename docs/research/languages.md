@@ -5,7 +5,7 @@ Read in Ghidra on 2026-12-29 for the mod's languages. "Not tried" = read in the 
 ## Which language the game is in
 - **`LOCALIZATION::GET_CURRENT_LANGUAGE()`** (`0x143E93220`, the work in `0x14195FAC0`) returns the 32-bit joaat of a language code, `0x08659ED8` ("en") when it knows nothing better. Seen in game on 2026-12-29: English, French, and both Spanish settings.
 - It takes an override if there is one (`DAT_1471B8C70`, through `0x142217510`), else Windows' `GetUserDefaultLocaleName`, taken apart in `0x142217550`.
-- What it gives: `08659ED8` English, `AA176149` French, `C15B10C4` Spanish (Spain), `A39448F0` Spanish (Latin America). It changes at once when the setting does. The other spellings below were never seen; the mod knows them anyway: the table is `GAME` in `real_garages_lang.luau`. The log has the number: `language: fr (the game says AA176149, Settings auto)`.
+- What it gives: `08659ED8` English, `AA176149` French, `C15B10C4` Spanish (Spain), `A39448F0` Spanish (Latin America). It changes at once when the setting does. Which one Chinese gives isn't known yet. The other spellings below were never seen; the mod knows them anyway: the table is `GAME` in `real_garages_lang.luau`. The log has the number: `language: fr (the game says AA176149, Settings auto)`.
 
 | Code | joaat | | Code | joaat |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,8 @@ Read in Ghidra on 2026-12-29 for the mod's languages. "Not tried" = read in the 
 | fr | AA176149 | | es-es, es_es | 4500CA9A, 11A1FBA3 |
 | fr-fr, fr_fr | BFEAB481, ADC3B73D | | es-mx, es_mx, mx | A39448F0, 5A7F0530, 56C83288 |
 | fr-ca, fr_ca | BB542388, 02EBE644 | | es-419, es-la | DD3ECFEF, ADB4DC0D |
-| zh | FD3F6CF4 | | zh-cn | 137FA7AC |
+| zh | FD3F6CF4 | | zh-cn, zh_cn | 137FA7AC, 5E7ECB4C |
+| zh-sg | 306BAA1C | | zh-hans, zh_hans | B45136C5, 6BE3E0F7 |
 
 ## The game's own name for a part
 **A dead end as called below** (tried 2026-12-29, game in English): empty for all twelve parts asked at Rafi's, among them Diablo `C9E859B2`, Solid Metallic `11682522` and Solid Sunstrip `552E8C3F`. Which of the three steps gave nothing wasn't logged. Taken out of the mod.

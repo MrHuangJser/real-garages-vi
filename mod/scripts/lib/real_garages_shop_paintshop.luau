@@ -1,5 +1,6 @@
 -- Real Garages VI: Rafi's paint shop (Paint & Wraps): pages by what you're painting, where a choice decides what comes next.
--- Whole Car, Body (the first paint), Two-Tone and Accent (the second and third, with the panels they're on), Wheels, Livery & Stickers.
+-- Whole Car, Body (the first paint), Two-Tone and Accent (the second and third, with the panels they're on), the fourth and fifth, a fabric
+-- roof, Wheels, Materials & Trim, Livery Studio, Livery & Stickers.
 -- The game's own slots say none of that: a color, a finish, a shift and a material for each of up to five paints
 -- (docs/research/mod-parts.md, "How paint works").
 
@@ -12,25 +13,32 @@ local Respray = require("real_garages_respray")
 local Parts = require("real_garages_shop_parts")
 local Slots = require("real_garages_shop_slots")
 local Prices = require("real_garages_shop_prices")
+local Livery = require("real_garages_shop_livery")
+local Wraps = require("real_garages_shop_wraps")
 local Lang = require("real_garages_lang")
 local T = Lang.t
 
 local Shop = {}
 
 Shop.GROUP, Shop.REST = "Paint & Wraps", "Livery & Stickers"
-local FACTORY, TYPE = 0x45080836, 0x1B060A0C
-local PLACES = { "Body", "Two-Tone", "Accent", "Fourth Paint" }
+local FACTORY, TYPE, TRIM = 0x45080836, 0x1B060A0C, 0xD2D6ADDC
+local PLACES = { "Body", "Two-Tone", "Accent", "Fourth Paint", "Fifth Paint" }
 local IN = { "", "In Two-Tone", "In Accent", "In Fourth Paint" }
 
 -- What this vehicle has, gathered once as the paint shop opens: s.paint = { by paint: color, finish, shift, panels }, whole, rest
 local function gather(s: any)
-	local own: any = { { panels = {} }, { panels = {} }, { panels = {} }, { panels = {} } }
+	local own: any = { { panels = {} }, { panels = {} }, { panels = {} }, { panels = {} }, { panels = {} } }
 	local rest = {}
-	s.paint = { own = own, whole = {}, wheels = {} }
+	s.paint = { own = own, whole = {}, wheels = {}, roofs = {}, materials = {} }
 	for _, slot in s.by_group[Shop.GROUP] or {} do
 		if slot.paint then own[slot.paint.paint][slot.paint.kind] = slot
 		elseif slot.hash == FACTORY then s.paint.whole.color = slot
+		elseif slot.material then table.insert(s.paint.materials, slot)
+		elseif slot.hash == TRIM then s.paint.trim = slot
+		elseif slot.hash == Wraps.SLOT then s.paint.wrap = slot
 		elseif slot.hash == TYPE then s.paint.whole.finish = slot
+		elseif slot.hash == Paint.CLOTH then s.paint.cloth = slot
+		elseif Paint.FABRICS[slot.hash] then table.insert(s.paint.roofs, slot)
 		elseif Paint.on_wheels(slot.hash) then
 			local w = s.paint.wheels
 			if slot.hash == Paint.RIM then w.color = slot
@@ -54,6 +62,10 @@ local function gather(s: any)
 		end
 	end
 	for n = 2, 4 do table.sort(own[n].panels, function(a, b) return a.name < b.name end) end
+	table.sort(s.paint.materials, function(a, b) return a.material < b.material end)
+	-- its designs have a page of their own, with their colors: not the bare list as well
+	local layer = if Livery.on(s) then table.find(rest, Livery.layer(s)) else nil
+	if layer then table.remove(rest, layer) end
 	s.by_group[Shop.REST] = if #rest > 0 then rest else nil
 	Now.say(string.format("paint shop: panels for the second paint %d, third %d, fourth %d; %d other pages", #own[2].panels, #own[3].panels, #own[4].panels, #rest))
 end
@@ -196,7 +208,7 @@ local function look_of(own: any): string
 end
 
 -- The rows of the page it's on, its heading, and the line under it. A row says where it goes: open (another page here), list
--- (a slot's parts, only: some of them), rest (the plain list of what's left), or panel (switched on and off right here).
+-- (a slot's parts, only: some of them), studio (the liveries' menus), rest (the plain list of what's left), or panel (switched on and off right here).
 function Shop.rows(s: any): ({ any }, string, string?)
 	local page = s.pages[#s.pages]
 	local rows: { any } = {}
@@ -208,18 +220,43 @@ function Shop.rows(s: any): ({ any }, string, string?)
 			table.insert(rows, { text = T("Whole Car"), right = if P.whole.color then name_of(P.whole.color) else nil, open = { id = "paint", n = 0 } })
 		end
 		for n, own in P.own do
-			if own.color and (n < 4 or #own.panels > 0) then
+			if own.color and (#own.panels > 0 or Paint.in_use(n, s.base or {})) then
 				local on = on_count(own.panels)
 				table.insert(rows, { text = T(PLACES[n]), right = if #own.panels == 0 then look_of(own) elseif on == 0 then T("On no panel")
 					elseif on == 1 then T("{color}, 1 panel", { color = name_of(own.color) }) else T("{color}, {n} panels", { color = name_of(own.color), n = on }), open = { id = "paint", n = n } })
 			end
 		end
+		for _, roof in P.roofs do
+			table.insert(rows, { text = T(Paint.FABRICS[roof.hash]), right = if roof.original == 0 then T("None") else Names.show(roof.original), open = { id = "roof", slot = roof } })
+		end
 		local w = P.wheels
 		local first = w.color or w.finish or w.layout or w.caliper
 		if first then table.insert(rows, { text = T("Wheels"), right = wheel_name(first), open = { id = "wheels" } }) end
+		local made = #P.materials + (if P.trim then 1 else 0)
+		if made > 0 then table.insert(rows, { text = T("Materials & Trim"), right = tostring(made), open = { id = "materials" } }) end
+		if P.wrap then table.insert(rows, { text = T(Livery.STUDIO), right = Livery.right(s), studio = P.wrap }) end
 		local rest = s.by_group[Shop.REST]
 		if rest then table.insert(rows, { text = T(Shop.REST), right = tostring(#rest), rest = true }) end
 		return rows, T("Paint Shop"), T("Whole Car paints all but the wheels. Two-Tone and Accent go on the panels you pick.")
+	elseif page.id == "roof" then
+		-- the color is another part, and only some fabrics take it
+		local roof, where = page.slot, T(Paint.FABRICS[page.slot.hash])
+		local colored = Paint.takes_cloth(roof.original)
+		table.insert(rows, { text = T("Fabric"), right = if roof.original == 0 then T("None") else Names.show(roof.original), list = roof, crumb = where .. "  >  " .. T("Fabric") })
+		if colored and P.cloth then
+			table.insert(rows, { text = T("Color"), right = if P.cloth.original == 0 then T("As Fitted") else Names.show(P.cloth.original), open = { id = "colors", slot = P.cloth, where = where } })
+		end
+		return rows, T("Paint Shop") .. "  >  " .. where, T(if roof.original == 0 then "Shows only on a roof made of fabric or vinyl."
+			elseif colored then "The fabric and its color." else "Pick a Colored Fabric first, then you can choose its color.")
+	elseif page.id == "materials" then
+		local where = T("Materials & Trim")
+		local set = T(if #P.materials > 0 then "Trim Set" else "Trim")
+		if P.trim then table.insert(rows, { text = set, right = name_of(P.trim), list = P.trim, fill = true, crumb = where .. "  >  " .. set }) end
+		for _, slot in P.materials do
+			table.insert(rows, { text = Lang.name(slot.material), list = slot, fill = true, crumb = where .. "  >  " .. Lang.name(slot.material),
+				right = if slot.original ~= 0 then Names.show(slot.original) elseif Slots.shut(s.car, slot) then T("LOCKED") else T("Stock") })
+		end
+		return rows, T("Paint Shop") .. "  >  " .. where, if P.trim and #P.materials > 0 then T("Trim Set changes all the trim at once. The others are one part each.") else nil
 	elseif page.id == "wheels" then
 		local w = P.wheels
 		if w.color then table.insert(rows, { text = T("Color"), right = wheel_name(w.color), open = { id = "colors", slot = w.color, where = T("Wheels") } }) end
@@ -254,7 +291,7 @@ function Shop.rows(s: any): ({ any }, string, string?)
 		return rows, T("Paint Shop") .. "  >  " .. where, note
 	end
 	-- the families of a slot's colors
-	for i, f in Paint.families() do
+	for i, f in Paint.families(page.slot.hash) do
 		local list = Paint.family_list(page.slot.hash, i)
 		if #list > 0 then
 			table.insert(rows, { text = T(f), right = tostring(#list), tick = table.find(list, page.slot.original) ~= nil, list = page.slot, only = list, crumb = page.where .. "  >  " .. T(f) })

@@ -6,6 +6,7 @@ local Looks = require("real_garages_looks")
 local Spots = require("real_garages_spots")
 local Refit = require("real_garages_refit")
 local BODY = require("real_garages_bodyparts")
+local HOSTED = require("real_garages_hosted")
 local SLOTS = require("real_garages_slots") -- every mod slot: { hash, group, name } (from Kerosene, MIT)
 local Lang = require("real_garages_lang")
 local T = Lang.t
@@ -1284,7 +1285,9 @@ G.refit = Refit.new({
 	add_part = G.add_part,
 	drop_part = function(h: string, x: number) pcall(N, "VEHICLE::_REMOVE_MOD_ITEM_FROM_VEHICLE", "h,u32->", h, x) end,
 	say = function(line: string) vise.log("[real-garages] " .. line) end,
-}, BODY)
+	slot_of = G.slot_of_part,
+	shown = G.part_in,
+}, BODY, HOSTED)
 
 -- The game's own words for a label, in its language: without its markup ("00~case_lower~S~case_end~" is 00s). nil when it has none.
 function G.label(label: number): string?

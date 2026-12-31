@@ -1,5 +1,5 @@
 # Builds the release zip: dist/real-garages-vi-<version>.zip, with scripts/ (what goes into the game's VISE scripts
-# folder; the dev tools app is in dev/, outside it), plugins/rgvi-jammer.asi, plugins/rgvi-loadout.asi, plugins/rgvi-perf.asi, plugins/rgvi-pictures.asi, plugins/rgvi-phone.asi with rgvi-phone/, plugins/real-garages-vi.ini, README.md, LICENSE and third_party/.
+# folder; the dev tools app is in dev/, outside it), plugins/rgvi-jammer.asi, plugins/rgvi-loadout.asi, plugins/rgvi-perf.asi, plugins/rgvi-pictures.asi, plugins/rgvi-phone.asi with rgvi-phone/, plugins/real-garages-vi.ini, README.md, CHANGELOG.md, LICENSE and third_party/.
 # In a release also BUILDS.json: what each plugin and the phone host were built from, and where (tools/binaries.py).
 #   powershell -File tools/package.ps1
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ if ((Get-Item $phoneHost).LastWriteTime -lt $newest.LastWriteTime) { throw "rgvi
 New-Item -ItemType Directory -Force (Join-Path $stage 'plugins\rgvi-phone') | Out-Null
 Copy-Item $phoneHost (Join-Path $stage 'plugins\rgvi-phone')
 Copy-Item (Join-Path $root 'plugin\real-garages-vi.ini') (Join-Path $stage 'plugins') # the settings, everything off
-Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') $stage
+Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'CHANGELOG.md'), (Join-Path $root 'LICENSE') $stage
 Copy-Item (Join-Path $root 'third_party') $stage -Recurse
 $builds = Join-Path $root 'plugin\build\BUILDS.json'
 if (Test-Path $builds) { Copy-Item $builds $stage }

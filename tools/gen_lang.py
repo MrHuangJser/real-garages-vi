@@ -112,7 +112,9 @@ def names():
     panels = strip_comments(read(SHOP + 'panels'))
     out += joined(between(panels, 'local NAMES', '\n}\n')) + re.findall(r'name = "([^"]+)"', panels)
     out += ['Body Kit', 'Widebody Kit', 'Remove', 'Remove Left', 'Remove Right', 'Scrapyard', 'Scrapyard Left', 'Scrapyard Right', 'Damaged']
-    out += re.findall(r'\{ "([^"]+)", \{ 0x', read('real_garages_setups'))
+    out += re.findall(r'\{ "([^"]+)", \{ 0x', read('real_garages_setups')) + re.findall(r'\{ "([^"]+)", \{ 0x', read('real_garages_rimkinds'))
+    out += re.findall(r'name = "([^"]+)"', read(SHOP + 'sections')) + re.findall(r'(?:OTHER|EXTRAS|ALL) = "([^"]+)"', read(SHOP + 'sections'))
+    out += re.findall(r'\n\t+\{ "([^"]+)", (?:\d|\{)', read('real_garages_wraps')) + ['Made for This Vehicle', 'Other Designs', 'Plain Layer']
     paints = read('real_garages_paints')
     out += re.findall(r'\n\t\t\{ "([^"]+)", \{', between(paints, 'families = {', 'finishes = {'))
     out += [n for n in re.findall(r'\{ "([^"]+)"', between(paints, 'finishes = {', '\n\t},')) if n != 'Paint Type']
@@ -142,7 +144,8 @@ def base(n):
 
 SIDES = ['(Front)', '(Rear)', '(Left)', '(Right)', '(Full)', '(Large)', '(Medium)', '(Small)', '(Pickup)']
 # part names the game has on many vehicles or by the hundred (the rest are the game's own words when it's in the same language)
-COMMON = ['Paint', 'Style', 'Wear', 'Plate', 'Font Type', 'Light', 'Seat', 'Wheel', 'Door', 'Tread', 'Dirt', 'Track', 'Height', 'Width', 'Spacing', 'Chassis',
+COMMON = ['Soft Top', 'Vinyl Roof', 'Canopy', 'Fabrics', 'Fabric', 'Colored Fabric', 'Plain Fabric',  # (the paint shop's roofs)
+          'Paint', 'Style', 'Wear', 'Plate', 'Font Type', 'Light', 'Seat', 'Wheel', 'Door', 'Tread', 'Dirt', 'Track', 'Height', 'Width', 'Spacing', 'Chassis',
           'Aerial', 'Mudflap', 'Cargo', 'Load', 'Painted', 'Stock', 'Modern', 'Standard', 'Custom', 'Classic', 'Damaged Hood', 'Damaged Front Bumper', 'Damaged Rear Bumper',
           'Damaged Trunk', 'Damaged Grill', 'Damaged Front Left Fender', 'Damaged Front Right Fender', 'Twin Stripe', 'Twin Stripe Shaded', 'Twin Stripe Outlined',
           'Side Stripe', 'Wide Stripe', 'Luxury Stripe', 'Sports Stripe', 'Interior Colorway', 'Factory Paint', 'Stock Rear Bumper', 'Stock Truck Bed', 'Vented Hood', 'Street Hood',
@@ -151,7 +154,7 @@ COMMON = ['Paint', 'Style', 'Wear', 'Plate', 'Font Type', 'Light', 'Seat', 'Whee
           'Modern Roof Rack', 'Classic Roof Rack', 'Standard Roof Rack', 'Roof Bars', 'Modern Roof Bars', 'Roof Rails', 'Roof Box', 'Tow Hook', 'Tow Hitch', 'Winch', 'Roll Cage',
           'Roof Scoop', 'Small Roof Scoop', 'Custom Diffuser', 'Race Diffuser', 'Street Diffuser', 'Simple Diffuser', 'Side Steps', 'Modern Side Steps', 'Full Side Steps', 'Bug Catcher',
           'Overriders', 'Drag Chute', 'Spare Wheel Mount', 'Mystery Paint Job', 'Engine Upgrade Stage', 'Suspension', 'Grip', 'Caliper', 'Security', 'Race Prep',
-          'Armor', 'Body Armor', 'Bulletproof Tires', 'Bulletproof Glass', 'Armor Level', 'Interior Respray', 'Exterior Respray',
+          'Armor', 'Body Armor', 'Bulletproof Tires', 'Bulletproof Glass', 'Armor Level {n} (20%)', 'Armor Level {n} (40%)', 'Armor Level {n} (60%)', 'Armor Level {n} (80%)', 'Interior Respray', 'Exterior Respray',
           'Boat Interior Respray', 'Boat Respray', 'Chassis Respray', 'Rim Respray', 'Paint Wear', 'Factory Trim Preset', 'Factory Interior Config',
           'Factory Paint Color', 'Factory Wheel Layout', 'Factory Engine Colourway', 'Interior Colormatch Stitching', 'Interior Colormatch Exterior',
           'Exterior Colormatch Trim', 'Exterior Colormatch Neon', 'Double Bash Bar', 'Single Bash Bar', 'Double Rear Bash Bars',
@@ -241,7 +244,7 @@ def sections():
     rafi += joined(between(shop, 'local PLACES', '}')) + [x for x in joined(between(shop, 'local IN =', '}')) if x]
     rafi += ['Color Layout', 'Brake Calipers']
     rafi += [x for x in joined(between(strip_comments(read(SHOP + 'paint')), 'function Paint.note', '\nend')) if ' ' in x]
-    rafi += [plain(m) for m in re.findall(r'(?:PRESET_WARN\w*|Page\.HINT|GROUP|NAME|REST) = (' + STRING + ')', ''.join(strip_comments(p.read_text(encoding='utf-8')) for p in sorted(LIB.glob(SHOP + '*.luau'))))]
+    rafi += [plain(m) for m in re.findall(r'(?:PRESET_WARN\w*|Page\.HINT|GROUP|NAME|STUDIO|REST) = (' + STRING + ')', ''.join(strip_comments(p.read_text(encoding='utf-8')) for p in sorted(LIB.glob(SHOP + '*.luau'))))]
     out.append(('Rafi\'s Garage', 'His menu. Room is short: keep it near the length of the English. Titles are shown in capitals.', rafi + ['Select', 'Back', 'Turn', 'Zoom', 'Rev', 'Look', 'Buy', 'Hold to exit']))
     out.append(('names of parts and pages', 'At the end of a name the game adds a number or a side by itself.', names() + SIDES))
     seen, clean = set(), []

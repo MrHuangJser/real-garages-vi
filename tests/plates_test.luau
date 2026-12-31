@@ -94,6 +94,7 @@ do
 		real_garages_shop_parts = { settling = function() return false end, landed = function() return true end, settle = function() settled += 1 end },
 		real_garages_shop_prices = { plate_price = function() return 500 end, tag = function(n) return "$" .. n end, money = function(n) return "$" .. n end, book_add = function() end,
 			pay_for_work = function(_, n) if not pays then return false, "No money.", 0 end; spent += n; return true, nil, 0 end },
+		real_garages_shop_sections = SECTIONS,
 		real_garages_shop_sunshine = { set_plate = function(_, text) if saves then kept = text end; return saves end },
 	}
 	local Page = PLATE_PAGE(function(name) return mods[name] end)

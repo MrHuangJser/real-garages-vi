@@ -99,4 +99,23 @@ function Order.arrange(parts: { number }, name_of: (number) -> string, fixed: (n
 	return false
 end
 
+-- The shared parts that come in steps, each kind from its first to its last (their prices and sounds in the files go up the same way).
+local STEPS = { 0xAA662AF1, 0x71C239AA, 0x63859D31, 0x15420FD1, 0xEB073B5C, 0x30BEC6CA, -- air filter, intake
+	0xE80A248A, 0xD8008477, 0x03B0DBD7, 0x003BB86C, 0x12FCDDEE, 0xA543027C } -- turbo, supercharger
+
+-- Weakest first, by what each adds to the engine ("+15", "+35%"); the turbos, which work another way, before those. The same: as they were.
+function Order.by_gain(parts: { number }, gain_of: (number) -> string?)
+	local list = {}
+	for i, p in parts do
+		local gain = string.gsub(gain_of(p) or "0", "[+%%]", "")
+		list[i] = { p = p, gain = tonumber(gain) or 0, step = table.find(STEPS, p) or 0, i = i }
+	end
+	table.sort(list, function(a, b)
+		if a.gain ~= b.gain then return a.gain < b.gain end
+		if a.step ~= b.step then return a.step < b.step end
+		return a.i < b.i
+	end)
+	for i, e in list do parts[i] = e.p end
+end
+
 return Order

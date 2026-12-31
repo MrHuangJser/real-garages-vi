@@ -6,6 +6,7 @@ local Order = require("real_garages_order")
 local Lang = require("real_garages_lang")
 local T = Lang.t
 Order.load(require("real_garages_sizes"))
+local TWINS: { [number]: number } = require("real_garages_twins") -- a rear rim has the name of the same rim on the Rims page
 
 local Names = {}
 
@@ -27,28 +28,59 @@ if Names.SLOT_INFO[Names.SETUP_SLOT] then Names.SLOT_INFO[Names.SETUP_SLOT].name
 -- under one name. The user, on a Jugular: the charm hangs on the front bumper, Towing is at the back.
 Names.SLOT_INFO[0xE6DE018F] = { group = "Wheels & Tires", name = "Ride Height" }
 Names.TOWING_SLOT = 0x8D608FF1
+Names.SLOT_INFO[0x40665BB5] = { group = "Performance", name = "Tire Grip" } -- (what the tires hold on, and nothing to see: user, 2026-12-30)
 -- Performance is for parts that change stats (user, 2026-12-26): two steering racks do, and nobody knows what the one Weight left does
+-- (Kerosene's "Race Prep" and "Pro Builds" by the words of the game's own shops: user, 2026-12-30)
+Names.SLOT_INFO[0x8A4A3454] = { group = "Performance", name = "Wheel Kits" }
+Names.SLOT_INFO[0x46E7A30F] = { group = "Performance", name = "Full Kits" }
 Names.SLOT_INFO[0x4C41A65E] = { group = "Performance", name = "Steering Rack" }
 Names.SLOT_INFO[0x9C0E774C] = { group = "Body", name = "Weight" }
+-- A window tint set is three tints: windscreen, front and rear windows ("Front 10% Back 40%"). These three pages are the tints
+-- themselves, the four after them only say which of the three a piece of glass takes (files, 2026-12-30).
+Names.SLOT_INFO[0xA008B82C] = { group = "Windows & Interior", name = "Windscreen Tint" }
+Names.SLOT_INFO[0x8ECA95B0] = { group = "Windows & Interior", name = "Window Tint (Front)" }
+Names.SLOT_INFO[0xA6C3459D] = { group = "Windows & Interior", name = "Window Tint (Rear)" }
+Names.SLOT_INFO[0x1466F110] = { group = "Windows & Interior", name = "Windscreen Glass" }
+Names.SLOT_INFO[0x75139CD6] = { group = "Windows & Interior", name = "Window Glass (Front)" }
+Names.SLOT_INFO[0x312AAB15] = { group = "Windows & Interior", name = "Window Glass (Rear)" }
+Names.SLOT_INFO[0x40C38113] = { group = "Windows & Interior", name = "Rear Windscreen Glass" }
+if Names.SLOT_INFO[0xA657751C] then Names.SLOT_INFO[0xA657751C].name = "Chassis Color" end -- paint for a dozen pieces underneath
 if Names.SLOT_INFO[0xE03DFE17] then Names.SLOT_INFO[0xE03DFE17].name = "Spring & Shock Color" end -- four paint pieces, nothing else
 
 -- What a page is for, under the list of pages, where the name doesn't say it or the car doesn't show it (user, 2026-12-26). Beside the
 -- chart letters are counted: none longer than ABOUT_MOST.
 Names.ABOUT = {} :: { [number]: string }
-Names.ABOUT_MOST = "How the tires look. Grip has its own page."
+Names.ABOUT_MOST = "Override: the tires' shape. Only looks."
 for line, slots in {
 	["Lower 2.0 in or more: air suspension."] = { 0xE6DE018F }, ["Front only. Adds to Ride Height."] = { 0x5DABD1FE }, ["Rear only. Adds to Ride Height."] = { 0xD2BA6A19 },
-	["The whole wheel, tire included."] = { 0x70CC453C, 0x011A656D, 0xF58F0E57 }, ["How much is rim, the rest is tire."] = { 0x39D5E253, 0xC603838C, 0x8CBB1281 },
-	["How wide the wheels are."] = { 0xAFF34718, 0x5B3D6626, 0x3E67C803 },
-	["How far out the wheels sit."] = { 0x2709D15C, 0x45331854, 0x7C20A488, 0x8B99C9BC, 0xE2CC7268, 0x79259AC6 },
-	["Where the rim sits in the tire."] = { 0x6132676B, 0x53C722E4, 0x3DB98196 }, ["How far the wheels lean."] = { 0x22102152 },
+	["The whole wheel, tire included."] = { 0x70CC453C }, ["How much is rim, the rest is tire."] = { 0x39D5E253 },
+	["How wide the wheels are."] = { 0xAFF34718 }, ["How far out the wheels sit."] = { 0x2709D15C, 0x8B99C9BC }, ["Where the rim sits in the tire."] = { 0x6132676B },
+	-- (in the files the rim's size and offset of one end replace the ones for all four, the others go on top of them)
+	["Front only. Overrides Rim Size."] = { 0xC603838C }, ["Rear only. Overrides Rim Size."] = { 0x8CBB1281 },
+	["Front only. Overrides Rim Offset."] = { 0x53C722E4 }, ["Rear only. Overrides Rim Offset."] = { 0x3DB98196 },
+	["Front only. Adds to Wheel Size."] = { 0x011A656D }, ["Rear only. Adds to Wheel Size."] = { 0xF58F0E57 },
+	["Front only. Adds to Wheel Width."] = { 0x5B3D6626 }, ["Rear only. Adds to Wheel Width."] = { 0x3E67C803 },
+	["Front only. Adds to Track Width."] = { 0x45331854 }, ["Rear only. Adds to Track Width."] = { 0x7C20A488 },
+	["Front only. Adds to Wheel Spacing."] = { 0xE2CC7268 }, ["Rear only. Adds to Wheel Spacing."] = { 0x79259AC6 },
+	["Rear override. Stock: same as front."] = { 0xCD3C05E8, 0x113E14BB }, ["Only on some rims, like Forgbilt or TORQ."] = { 0xF898A14E, 0x5461695B },
+	["Removes your wheels! Not recommended."] = { 0x975AC445 }, ["Colors the tires' sides."] = { 0x5247AAE2 },
+	["How far the wheels lean."] = { 0x22102152 },
 	["Front only. Adds to Camber."] = { 0xF75A745A }, ["Rear only. Adds to Camber."] = { 0x96C92330 }, -- (they stack: the user, in game)
-	["What the tires hold on. Doesn't show."] = { 0x40665BB5 }, ["The tires' pattern. Only looks."] = { 0x892F1B11 }, ["The tires' sides. Only looks."] = { 0x17937B6A },
-	[Names.ABOUT_MOST] = { 0x85BE39BE }, ["Grip and handling. Doesn't show."] = { Names.SETUP_SLOT },
-	["More power."] = { 0x1324C9DA, 0xDA2AA669, 0xBA5DEDEE, 0x3850B474 }, ["Faster gear changes."] = { 0x03BC4FB4 },
+	["Overrides grip from tires or kits."] = { 0x40665BB5 }, ["Override: the tires' tread. Only looks."] = { 0x892F1B11 }, ["Override: the tires' sides. Only looks."] = { 0x17937B6A },
+	[Names.ABOUT_MOST] = { 0x85BE39BE }, ["Changes grip: on the road or off it."] = { Names.SETUP_SLOT },
+	["More power."] = { 0x1324C9DA, 0xDA2AA669, 0xBA5DEDEE }, ["More power. The same at every stage."] = { 0x845694EE }, ["More power. Most exhausts bring one."] = { 0x3850B474 },
+	["Replaces tires, handling, ride height."] = { 0x8A4A3454 }, ["Replaces paint, rims and interior."] = { 0x46E7A30F }, ["Exhausts bring their own level."] = { 0x08D0C216 }, ["Most exhausts bring level 2."] = { 0x7F8A045B },
+	["Faster gear changes."] = { 0x03BC4FB4 },
 	-- no brake part has a number for braking, and the game's own figure stays the same (research/mod-parts.md, "Brakes")
 	["Only looks: braking stays the same."] = { 0x814A6407, 0xEE557CC2, 0xE2F7859B, 0xC98DBEA6, 0x98B9B49A, 0x7280F71F },
-	["How far the wheels steer."] = { 0x4C41A65E }, ["What it changes isn't known."] = { 0x9C0E774C },
+	["Which of the three tints it takes."] = { 0x1466F110, 0x75139CD6, 0x312AAB15, 0x40C38113 },
+	["How far the wheels steer."] = { 0x4C41A65E },
+	["Only shows on seats made for it."] = { 0x1ACE9851, 0xB93C5532, 0xD3EB6F9D, 0xE176C1C8, 0xCCFD18D5 },
+	["How much less damage the body takes."] = { 0x76694229 }, ["The frame and suspension underneath."] = { 0xA657751C },
+	["Always both sides: a limit of the game."] = { 0x6DE8311A, 0xE68E11F7 }, -- (fender and door materials: no part of the game does one side)
+	-- (only on the vehicles _shop_panels names)
+	["The left one goes with the Body Shell."] = {}, ["Also changes the left front fender."] = {}, ["Scrapyard ones change both sides."] = {}, ["Removes the stock rear lid and spoiler."] = {},
+	["Lowers an engine figure by 10%."] = { 0x613DC7F2 }, ["What it changes isn't known."] = { 0x9C0E774C, 0xA4AD2ACA, 0xAC58BF7E },
 } do
 	for _, slot in slots do Names.ABOUT[slot] = line end
 end
@@ -94,6 +126,7 @@ function Names.part_name(h: number): string
 	local size = Order.size_name(h) -- before our own labels: Slots.fill numbers every part without a name ("Ride Height 7")
 	if size then return size end
 	if Names.preset_label[h] then return Names.preset_label[h] end
+	if TWINS[h] then h = TWINS[h] end
 	local hit = name_cache[h]
 	if hit then return hit end
 	local part = h // 1073741824

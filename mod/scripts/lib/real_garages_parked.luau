@@ -87,6 +87,9 @@ function Parked.tick_paint(dt: number)
 				-- read as stolen and wanted a key cloner (Valiant Tempesta, 2026-12-23)
 				G.not_stolen(p.h)
 				table.remove(Live.painting, i)
+				local look = {}
+				for _, x in p.items do if not G.is_tracker(x) then table.insert(look, x) end end
+				G.refit.again(p.h, look)
 			end
 		end
 	end

@@ -12,6 +12,8 @@ local Wear = require("real_garages_wear")
 local Paint = require("real_garages_shop_paint")
 local Panels = require("real_garages_shop_panels")
 local Lang = require("real_garages_lang")
+local Sections = require("real_garages_shop_sections")
+local COLORPARTS: { same: { [number]: boolean }, seen: { [number]: number } } = require("real_garages_colorparts")
 local T = Lang.t
 Paint.label(Names.preset_label)
 Panels.label(Names.preset_label)
@@ -26,12 +28,21 @@ local GROUP_ORDER = { "Performance", "Presets", "Armor", "Body", "Wheels & Tires
 -- "Must pick one" slots: a paint, colourway, tint or wheel look the car came without. Taking a part off doesn't redraw
 -- the car (the game's, not ours: Kerosene's shop does the same, 2026-12-19), so once changed there's no going back to
 -- the factory look in the shop: no Stock row, and the panel says so. A car put away and brought back looks stock again.
+local COMES_OFF: { [number]: boolean } = {} -- pages added in 0.34.0 whose parts can be taken off again
 local function looks_only(slot: Parts.Slot): boolean
+	if COMES_OFF[slot.hash] then return false end
 	if slot.group == "Paint & Wraps" or slot.group == "Wheels & Tires" then return true end
 	local n = string.lower(slot.name)
 	if Parts.is_kit(slot) then return true end -- a kit (tyres, rim size, suspension, handling): no taking it back off
 	return string.find(n, "tint", 1, true) ~= nil or string.find(n, "colo", 1, true) ~= nil
 end
+
+Slots.NO_WHEELS = 0x975AC445
+-- Wheel pages that get a Stock row all the same (user, 2026-12-30): with the part off, the car's own rims fitted again redraw it.
+-- Wheel Size, Wheel Width, Track Width, Rim Offset, Camber and Wheel Spacing (all, front, rear), Ride Height (all, front, rear), Rim Size (front, rear), Tires (Rear).
+local REDRAWN: { [number]: boolean } = {}
+for _, h in { 0x70CC453C, 0x011A656D, 0xF58F0E57, 0xAFF34718, 0x5B3D6626, 0x3E67C803, 0x2709D15C, 0x45331854, 0x7C20A488, 0x6132676B, 0x53C722E4, 0x3DB98196,
+	0x22102152, 0xF75A745A, 0x96C92330, 0x8B99C9BC, 0xE2CC7268, 0x79259AC6, 0xC603838C, 0x8CBB1281, 0xE6DE018F, 0x5DABD1FE, 0xD2BA6A19, 0x113E14BB } do REDRAWN[h] = true end
 
 -- A part of the car's own whose fitting shows the group's look again, for a page where nothing was on: the main paint, the
 -- rims, else anything of the same group.
@@ -45,6 +56,11 @@ function Slots.redraw_part(s: any, slot: Parts.Slot): number?
 		end
 	end
 	return any
+end
+
+-- A page opens: whether it has a Stock row, now that it's known what would redraw the car.
+function Slots.stock_row(s: any, slot: any)
+	if REDRAWN[slot.hash] and Slots.redraw_part(s, slot) then slot.no_stock, slot.redraw = false, true end
 end
 
 -- A slot of the car's own that Kerosene's slot list doesn't name (2026-12-19: a Vitello has 459 slots, 196 named;
@@ -67,7 +83,7 @@ end
 -- 2026-12-25: a Bison's "Propset Cargo 43"). Its page has every load the vehicle takes (gen_kitparts) and Empty. The game's
 -- names for them say nothing, so they're Load 1, Load 2...
 local CARGO = G.CARGO_SLOT
-local MORE_SLOTS: { [number]: { string } } = {
+local MORE_SLOTS: { [number]: { any } } = {
 	[0xF225A922] = { "Body", "Loose Cargo" }, -- (CARGO; gen_kitparts reads the number)
 	[0x5FBD8E4D] = { "Wheels & Tires", "Rims" },
 	[0x84FC20A8] = { "Windows & Interior", "Window Tint" },
@@ -139,7 +155,68 @@ local MORE_SLOTS: { [number]: { string } } = {
 	[0x85BE39BE] = { "Wheels & Tires", "Tire Look" }, [0xC98DBEA6] = { "Wheels & Tires", "Calipers (Rear)" },
 	[0x98B9B49A] = { "Wheels & Tires", "Calipers (Front)" }, [0xEE557CC2] = { "Wheels & Tires", "Brake Discs (Rear)" }, [0xD76A707F] = { "Body", "Shock Reservoir Color" },
 	[0x3932473B] = { "Police & Emergency", "Plate Reader" }, [0xF1EA1F74] = { "Police & Emergency", "Siren Lights" },
+	-- what a fabric roof is made of; its color goes with it (Paint.CLOTH). In the paint shop (2026-12-30)
+	[0x5EA03F6E] = { "Paint & Wraps", "Soft Top Fabric" }, [0xE6C55472] = { "Paint & Wraps", "Vinyl Roof Fabric" }, [0xAB67274F] = { "Paint & Wraps", "Canopy Fabric" },
+	-- what was still left out (user, 2026-12-30), for a look in game: named after the game's own slot names where those are known
+	-- (docs/research/mod-parts.md, "Slot names"), else after what they do. true: bought here, it can come off again, so it has a Stock row
+	[0xCD3C05E8] = { "Wheels & Tires", "Rims (Rear)", true }, [0xF898A14E] = { "Wheels & Tires", "Rim Stickers", true },
+	[0x5461695B] = { "Wheels & Tires", "Spoke Stickers", true }, [0x12B3C14C] = { "Wheels & Tires", "Wheel Rim Stickers", true },
+	[0x5247AAE2] = { "Wheels & Tires", "Tire Side Paint", true }, [0xF55A8915] = { "Wheels & Tires", "Wheel Extras", true },
+	-- a tire brings these (5 to 20% more tire): the same number as Rim Size, on top of it, so no page of their own (user, 2026-12-30)
+	[0xFD903EB7] = { "Advanced", "Taller Tires (Front)" }, [0x142F3ECC] = { "Advanced", "Taller Tires (Rear) 2" }, [0x9FF02482] = { "Advanced", "Taller Tires (Rear)" },
+	[0x975AC445] = { "Wheels & Tires", "Missing Wheels", true }, -- (the list has it as a second "Rims": every part in it only hides wheels)
+	[0x08D0C216] = { "Performance", "Exhaust Sound 1", true }, [0x7F8A045B] = { "Performance", "Exhaust Pops", true },
+	[0x411ED897] = { "Performance", "Exhaust Sound 2", true }, [0x613DC7F2] = { "Performance", "Extra Tune 1", true },
+	[0xA4AD2ACA] = { "Performance", "Extra Tune 2", true },
+	[0x2BA6699F] = { "Lights", "Rim Lights (Rear)", true }, [0x971DA1A1] = { "Lights", "Neons", true },
+	[0x3B8F9DA8] = { "Lights", "Boat Light Set", true }, [0xCD9DE464] = { "Lights", "Hull Lights", true },
+	[0x960A3BB8] = { "Lights", "Cabin Ceiling Lights", true }, [0x4BA8C802] = { "Lights", "Boat Light Set 2", true },
+	[0xD50A60DF] = { "Lights", "Boat Light Set 3", true }, [0xA9F7760A] = { "Lights", "Boat Light Set 4", true },
+	[0x04266861] = { "Lights", "Cabin Accent Lights", true }, [0xE3285A0D] = { "Lights", "Cabin Light Set", true },
+	[0xF3B1D1AB] = { "Lights", "Light Set 1", true }, [0xB2B56355] = { "Lights", "Light Set 2", true },
+	[0x2964C66A] = { "Lights", "Work & Emergency Lights", true }, [0x82BF5C08] = { "Lights", "Light Set 3", true },
+	[0x63C2F84C] = { "Lights", "Light Colors", true }, [0xCCA81837] = { "Lights", "Tail Light Type 1", true },
+	[0x4C023413] = { "Lights", "Light Set 4", true }, [0x42E78D49] = { "Lights", "Light Set 5", true },
+	[0x04060F02] = { "Lights", "Light Set 6", true }, [0xE2D1FCB7] = { "Lights", "Wheel Lights", true },
+	[0xE8EA93AA] = { "Lights", "Tail Light Type 2", true }, [0x35C96218] = { "Lights", "Light Set 7", true },
+	[0xF665AA7A] = { "Paint & Wraps", "Body Stickers", true }, [0xE9E16D84] = { "Paint & Wraps", "Rear Bumper Stickers", true },
+	[0x511B683B] = { "Paint & Wraps", "Front Bumper Stickers", true }, [0x080C1E2A] = { "Paint & Wraps", "Door Logos", true },
+	[0x1C85A733] = { "Paint & Wraps", "Graffiti", true }, [0x166CA9CA] = { "Paint & Wraps", "Tailgate Stickers", true },
+	[0x39CB466B] = { "Paint & Wraps", "Mudflap Stickers", true }, [0x8DEEC911] = { "Paint & Wraps", "Truck Back Stickers 2", true },
+	[0x24CFF432] = { "Paint & Wraps", "Bullet Holes", true }, [0x0151FE4D] = { "Paint & Wraps", "Small Stickers", true },
+	[0x33E73700] = { "Paint & Wraps", "Sticker Pack 2", true }, [0xCC33D788] = { "Paint & Wraps", "Sticker Bomb 1", true },
+	[0x1EEFFD13] = { "Paint & Wraps", "Sticker Bomb 2", true }, [0x35C9AA66] = { "Paint & Wraps", "Sticker Bomb 3", true },
+	[0x47B41CB8] = { "Paint & Wraps", "Sticker Bomb 4", true }, [0x5DEC4268] = { "Paint & Wraps", "Sticker Bomb 5", true },
+	[0x3A46353C] = { "Paint & Wraps", "Sticker Bomb 6", true }, [0xD0B9F88D] = { "Paint & Wraps", "Sticker Bomb 7", true },
+	[0x94966A13] = { "Paint & Wraps", "Sticker Bomb 8", true }, [0x9D9B1254] = { "Paint & Wraps", "Sticker Bomb 9", true },
+	[0xFF80128E] = { "Paint & Wraps", "Sticker Bomb 10", true }, [0x7192FC0F] = { "Paint & Wraps", "Sticker Bomb 11", true },
+	[0x5C58C50C] = { "Paint & Wraps", "Livery (Front Bumper)", true }, [0xF5EF783F] = { "Paint & Wraps", "Livery (Rear Bumper)", true },
+	[0x673756C7] = { "Paint & Wraps", "Livery (Roof)", true },
+	[0x4ACFF0EB] = { "Windows & Interior", "Loose Seat Items", true }, [0x1ACE9851] = { "Windows & Interior", "Headrest Logos 1", true },
+	[0xB93C5532] = { "Windows & Interior", "Headrest Logos 2", true }, [0xD3EB6F9D] = { "Windows & Interior", "Belt Print", true },
+	[0xE176C1C8] = { "Windows & Interior", "Seat Back Stickers 1", true }, [0xCCFD18D5] = { "Windows & Interior", "Seat Back Stickers 2", true },
+	[0x752C1A7B] = { "Windows & Interior", "Shifter Arm", true }, [0xDE13880B] = { "Windows & Interior", "Trunk Interior 1", true },
+	[0x08C08BC7] = { "Windows & Interior", "Trunk Interior 2", true },
+	[0x18ACF659] = { "Plates", "Front Plate", true },
+	[0xC8027E7E] = { "Police & Emergency", "Siren Lights (Grille)", true },
+	[0x1B69FD33] = { "Police & Emergency", "Siren Lights (Front Bumper)", true },
+	[0x42A54BA9] = { "Police & Emergency", "Siren Lights (Rear Bumper)", true },
+	[0xAACA74E4] = { "Police & Emergency", "Siren Lights (Skirts)", true }, [0x3DAFD9EE] = { "Police & Emergency", "Police Lights", true },
+	[0xAC70878E] = { "Police & Emergency", "Emergency Body Part", true },
+	[0x31168094] = { "Body", "Signs", true }, [0x93F5716C] = { "Body", "Tow Hook", true }, [0xF301BB67] = { "Body", "Truck Bed Load", true },
+	[0xDC1CC282] = { "Body", "Badge Delete", true }, [0x6387AEDF] = { "Body", "Hidden Panels 1", true },
+	[0x6D7226E5] = { "Body", "Hidden Panels 2", true }, [0xDCCA0177] = { "Body", "Radar", true }, [0x6DA00764] = { "Body", "Wind Gauge", true },
+	[0x3BA81545] = { "Body", "Flag", true }, [0x635872AA] = { "Body", "Bullbar Extras", true },
+	[0x05EEA80A] = { "Body", "Front Bumper Extras 1", true }, [0x7029E21B] = { "Body", "Front Bumper Extras 2", true },
+	[0x3E34681F] = { "Body", "Horn", true }, [0xC3D5DE34] = { "Body", "Rope Color", true }, [0xC56221AC] = { "Body", "Trunk Spoiler", true },
+	[0x6DDF749B] = { "Body", "Extras 1", true }, [0x55D7632D] = { "Body", "Extras 2", true }, [0x6AA21B5A] = { "Body", "Extras 3", true },
+	[0x32B9A4E1] = { "Body", "Extras 4", true }, [0x4D2E23EA] = { "Body", "Extras 5", true }, [0x59635323] = { "Body", "Extras 6", true },
+	[0x05B54C9B] = { "Body", "Extras 7", true }, [0x0AB3D718] = { "Body", "Extras 8", true }, [0x748CD311] = { "Body", "Extras 9", true },
+	[0xD2A05E53] = { "Body", "Extras 10", true }, [0xAC58BF7E] = { "Body", "Extras 11", true },
 }
+for hash, page in MORE_SLOTS do
+	if page[3] then COMES_OFF[hash] = true; Names.SLOT_INFO[hash] = nil end -- (three of them were in the hidden group)
+end
 
 -- Slots never shown: 9BBFB64C is a preset system (27 unnamed parts): each one repaints the car and swaps its suspension
 -- kits, and they pile on each other as you browse (user, 2026-12-19).
@@ -231,7 +308,7 @@ for i, x in ENGINE_STAGES do Names.preset_label[x] = "Engine Upgrade Stage " .. 
 -- any other. Only with armored_vehicles=yes in the settings file: strong, and not something the game sells. For land vehicles; a motorcycle has no panels or glass to speak of, only tires.
 Slots.ARMOR = {
 	{ slot = 0x76694229, name = "Body Armor", parts = { 0xCDFB47AB, 0xDB37E224, 0xF9951EE2, 0x06F8B9A9 },
-		labels = { "Armor Level 1", "Armor Level 2", "Armor Level 3", "Armor Level 4" } },
+		labels = { "Armor Level 1 (20%)", "Armor Level 2 (40%)", "Armor Level 3 (60%)", "Armor Level 4 (80%)" } }, -- (less damage: research/mod-parts.md, "Body armour")
 	{ slot = 0xC496B855, name = "Bulletproof Tires", parts = { 0x814A5969 }, labels = { "Bulletproof Tires" }, bikes = true },
 	{ slot = 0xBF7DCC43, name = "Bulletproof Glass", parts = { 0xB8F23806 }, labels = { "Bulletproof Glass" } },
 }
@@ -266,7 +343,7 @@ function Slots.has_scuba(on: { [number]: any }?): boolean
 	for x in on or {} do if Slots.scuba[x] then return true end end
 	return false
 end
-local NUMBERED: { [number]: string } = { [0x805D8F10] = "Livery", [0x46268FEE] = "Livery", [0xD0FABDA3] = "Turn Signal Tint", [CARGO] = "Load" }
+local NUMBERED: { [number]: string } = { [0x805D8F10] = "Livery", [0x46268FEE] = "Livery", [CARGO] = "Load" }
 -- Of the parts the model's looks use on any of its kits, only those with a name: the others may be another kit's. What its own
 -- kit takes is all listed, named or not (Slots.fill).
 local function worth_it(hash: number, x: number): boolean
@@ -279,10 +356,15 @@ local extras: any = nil
 local function kit_parts(name: string?): { [number]: { string } }
 	local out: { [number]: { string } } = {}
 	if not name then return out end
-	local ok, models = pcall(require, "real_garages_kitparts_m0")
 	local ok2, shared = pcall(require, "real_garages_kitparts_0")
-	if not (ok and ok2) then Now.say("kit parts didn't load: " .. tostring(if ok then shared else models)); return out end
-	local s = models[name]
+	if not ok2 then Now.say("kit parts didn't load: " .. tostring(shared)); return out end
+	local s: any = nil
+	for i = 0, (shared.model_files or 1) - 1 do -- (more than fits in one file: VISE takes none over 256 KiB)
+		local ok, models = pcall(require, "real_garages_kitparts_m" .. i)
+		if not ok then Now.say("kit parts didn't load: " .. tostring(models)); return out end
+		s = models[name]
+		if s then break end
+	end
 	if type(s) ~= "string" then return out end
 	local at = 1
 	while at <= #s do
@@ -305,6 +387,9 @@ local function one_of(page: string): string
 	return (string.gsub(page, "([^siu])s$", "%1"))
 end
 
+-- Pages of colors whose name or parts don't say so: exhaust flames (user, 2026-12-30: "prices should be the same"), springs and shocks, the chassis, light bulbs.
+local SAME_PRICE: { [number]: boolean } = { [0x2A1B3FE0] = true, [0xE03DFE17] = true, [0xA657751C] = true, [0xDBA01671] = true }
+
 -- Puts a page in order as it's opened, once (user, 2026-12-26: the shop's order is random). Not the paints, which have pages of their
 -- own, nor pages in an order we gave them: liveries and loads by number, setups from mild to strong, armor by level, the presets.
 function Slots.arrange(slot: any)
@@ -316,6 +401,27 @@ function Slots.arrange(slot: any)
 	if Order.arrange(slot.parts, Names.part_name, function(x) return Names.preset_label[x] ~= nil end, function(x) return x == slot.original or x == slot.on end) then
 		slot.one_price = true
 	end
+	if SAME_PRICE[slot.hash] then slot.one_price = true end
+	-- what's from a scrapyard goes last
+	local new, scrap = {}, {}
+	for _, x in slot.parts do table.insert(if Panels.scrap(x, "") then scrap else new, x) end
+	table.sort(scrap, function(a, b) return Names.part_name(a) < Names.part_name(b) end)
+	if #scrap > 0 then table.move(new, 1, #new, 1, slot.parts); table.move(scrap, 1, #scrap, #new + 1, slot.parts) end
+	if Sections.POWER[slot.hash] then Order.by_gain(slot.parts, Names.engine_gain) end
+	if slot.hash == Sections.FULL_KITS then slot.steps = Sections.arrange_builds(slot.parts, Names.part_name) end
+end
+
+-- Two wheel kits are in every kit twice, the same down to the last piece (files, 2026-12-30): the second only shows when it's on.
+local TWICE: { [number]: boolean } = { [0xEF17C82C] = true, [0xF936E2E0] = true,
+	[0xAB0093C6] = true } -- (and a Badge Delete)
+for x in COLORPARTS.same do TWICE[x] = true end -- (colors and seats a page has under another name)
+
+-- What a color looks like, for the square in front of its name (0 to 1 each); nil for anything else.
+function Slots.swatch(item: number): { number }?
+	local paint = Paint.swatch(item)
+	if paint then return paint end
+	local rgb = COLORPARTS.seen[item]
+	return if rgb then { rgb // 65536 / 255, rgb // 256 % 256 / 255, rgb % 256 / 255 } else nil
 end
 
 -- The rest of a page, when it's opened: what the vehicle takes that no shop lists. on_car: to tell what's fitted among them.
@@ -340,13 +446,15 @@ function Slots.fill(slot: any, on_car: { [number]: boolean }?)
 			local dash = string.find(list, "-", 1, true) or #list + 1
 			for at = if pass == 1 then 9 else dash + 1, if pass == 1 then dash - 1 else #list, 8 do
 				local x = tonumber(string.sub(list, at, at + 7), 16)
+				if x and (TWICE[x] or Panels.SAME[x]) and x ~= slot.original and not (on_car and on_car[x]) then continue end
+				if x and slot.dead and slot.dead[x] and x ~= slot.original and not (on_car and on_car[x]) then continue end
 				if x and Panels.KIT[x] and slot.name ~= Panels.BODY_PAGE then continue end -- (on their own page)
 				if x and not have[x] and (x == slot.original or (on_car and on_car[x]) or not Order.does_nothing(x, slot.original)) then
 					have[x] = true
 					table.insert(parts, x)
 					if on_car and on_car[x] and slot.original == 0 then slot.original, slot.on, slot.no_stock = x, x, false end
 				end
-				if x and have[x] and (pass == 2 or slot.hash == CARGO) then
+				if x and have[x] and (pass == 2 or slot.hash == CARGO) and not Panels.scrap(x, "") then -- (those are named: Scrapyard 1)
 					local i = table.find(parts, x)
 					Names.preset_label[x] = if scuba_own[x] then "Scuba Gear" else label .. " " .. tostring(i) .. (if Slots.scuba[x] then ", Scuba Gear" else "")
 				end
@@ -426,6 +534,7 @@ end
 local PAINT_TYPE = 0x1B060A0C
 local PAINT_SLOTS: { [number]: boolean } = {}
 for own, page in Paint.PAGES do PAINT_SLOTS[own], PAINT_SLOTS[page.hash] = true, true end
+PAINT_SLOTS[0x6B7CD98D], PAINT_SLOTS[0xFCC27E2B] = true, true -- the ready-made fourth and fifth paints: the same colors again
 
 local function paint_slot(car: string, hash: number, on_car: { [number]: boolean }, fitted: { [number]: number }): Parts.Slot?
 	local page = Paint.PAGES[hash]
@@ -442,6 +551,17 @@ local function paint_slot(car: string, hash: number, on_car: { [number]: boolean
 	if original == 0 then return nil end -- no such paint on this vehicle
 	return { hash = page.hash, name = page.name, group = "Paint & Wraps", parts = list, original = original, on = original,
 		no_stock = true, tried = {}, sweeps = {}, extra = true, one_price = page.kind ~= "finish", paint = page }
+end
+
+-- The color of a fabric roof, on a vehicle whose kit has fabrics for one. Listed whatever is on: the paint shop shows it once the fabric takes it.
+local function cloth_slot(takes: { [number]: any }, fitted: { [number]: number }): Parts.Slot?
+	local has = false
+	for hash in Paint.FABRICS do if takes[hash] then has = true end end
+	if not has then return nil end
+	local list, now = Paint.cloth_list(), fitted[Paint.CLOTH] or 0
+	if now ~= 0 and not table.find(list, now) then table.insert(list, now) end
+	return { hash = Paint.CLOTH, name = "Roof Fabric Color", group = "Paint & Wraps", parts = list, original = now, on = now,
+		no_stock = true, tried = {}, sweeps = {}, extra = true, one_price = true, arranged = true } :: any
 end
 
 -- Has it got this door? A native that fails says yes: a page that does nothing is better than a missing one.
@@ -467,14 +587,17 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 		if not table.find(all, a.slot) then table.insert(all, a.slot) end
 	end
 	if (fitted[CARGO] or takes[CARGO]) and not table.find(all, CARGO) then table.insert(all, CARGO) end
+	for hash in takes do if COMES_OFF[hash] and not table.find(all, hash) then table.insert(all, hash) end end
 	for own in Paint.PAGES do if not table.find(all, own) then table.insert(all, own) end end
 	for _, own in Panels.SLOTS do if not table.find(all, own) then table.insert(all, own) end end
+	for own in Paint.FABRICS do if takes[own] and not table.find(all, own) then table.insert(all, own) end end
+	if not table.find(all, Paint.CLOTH) then table.insert(all, Paint.CLOTH) end
 	local doors = { front = has_door(car, 0) or has_door(car, 1), rear = has_door(car, 2) or has_door(car, 3) }
 	local kind = G.model_type(G.model(car))
 	local flies = kind == "heli" or kind == "plane"
 	for _, hash in all do
 		if flies and (Data.armed.slots[hash] or hash == Data.armed.light) then continue end -- guns and searchlights come with a whole build, on a fresh one (Swap.needs_new_car)
-		local paint_page = paint_slot(car, hash, on_car, fitted)
+		local paint_page = if hash == Paint.CLOTH then cloth_slot(takes, fitted) else paint_slot(car, hash, on_car, fitted)
 		if paint_page then
 			local list = by_group[paint_page.group]
 			if not list then list = {}; by_group[paint_page.group] = list end
@@ -482,10 +605,15 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			count += 1
 			continue
 		end
+		if hash == Paint.CLOTH then continue end
 		local loaded = hash == CARGO and fitted[hash] ~= nil
 		local panel = Panels.page(hash, papers.model_name, doors, fitted[hash] or 0, takes[hash] ~= nil)
 		if Panels.ours(hash) and not panel then continue end
-		local si = if panel then { group = "Body", name = panel.name } else Names.SLOT_INFO[hash] or unnamed_slot(car, hash, takes[hash] ~= nil or loaded)
+		if hash == Panels.BADGE_DELETE and not fitted[hash] and not Panels.has_badges(papers.model_name) then continue end
+		-- (what the model's looks wear on any of its kits, by a name of Kerosene's: of the new pages only the police ones want that)
+		local scanned = Slots.scan and Slots.scan.done and Slots.scan.car == car and Slots.scan.by_slot[hash] ~= nil
+		local police = COMES_OFF[hash] and MORE_SLOTS[hash][1] == "Police & Emergency"
+		local si = if panel then { group = "Body", name = panel.name } else Names.SLOT_INFO[hash] or unnamed_slot(car, hash, takes[hash] ~= nil or loaded or (police and scanned))
 		if Restore.is_wear(hash) then si = nil end -- under Rafi's Services
 		if PAINT_SLOTS[hash] then si = nil end -- its page is the premix's, or there's no such paint on this vehicle
 		if si and si.found then found += 1 end
@@ -512,7 +640,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			end
 			local kit = takes[hash]
 			if kit then extra = true end
-			if #parts == 0 and hash ~= CARGO and Slots.scan and Slots.scan.done and Slots.scan.car == car and Slots.scan.by_slot[hash] then
+			if #parts == 0 and hash ~= CARGO and scanned and (police or not COMES_OFF[hash]) then
 				parts = {}
 				for _, x in Slots.scan.by_slot[hash] do
 					if not Slots.won_t_fit[x] and worth_it(hash, x) then table.insert(parts, x) end
@@ -525,7 +653,8 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			parts = Paint.wheel_parts(hash, parts)
 			if hash == Names.SETUP_SLOT then parts = Names.sort_setups(parts) end
 			parts, kit = Order.worth_selling(parts, kit, fitted[hash] or 0)
-			if Panels.ALSO[hash] then parts = table.clone(parts); Panels.add_remove(hash, parts, kit) end
+			if Panels.ALSO[hash] then parts = table.clone(parts); Panels.add_remove(hash, parts, kit, papers.model_name) end
+			local about, dead = Panels.on_model(hash, papers.model_name)
 			local title = si.name
 			if hash == Names.TOWING_SLOT then
 				-- a truck's page has its winch too, and that's at the front
@@ -553,7 +682,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 				if not list then list = {}; by_group[under] = list end
 				table.insert(list, { hash = hash, name = title, group = si.group, parts = parts,
 					original = fitted[hash] or G.part_in(car, hash), on = 0, no_stock = false, tried = {}, sweeps = {},
-					extra = extra, kit = kit, panel = if panel then panel.panel else nil })
+					extra = extra, kit = kit, panel = if panel then panel.panel else nil, about = if panel then panel.about else about, dead = if panel then panel.dead else dead })
 				-- the slot's own list says best which of the car's parts sits here (the item->slot native's answers
 				-- didn't match the shop's slot hashes: Factory Rims read as empty on a Stanier, 2026-12-19)
 				for _, x in parts do
@@ -576,7 +705,7 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 					if made.original ~= 0 then Names.preset_label[made.original] = if Slots.scuba[made.original] then "Scuba Gear" else "Loaded" end -- (its number comes as the page opens)
 				end
 				made.on = made.original
-				made.no_stock = Paint.is_bundle(hash) or (made.original == 0 and looks_only(made))
+				made.no_stock = Paint.is_bundle(hash) or Paint.FABRICS[hash] ~= nil or (made.original == 0 and looks_only(made))
 				list[#list].on = list[#list].original
 				count += 1
 			end
@@ -594,9 +723,23 @@ function Slots.build_slots(car: string): ({ string }, { [string]: { Parts.Slot }
 			no_stock = false, tried = {}, sweeps = {}, extra = true })
 		count += 1
 	end
+	-- What the body's panels are made of is in the paint shop, beside Trim (user, 2026-12-30: both places was confusing). They stay
+	-- Body pages in all else: the camera, and what redraws them.
+	local shapes, paints = {}, by_group["Paint & Wraps"] or {}
+	for _, slot in by_group["Body"] or {} do
+		local of = if slot.name == "Exterior Finish" then slot.name else string.match(slot.name, "^(.+) Material$")
+		if of then slot.material = slot.panel or of; table.insert(paints, slot) else table.insert(shapes, slot) end
+	end
+	by_group["Body"] = if #shapes > 0 then shapes else nil
+	by_group["Paint & Wraps"] = if #paints > 0 then paints else nil
 	for _, g in GROUP_ORDER do if by_group[g] then table.insert(groups, g) end end
 	for g in by_group do if not table.find(groups, g) then table.insert(groups, g) end end
-	for _, list in by_group do table.sort(list, function(a, b) return a.name < b.name end) end
+	for _, list in by_group do
+		table.sort(list, function(a, b)
+			local x, y = Sections.KITS[a.hash] or 9, Sections.KITS[b.hash] or 9
+			return if x ~= y then x < y else a.name < b.name
+		end)
+	end
 	-- (what's worn is under Rafi's Services, not among the groups)
 	local worn = Restore.slots(on_car, Wear[papers.model_name or ""])
 	local bare = {}

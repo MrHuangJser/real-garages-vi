@@ -827,7 +827,12 @@ end
 
 -- every part a vehicle's own kit takes that no shop lists (generated)
 do
-	local shared, models = require("../mod/scripts/lib/real_garages_kitparts_0"), require("../mod/scripts/lib/real_garages_kitparts_m0")
+	local shared: any, models = require("../mod/scripts/lib/real_garages_kitparts_0"), {} :: { [string]: string }
+	local files = { require("../mod/scripts/lib/real_garages_kitparts_m0") :: any, require("../mod/scripts/lib/real_garages_kitparts_m1") :: any }
+	check(shared.model_files == #files, "kit parts: Rafi is told of every file of models")
+	local twice = 0
+	for _, f in files do for model, s in f do if models[model] then twice += 1 end; models[model] = s end end
+	check(twice == 0, "kit parts: every model is in one file")
 	local n, bad = 0, 0
 	local function well(s: string)
 		local dash = string.find(s, "-", 1, true)
@@ -847,6 +852,13 @@ do
 	check(count("shifter", "805D8F10") >= 71, "kit parts: the Shifter's hidden liveries")
 	check(count("cheetah2", "07BE9004") > 300 and count("cheetah2", "75705483") >= 1 and count("bmx", "75705483") == 0,
 		"kit parts: a Cheetah's center caps and the roll cage no shop has, none for a BMX")
+	check(count("jugular", "CD3C05E8") > 100 and count("marquis", "31168094") > 0 and count("bison", "F665AA7A") > 0 and count("bison", "4ACFF0EB") > 0,
+		"kit parts: rear rims, signs on a boat, body stickers and things on the seats (0.34.0)")
+	check(count("jugular", "57F3C1F7") == 0, "kit parts: not the parts that only name a build")
+	local Twins: { [number]: number } = require("../mod/scripts/lib/real_garages_twins")
+	local twins, own = 0, 0
+	for rear, front in Twins do twins += 1; if rear == front or Twins[front] then own += 1 end end
+	check(twins == 560 and own == 0, "a rear rim's twin is a rim of the Rims page")
 	check(count("cheetah2", "FDB508CB") == 0 and count("cheetah2", "2A69584D") == 0, "kit parts: no pieces of paint, no wear")
 end
 
@@ -898,6 +910,7 @@ do
 	local function is(group: string, name: string, want: string?)
 		check(Views.of(group, name) == (if want then Views.VIEWS[want] else nil), "views: " .. name)
 	end
+	is("Body", "Tow Charm (Front)", "front"); is("Body", "Tow Charm", "rear")
 	is("Body", "Fender (Right)", "side_right"); is("Body", "Fender (Left)", "side"); is("Body", "Doors (Rear)", "side"); is("Body", "Trunk Material", "boot")
 	is("Rafi's Services", "Tires Wear", "wheel_front"); is("Rafi's Services", "Interior Wear", "interior"); is("Rafi's Services", "Paintwork Wear", nil)
 	is("Body", "Front Bumper", "front"); is("Body", "Rear Bumper", "rear"); is("Body", "Aero", "front"); is("Body", "Hood", "bonnet")
@@ -919,6 +932,8 @@ do
 		local n = Views.shop_hour(h, true) or h
 		check(n >= 21 or n <= 1, "shop hour: dark for the lights at " .. h)
 	end
+	check(not Views.moves_radio(7 * 3600 + 40, 7 * 3600) and not Views.moves_radio(43200, 43499) and Views.moves_radio(43200, 43500)
+		and Views.moves_radio(19 * 3600, 43200) and Views.moves_radio(43200, 19 * 3600), "clock: the radio is only held for a jump that moves it")
 	check(Views.shop_hour(15, false) == 12 and Views.shop_hour(9, false) == nil, "shop hour: noon in the afternoon, a morning stays")
 	-- a car facing +y, then turned a quarter to the left: its front goes from +y to -x
 	local mn, mx = { -1, -2, -0.5 }, { 1, 2, 1 }
@@ -1048,7 +1063,8 @@ do
 		add_part = function(_, x) calls += 1; if x ~= NEVER then on[x] = true; lag[x] = clock + 0.2 end end,
 		drop_part = function(_, x) calls += 1; on[x] = nil; if x == BUMPER then on[HANGS] = nil; on[NEVER] = nil end end,
 		say = function(s) said = s end,
-	}, BodyParts)
+		slot_of = function(x) return x end,
+	}, BodyParts, {})
 	local function run(s: number) for _ = 1, s / 0.05 do clock += 0.05; refit.tick(0.05) end end
 	local function fill(list) table.clear(on); table.clear(lag); for _, x in list do on[x] = true end; calls = 0; said = "" end
 
@@ -1087,6 +1103,104 @@ do
 	gone = true
 	run(0.1)
 	check(not refit.busy("car") and calls == 0, "refit: a car that's gone is dropped")
+end
+
+-- a wing brings "Painted" for its material slot if that's free: put on in one go, the vehicle's carbon was under it (user, 2026-12-30)
+do
+	local Hosted = require("../mod/scripts/lib/real_garages_hosted")
+	local WING, MATERIAL, PAINTED, CARBON, HOOD, LIGHT = 0x017832A4, 0x1B5879F1, 0x2128BE35, 0x6E9EE3B3, 0xF73ED528, 77
+	check(BodyParts[WING] and table.find(Hosted[MATERIAL], PAINTED) ~= nil and table.find(Hosted[0x138DFF3F], 0x8B1EA617) ~= nil and Hosted[0xAD04B881] == nil,
+		"hosted: the wing's and the roof's material slots, not the hood's")
+	local slots = { [PAINTED] = MATERIAL, [CARBON] = MATERIAL, [HOOD] = 0xAD04B881, [WING] = 0x8CB81681, [LIGHT] = 5 }
+	local list: { number }, queue: { () -> () }, said = {}, {}, ""
+	local function drop(x: number) local i = table.find(list, x); if i then table.remove(list, i) end end
+	local game = {
+		exists = function() return true end, parts_on = function() return table.clone(list) end, say = function(s) said = s end,
+		slot_of = function(x) return slots[x] or 0 end,
+		drop_part = function(_, x) table.insert(queue, function()
+			drop(x)
+			if x == WING then drop(CARBON); drop(PAINTED) end -- (its slot is shut again)
+		end) end,
+		add_part = function(_, x)
+			-- whether a slot is free is asked before what's queued has run
+			local free = not table.find(list, PAINTED) and not table.find(list, CARBON)
+			table.insert(queue, function()
+				if x == CARBON and not table.find(list, WING) then return end
+				if not table.find(list, x) then table.insert(list, x) end
+				if x == WING and free then table.insert(list, PAINTED) end
+			end)
+		end,
+	}
+	local function run(refit: any)
+		for _ = 1, 200 do refit.tick(0.05); local q = queue; queue = {}; for _, f in q do f() end end
+	end
+	local look = { WING, CARBON, HOOD, LIGHT }
+	local function made() list = {}; for _, x in look do game.add_part("car", x) end end
+	made()
+	local bare = Refit.new(game, BodyParts, {})
+	bare.again("car", look)
+	run(bare)
+	check(table.find(list, PAINTED) ~= nil and table.find(list, CARBON) ~= nil, "hosted: without it the paint is on with the carbon")
+	made()
+	local refit = Refit.new(game, BodyParts, Hosted)
+	refit.again("car", look)
+	check(refit.busy("car"), "hosted: nobody reads the look meanwhile")
+	run(refit)
+	check(not refit.busy("car") and table.find(list, PAINTED) == nil and #list == 4 and table.find(list, CARBON) ~= nil, "hosted: a new car ends with its own carbon only: " .. said)
+	refit.start("car")
+	run(refit)
+	check(not refit.busy("car") and table.find(list, PAINTED) == nil and #list == 4 and table.find(list, CARBON) ~= nil, "hosted: and after a repair: " .. said)
+	table.insert(list, 1, PAINTED) -- one made by an older version: both are on
+	refit.start("car")
+	run(refit)
+	check(table.find(list, PAINTED) == nil and table.find(list, CARBON) ~= nil, "hosted: of two, the paint that was brought goes")
+	refit.again("car", look) -- the script stops right after the carbon was told to come off
+	for _ = 1, 40 do refit.tick(0.05); if #queue > 0 then break end end
+	refit.flush()
+	for _, f in queue do f() end
+	queue = {}
+	check(not refit.busy("car") and table.find(list, CARBON) ~= nil, "hosted: stopping halfway leaves the carbon on")
+	refit.again("car", { HOOD, LIGHT })
+	check(not refit.busy("car"), "hosted: nothing to do without such a part")
+	list = { WING, PAINTED }
+	refit.again("car", { WING, PAINTED })
+	run(refit)
+	check(#list == 2 and table.find(list, PAINTED) ~= nil, "hosted: a wing in the body's paint stays so")
+end
+
+-- an exhaust brings its own sound beside the one that was bought, and sets the pops: the last one on counts (2026-12-30)
+do
+	local Hosted = require("../mod/scripts/lib/real_garages_hosted")
+	local EXHAUST, OWN, BOUGHT, POPS = 0xF2618D5E, 0xFE29CE9E, 0x2B5AA90B, 0x042C0E3E
+	local BUMPER = next(BodyParts) :: number -- (a repair does nothing without body parts; an exhaust is none)
+	local slots = { [EXHAUST] = 0x80116E55, [OWN] = 0x08D0C216, [BOUGHT] = 0x08D0C216, [POPS] = 0x7F8A045B, [BUMPER] = 1 }
+	local on, queue, sound, pops = {} :: { [number]: boolean }, {} :: { () -> () }, 0, 0
+	local function fit(x: number)
+		if on[x] then return end
+		on[x] = true
+		if x == OWN or x == BOUGHT then sound = x elseif x == POPS then pops = x elseif x == EXHAUST then pops = 0; fit(OWN) end
+	end
+	local game = {
+		exists = function() return true end, say = function() end, slot_of = function(x) return slots[x] end,
+		parts_on = function() local out = {}; for x in on do table.insert(out, x) end; return out end,
+		shown = function(_, slot) return if slot == 0x08D0C216 and on[BOUGHT] then BOUGHT else 0 end,
+		add_part = function(_, x) table.insert(queue, function() fit(x) end) end,
+		drop_part = function(_, x) table.insert(queue, function()
+			if on[x] then on[x] = nil; if x == OWN or x == BOUGHT then sound = 0 elseif x == POPS then pops = 0 end end
+		end) end,
+	}
+	local refit = Refit.new(game, BodyParts, Hosted)
+	local function run() for _ = 1, 200 do refit.tick(0.05); local q = queue; queue = {}; for _, f in q do f() end end end
+	local look = { BOUGHT, POPS, EXHAUST }
+	for _, x in look do fit(x) end
+	check(sound == OWN and pops == 0, "sound: without it a load ends with the exhaust's own")
+	refit.again("car", look)
+	run()
+	check(sound == BOUGHT and pops == POPS and not on[OWN] and on[EXHAUST], "sound: the bought level and pops count after a load")
+	fit(BUMPER)
+	refit.start("car")
+	run()
+	check(sound == BOUGHT and pops == POPS and not on[OWN] and on[EXHAUST], "sound: and after a repair")
 end
 
 do -- one part a slot in a look

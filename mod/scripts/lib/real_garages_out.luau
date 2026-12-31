@@ -148,7 +148,7 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 			r.look_t += dt
 			if Live.garage_hold ~= inside and refitted(r, inside, dt) then r.look_t = Out.LOOK_EVERY_S end
 			-- in Rafi's bay parts on show aren't bought yet; a wreck has lost some of its own
-			if r.look_t >= Out.LOOK_EVERY_S and Live.garage_hold ~= inside and not G.wrecked(inside) then
+			if r.look_t >= Out.LOOK_EVERY_S and not Live.at_rafis(inside) and not G.wrecked(inside) then
 				local changed = Books.update_look(c, inside)
 				r.look_t = 0
 				if changed then Books.commit(Live.state :: Core.State) end
@@ -160,7 +160,7 @@ function Out.tick_out(c: Core.Car, r: Live.Run, inside: string?, dt: number)
 	if G.exists(r.car) then
 		local h = r.car :: string
 		r.gone_t, r.seen = nil, true
-		if r.driven and inside ~= h then
+		if r.driven and inside ~= h and (Live.garage_hold == h or not Live.at_rafis(h)) then
 			-- you got out: a part bought since the last reading would be gone after a load
 			if r.driven == h and Live.garage_hold ~= h and not G.wrecked(h) and Books.update_look(c, h) then
 				Books.commit(Live.state :: Core.State)

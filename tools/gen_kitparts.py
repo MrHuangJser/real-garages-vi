@@ -39,6 +39,18 @@ def main():
     pages = {m[1]: m[2] for m in re.finditer(r'\{ 0x([0-9A-F]{8}), "([^"]+)"', (LIB / 'real_garages_slots.luau').read_text(encoding='utf-8'))}
     for m in re.finditer(r'\[0x([0-9A-F]{8})\] = \{ "([^"]+)", "', (LIB / 'real_garages_shop_slots.luau').read_text(encoding='utf-8')):
         pages.setdefault(m[1], m[2])
+    # the pages of 0.34.0: theirs even if the list hides them, and numbered (Kerosene's "Seat 41" and "Wheel 3" say nothing). A rear rim has its twin's name
+    added = {m[1]: m[2] for m in re.finditer(r'\[0x([0-9A-F]{8})\] = \{ "([^"]+)", "[^"]+", true \}', (LIB / 'real_garages_shop_slots.luau').read_text(encoding='utf-8'))}
+    pages.update(added)
+    twins = dict(re.findall(r'\[0x([0-9A-F]{8})\] = 0x([0-9A-F]{8})', (LIB / 'real_garages_twins.luau').read_text(encoding='utf-8')))
+    ours = dict(l.split('\t') for l in (Path(__file__).with_name('part_names_own.tsv')).read_text(encoding='utf-8').splitlines() if l[:1] != '#')
+    for f in ('part_names_colors.tsv', 'part_names_wraps.tsv'):
+        ours.update(l.split('\t') for l in Path(__file__).with_name(f).read_text(encoding='utf-8').splitlines() if l[:1] != '#')
+    for x, r in P.items():
+        if r['slot'] in added:
+            r['name'] = P[twins[x]]['name'] if x in twins else ours.get(x, '')
+        elif x in ours and r['name from'] != 'game':
+            r['name'] = ours[x]
     for s in PANELS:
         pages.setdefault(s, 'Body')
     wear = set(re.findall(r'0x([0-9A-F]{8})', re.search(r'(?s)PLACES.*?\n\}', (LIB / 'real_garages_shop_restore.luau').read_text(encoding='utf-8'))[0]))
@@ -97,11 +109,6 @@ def main():
     for old in LIB.glob('real_garages_kitparts_*.luau'):
         old.unlink()
     first = 1
-    for i, f in enumerate(files):
-        (LIB / f'real_garages_kitparts_{i}.luau').write_text(
-            note + '-- Parts several models take: the slot, the parts with a name, a dash, those without; 8 characters each.\nreturn {\n\tfirst = %d,\n' % first
-            + ''.join('\t"%s",\n' % s for s in f) + '}\n', encoding='utf-8', newline='\n')
-        first += len(f)
     half, cut, n = [[]], 0, 0
     for r in rows:
         if n + len(r) > MOST:
@@ -109,6 +116,14 @@ def main():
             n = 0
         half[-1].append(r)
         n += len(r) + 1
+    if len(files) > 1:
+        sys.exit('the shared lists need a second file: Rafi (kit_parts in real_garages_shop_slots) reads only one')
+    for i, f in enumerate(files):
+        (LIB / f'real_garages_kitparts_{i}.luau').write_text(
+            note + '-- Parts several models take: the slot, the parts with a name, a dash, those without; 8 characters each.\n'
+            '-- model_files: how many real_garages_kitparts_m<n> there are\nreturn {\n\tfirst = %d, model_files = %d,\n' % (first, len(half))
+            + ''.join('\t"%s",\n' % s for s in f) + '}\n', encoding='utf-8', newline='\n')
+        first += len(f)
     for i, h in enumerate(half):
         (LIB / f'real_garages_kitparts_m{i}.luau').write_text(
             note + '-- [model] = its parts: the numbers of shared lists (real_garages_kitparts_0 on), and lists of its own.\nreturn {\n'

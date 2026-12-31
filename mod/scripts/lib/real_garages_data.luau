@@ -7,7 +7,7 @@
 local TIPSTER = "Ben"
 
 return {
-	version = "0.30.3", -- keep in step with the repo's VERSION file and the app's footer
+	version = "0.34.0", -- keep in step with the repo's VERSION file and the app's footer
 	-- The VISE our plugins need: VISE_ABI_MINOR in the SDK they're built with (..\VISE\sdk\include\vise.h), and the first VISE
 	-- release that has it. An older VISE refuses all three. Change both, and the README, when building with a newer SDK.
 	vise_abi_minor = 8,
@@ -79,8 +79,16 @@ return {
 			-- (user, 2026-12-25: bodywork $200, engine with exhaust $50, wheels $100, interior $100)
 			wear = { ["Paintwork"] = 200, ["Body Panels"] = 200, ["Engine"] = 50, ["Exhaust"] = 50, ["Wheels"] = 100, ["Tires"] = 100, ["Interior"] = 100,
 				["Restore Paint"] = 200 },
+			-- pages with a price of their own, by their whole name: the words below would take a bumper's sticker for a bumper
+			pages = {
+				["Soft Top Fabric"] = 400, ["Vinyl Roof Fabric"] = 400, ["Canopy Fabric"] = 400, ["Roof Fabric Color"] = 350, ["Rims (Rear)"] = 1000, ["Rim Stickers"] = 100, ["Spoke Stickers"] = 100, ["Wheel Rim Stickers"] = 100, ["Tire Side Paint"] = 200, ["Missing Wheels"] = 100, ["Body Stickers"] = 200,
+				["Rear Bumper Stickers"] = 100, ["Front Bumper Stickers"] = 100, ["Door Logos"] = 300, ["Graffiti"] = 200, ["Tailgate Stickers"] = 100, ["Mudflap Stickers"] = 100,
+				["Truck Back Stickers 2"] = 200, ["Bullet Holes"] = 100, ["Livery Layer 2"] = 500, ["Small Stickers"] = 100, ["Sticker Pack 2"] = 200, ["Loose Seat Items"] = 100, ["Truck Bed Load"] = 100,
+				["Livery (Front Bumper)"] = 200, ["Livery (Rear Bumper)"] = 200, ["Livery (Roof)"] = 200, ["Badge Delete"] = 50, ["Headrest Logos 1"] = 100, ["Headrest Logos 2"] = 100, ["Seat Back Stickers 1"] = 100, ["Seat Back Stickers 2"] = 100, ["Belt Print"] = 100, ["Signs"] = 200, ["Flag"] = 100, ["Horn"] = 200,
+				["Siren Lights (Grille)"] = 600, ["Siren Lights (Front Bumper)"] = 600, ["Siren Lights (Rear Bumper)"] = 600, ["Siren Lights (Skirts)"] = 600,
+			} :: { [string]: number },
 			slots = {
-				{ "race prep", 6000 }, -- (first: Prices.slot_base takes it for every kit)
+				{ "wheel kits", 6000 }, -- (first: Prices.slot_base takes it for every kit)
 				{ "body kit", 6000 },
 				{ "factory rims", 500 }, -- how the color goes on a rim, not a rim
 				{ "loose cargo", 100 }, -- junk, any load
@@ -89,10 +97,10 @@ return {
 				{ "suspension", 1500 }, { "brake caliper", 400 }, { "brake", 1500 }, { "exhaust tip colo", 350 }, { "exhaust", 1000 },
 				{ "material", 400 }, { "colo", 350 }, { "tint", 250 }, { "underglow", 400 }, { "bulb", 300 },
 				{ "livery", 1500 }, { "wrap", 1500 }, { "paint", 800 }, { "plate", 150 },
-				{ "rim", 2000 }, { "wheel", 2000 }, { "tire", 800 }, { "tyre", 800 },
+				{ "trim", 500 }, { "rim", 2000 }, { "wheel", 2000 }, { "tire", 800 }, { "tyre", 800 },
 				{ "bumper", 1800 }, { "splitter", 1500 }, { "skirt", 1500 }, { "diffuser", 1500 },
 				{ "spoiler", 2000 }, { "wing", 2000 }, { "hood", 1800 }, { "canard", 900 }, { "scoop", 1200 },
-				{ "roof", 1000 }, { "cage", 2500 }, { "mirror", 500 }, { "trim", 500 }, { "seat", 800 },
+				{ "roof", 1000 }, { "cage", 2500 }, { "mirror", 500 }, { "seat", 800 },
 				{ "upholster", 800 }, { "shifter", 300 }, { "steering", 600 }, { "light", 600 }, { "fender", 900 },
 			},
 			-- the game's vehicle categories (real_garages_models), else 1

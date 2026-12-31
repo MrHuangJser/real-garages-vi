@@ -137,8 +137,11 @@ out += ['\t\t' + ' '.join(line[i:i + 9]) for i in range(0, len(line), 9)]
 NOTHING = [p for s in '3A25339A 473253EA 2B3E2378 3BE36A74 895FE9CB EFF9F698 8A9ADBB6 53964537 6D5207FA 21637767'.split() for p in of_slot[s]]
 NOTHING += '0479470C 08912B7B 45FA2638 4D055823 5ACE4FFC DABC7393 E7430CA0 FD4E14F5'.split()
 NOTHING += '14D18E6B 33D4605E 7F9363ED A2AFE62A C5B10419 DF13DEDD'.split()
-if len(NOTHING) != 47:
-    sys.exit(f'{len(NOTHING)} parts that do nothing, 47 were looked into')
+# (user, 2026-12-30) A front bumper, hood, rear bumper and trunk with no model and no change at all; two Badges, one empty, one that hides pieces
+# no vehicle has; and two Bodyworks, which put every panel's material back to the car's paint, as it comes
+NOTHING += '15CD0335 FA27ABF2 A35D7C2A E672D444 8178A2B9 B7F9CF7E 475CF7F3 8E156D2E'.split()
+if len(NOTHING) != 55:
+    sys.exit(f'{len(NOTHING)} parts that do nothing, 55 were looked into')
 out += ['\t},', '\tnothing = {']
 line = [f'[0x{p}] = true,' for p in sorted(NOTHING)]
 out += ['\t\t' + ' '.join(line[i:i + 9]) for i in range(0, len(line), 9)]

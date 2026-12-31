@@ -11,6 +11,7 @@ local Sunshine = require("real_garages_shop_sunshine")
 local Parts = require("real_garages_shop_parts")
 local Slots = require("real_garages_shop_slots")
 local Panels = require("real_garages_shop_panels")
+local Wraps = require("real_garages_shop_wraps")
 local Lang = require("real_garages_lang")
 local T = Lang.t
 
@@ -37,7 +38,9 @@ end
 
 local function slot_base(slot: Parts.Slot): number
 	if Parts.is_kit(slot) then return PRICES.slots[1][2] end
+	if PRICES.pages[slot.name] then return PRICES.pages[slot.name] end
 	local n = string.lower(slot.name)
+	if string.sub(n, 1, 14) == "small sticker " then return PRICES.pages["Small Stickers"] end
 	for _, e in PRICES.slots do
 		if string.find(n, e[1], 1, true) then return e[2] end
 	end
@@ -57,9 +60,13 @@ function Prices.price_of(s: any, slot: Parts.Slot, index: number): number
 	if Panels.REMOVE[slot.parts[index] or 0] then return times(s, PRICES.remove) end
 	if Panels.scrap(slot.parts[index] or 0, Names.part_name(slot.parts[index] or 0)) then return times(s, PRICES.scrap) end
 	if index > 1 and Panels.REMOVE[slot.parts[1]] then index -= 1 end -- (Remove is first on its page, and makes nothing else dearer)
+	local wrap = if slot.hash == Wraps.SLOT then Wraps.price(slot.parts[index] or 0) else nil
+	if wrap then return times(s, math.clamp(math.floor(wrap * class_mult(s) / 50 + 0.5) * 50, 50, PRICES.cap)) end -- (by its finish, as in the game's shops)
+	if slot.hash == Wraps.SLOT or slot.hash == Wraps.LAYER then index = 1 end
 	if Slots.scuba[slot.parts[index] or 0] then return times(s, Data.scuba.price) end
 	local wear = PRICES.wear[(slot :: any).place or ""]
 	if wear then return times(s, wear) end
+	if slot.steps then index = slot.steps[slot.parts[index]] or 1 end -- (the game's builds: by their level)
 	if slot.one_price then index = 1 end -- a color costs the same whatever its name starts with
 	local step = math.min(1 + PRICES.step * (index - 1), PRICES.step_max)
 	local p = slot_base(slot) * class_mult(s) * step

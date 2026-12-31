@@ -16,6 +16,12 @@ PREMIX = ['6111A819', '0EE0D415', 'AF7C31EC']
 BASE = ['FDB508CB', '96853611', '5A3D8325', 'E2A9482F']
 SHIFT = ['ACE68306', '7F520968', '05271C29']
 FINISH = ['C22B0BD3', '1FD596CB', 'DD9E4400']
+# the fourth and fifth paint: color, shift, finish; no shop sells them, so each part is found by what it holds (2026-12-30)
+LAST = {4: ('E2A9482F', '68DBE4F2', '6791DBB5'), 5: ('CA4430C4', '69D2023B', 'FD5446D9')}
+CLOTH = '1966440B'  # a soft top's color, and the slots that say what it's made of: soft top, vinyl roof, boat canopy
+TAKES = {'70DECFAE': 'fourth', '13C5157C': 'fifth', '8AB96ABD': 'cloth'}  # a part that puts one of these on something
+COLOR = '_0xC328E66E'
+METAL = '_0xB94308F5'  # chrome and brushed metal: a material of its own
 # the wheels' own: three colors with their shifts, three finishes, and Factory Rims, which says what of a rim takes which color
 RIM, RIM_TYPE, RIM_LAYOUT = 'E3BFB1AC', '69916BD7', '9377C44B'
 RIM_COLORS = ['8AC08784', '5DEA4CAC', '838441F1', '4FDCEC19', 'DD63A61F', '37F76518']
@@ -24,7 +30,8 @@ PART, BUNDLE, VARIANT = '_0x0CAEF606', '_0xF5E9D7DF', '_0x1F6C6730'
 SHIFTS = ('5851B8EA', '812113D4', '2D3673FC')  # the finishes' ways of using the shift color
 # a panel's material slot has parts that hand the panel to one of the paints: the game's own two-tone
 PANELS = ['2D2757FB', '0D18AAB9', '138DFF3F', 'AD04B881', '0C11AE5A', '18EC47FB', '1B5879F1',
-          'E68E11F7', '6DE8311A', '8DE64860', '07FD5385', '52DB7BF0']  # doors, front fenders, trunk, body shell, side skirts (2026-12-29)
+          'E68E11F7', '6DE8311A', '8DE64860', '07FD5385', '52DB7BF0',  # doors, front fenders, trunk, body shell, side skirts (2026-12-29)
+          '35C7E31D', '341C88CA']  # door handles, badges (2026-12-30)
 PAINT_NO = {'7ED76B9F': 1, '4C440679': 2, 'A16130B6': 3, '70DECFAE': 4}
 USES = '_0x501FF112'
 ITEM = re.compile(r'<Item type="(_0x[0-9A-F]+)">\n(.*?)\n    </Item>', re.S)
@@ -114,6 +121,14 @@ def main(meta, tsv):
     def looks(p):  # what the color is, whichever paint it's for
         return tuple(sorted(re.sub(r'<(name|Group)>.*?</\1>|\s', '', effects[e][1]) for e in parts[p][1] if e in effects))
 
+    def by_looks(slot):
+        out = {}
+        for p in sorted(parts):
+            if parts[p][0] == slot:
+                out.setdefault(looks(p), p)
+        return out
+
+    last = {n: [by_looks(s) for s in l] for n, l in LAST.items()}
     fourth = {}
     for p, (slot, _) in parts.items():
         if slot == BASE[3]:
@@ -138,7 +153,10 @@ def main(meta, tsv):
         four = fourth.get(looks(bases[0]))
         missing += four is None
         assert names.get(f), f
-        rows.append((names[f], [f] + kids + bases + [four or '00000000', ] + [one(holds(k), SHIFT[i]) for i, k in enumerate(kids)]))
+        shift = looks(one(holds(kids[0]), SHIFT[0]))
+        more = [last[4][1].get(shift), last[5][0].get(looks(bases[0])), last[5][1].get(shift)]
+        assert all(more), (names[f], more)
+        rows.append((names[f], [f] + kids + bases + [four or '00000000', ] + [one(holds(k), SHIFT[i]) for i, k in enumerate(kids)] + more))
     rows.sort(key=lambda r: (r[0].lower(), r[1][0]))
     assert len({r[0] for r in rows}) == len(rows), 'two colors with one name'
     for i in range(1, 9):
@@ -148,7 +166,11 @@ def main(meta, tsv):
         if slot == TYPE:
             fins = [one(holds(p), s) for s in FINISH]
             uses = any('0x' + k in effects[e][1] for e in parts[fins[0]][1] if effects.get(e, ('',))[0] == VARIANT for k in SHIFTS)
-            types.append((names.get(p) or 'Paint Type', p, fins, uses, p in sold))
+            def style(p):  # a finish also opens its own paint's color: leave that out
+                return tuple(sorted(re.sub(r'<(name|Group)>.*?</\1>|\s', '', effects[e][1]) for e in parts[p][1] if effects.get(e, ('',))[0] in (VARIANT, METAL)))
+            more = [next((q for q in sorted(parts) if parts[q][0] == LAST[n][2] and style(q) == style(fins[0])), None) for n in (4, 5)]
+            assert all(more) or p not in sold, (names.get(p), more)
+            types.append((names.get(p) or 'Paint Type', p, fins, uses, p in sold, [q or '00000000' for q in more]))
     types.sort(key=lambda t: (t[0].lower(), t[1]))
     panels = {}  # (slot, the panels it covers) -> by paint
     for p, (slot, fx) in parts.items():
@@ -173,23 +195,48 @@ def main(meta, tsv):
     named = {r[0]: r for r in wheels['color'] if r[0] in at and r[2]}
     assert len(named) == len(rows), 'a body color the wheels do not have'
     wheels['color'] = [named[n] for n, _ in rows] + [r[:2] + (False,) + r[3:] for r in wheels['color'] if r[0] not in at]
+    # the soft top: the named colors, by their place in the list, then the fabrics with a color of their own, in the game's order
+    def color_key(p):
+        for e in parts[p][1]:
+            if effects.get(e, ('',))[0] == COLOR:
+                return tuple(re.findall(r'<%s>(.*?)</' % k, effects[e][1])[i] for i, k in ((0, '_0xC8D27281'), (0, '_0x2C89A8D2'), (-1, '_0xE29A99A3')))  # (its variants in between have an index too)
+    of_color = {color_key(hs[4]): i for i, (_, hs) in enumerate(rows, 1)}
+    cloth, fabrics = [], []
+    for p in sorted(parts):
+        if parts[p][0] == CLOTH:
+            at_color = of_color.get(color_key(p))
+            (cloth if at_color else fabrics).append((at_color or color_key(p), p))
+    cloth.sort()
+    fabrics.sort()
+    takes = {n: [] for n in TAKES.values()}
+    for p in sorted(parts):
+        for e in parts[p][1]:
+            if effects.get(e, ('',))[0] == USES:
+                g = re.search(r'_0x178CC382>0x(\w+)', effects[e][1])
+                if g and g.group(1) in TAKES and p not in takes[TAKES[g.group(1)]]:
+                    takes[TAKES[g.group(1)]].append(p)
     out = ['-- Generated by tools/gen_paints.py from the game files. Do not edit by hand.',
-           '-- colors: name, Factory Paint, its premix for paint 1, 2, 3, the colors those put on (1, 2, 3), the same color for paint 4, the shift colors (1, 2, 3), what it looks like (RGB)',
+           '-- colors: name, Factory Paint, its premix for paint 1, 2, 3, the colors those put on (1, 2, 3), the same color for paint 4, the shift colors (1, 2, 3), what it looks like (RGB), the shift for paint 4, the color and shift for paint 5',
            '-- families: name, and its colors from light to dark, by their place in the list',
            '-- panels: material slot, the material that hands the panel to paint 1, 2, 3, 4 (0: none)',
-           '-- finishes: name, Paint Type, the finish for paint 1, 2, 3, whether it shows the shift color, whether the shops sell it',
+           '-- finishes: name, Paint Type, the finish for paint 1, 2, 3, whether it shows the shift color, whether the shops sell it, the finish for paint 4, 5',
+           '-- cloth: a soft top\'s color, and its place in colors (0: a fabric with a color of its own). takes: the parts that put the fourth paint, the fifth or the soft top\'s color on something',
            '-- wheels: name, the bundle, whether the shops sell it, and what it brings, by slot (0: nothing there). The colors are in the order of colors, then the factory ones',
            'return {', '\tcolors = {']
-    out += ['\t\t{ "%s", %s, %s },' % (n, ', '.join('0x' + h for h in hs), '0x%02X%02X%02X' % rgb[hs[4]]) for n, hs in rows]
+    out += ['\t\t{ "%s", %s, %s, %s },' % (n, ', '.join('0x' + h for h in hs[:11]), '0x%02X%02X%02X' % rgb[hs[4]], ', '.join('0x' + h for h in hs[11:])) for n, hs in rows]
     out += ['\t},', '\tfamilies = {']
     by = {f: [] for f in FAMILIES}
     for i, (n, hs) in enumerate(rows, 1):
         by[BY_NAME.get(n) or family_of(rgb[hs[4]])].append((-light(rgb[hs[4]]), i))
     out += ['\t\t{ "%s", { %s } },' % (f, ', '.join(str(i) for _, i in sorted(l))) for f, l in by.items()]
     out += ['\t},', '\tfinishes = {']
-    out += ['\t\t{ "%s", %s, %s, %s },' % (n, ', '.join('0x' + h for h in [p] + fs), str(u).lower(), str(s).lower()) for n, p, fs, u, s in types]
+    out += ['\t\t{ "%s", %s, %s, %s, %s },' % (n, ', '.join('0x' + h for h in [p] + fs), str(u).lower(), str(s).lower(), ', '.join('0x' + h for h in l)) for n, p, fs, u, s, l in types]
     out += ['\t},', '\tpanels = {']
     out += ['\t\t{ 0x%s, %s },' % (slot, ', '.join('0x' + p for p in ps)) for (slot, _), ps in sorted(panels.items())]
+    out += ['\t},', '\tcloth = {']
+    out += ['\t\t{ 0x%s, %d },' % (p, i) for i, p in cloth] + ['\t\t{ 0x%s, 0 },' % p for _, p in fabrics]
+    out += ['\t},', '\ttakes = {']
+    out += ['\t\t%s = { %s },' % (n, ', '.join('0x' + p for p in l)) for n, l in takes.items()]
     out += ['\t},', '\twheels = {']
     for kind, l in wheels.items():
         out += ['\t\t%s = {' % kind]

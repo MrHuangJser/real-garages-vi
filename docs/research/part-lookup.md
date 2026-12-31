@@ -65,6 +65,20 @@ one of each per vehicle that has them. Kerosene's list has names for few of them
 - `81B322E1` multiplies the torque curve (0x14519D240) and `70AC2122` is the gear-change time: the shop's performance test (0x140D95960) reads both. The game simulates the car over several frames. Six numbers come out: overall (.21, .38, .40 and .01 of the next four), top
   speed, one taken to be cornering, the quarter mile, braking, and armor. Its native wants a script callback, so a script can't ask.
 
+## What a sticker shows (2026-12-30)
+- Its effect (`_0x86CDF3DF`) names a picture record (`_0x22C10B34`, a `_0xED9CF5DF`), whose `_0x3950A760`, `_0xB35F9888` and `_0xAA79DF8A` are picture keys with the bytes turned round. The pictures are in `data/ttdb/vehicles/ttdb_vehicles_loose_0_1.ttpf` or `_1_1`; `vicerpf convert STORE/KEY -o OUT` makes a PNG.
+  `_0x2F19C989` is the place, `_0xB13F2C2F` and `_0x1903684E` the layer. An olive one is the embossed version.
+- 20,299 parts draw one of 6,319 pictures. 337 pictures have been looked at so far, which names the 1,900 or so sticker parts on Rafi's newest pages; most of the others are liveries.
+- **Our own names** are in `tools/part_names_own.tsv` (part, name): `gen_partnames.py` puts them over Kerosene's and under the game's own, `gen_kitparts.py` sorts by them.
+
+## What Rafi's pages miss (2026-12-30, 0.34.0, from the files)
+Every part the first kit of all 327 models takes, against the pages (shop lists, `_kitparts_*`, paint shop, services, panels). About 42,000 of 51,500 have a way in. The files give 196 pages for a Comet (1988) and 207 for a Yosemite 1500; the game showed 213 and 223, so none went missing there. No boat or truck was compared.
+- **With a model of their own, nearly nothing is left:** guns on the Buzzard, Sea Sparrow, Valkyrie and APC (left out on purpose), rear tires (`CDAD26D9`, covered), whole bodies (`D418625E`), three rims on five vehicles (`BB36E0EE`: Rhino, APC, FAN-E...) and three Airgator engines (`1324C9DA`).
+- **Colors no page had, added the same day:** `1966440B`, the color of a fabric roof (318 on 31 models; the group is `8AB96ABD`, and it only shows with a fabric that hands the roof to it: `takes.cloth` in `_paints`; the Carbonizzare takes one color and no such fabric), and the fourth and fifth paint's finish and shift (`6791DBB5`, `68DBE4F2`; `CA4430C4`, `FD5446D9`, `69D2023B`, 46 models). A color with `_0xC8D27281` 0 is a texture (`_0x2C89A8D2`), its look isn't in the records.
+- **Loose color and finish pieces**, some 2,800 in 319 slots besides the paints: one part of an interior, engine bay, frame or boat at a time. No shop sells one alone; whole interiors, engine finishes and presets bring many of them, not all. Ready-made interior colors are on 266 models; 61 have none, 35 of them trailers and 15 motorcycles.
+- **Second kits** (35 models have more than one): 239 parts with a model and 557 without, in the factory looks of 40 models: police and taxi liveries, roofs, bull bars, interiors, taxi signs, siren sounds. Only a whole build brings them.
+- Does nothing you'd see or use: wear locks (`5F826643`), name tags (`57F3C1F7`), dirt, security.
+
 ## The list in memory
 - Parts at 0x14AB83EB8, kits at 0x14A922F20: count +0x14, u32 offsets +0x18 from the base in 0x14AB83EC0, sorted +0x20. An entry's hash is at +0x20, valid when +0x19 is 1. Entries are added and
   removed as files load, so a walk needs fresh pointers each time. The files are easier, and complete.

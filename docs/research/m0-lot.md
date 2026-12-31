@@ -101,6 +101,8 @@ nearby things and only lists them: nothing in its path reads the seats. It stops
 - It gives every kind, the one you're in and ones being driven too; the old search left some of those out, so `lib/real_garages_game` does.
 
 ## The car's look: works (2026-12-17)
+
+Mod items: read a slot with 0x5F92584040AFFA8B, fit with 0xF8D9720AB9633C40, remove with 0xBAF45734DD937C4E.
 - Read: `_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE` on all 196 mod slots (lib/real_garages_slots.luau, from
   Kerosene's data), keep the filled ones. A Kerosene-painted green car: 14 parts (paint x3, wheels, tyres, calipers,
   cargo, interior props, wear).
@@ -131,8 +133,3 @@ nearby things and only lists them: nothing in its path reads the seats. It stops
 ## Not possible yet
 - Plate text: the game has no plate text setter or getter (plates are mod items; the text isn't found). `SSR ####`
   plates and vanity plates need research. Identity meanwhile: the handle we hold, else the last car of our model.
-
-## Next
-- The car's look: paint and parts (mod items: read a slot with 0x5F92584040AFFA8B, fit 0xF8D9720AB9633C40, remove
-  0xBAF45734DD937C4E; Kerosene's Saved Vehicles does this in C++).
-- Several cars, several slots; a car destroyed while out (insurance).

@@ -21,7 +21,17 @@ do
 		check(right == #list, page.name .. ": each is known from what it puts on, by a name of its own")
 		check(PAINT.on(page.hash, {}) == 0 and PAINT.on(page.hash, { [0x12345678] = true }) == 0, page.name .. ": none")
 	end
-	check(pages == 10, "color, finish and shift for three paints, and the fourth's color")
+	check(pages == 15, "color, finish and shift for five paints")
+	-- a fabric roof: every color once, by a name of its own
+	local cloth, by_family, roof_names = PAINT.cloth_list(), 0, {}
+	for i = 1, #PAINT.families(PAINT.CLOTH) do by_family += #PAINT.family_list(PAINT.CLOTH, i) end
+	for _, x in cloth do roof_names[names[x] or FABRICS[x] or ""] = x end
+	local n_names = 0
+	for _ in roof_names do n_names += 1 end
+	check(#cloth == 318 and by_family == 318 and n_names == 318 and not roof_names[""], "318 roof colors, each in one family and with one name")
+	check(#PAINT.families() == 12 and #PAINT.families(PAINT.CLOTH) == 13, "the fabrics are a family of the roof's only")
+	check(PAINT.takes_cloth(0x6CBC56EA) and not PAINT.takes_cloth(0x3ED3B249), "only some fabrics take a color")
+	check(PAINT.in_use(5, { [0x79B1AD66] = true }) and not PAINT.in_use(5, {}) and not PAINT.in_use(4, { [0x79B1AD66] = true }) and PAINT.in_use(3, {}), "the fifth paint is only there where something takes it")
 	-- Sour Lemon as the game sells it: all three paints. Two of three isn't it.
 	local lemon = { [0x2D25E1B9] = true, [0x2A66BB19] = true, [0xFB481C27] = true }
 	local factory = PAINT.on(0x45080836, lemon)

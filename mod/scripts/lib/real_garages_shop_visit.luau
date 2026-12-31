@@ -175,8 +175,12 @@ function Visit.close(why: string)
 			end
 		end
 		-- (just bought: what the part brings may still be going on, and nothing else was shown since)
-		if not s.base_t and not Parts.buying() and not s.preset_settle and not s.factory_t and why ~= "swap" then Parts.settle(s) end
-		if s.preset_browsed then G.repair(s.car) end -- presets seen: no driving off on its rims
+		if not s.base_t and not Parts.buying() and not s.preset_settle and not s.factory_t and why ~= "swap" then
+			Parts.settle(s, if s.level == 3 and s.shown and s.slot and (s.slot.no_stock or s.slot.redraw) then Slots.redraw_part(s, s.slot) elseif s.redraw then s.redraw.part else nil)
+		elseif s.base_t and s.base and not s.preset_settle and not s.factory_t and why ~= "swap" then
+			Parts.leave(s)
+		end
+		if s.preset_browsed then Parts.repair_after(s.car) end -- presets seen: no driving off on its rims
 		-- a tracker stays on unless Rafi was paid to take it out (Remove Tracker); previews never touch the tracker slot
 		pcall(G.N, "VEHICLE::SET_VEHICLE_HANDBRAKE", "h,b->", s.car, false)
 		if s.boat then G.moor(s.car, false) end

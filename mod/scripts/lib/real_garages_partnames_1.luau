@@ -4,6 +4,7 @@
 -- Kerosene's data/vehicle_parts.txt (P lines), MIT License,
 -- (c) ACDevkit and the Kerosene contributors (https://github.com/ACDevkit/Kerosene). Do not edit by hand.
 return [==[
+40014BE3 Kyanite
 40016989 Truck Back Stickers 41
 40022F87 Twin Stripe Outlined
 4002785E Width 11
@@ -13,8 +14,9 @@ return [==[
 400E0B79 Paint 450
 4011FEDD Takio Sponsor Racer 2
 4015B8BB Custom Sport Plate Position
-401ED632 Livery 127
+401ED632 Maroon
 401FCFF5 Forest
+402167B2 Neil & Bob's Garage
 4021ECF4 Track 32
 402315C5 Interior Color Swatch1 52
 40231DA0 Modern Tall Wing
@@ -26,30 +28,38 @@ return [==[
 402DA62D Custom Spoiler
 402E16A7 Stubby Front Mudguard
 402F675A Interior Respray 56
+4030B4E5 Harry Hookers
 403362EA Sticker Truckback Graffiti 2
 40344D62 Factory Interior Config 59
 403AC957 Damaged Front Bumper 2
 403B4230 Front Bumper Offr 04a
 403B559F Rim Colorway 492
 403C94E3 Raptorskin 3
+403D4EEB Azure
+403D5B6A Textured Cactus
 403DD8E2 Paint 384
+403F1037 Fudge
 403F7765 Leonida Classic Green
 403FCE9E Wheel Size -1 in
 4040C1A7 Interior Respray 157
-4040DF22 Livery 34
+4040DF22 Pattern 88
 40463500 Viper Stripes 2
 4046E992 Tyre Drift 2
+404718A2 Heavy Flow Cleaning
 4047E7C3 Street Racing Build - Elite
 40488DB5 Engine Bay Layout 56
 404AA76F Outward Facing Pipes
 404AAD9E Street Racing Build - Standard
 404B3225 Street Racing Build - Advanced
+404B4E44 Hawx Performance Tires
 404BFB2B Donk Build - Advanced
 404C74C7 Retro Build - Standard
 404E8B14 Muscle Build - Elite
-404F9317 Livery 125
+404F9317 Royal
+404FD4A3 Rook City Building
 4052EE9C Plate Text 127
 40572608 Paint 102
+40578655 T-Wrex Race Cars
 405898D1 Twin Stripe Outlined
 4058A4E3 Int Acc Deliveryshelving 2
 405B51D5 Muscle Build - Standard
@@ -64,7 +74,9 @@ return [==[
 406E0FC7 Propset Cargo 104
 4070AE7A Spacing 7
 40721448 Respray Interior Material 4
+40725F2B Flag and Machine Gun (Worn)
 40741EFC Rear Box
+40758B48 Rook City Building
 40766298 Donk Build - Advanced
 4078A521 Small Wing
 4078D616 Mudflap 21
@@ -72,17 +84,20 @@ return [==[
 407E202B Extra Small Lightbar
 407E576A Overriders
 407EEFC4 Tribal Takeover 3
-40801C99 Window Tint 3 4
+40801C99 80% Black
 408242A4 Racing Build - Elite
-408276DE Window Tint 1 2
-4084DED3 Livery 145
+408276DE 10% Black
+4084DED3 Raven
 4086C8C1 Hot Rod Build - Elite
 408A8361 Roof Utilityrack 1
 408F1C66 Willard 90s Rims
-408FBE41 Livery 229
+408FBE41 Gunmetal
 40904D63 Street Racing Build - Advanced
+4090BB78 Pattern 25
 4096BD10 Classic Handguards
+40986D67 Flesh
 409A1440 Int Cage Histr 9
+409AB84D Double T 3
 409AEB80 Twin Stripe Shaded
 409ECFB3 Race Sprocket
 40A3FDCB Factory Paints Dependant 7
@@ -94,11 +109,13 @@ return [==[
 40AF515F Boat Interior Respray 29
 40B0A387 Twin Stripe Shaded
 40B14F4E Factory Interior Config 123
+40B27D3B Pistachio
 40B36A28 Racing Build - Advanced
 40B49C2F Damascus Tools Truck 3
 40B51B42 Paint 21
 40BBBAA5 Luxury Build - Advanced
 40BCEF71 Overriders
+40BE208E Satin White
 40BF3159 Downward Facing Exhaust
 40BF4133 Street Racing Build - Standard
 40C192DD Modshop Styling Dependant 26
@@ -106,7 +123,8 @@ return [==[
 40C9322C Crown Tank Cap
 40CC59A8 Breakfast
 40CDE601 Lowrider Build - Elite
-40CFCF91 Respray Exterior Options Softtop 8
+40CFCF91 Coffee
+40D2C8D4 T-Wrex Race Cars 2
 40D47DEB Aggressive Off-Road Bumper
 40D742BB Cargo 18
 40D98EC2 Truck Back Stickers 16
@@ -132,12 +150,16 @@ return [==[
 40F2E645 Engine Bay Layout 103
 40F568CC Interior Respray 268
 40F88F1A Off-Road Build - Elite
+40FBABD3 Cheetah Leather
+410191F0 Dickerson Carpentry
 4101FED5 Paint 139
 41034B8B Racing Build - Elite
+4103BFD9 Terracotta
 410D1A61 Driftline 1
-410E3131 Livery Layer 2 14
+410E3131 Pattern 70
 410F4446 Custom Side Steps
 4113D923 Boom Rusty Light Overlay
+41150B0A Torero
 41153F3A Retro Stripes Gray
 41224A22 Purple Haze Fade
 412380C6 Damaged Front Right Fender 7
@@ -154,11 +176,13 @@ return [==[
 41462083 Propset Cargo 206
 414B0455 Retro Roof Bars w/ Planks
 414C7055 Damaged Front Right Fender 3
+4150E7C7 Retro Build - Standard
 4157B7BF Cedar
+415ACF86 Hunter Print Leather
 415B5A5D Engine Bay Layout 27
 415CBAF5 Interior Respray 231
 415E8319 Black
-415FF9DC Seat 31
+415FF9DC Pfister 2
 4160F612 Damaged Front Bumper 1
 416467BA Cylinderboom Worn Heavy Overlay
 41662263 Large Profile Skirts
@@ -173,6 +197,8 @@ return [==[
 41741FFE Respray Engine Option 38
 41745377 Ball Tow Hitch
 41749514 Race Skirts
+41750BB9 Antler & Gunmetal
+41764575 V. Moody Construction
 4177ECBA Off-Road Build - Elite
 4177F85D Paint 75
 417888A2 Retro Build - Standard
@@ -180,6 +206,7 @@ return [==[
 41794ED6 Exterior Respray 12
 417CE404 Muscle Build - Advanced
 4180B0C3 Font Type 3
+4182D8C6 Toasted
 4184558B Height 45
 4185CCEC Racing Build - Advanced
 41878D04 Damaged Rear Bumper 2
@@ -187,11 +214,14 @@ return [==[
 418A2B9F Wear 110
 418AF937 Exterior Colormatch Trim 27
 418B3DFD Racing Build - Elite
-418CD83C Livery 16
+418CD83C Strapz Camo 3
 4190B78A Rim Colorway 213
 4191061F Propset Cargo 51
+41942B0A Pitch Please Roofers
 4195E45B Rally Stripe 2
+41974CB5 You Suck
 4199FF8C Race Diffuser
+419AFE69 Bricked Up Builders
 419BF5D0 Single Bash Bar
 419D22B4 Paint 204
 41A00147 Style 104
@@ -199,24 +229,32 @@ return [==[
 41A128CB Street Racing Build - Standard
 41A2B1BB Off-Road Build - Advanced
 41A448B4 Three Butterfly Blower
+41A5F0F1 Rouge
 41A990C8 Paint 226
 41AB7329 Donk Build - Advanced
 41AC938A Retro Gray Blue
-41ADE1C5 Seat 4
-41B2D311 Respray Exterior Options Softtop 10
+41ACCA48 Blossom
+41ADE1C5 GF 4
+41AF4147 One-Tow-Three Hauling
+41AF7F5B Muscle Build - Standard
+41B2D311 Mandarin
 41B2DCB8 Factory Interior Config 175
 41B3C6F6 Upper Class Donk Rims
+41B6BE5E Lava
 41B6F5B1 Rim Colorway 419
 41BDFA97 Exposed Pan Filter
 41BFDAFC Modshop Styling Dependant 82
+41C0CC54 Leopard Cloth
 41C196B3 Factory Trim Preset 186
 41C285A3 18K Rose Gold
+41C5E39C Dimpled Leather & Leather
 41C98085 Bodyshell Worn Light Overlay
 41C9FAC3 Spec Level 3
 41CBB82B Damaged Tool Box R 1
 41CCAE2B Damaged Hood 3 Duct Tape1
 41CCD5C2 Painted
 41CD6964 Paint 341
+41CEC1B8 Grape Soda
 41D13DE3 Boom Tarnished Heavy Overlay
 41D530D7 Off-Road Build - Elite
 41D5E327 Factory Trim Preset 13
@@ -228,14 +266,19 @@ return [==[
 41EC7F5B Street Racing Build - Advanced
 41EDFA85 Stick Worn Medium Overlay
 41EE4DA8 Caliper 51
+41F0D13F Cloud
 41F3B2E0 Bike Engine Colorway 38
 41F4B501 Plate Text 10
 41F7625A Hot Pink
 41F8141B Reflector Bumr1
+41FA1FC3 Hunter & Crème Brûlée
 41FFC1B0 Bodyshell Worn Medium Overlay
 42045237 Interior Color Swatch3 23
+4211FDFF Spoiler Alert Chop Shop
 4213C82C Paint 414
+42154AFA Moonlight
 4215D3DD Interior Color Swatch2 46
+4217646E Lugrats Customs
 4217C654 Paint Type 89
 421C7792 Standard Splitter
 421E1400 Tyre Quad Offroad 2
@@ -243,47 +286,60 @@ return [==[
 42203339 Twin Stripe Outlined
 422210CF Tires (Rear) 9
 4222A189 Paint Type 9
+42251A31 Whack Job Lawn Care
 422647BD Cognitio Sapientia
+42284A55 Choppy Works Speed Shop
 422ABB92 Classic Pull Pin Catches
 422E06B4 Plate 23
 4230EFB2 Custom Bumper
 42314A01 Maibatsu
 42335B50 Flat Sixes
 4236593D Inboard
-42367D17 Exterior Respray 71
+42367D17 Plain Fabric 2
+4236D93D DNF Construction
 423749B8 Race Tank Cap
-423B5613 Interior Colormatch Stitching 13
+4239D9F7 Zebra Leather
+423B5613 Azure
 423BB747 Curved Winged Splitter
+423E77D6 Charcoal
 423E8D6E Rim Colorway 220
 4241E532 Hawx Racer 2
 42467D4F Whiteline III
 424AF557 Off-Road Build - Elite
-424B212C Livery 103
+424B212C Tan
 424CE362 Bootaccess Taxi C 1
 424DEB7C Raked Drag Stance
+424F2AB0 Textured Atlantic
 424FA036 Custom Sprocket
 42553ECD Paint 111
 4257AFDD Cornered Wing
 4257B7EA Off-Road Build - Elite
-425AB7D1 Respray Exterior Options Softtop 4
+425AB7D1 Mercury
 4260A2CA Transparent Sunstrip
 4261BD27 Off-Road Build - Elite
 4263A650 Font Type 19
 4264A598 Interior Color Swatch2 120
 426518ED Paint 321
 426614D8 Paint 279
+42671417 Plain Fabric 3
+426B7B67 Eagle Head and Flag
 426E7A45 Bolted Roof Scoop
 426FA7EC Center Caps 12
 42701966 Retro Roof Bars w/ Planks
+42704667 Clover
 4271D8DE Height 32
+4275FBF9 Pitches & Hoes Gardening
 427704E9 Off-Road Build - Standard
 4278D81F Retro Silver
 4279267B Skydiver
 427A381E Classic Build - Advanced
+427F9D20 V. Moody Construction
 42817B67 Twin Stripe Shaded
 42818A54 Tyre Preset 38
 4282038D Takio Sponsor Racer 1
 42842C5F Hot Rod Build - Elite
+42865CAC Kinetline Motor Oil
+428818ED Denim
 42896612 Paint Wear 99
 428AF46A Custom Exhaust
 428B46BF Propset Cargo 77
@@ -293,13 +349,14 @@ return [==[
 4299D891 Respray Engine Options Motorbike 5
 429B8878 Retro Stripes Beige
 429FE75E Plate Text 93
-429FF2FC Livery 157
+429FF2FC Misty
 42A1F3E5 Double Bore Exhaust
 42A49883 Hot Rod Build - Standard
+42A51CE2 Mint LEDs
 42A75F0B Roofext Taxi Cv 1
 42ACBE11 Center Caps 22
 42AE50A3 Shards 'N' Strokes 2
-42AE8F14 Livery 170
+42AE8F14 Assassin
 42B605E9 Oat
 42B93FF6 Ztampede Motorbike Off-Road Tires
 42B96138 Double Canards
@@ -308,21 +365,24 @@ return [==[
 42BAF656 Luxury Build - Standard
 42BB8DE8 Aggressive Splitter w/ Bolt-on Fins
 42BD327A Heavy Duty Sump Guard
+42BD92EA Digital Deviants 2
 42BF59C4 Muscle Build - Standard
 42C08887 Plate Text 40
-42C49D2B Livery 217
+42C49D2B Garnet
 42C71996 Paint 418
-42C7E15A Tyre Preset 9
+42C7E15A 15% More Tire
 42C84769 Propset Cargo 76
 42CAAEF3 Retro Build - Elite
 42CD1FAB Sunrise
 42CDB8C9 Schitt Shifters
 42D06822 Piped Roof Rack
+42D15669 Red 5
 42D6FA46 Tread 3
 42D7A2DB Tumbleweed
 42D7C3AF Interior Respray 230
 42DA11D3 Single Wheelie Bar
 42DB75E9 Damaged Rear Bumper 3
+42DC1B3B Double T 4
 42DD1DA9 Camber 8
 42DD6F33 Boat Interior Respray 105
 42DF3F1F Luxury Build - Elite
@@ -330,17 +390,21 @@ return [==[
 42E40E5A Paint 354
 42E567E1 Paint 374
 42E5A5DD Discover Leonida's Swamps
+42E65001 Giraffe Cloth
 42E726AC High Angled Canards
 42E82436 Dirt 18
 42E8C7CB Engine Bay Layout 19
+42E9AB76 Ivy
 42EA2101 Short Circle Cut Skid Plate
 42EB9B78 Angled Roof Scoop
 42EC4F53 Stock Truck Bed
 42EE95A7 Width 35
 42F01BDF Reynolds
 42F101AF Paint 278
+42F1F40B Artichoke
 42F42C46 Side Stripe
 42F54BB6 Lowrider Build - Advanced
+42F84E57 Big Rick Machine Shop
 42F9E990 Style 82
 42F9FBFD Factory Engine Colourway 3
 42FDADD0 Rainforest
@@ -349,16 +413,20 @@ return [==[
 430333A6 Rim Colorway 192
 43057B73 Rim Colorway 347
 4307320A Sports Wing
+430CEFD4 Cameo & Gunmetal
 430EFC5B Juicy
 4310D9CC Rim Size 21
 43185AEA Respray Exterior Options Flyer 3
 431AE032 Gearhead Hot Rod Wheel
 431AFBFF Factory Paint Color 126
+431D2102 Hawx Off-Road Paddle Tires
+431E88E2 Caution, Stay Back
 431EC161 Racing Build - Advanced
 431ED2D5 Curved Skirt
 431EF952 Lowrider Build - Elite
 43212754 Xyltone
 432224E7 Worn Medium Overlay
+432697E0 Candy Apple
 4329BA79 Extruded Skirts
 432B6B55 Paint 307
 432CCC1C Sidewall 5
@@ -372,8 +440,10 @@ return [==[
 433BC340 Klutz
 433C9D54 Cutout Split Fives
 433CA83B Damaged Front Left Fender 3
+433E87E0 Only Essentials
 433ECE34 BINJA Race Track Pro
 433FCDFE Modshop Styling Seat Dependant 2
+4342E091 Pegassi 2
 4343F9F1 Luxury Build - Advanced
 434A7708 Muscle Build - Advanced
 434F8534 Camber 17
@@ -386,23 +456,26 @@ return [==[
 436FA528 Bodywork 3
 436FDCE3 Crème Brûlée
 4372D163 Rim Uni 80 Classic 3
-43736912 Interior Colormatch Stitching 75
+43736912 Sunnyside
 4373A291 Peaked Skirts
 4376D4D6 Damaged Grill 3
 4376E864 Luxury Build - Elite
 437C099D Wide Stripe 2
 437CC828 Paint 138
 437D1429 Canopy 2
-437E96B1 Tire Lettering 6
+437E96B1 Blue Band
 437F131E Nagasaki Flagship
+43803185 Hawx Race Tires
 43821C95 Paint 50
 4383C39B Flat Street Diffuser
 4385A1D1 Damascus Tools Truck 2
 43897BAE Wide Stripe
 438AD57A Interior Respray 205
+438B85E7 Double T 5
 438BDB82 Paint Wear 61
 438F767A Modern Roof Rack
 438FA3C5 Tarnished Medium Overlay
+4392D4AE Parakeet
 4395E1E4 Retro Build - Standard
 43996F7B Track 6
 439BC3F7 Double Canards
@@ -414,15 +487,20 @@ return [==[
 43AB09B5 Blue
 43ADD3CF Custom Bull Bars
 43AE54A0 Thick Splitter
+43B03477 Two-Tone Color & Body Color
+43B1E5A4 Earl's Speed Shop
+43B3C58C One-Tow-Three Hauling
 43B5481D 10 Spoke Donk Rims
 43B741BD Luxury Build - Standard
 43B79038 Sticker Truckback Graffiti 6
-43B95AA9 Engine Bay Colorway 38
+43B95AA9 Satin Body Color
 43B98B1C Paint 138
+43BD84F7 Copper 2
 43BEEEF5 Style 14
 43CA0FE7 Paint 83
 43CBD763 Carbon Wrapped Tips
 43CE2245 Pill Shaped Air Filter
+43D3A5AF Black
 43D65AE1 Reinforced Two-tone Sprocket
 43D7C5CB Domed Trumpets
 43D87356 Lowrider Build - Advanced
@@ -435,8 +513,10 @@ return [==[
 43E4773B Factory Trim Preset 119
 43E54C9B Simple Side Pipes
 43E5BB01 Twin Stripe Shaded
+43E770EB Big Rick Machine Shop
 43E82520 Lowrider Build - Elite
 43E9D8AA Plate Text 217
+43EB2120 Girl with Machine Gun
 43EE26EE Single Bash Bar
 43EEAA27 Flat Street Diffuser
 43EEEA34 Luxury Build - Elite
@@ -448,8 +528,10 @@ return [==[
 43F6A9F3 Plate 68
 43F78487 Livery 50
 43FA0765 Pimp
+43FA583E Pitches & Hoes Gardening
 43FBF1DF Off-Road Build - Elite
 43FD92B4 Roll Cage
+43FEAD9C Spoiler Alert Chop Shop
 4400FDAD Rim Colorway 281
 440159F7 Twin Stripe
 44022630 Truck Bed with Storage Enabled
@@ -458,6 +540,7 @@ return [==[
 4407A01F Luxury Build - Advanced
 4409D4DF Lowrider Build - Standard
 440C2C6D Tyre Preset 18
+440E9817 Smoke
 4410C92E Gellhorn Raceway Rally Racer
 44117B15 Wide Stripe
 44183270 Hot Rod Build - Elite
@@ -467,6 +550,7 @@ return [==[
 441FF4F7 Winch
 4423078F Factory Paint Color 66
 44233F38 Retro Build - Standard
+4423C470 Painted
 4424FB5A Plate 3
 442C0F3C Bike Trim Colorway 30
 442C265A Interior Respray 71
@@ -476,11 +560,13 @@ return [==[
 442E22C6 Paint Type 54
 4430634F Rim Size 30
 4430FF5C Paint 32
+4431CAFC No Grille, Headlights or Rear Bumper
 44352D85 Off-Road Build - Standard
 443EFB01 Damaged Rear Bumper 2
 443FDF31 Boat Number 16
 44411DB5 Paint 172
 4442482F Paint 151
+44506B90 Big Joe Speed Shop
 44521B26 Factory Interior Config 71
 4456489C Ink
 44582CFB Square Roof Scoop
@@ -490,15 +576,18 @@ return [==[
 445E8BDB Piped Roof Rack
 44611986 Paint 368
 446817D4 Paint 117
+44690887 Hefti 2
 446A4D98 Luxury Build - Advanced
 447024DE Padded Sissy Bar
 4472F147 Interior Color Swatch3 25
 447466F6 Phoenix Flagship White Inverted
+4479933A Shadow
 447A5E97 Off-Road Build - Advanced
 447B7111 Racing Build - Standard
 447C6676 Moto-Racer Sponsored 2
 447C89D8 Street Exhaust
 447D8B29 Race Prep 23
+447E9918 Raised Suspension Kit, 0.4 in
 447F1971 Donk Build - Advanced
 4481265B Tow Charm
 4481A22E Engine Bay Layout 57
@@ -515,19 +604,24 @@ return [==[
 4498020F Matcha
 449C6C4C Capped Cutout Classics
 449C6F51 Vice City Car Club Plaque
-44A35C70 Livery 74
+44A0DA12 Wet Dreams Pool Cleaners
+44A35C70 Sage
+44A3F642 No Front Left Wheel
 44A71866 Custom Skid Plate
 44A7BC9A Interior Color Swatch1 50
 44ABB1D1 Paint 169
 44ADF138 Retro Stripes Blue
 44AE04EC Twill Weave Matte Carbon
 44AEEBD9 Boat Name 23
+44B43929 Body Check Racing
 44B54792 High-back Street Seats
 44B5BD5B Three Butterfly Blower
 44B6C2AF Onyx
 44B6D3C4 Off-Road Build - Standard
+44B8B6AF Rent-a-Brent Handyman
+44BBBCB7 Hibiscus
 44BF1156 Tall Triple Butterfly Blower
-44BF1DC8 Boat Respray 71
+44BF1DC8 Aluminum
 44C0433D Gasoline
 44C046E7 Rim Colorway 27
 44C15D2D Center Caps 36
@@ -551,6 +645,7 @@ return [==[
 44ED7110 Double Stripe Deluxe
 44EDCFE4 Bucket Tarnished Light Overlay
 44F1BBE2 Güffy Catgirl 1
+44F393B0 Emotional Wreck Racing
 44F3993E Retro Build - Advanced
 44F7D0CC Snowflake Sprocket
 44F7E079 Muscle Build - Advanced
@@ -570,6 +665,8 @@ return [==[
 450F24EE Retro Build - Standard
 451044CC Retro Build - Standard
 4514E217 Race Plate Position
+4517D20D Pitch Please Roofers
+4520FD14 Dark Brown 2
 45225B75 Double Rear Bash Bars
 4524C051 Muscle Build - Advanced
 45285FBA Rim Colorway 400
@@ -596,6 +693,7 @@ return [==[
 45445C1D Dual Exit Pipes
 454727A6 Police 3
 4548FB38 Race Prep 5
+4549D25D Good Time Fencing Outlet
 454A10EC Race Front Mudguard
 454C364E Donk Build - Advanced
 454E6A7C Modern Roof Bars
@@ -606,6 +704,7 @@ return [==[
 45555CF5 Boat Interior Respray 10
 455776A2 Lowrider Build - Standard
 455C16C1 Suiko
+455C2AFF Pattern 84
 455CE332 Terada Tires Sponsorship 2
 455D34F0 Wheel Size +7 in
 455FFABD Crop Sprayer
@@ -619,9 +718,12 @@ return [==[
 45716BF3 Camber 28
 4571A9C9 Squared Canards
 4576457D Paint 90
+4579D619 Caramel
 457B302B Double Spare Wheel Mount
 457CF31C Damaged Tool Box R 1
+457DA0ED London
 457DA254 Snowflake Sprocket
+457E70DC Pimp
 4580220B Paint 192
 45828007 Luxury Build - Elite
 45869BC3 Damaged Hood 2
@@ -634,6 +736,7 @@ return [==[
 458FCCFE Hot Rod Build - Standard
 45901E07 Classic Canards
 45918955 Racing Build - Standard
+4591B567 Leather
 45922792 Lowrider Build - Elite
 4595B0DC Exterior Respray 102
 45992468 Donk Build - Standard
@@ -645,15 +748,18 @@ return [==[
 45A8B666 Interior Color Swatch3 52
 45AAF2EA Tow Hook
 45ACCE15 Standard 10s Sport Rims
+45AE60FD Raceway Garage
 45AEDE82 Roof Lights 18
 45AF55DB Interior Color Swatch1 80
 45AF6D97 Racing Build - Advanced
-45B1B20F Livery 122
+45B1B20F Oil
 45B21EC5 Muscle Build - Standard
 45B4049F Sport Seat
 45B6242B Anodized Orange
 45B6809A Paint 94
 45B6F6E7 Roof Lights 12
+45BB109B Cactus
+45BF1062 Sakiyama Racing
 45C13812 Lowrider Build - Advanced
 45C3B5C0 Luxury Build - Standard
 45C5A08C Wide Stripe
@@ -661,8 +767,13 @@ return [==[
 45CB0B4E Factory Interior Config 120
 45D7A489 Single Rear Bash Bar
 45D889CF Hot Rod Build - Advanced
+45DC75F7 Hedging Your Pets
 45DFBE4D Side Window Stickers 11
+45E0B143 Satin Chrome
+45E225C0 Green Arcs
 45E522B8 Exterior Props 8
+45E6872E T-Wrex Race Cars
+45E77235 Stormen Repair
 45E79D80 Curved Skirt
 45E7F020 Paint Type 116
 45E801FE Cutout Bull Bars
@@ -678,6 +789,7 @@ return [==[
 45F8596C Retro Build - Standard
 45F872A6 Spacing 48
 45F9F3C0 Muscle Build - Standard
+46000D1E Day Dot Body Works
 4600936A Large Profile Skirts
 4600E517 Reinforced Wheelie Bar
 4601AE2A Slate
@@ -689,6 +801,7 @@ return [==[
 460E10CA Nu-Metal 3
 4611995E Factory Interior Config 12
 4612053B Paint 59
+4615DDCD Lagoon
 461C0C20 Off-Road Build - Elite
 461C88AE Propset Cargo 242
 46203D8E Classic 3 Spoke With Horn Switches
@@ -709,7 +822,7 @@ return [==[
 46400EB3 Top Mounted Wing
 464258B3 Interior Colorway 40
 4642D383 Bodyshell Rusty Heavy Overlay
-46439B70 Tail Light Tint 5
+46439B70 10% Black Tint
 46467B20 Poly
 464742C8 Paint 324
 464ABB79 Carbon
@@ -717,7 +830,9 @@ return [==[
 46506D94 Camber 6
 465297F3 Bolted Tow Hook
 4652EE57 Retro Stripes Gray
+4655333B Absinthe
 4655972D Custom Splitter
+46568CF6 Paintone Car Paint
 465781B5 Luxury Build - Standard
 46589A87 Retro Build - Advanced
 4658C1BF Single Curved Winged Skirts
@@ -736,6 +851,7 @@ return [==[
 466A7445 Respray Wheel Rim1 9
 466BB1F3 Retro Gray
 466D149B Street Racing Build - Standard
+467425DA Sticker Bomb (Weathered)
 46755FBB Caliper Angle (Front) 1
 4681BDB6 Retro Build - Elite
 4683FE0B Center Caps 74
@@ -743,13 +859,16 @@ return [==[
 4686B2F0 Mystery Paint Job
 468749DC Stadium Exit Pipes
 46874DFF Retro Build - Standard
-468B1E09 Pickup Bootmesh Badge
+468B1E09 Tailgate Badge
 468C83D6 Bike Trim Colorway 42
+468D296A Fupo Auto Parts
+468EF73E T-Wrex Race Cars
 4690E5AC Adboard Taxi C 4
 46913CDA Rim Colorway 566
 46962325 Plate Text 12
 4699015D Gellhorn International Raceway
 469A0D18 Street Racing Build - Elite
+469E3023 Caramel
 469F7890 Lectro Bolts 2
 469FDD01 White
 46A52E27 Paint 354
@@ -758,7 +877,9 @@ return [==[
 46A70116 Mudflap 2
 46A9235D Damaged Front Bumper 2
 46ACD5AE Large Thin Lightbar
+46AD4623 Neil & Bob's Garage
 46B280BD Simple Side Pipes
+46B30622 Cedar
 46B39236 Winch
 46B3BC12 Black Plastic
 46BE7BFB Racing Build - Advanced
@@ -770,6 +891,7 @@ return [==[
 46CB38D8 Grease Nation Special 2
 46CBB271 Donk Build - Standard
 46CCDBA4 Small Wing
+46CD8968 Slate
 46D05FC0 Center Caps 126
 46D0E25A Engine Bay Finish 42
 46D1FC2E Damaged Front Bumper 2
@@ -789,13 +911,17 @@ return [==[
 46F1F795 Retro Blue
 46F2524A Carbon Wrapped Tips
 46F39C04 Retro Stripes Brown
+46F4905A Stormen Repair
 46F51A2E Retro Build - Elite
+46F8BFC4 Savannah
 46FC9892 Rim Quad 3
 46FD6EB1 Modern Roof Box
 46FEE32F Lowrider Build - Standard
+4700628F Relic
 4706AD47 Phantom
 4708A2D4 Track 30
 4709BCCC Large Dry Carbon
+470BFC22 Pegassi 4
 470C3A12 Rugged Snorkel
 47122FD9 Custom Handlebars
 47135596 Klutz Paddle Tires
@@ -803,6 +929,7 @@ return [==[
 47183F59 Orange
 4718FBA1 Mystery Paint Job
 471C9391 Lime
+471DE438 Pattern 77-2
 471DEC8E Paint 217
 47202894 Paint 47
 47204C6A Lowrider Build - Standard
@@ -813,6 +940,7 @@ return [==[
 4739B4F0 Interior Colorway 13
 473AF888 Luxury Build - Standard
 473B5963 Paint Wear 105
+473CA935 Clawing Eagle
 473FA6AC Boat Respray 47
 47427AB1 Terrain Trekker Bergkante Edition 2
 4743BAEC Paint 429
@@ -820,12 +948,14 @@ return [==[
 4749FB02 Width 30
 474B6134 Large Forged Gloss Carbon
 474B8D44 Bodywork 4
+47549683 Sunrise
 4759593D Lowrider Build - Standard
 475B1B82 Off-Road Build - Elite
 475F9174 Paint 344
 475F9E99 Exposed Air Filter
 4761A365 Wide Stripe
 47624F6D Paint Wear 211
+4763EF0C Champagne
 4768206B Propset Cargo 47
 476C4A2F Tyre Preset 85
 476C62E1 Center Caps 120
@@ -842,15 +972,18 @@ return [==[
 477C7103 Flip Tank Cap
 477DF63B Bodywork 53
 47856951 Style 70
+47861DDE Caged Ape
 478B337B Dual Stripes
 4791107D Twin Stripe Shaded
 47918486 Engine Bay Layout 46
-4793577F Light 41
+4793577F Blue LEDs
 47959786 Off-Road Build - Advanced
 47963645 Cornered Wing
 479D69CB Center Caps 84
 479D94B6 Lowrider Build - Elite
 479E1E2E Double Bash Bar
+47A0DF9A Pattern 91-6
+47A14974 Pitches & Hoes Gardening
 47A30B3D Respray Interior Options Motorbike 10
 47A3FD8E Aggressive Side Steps
 47A42A54 Bodywork 28
@@ -862,6 +995,7 @@ return [==[
 47B8F328 Single Rear Bash Bar
 47B957C0 Racing Build - Elite
 47BBA135 Rim Colorway 495
+47BCFAE6 Eaton & Knapp Builders
 47BFA922 Clover
 47C0491F Oval Exhausts
 47C2D83C Hot Rod Build - Advanced
@@ -870,11 +1004,15 @@ return [==[
 47C3ADD8 Tyre Preset 61
 47CF09D5 Standard Splitter
 47D22F5A Lowrider Build - Standard
+47D27CB1 Emilio's Auto Center
 47D50FCE Rim Size 25
 47D52C2D Modern Rims
 47D6FBA8 Paint 320
+47D7B43D Pegassi 3
 47D81161 Donk Build - Advanced
 47D8CE45 Paint 3
+47DA5A31 Black Metal
+47DBA6C6 Svetlana Zagadka
 47DFF04A Retro Build - Advanced
 47E42997 Retro Top Fill Sky Blue
 47E74E2E Clay
@@ -885,16 +1023,20 @@ return [==[
 47F5CF5C Interior Color Swatch1 46
 47F6057D Lowrider Build - Standard
 47FA2FA4 Rim Colorway 317
+47FFAC27 Meteor & Gunmetal
 4805F822 Racing Build - Elite
 4806A813 Bus Route 7
 480BE064 Lowrider Build - Standard
 4810C070 Brushed Metal
+4812018B Raceway Garage
 4814FD77 Classic Build - Standard
 4816DF1A Bodywork 14
+481B3BD8 Amaranth
 481BB134 Twin Stripe
 481D6046 Paint 339
 481D6F59 Tessellation II
-481D8534 Interior Colormatch Stitching 101
+481D8534 Harbor
+4820317C Only Essentials
 482062F5 Ducktail
 4821738B Racing Build - Elite
 4821BF56 Off-Road Build - Standard
@@ -903,18 +1045,22 @@ return [==[
 48254140 Oval Mirrors
 48255709 Twin Stripe Shaded
 48263C20 Center Caps 67
+48263CDA Straw
 48270ACF Single Rear Bash Bar
 482735F6 Twin Stripe Outlined
 4828A53F Hardy Wheels Company
 4828D280 Muscle Cover
 482A89D0 Rim Size 37
+482E3DA2 Eaton & Knapp Builders
 482F3226 Paint 55
 48319022 Street Spoiler
+4832A64F Anodized Purple
 48361EF9 Paint 73
 483ABA76 Wide Stripe
 483C3B03 Paint 141
 483CFB13 Damaged Trunk 1
 4843D13A Engine Bay Finish 31
+4847DD38 Grease
 484819CC Hot Rod Build - Standard
 4848E8C6 Aggressive Off-Road Bumper
 484971D4 Custom Diffuser
@@ -923,16 +1069,21 @@ return [==[
 484F1DE5 Retro Build - Standard
 48521DFF Twin Stripe Shaded
 48533967 Center Caps 37
+485657BF Chrome & Two-Tone Color
 48566BFF Wide Stripe
 4857BD68 Forgbilt Domed Turbofan Rims
 485D08FA Paint 367
 485D4D04 Retro Build - Elite
 485EBB09 Interior Colormatch Seatbelt 1
+486298FA Nightshade
 48633750 Interior Respray 28
 4863CDE3 Retro Stripes Gray Blue
+486434EB Piccia 4
 4867E78C Angled Roof Scoop
 486ADC47 Simple Diffuser
+486C2F8A Pattern 28
 486D9804 Donk Build - Standard
+486F7C13 Pearly Tips
 486FA7F3 Lowrider Classic Blue
 4870F166 Bed Cage
 4870FDFE Hot Rod Build - Advanced
@@ -940,6 +1091,7 @@ return [==[
 487639D1 Off-Road Build - Standard
 4877349B Plate 54
 4877A8A3 Plate Text 42
+4877EF9F Wet Dreams Pool Cleaners
 4878ABDD Team Terada Drift Racer 2
 4879D584 Paint Wear 86
 487B5B0C Retro Orange
@@ -947,19 +1099,22 @@ return [==[
 48831559 Twin Stripe Outlined
 4885E815 Royal Ribbons 2
 48867F8D Off-Road Build - Advanced
+48894D09 FP Distribution
 488EE545 Plate Text 146
 48903646 Plate Text 213
 48950830 Off-Road Build - Elite
 48957F61 Styled Handguards
 48980D95 Square Side Facing Exhausts
+48999147 Dove
 489C6611 Angled Roof Rails
 489FFF71 Twin Stripe Outlined
 48AA60AD Race Wing
 48B1FCD6 Bed Lights 9
 48B20569 Donk Build - Elite
 48B63221 Paint Wear 179
+48B69057 Hedging Your Pets
 48B77410 Retro Build - Standard
-48B87C48 Livery 181
+48B87C48 Orchid
 48B9AF8C Single Rear Bash Bar
 48BE2326 Damaged Front Left Fender 2
 48BF4A0D Interior Color Swatch2 131
@@ -968,6 +1123,7 @@ return [==[
 48C5762F Ladybug
 48C6B232 Retro Build - Elite
 48CA6E50 Rim Size 37
+48CB8FF7 Jaguar Cloth
 48CBDAC8 Red Fukaru
 48CC4106 Tow Hook
 48CD9F1B Wide Stripe
@@ -976,20 +1132,26 @@ return [==[
 48D1D303 Spare Wheel Mount
 48D3A44A Damaged Front Bumper 3
 48D87163 Paint 219
+48D98C24 Pattern 57
 48DB8F3A Rim Size (Rear) 11
-48E08619 Interior Colormatch Stitching 95
+48DF3479 Pattern 86
+48E08619 Indigo
 48E3289D Factory Interior Config 44
 48E5B04B Off-Road Build - Elite
 48E5B632 Single Bash Bar
 48E5EF70 Int Cage Histr 9
+48E8C103 Winged A 2
 48E90213 Side Stripe
 48EBDB8A Lowrider Build - Standard
 48EC2D03 Misc B Tarnished Medium Overlay
+48EEE83F Sour Lemon
 48F1DFEC Muscle Build - Standard
+48F27B9C Lingerie
 48F2FE58 Interior Respray 152
 48F3A86C Luxury Build - Advanced
 48F7B85F Front Curb Feelers
 48F94A63 Paint 33
+48FC8334 Blade
 48FDB257 Street Racing Build - Advanced
 48FE5F59 Litebeam Lowrider Tires
 48FEACDD Style 22
@@ -999,6 +1161,7 @@ return [==[
 49047D31 Rim Size 2
 490501A5 Luxury Build - Standard
 49081181 Lead
+490B7779 Andy's Auto Garage
 490CB1E2 Pointed Rear Mudguard
 490D0BE2 Muscle Build - Elite
 490EBD85 Respray Interior Material 8
@@ -1007,7 +1170,10 @@ return [==[
 491C01FD Retro Build - Standard
 49208BA3 Paint 162
 4920BF67 Off-Road Roof Rails
+49234BA4 Raceway Garage
 4926D8DF Uniform
+49275060 Cyan LEDs
+49286FD5 Ivory
 492DC765 Paint 129
 492F2232 Lowrider Build - Standard
 493258F7 Interior Color Swatch2 63
@@ -1024,23 +1190,25 @@ return [==[
 494A68D9 Rim Colorway 609
 494D88E2 Serpent Crawler 1
 4951173E Paint Wear 74
-49524EB6 Race Prep 2
+49524EB6 Off-Road Setup, NVSpeed Tires
 4959A6D6 Boat Respray 34
 495A9861 Standard Splitter
 495C6191 Plate Text 58
-495EDD3E Livery 98
+495EDD3E The Keys
 495F5EA8 Int Cage Histr 9
 4967B6C8 Font Type 42
+496D5AE6 Olive
 496E5A16 Interior Respray 82
 496F7889 Luxury Build - Standard
 497203CF Angular Canards
+49755E52 Sunstone
 49757D89 Muscle Build - Elite
 49766C84 Paint 259
 4976F530 Rim Colorway 385
 49777D82 Large Profile Skirts
 497DD696 Curved Retro Roof Rack
 497DDA54 Rear Window Stickers 17
-497DF35A Factory Window Tint 18
+497DF35A 40% Black
 497EF6CA Paint 81
 497F2AAC Paint Wear 63
 497F8107 Width 4
@@ -1050,6 +1218,7 @@ return [==[
 49866D7C Side Stripe
 49877035 Large Profile Skirts
 498CB169 Paint 381
+498F358B Luxury Build - Elite
 498F7C7A Bug Catcher
 49904830 Bug Catcher
 49914A15 Rim Size 3
@@ -1060,6 +1229,7 @@ return [==[
 499AB4B6 Font Type 23
 499DB7F9 Off-Road Build - Elite
 499DEBEC Security 4
+49A1CC83 Smoke
 49A2DB0F Open Fives
 49A95846 Tempodrache Sticker
 49AA74B7 Paint 221
@@ -1067,8 +1237,10 @@ return [==[
 49B2D988 Stadium Butterfly Blower
 49B341ED Interior Colorway 143
 49B88732 Luxury Build - Advanced
+49BE7B48 Towjobs & Salvage
 49C07CA9 Vented Hood
 49C0E11E Padded Sissy Bar
+49C1B530 Indigo & Gunmetal
 49C41605 Sour Lemon
 49C56FC6 Side Stripe
 49C5A62F Fürst Wheels
@@ -1092,12 +1264,18 @@ return [==[
 49EDEE2D Horizontally Cut Skid Plate
 49F18B91 Rugged Retro Rack
 49F20AAC Paint 294
+49F3C78B Big Joe Speed Shop
+49F82548 Good Pipe Plumbing
 49F9313A Wide Fill 1
+49FEB467 Red LEDs
 4A02A517 Roof Utilityrack 2
 4A0B63AB Retro Build - Standard
 4A0B916B Camber 42
+4A0C9F59 Midnight
 4A0D76FF Interior Color Swatch1 113
+4A0DE1AD Fair-Weather Roofing
 4A0F7372 Weight 10
+4A10BE7D Emilio's Auto Center
 4A13FD03 Width 6
 4A15FC1C Rim Colorway 140
 4A169DBA Torero
@@ -1116,20 +1294,28 @@ return [==[
 4A3187E1 Wheel Size +2 in
 4A35C16B Custom Sump Guard
 4A3A1116 Double Bash Bar
+4A3A92E2 Emerald
 4A3C5A50 Racing Build - Elite
 4A3CB4F8 Muscle Build - Elite
 4A3DC6D8 Ordered Pipes
+4A446476 Black 3
 4A44D62E Rear Window Stickers 16
+4A4561E8 Svetlana Zagadka
 4A45A6C2 Side Stripe
 4A4675EC Donk Build - Elite
+4A46DD0C Quartz
 4A46E8B7 Rim Colorway 88
+4A47A041 Southern Charm Farm
 4A47A1A4 Bullbar Light 1
+4A47A5E0 Good Time Fencing Outlet
 4A54BF5A Modshop Styling 60
 4A57A4CA Reinforced Bed Wall Mounted Cage
 4A5944A8 Twin Stripe
 4A5AF109 Street Splatter 1
 4A5B0AAE Square Winged Skirts
+4A5CA4EF Sakiyama Racing (Embossed)
 4A654618 Retro Uni Spoke With Fabric Horn Pad
+4A69254A Terracotta
 4A6BE7DB Twin Stripe Shaded
 4A6D9836 Modshop Styling Dependant 20
 4A6D9868 Cargo 32
@@ -1140,22 +1326,29 @@ return [==[
 4A7ECCF5 Tires (Rear) 23
 4A7F20FA Donk Build - Elite
 4A7FD430 Interior Color Swatch2 60
+4A824641 Harry Hookers
 4A883F05 Modern Bumper
+4A89AABC Max-Temp Air Con
 4A8A2058 Rim Colorway 390
+4A8B95AF Sky
 4A8F6919 Hot Rod Build - Elite
 4A946A6F Low Profile Roof Scoop
 4A95A818 Jackal Racer 1
+4A97307D Pistachio
+4A976CE1 No Grille or Headlights
 4A98CD00 Donk Build - Advanced
 4A9944FC Dazzle Comic
 4A9CB58A Frame Derby 1
 4A9CE35B Large Plain Gloss Carbon
 4A9DCDE9 Off-Road Build - Advanced
 4A9E080C Aggressive Splitter w/ Bolt-on Fins
+4AA010AE Canary
+4AA10758 Orange LEDs
 4AA14D99 Damaged Bumper R2 1
 4AA3E81B High Angled Canards
 4AA83098 90s Snowflake Rims
 4AA95333 Heath Alpha Racer
-4AAE3DD6 Livery 30
+4AAE3DD6 Comic Skulls 2
 4AB0F30E Spacing 20
 4AB15688 Boat Interior Respray 19
 4AB462B0 Small Wing
@@ -1163,6 +1356,7 @@ return [==[
 4AB7FBE1 Cargo 31
 4AB954E4 Rim Colorway 327
 4ABA3B97 Twin Stripe Shaded
+4ABB656D Wavy Zebra Suede
 4AC23657 Slanted Pipes
 4AC2DE97 Retro Caramel
 4AC484B0 Short Aggressive Skirts
@@ -1172,6 +1366,7 @@ return [==[
 4ACFE1DF Tap-Tap Walton
 4AD09956 Custom Bull Bars
 4AD0C0F5 Damaged Bon Mesh 1
+4AD45968 Ivory
 4AD541C8 True Blue
 4AD67055 Razor Lines 2
 4AD82A02 Racing Build - Standard
@@ -1179,12 +1374,15 @@ return [==[
 4ADB02D1 Royal Sanchez
 4ADC9779 Interior Colorway 26
 4ADCCDCC Street Mirrors
+4ADE1F5F Heavy Flow Cleaning
 4ADE7C7F Twin Stripe
 4ADF21DA Retro Build - Elite
 4AE22D2B Modern Tall Wing
 4AE4B2CD Bed Lights 5
+4AEB9618 Desert Storm
 4AECC0C9 Flat Spoke 10s Rims
 4AF335AF Paint 156
+4AF84006 Blush Pink
 4AF98FE5 Lowrider Build - Elite
 4AFB21D9 Classic Front Mudguard
 4AFD0C8C Houndstooth Suede
@@ -1194,11 +1392,13 @@ return [==[
 4B0697EC Mudflap 1
 4B07120B Double Wheelie Bars
 4B078994 Lowrider Build - Standard
+4B07B333 Gasoline
 4B092CD6 Paint 178
 4B0AD23A Street Racing Build - Standard
 4B0B2BE7 High-end Bucket Seats
 4B0DD051 Custom Splitter
 4B0F170A Retro Yellow
+4B106A67 Pistachio
 4B114713 Retro Sky Blue
 4B121234 Lowrider Build - Elite
 4B15B638 Muscle Build - Elite
@@ -1208,16 +1408,19 @@ return [==[
 4B1B57EF Imoff Racer
 4B1BF198 Hot Rod Build - Advanced
 4B1E28F4 Two Tone Lines 2
+4B1E604E Sticker Bomb
 4B1EB021 Wheel 16
 4B21280E Manor X Antrax Pro Racer 1
 4B22A791 Iron
 4B236C74 Rugged Hot Rod Headlights
+4B246A3C Stark Tree Care
 4B253772 Chassis 24
 4B263371 Paint 422
 4B28B5FA Factory Trim Preset 34
 4B29A042 Damaged Front Bumper 2
 4B2F4519 Paint 195
 4B33F303 Retro Gray
+4B348E56 Red
 4B37AD96 Respray Interior Material 18
 4B39472D Welded Off-Road Bumper
 4B401EC4 Ducktail w/ Attached Aero
@@ -1228,20 +1431,24 @@ return [==[
 4B47F692 Stock Truck Bed
 4B4B5159 Searchlight Heli 1
 4B4C8626 Custom Skirts
+4B4DB495 Black 2
 4B50C35A SOB Bolted Track Turbofan Rims
 4B51B385 Sporty Roof Box
+4B52F4EB Intense
 4B52FC69 Factory Wheel Layout 59
 4B53740E Yellow Zenshin
 4B54F853 Modshop Styling Dependant 4
+4B56E437 Fair-Weather Roofing
 4B582EF5 Red
 4B5892FC Classic Build - Standard
 4B596A0B Interior Color Swatch1 12
 4B605C33 Paint 265
 4B638BF2 Boat Name 53
-4B6666C2 Interior Colormatch Stitching 120
+4B6666C2 Gasoline
 4B67AD15 Dynamic 1
 4B6C956F Track 4
 4B701B4B Spacing 36
+4B75B09B Orchid
 4B768C9E Venturas BLVD 2
 4B7746BF Leopard
 4B777CAE Paint 190
@@ -1250,6 +1457,7 @@ return [==[
 4B7A90C7 Bed Wall Multi Mounted Cage
 4B7AC7FD Paint 49
 4B8E2128 Ducktail
+4B8FDFB8 Rent-a-Brent Handyman
 4B901AF4 Vented Hood
 4B93C832 Donk Fill 2
 4B94572E Side Window Stickers 16
@@ -1273,6 +1481,8 @@ return [==[
 4BABB032 Rally Scoops
 4BAC3160 Dual Exit Muscle Pipes
 4BAC97F4 Rim Colorway 217
+4BB05D50 Amaranth & Gunmetal
+4BB1C51D Moonlight
 4BB2BB11 Speed-Demon 1
 4BB45515 Factory Paint Color 67
 4BB54D78 Rim Colorway 461
@@ -1280,6 +1490,7 @@ return [==[
 4BB942CC Modern Roof Rack
 4BBA9F6D Camber 13
 4BC9F5B3 Bolted Retro Roof Bars w/ Planks
+4BCA0970 Forgbilt (Embossed)
 4BCF5D62 Luxury Build - Elite
 4BCFCD87 Camber 12
 4BD0141B Muscle Build - Elite
@@ -1297,14 +1508,14 @@ return [==[
 4BE0D725 Style 77
 4BE167D6 Camber 26
 4BE85102 Paint Wear 148
-4BE8B691 Livery Layer 2 9
+4BE8B691 Pattern 67
 4BE97EC1 Double Rear Bash Bars
 4BEB02C6 White LEDs
 4BECA655 Off-Road Rear Mudguard
 4BECC2D5 High Angled Bolt-on Canards
 4BEF7804 Donk Build - Elite
 4BEF977B Suspension 24
-4BF1F8EE Livery 3
+4BF1F8EE Pattern 63-2
 4BF4FD6A Zig Zag Outline 1
 4BF6225A Bodyshell Rusty Light Overlay
 4BF6702E Damaged Front Bumper 1
@@ -1322,6 +1533,7 @@ return [==[
 4C19FAB1 Paint 433
 4C1E56EC Grand Heifer 3
 4C1E5EA4 Off-Road Build - Advanced
+4C1EB1D9 Abyss
 4C215F45 Split 3 Spoke Donk Rims
 4C22F29D Muscle Build - Elite
 4C235603 Exterior Respray 128
@@ -1336,23 +1548,30 @@ return [==[
 4C3A545C Caliper 58
 4C3B60DC Custom Splitter
 4C3B6243 Racing Build - Advanced
+4C3B79B8 Pitch Please Roofers
 4C3D20B5 Competition Splitter
 4C3E3EDD Truck Bed 2
+4C3F51F7 Denim
+4C40230E Rent-a-Brent Handyman
 4C40497E Paint Wear 208
 4C4135D4 Interior Respray 253
 4C414588 00s Classic Six Rims
 4C43609E Rim Colorway 257
+4C43A36D Peanut
 4C45D967 Vented Hood
 4C46530C Muscle Build - Advanced
 4C4A5076 Engine Bay Layout 87
 4C4C75AC Factory Interior Configs Seat 9
 4C4D2C6C Copper
+4C4DF7D1 V. Moody Construction
 4C516B9B Donk Build - Elite
 4C52D740 Paint 396
 4C53721F Side Stripe
 4C5633F3 Light 6
 4C5759A5 Float Shield R
+4C58C2A9 Shadow
 4C59CB97 Street 10s Rims
+4C5A3ADF Pattern 46-2
 4C5CEA23 Paint 105
 4C60BA8F Rim Colorway 611
 4C61EC26 Classic Build - Standard
@@ -1366,18 +1585,25 @@ return [==[
 4C73B716 Savannah
 4C748211 Paint 122
 4C77DDB5 Rally Scoops
+4C7A88CD Royal
+4C81DACC Thrillbilly Mud (Worn)
 4C869219 Lightweight Sump Guard
 4C880290 Paint Type 85
 4C880E5D Muscle Build - Elite
+4C8C9F83 Litebeam Tires (Lightning)
 4C8DBFE7 Rim Colorway 31
+4C8DDE30 Shiny Black Plastic
+4C92A350 Textured Pine
 4C93794E Classic Roof Rack
 4C950AFC Bergkante
 4C97248D Factory Wheel Layout 79
 4C976EC1 Factory Interior Config 148
-4C978C0C Livery 110
+4C978C0C Paprika
 4C99D4AA Bolted Roof Rack
+4C9A1CA9 FP Distribution
 4C9C3468 Adboard Taxi V 2
 4C9D61D9 Curved Diffuser
+4CA1ABC7 Forest
 4CA359A1 Wolfen Sponsor Racer White
 4CA38D4B Luxury Build - Advanced
 4CA6D7AE Small Roof Scoop
@@ -1391,12 +1617,15 @@ return [==[
 4CB8E06A Gellhorn Raceway Pro 1
 4CB8E974 Paint 284
 4CB938E0 Mystery Paint Job
+4CB9936E Tuscan
 4CBA0316 Side Facing Exhausts
-4CBA3795 Interior Colormatch Stitching 48
+4CBA3795 Carbon
+4CBFCBEA Wet Dreams Pool Cleaners
+4CC12933 Tropical
 4CC307F4 Chassis Respray 35
 4CC447DE Mystery Paint Job
 4CC73B1C Style 12
-4CC8D2E7 Livery 132
+4CC8D2E7 Fudge
 4CC9B4C5 Vice City Oceanarium
 4CCC71C3 Blossom
 4CCF9553 Vented Hood
@@ -1410,23 +1639,29 @@ return [==[
 4CD54CEE Twin Stripe Outlined
 4CD5C4DE Dual Square Exit Exhausts
 4CDA6D92 Factory Trim Preset 1
+4CDBE467 Marine
 4CDC3DDD Off-Road Build - Advanced
 4CDC7375 Roofext Taxi Cv 2
 4CE27FF4 Retro Stripe Yellow
 4CE38A1F Racing Build - Standard
 4CE55503 Luxury Build - Standard
 4CE9D328 Street Racer Stripes 4
+4CEF8EEA MTL
 4CF12061 Rim Colorway 277
+4CF4365F Aquatic
+4CF50A6A Good Time Fencing Outlet
 4CF5416D Luxury Build - Standard
 4CF54E10 Small Winged Skirts
 4CF8B61E Center Caps 101
 4CFE5338 Downfacing Pipes
-4CFE5484 Interior Colormatch Stitching 83
+4CFE5484 True Blue 2
 4D02050F Rim Colorway 363
 4D04DB4B Donk Build - Elite
 4D055823 Weight 1
 4D06EA84 Retro Roof Bars w/ Planks
 4D095C8D Fractal Sprocket
+4D09BCD2 Big Joe Speed Shop
+4D0C5797 Cocoa
 4D0DAA54 Damaged Trunk 2
 4D0F1A32 Center Caps 80
 4D14CB8F Track Racing Setup
@@ -1435,6 +1670,7 @@ return [==[
 4D1C1921 Donk Build - Standard
 4D1D103B Off-Road Build - Standard
 4D1D9CE1 Race Front Mudguard
+4D1FBEBF Body Check Racing
 4D2231A7 Damaged Hood 1
 4D27319B Cybernetik 2
 4D294F53 Damaged Trunk 3
@@ -1448,11 +1684,13 @@ return [==[
 4D45CF10 Guilty Red
 4D48AB0F Respray Interior Options Flyer 2
 4D51534E Paint 108
-4D5177CB Interior Colormatch Stitching 104
+4D5177CB Assassin
 4D51932B Retro Soft Flames 2
 4D54CAFE Stubby Front Mudguard
+4D5633CD Day Dot Body Works
 4D587353 Propset Cargo 275
 4D5A9504 Mystery Paint Job
+4D5AAF9E Lugrats Customs
 4D5CA550 Rim Colorway 553
 4D5CA552 Rim Quad 2
 4D5DD03E Hex Bore Exhaust
@@ -1463,6 +1701,7 @@ return [==[
 4D646689 Lowrider Build - Advanced
 4D65BBDA Cargo 20
 4D66670C Rim Respray 65
+4D67A6C9 Litebeam Sport Tires
 4D67DDEC Domed Trumpets
 4D68A4BA 80s Spoked Rims
 4D6997DD Toad Licker 1
@@ -1475,12 +1714,14 @@ return [==[
 4D712287 Plate 75
 4D79909F Lowrider Build - Elite
 4D7A0FE7 Interior Respray 175
+4D7D794C Warm White LED
 4D83C9F2 Bed Cage
 4D841DA6 Off-Road Build - Standard
 4D848E83 Dubois
 4D85FF52 No. 13 Cigarettes Rally
 4D86FAD6 Street Racing Build - Elite
 4D874537 Lozspeed Star Rims
+4D881682 Amber LEDs
 4D8BF60A Rim Colorway 386
 4D918E51 Wide Stripe
 4D924C2C Muscle Cover
@@ -1495,7 +1736,7 @@ return [==[
 4DA40BE6 Lowrider Build - Standard
 4DA498AB Retro Roof Bars w/ Planks
 4DA5744C Double Wheelie Bars
-4DA807BC Headlight Tint 4
+4DA807BC 50% Black Tint
 4DA81103 Racing Build - Advanced
 4DA83920 Ornate
 4DA83A45 Damaged Windscreen
@@ -1503,14 +1744,17 @@ return [==[
 4DAA5D6E Deep Dish Snowflakes
 4DAA6652 Street Racing Build - Elite
 4DABE7F6 Turret 1mod
+4DABFE79 Cameo
 4DAE8100 Swampy Sal's Caddy
 4DB009AB Factory Wheel Layout 102
 4DB16399 Tribal Flames Purple
 4DB2C5E2 Retro Build - Advanced
 4DB30A2E Truck Bed 12
 4DB3A592 Hot Rod Build - Standard
+4DB4D15C Off-Road Build - Elite
 4DB59F17 Rim Colorway 512
 4DB5E983 Race Tank Cap
+4DB69CB0 Big Boy Plants
 4DB985A8 Respray Engine Options Boat 22
 4DBB3DDE Modshop Styling Dependant 60
 4DBC3772 Big Padded Sissy Bar
@@ -1527,9 +1771,11 @@ return [==[
 4DD24310 Rim Respray 7
 4DD6A586 Perforated Tips
 4DD85D0A Street Racing Build - Standard
-4DDC4470 Interior Colormatch Stitching 9
+4DDC4470 Oat
+4DDEBBB8 Big Rig Auto Supply
 4DE3A13F Off-Road Build - Elite
 4DE41CEE Retro Build - Elite
+4DE87318 Mustard
 4DEAF235 Style 3
 4DEB1617 Rear Window Stickers 14
 4DEBBE5C Wheel 39
@@ -1544,8 +1790,10 @@ return [==[
 4DFA305E Raptorskin 4
 4DFB0B0B Tall Trumpets
 4DFC3996 Tires (Rear) 10
+4DFF6DB5 Choppy Works Speed Shop
 4DFFAE1B Track 21
 4E013EE0 Speedy Boomazoom
+4E02A797 Peanut
 4E04E4EB Damaged Front Bumper 1
 4E0CDD8D Sport Stadium Exhaust
 4E0CFAC4 Plate Text 47
@@ -1556,14 +1804,19 @@ return [==[
 4E0F4375 Hot Rod Build - Advanced
 4E0F7865 Silver Bullet Mallard
 4E10E88C Tyre Preset 59
+4E127C23 Street Racing Build - Standard
 4E15372B Paint 115
 4E19A515 Door Tarnished Heavy Overlay
+4E1AED19 Litebeam Tires (Lightning)
+4E1BE14C Chrome
+4E1E2A8B Sticker Bomb (Weathered)
 4E210F7F Brake Preset 10
 4E22FC36 Double Bash Bar
 4E266AAA Street Racing Build - Elite
 4E2760A3 Width 23
 4E281FE1 Chassis 73
-4E2B364F Modshop Styling Seat Dependant 6
+4E2B364F Pfister and Ruff-Weld
+4E2B795D Chrome 4
 4E2DFCDE Muscle Build - Advanced
 4E2ED971 Rim Size 24
 4E2FAAE7 Paint 59
@@ -1571,6 +1824,8 @@ return [==[
 4E3537DB Cut Drag Spoiler
 4E3727F9 Blade
 4E3E1521 Track 10
+4E3E7B32 Camel
+4E3FB3E2 Haystack
 4E409662 Rim Size 3
 4E41A43C Chassis 60
 4E484E62 Paint 196
@@ -1579,11 +1834,14 @@ return [==[
 4E4C831C Single Bash Bar
 4E4D1998 Factory Paints Boat Layout 9
 4E4DEC13 Engine Bay Layout 31
+4E514F98 Kinetline Motor Oil
 4E51A698 Damaged Rear Bumper 1
 4E5294CF Factory Interior Config 57
 4E531B6C Propset Cargo 32
+4E5632B5 Cosmic
 4E57111F Rim Respray 38
 4E57EF93 Paint 180
+4E590C8A Ole Gene Pool Cleaner
 4E593D9B Off-Road Build - Advanced
 4E5BC940 Damaged Rear Bumper 3
 4E64D406 Modern Catches
@@ -1592,6 +1850,7 @@ return [==[
 4E6F4792 Amaranth
 4E70BF5B Rally Stripe 4
 4E72394E Racing Build - Advanced
+4E76E90F Fukaru Motorbike Tires
 4E7C0852 Damaged Rear Bumper 2
 4E7C4A1B Paint 205
 4E8161C3 Paint Type 18
@@ -1599,6 +1858,7 @@ return [==[
 4E8D0CED Retro Rack w/ Rails
 4E8D8C55 Mystery Paint Job
 4E8D8F1B Interior Respray 269
+4E901B8C Pattern 52
 4E91767B Mudflap 19
 4E94BF6B Twin Stripe
 4E9BFC18 Exterior Respray 139
@@ -1611,12 +1871,15 @@ return [==[
 4EA69C7D Tyre Preset 28
 4EA95562 Angular Canards
 4EAE4B87 Hibiscus
+4EAEEC6B V. Moody Construction
+4EAF1BC2 Emilio's Auto Center
 4EB44B4E Sports Wing
 4EB8E3D4 Interior Color Swatch2 149
 4EBAEE08 Racing Build - Standard
+4EBDABA2 FP Distribution
 4EBED73C Cargo 15
 4EBFCCB8 Rim Size 32
-4EC0D3BE Mudflap 26
+4EC0D3BE Jobuilt Oval 2
 4EC0EE2F Luxury Build - Advanced
 4EC2D241 Double Rear Bash Bars
 4EC7ED18 Paint 373
@@ -1629,9 +1892,11 @@ return [==[
 4ED0254E Full Black, Rim Color Head and Bolts
 4ED4E9EC Street Racing Build - Standard
 4ED62C2F Tapered Silencer
+4ED63F29 Army Skull
 4ED6628B Paint 167
 4EDCD861 Rim Respray 45
 4EDD14CE Spikes Red
+4EDDA387 Classic Build - Standard, Other Rims
 4EE06E1D Carbon Sponsorship Racer 1
 4EE79BFB Aggressive Splitter w/ Bolt-on Fins
 4EE91F35 Int Acc Deliveryshelving 2
@@ -1656,19 +1921,27 @@ return [==[
 4F0B53F2 Retro Roof Bars w/ Planks
 4F0C1C89 Tuscan
 4F0D527C Damaged Front Right Fender 3
+4F10B410 Earl's Speed Shop
 4F1341AB Propset Cargo 289
+4F15D39D Mud
+4F19724A Stark Tree Care
 4F1A00A6 Retro Steelies
 4F1B49CC Factory Interior Config 4
 4F20B127 Damaged Front Right Fender 1
 4F21E5F8 Luxury Build - Advanced
+4F230109 Industrial
 4F230572 Twin Stub Aerials
 4F2478B2 Racing Build - Standard
 4F2E64DA Standard Off-Road Bumper
+4F2E6883 Black 2
+4F300F17 Pattern 19-2
+4F31793E Long Pull Towing
 4F3402E4 Style 24
 4F348581 Paint 107
 4F358237 Tread 6
 4F36AB11 Interior Color Swatch3 128
 4F36EB5C Interior Respray 131
+4F36F885 Mudlife (Worn)
 4F371FBB Angled Roof Rails
 4F384ACB Square Roof Scoop
 4F38D828 Jungle
@@ -1676,7 +1949,7 @@ return [==[
 4F3ED4C5 Damaged Hood 3 Duct Tape1
 4F3F6175 Paint Wear 230
 4F3FF8C0 Scoop Derby 1
-4F40C775 Factory Interior Configs Trim 1
+4F40C775 Twill Weave Matte Carbon
 4F4445DA Factory Wheel Dependant 10
 4F47C835 Baldur Off-Road Tires
 4F4A689A Plate Text 18
@@ -1689,13 +1962,15 @@ return [==[
 4F573E8E Spare Wheel Mount
 4F584877 Hot Rod Build - Elite
 4F59376F Paint 53
+4F594A79 Orange LEDs
 4F5AA56E Factory Black and Chrome
 4F5E3A15 Wheel Size +4 in
 4F5E5A20 Interior Respray 10
 4F62A3C7 Lowrider Build - Standard
+4F66C44E Dark Blue Zigzag
 4F6802C4 Wide Stripe
 4F68714D Domed Trumpets
-4F6D5D2E Livery 29
+4F6D5D2E Pattern 82-3
 4F6DE7D5 Drag Chute
 4F6E626B Donk Double Fractals
 4F6ECC69 Roof Att Offr Lrg 12
@@ -1713,6 +1988,7 @@ return [==[
 4F93BC9B Interior Color Swatch2 51
 4F947A1B Red Reinhart
 4F954F74 Capped Roof Bars
+4F96E78D Pattern 39
 4F97A468 Square Slanted Exhaust
 4F97BF83 Rear Box
 4F9959AC Rim Colorway 102
@@ -1720,7 +1996,9 @@ return [==[
 4F9D6CDE Side Stripe
 4FA4BD2F Retro Flames 2
 4FA56D6D Height 53
-4FAB9677 Seat 30
+4FA7A478 Gray
+4FAB9677 Pfister 2
+4FAFB4E0 Eaton & Knapp Builders
 4FB03E18 Camo Winter
 4FB0D014 Retro Build - Advanced
 4FB1FAC3 Engine Bay Layout 72
@@ -1742,12 +2020,16 @@ return [==[
 4FDA645C Roof Bars
 4FE10515 Scythe Flames 2
 4FE22ED4 Racertrack Pro Sponsor
-4FE85C25 Seat 25
+4FE60C30 Progen 3
+4FE64493 Neptune
+4FE85C25 Pegassi 4
 4FE9B07D Door 10
+4FEB17BA Only Essentials
 4FEE7EBC Flag 1
 4FEED94D Phoenix Flames Purple Inverted
 4FF0B5DF Worn Heavy Overlay
 4FF3A11F Abstract Bolts 2
+4FF5883A No Grille, Headlights or Mirrors
 4FF625FA Street Spoiler
 4FF675EB Two Tone Flame 3
 4FF6A20B Declasse
@@ -1759,6 +2041,7 @@ return [==[
 50072C67 Side Stripe
 500C6DD0 Triangular Winged Skirts
 500DFDF7 Exhaltek
+500E1F60 Earl's Speed Shop
 500F23D8 Rim Colorway 546
 500F5021 Retro Build - Standard
 5011CCB2 Damaged Front Bumper 3
@@ -1780,9 +2063,11 @@ return [==[
 502D0A18 Double Rear Bash Bars
 502DF2EA Height 42
 502E3897 Racing Build - Advanced
+5032BE4C Day Dot Body Works
+50342B67 Sea Wash
 50364680 Siren Roof Round 03b Am X1
 503A05A9 Sweet Land Caddy
-503ADBCB Chassis Respray 72
+503ADBCB Body Color
 503D7DF7 Paint Wear 92
 5040DEBC Respray Exterior Options Motorbike 3
 50498D61 Chassis Respray 49
@@ -1792,6 +2077,7 @@ return [==[
 504D16A3 Tyre Preset 75
 50503617 Modern Roof Bars
 5054C057 Retro Stripes Gray
+50551B45 Atlantic
 50573D7A Wear 34
 5057EF75 Edgeline Split Fives
 505AEAA2 Low Profile Roof Scoop
@@ -1806,11 +2092,14 @@ return [==[
 506EE041 Large Forged Dry Carbon
 507097B4 Custom Seat
 5070F884 Retro Build - Elite
+50713B49 Dark Brown
 5073040D Low Muscle Seats
+50739EEA Beater Bros Auto Repair
 50774620 Street Racing Build - Advanced
 507C8CDE Twin Stripe Outlined
 507F6CE9 Faded Stripe 1
 5082E7CC Rim Respray 19
+5085A07A Tan 4
 5087A284 Factory Paint Color 10
 5087C899 Engine Bay Finish 37
 508CEB27 Racing Build - Elite
@@ -1822,6 +2111,7 @@ return [==[
 50973278 Street Exhaust
 5098AAED Luxury Build - Elite
 509A1B88 Competition Splitter
+509C5543 Accent Color
 509C99D0 Street Racing Build - Elite
 509D79BE Width 6
 509E0BF9 Damaged Rear Bumper 2
@@ -1832,13 +2122,14 @@ return [==[
 50AF52BE Race Splitter
 50B04598 Sunshine
 50B23476 Competition Wing
-50BEE929 Tail Light Tint 12
+50BEE929 Purple Tint
 50C1EA25 Donk Build - Standard
 50C3D8A4 Engine Tune 56
 50C43A01 Tempodrache
 50C6DA6A Dual Pipe Exhaust
 50CAF167 Sizing: 17
 50CC0ECF Dirty Peach
+50D3EDA8 Burgundy
 50D727FF Single Wheelie Bar
 50D9C6CF Retro Beige
 50DA2049 Camber 16
@@ -1861,6 +2152,7 @@ return [==[
 510375EC Street Racing Build - Elite
 51077865 Claw-Marked Rimmers Sponsor 3
 510A6EF7 Flat Off-Road Bumper
+510D53AA Sky
 510E1A1F Bed Wall Mounted Cage w/ Grab Handles
 510EBDD9 Wear 3
 5114106A Pipe Side Steps
@@ -1868,22 +2160,26 @@ return [==[
 511F997C Street Canards
 5120F9FD Paint 441
 5121A1A7 Propset Cargo 254
+51229B31 Edgeline
 5123351B Interior Respray 291
 5123DB14 Custom Skirts
 51250611 Street Racing Build - Standard
 512A7A91 Pistachio
 512CD37D Street Racing Build - Standard
 5130CF8E Off-Road Build - Standard
-5131CA5F Tyre Preset 7
+5131CA5F 5% More Tire
 513563FC Frame Derby 1
 5135E5B6 Double Square Air Filter
 51388978 Rim Colorway 12
+5139F1CC Rent-a-Brent Handyman
 513A897B Twin Stripe Outlined
 513AD221 Gator Shack Bison
 513B6098 Interior Respray 177
 513C7155 Caliper 15
 513F3EDD Plate 52
+513FE376 Cyan Accents
 51417FE2 Boat Interior Respray 1
+5142FCC5 Pattern 3
 5147565C Single Rear Bash Bar
 514B0476 Paint 68
 514CE9DC Factory Paints Livery 12
@@ -1894,25 +2190,33 @@ return [==[
 515894C5 Luxury Build - Elite
 515A05C7 Small Bubble Shifter Head
 515B2AC5 Respray Truckbed Option 3
+515C1DD3 Chrome
 515D8964 Fang Stripe
 515EC512 Protect Marine Life
+515FEE02 Pattern 91-11
 51626D37 Contender Splash 1
+516586D7 Eaton & Knapp Builders
 5165E1A1 Exhaust Offr 3
 516B52FC Off-Road Build - Advanced
 516C904C Paint 69
 516CAF1A Speedlines 1
 516D9EA3 Mudguard R Allbk 10
 516E2DD7 Racing Build - Standard
+516E5C38 Ivy
 516E6032 Hot Rod Build - Standard
 51718FFA Long Silencer
 5171AB9D Baldur Lowrider Tires
+51721464 Camo Woodland 2
 51733D36 Retro Stripes Brown
+51742C8A Pitches & Hoes Gardening
 51763490 Angular Double Canards
 51791D0D Rim Size (Rear) 5
 517ACD39 Racing Build - Advanced
 5181111C Racing Build - Elite
+51811327 Racing Green
 51824CDA Off-Road Bumper
 51847A0C Racing Build - Elite
+51849BC5 Max-Temp Air Con
 5186F861 Interior Respray 280
 518ACE82 Oyster
 518D138D Muscle Build - Standard
@@ -1932,10 +2236,12 @@ return [==[
 51B01D69 Reinforced Wheelie Bar
 51B77B16 Donk Build - Advanced
 51B822FF Stainless Steel
+51B89795 DNF Construction
 51BCCF49 Factory Wheel Dependant 11
 51BCF99C Off-Road Build - Standard
 51BE0312 Chassis Respray 33
 51CBDE1F Interior Respray 216
+51D110E2 Fupo Auto Parts
 51D26B2C Tires (Rear) 2
 51D37072 Lowrider Build - Advanced
 51D700F0 Spec Level 1
@@ -1944,20 +2250,22 @@ return [==[
 51E134D1 Retro Roof Bars w/ Planks
 51E510E0 Gloriana Dolphin Yellow
 51E65027 Bodywork 8
+51EB621C Pattern 92
 51EBE4E4 Cargo 17
-51EC62AF Livery 162
+51EC62AF Amber
 51ED1D57 Plate Text 16
+51EF8081 Pattern 44
 51EF8E13 Suspension 31
 51F28BCE Custom Plate Mount
 51F55BA0 Rim Colorway 349
-51F5A6C6 Interior Respray 274
+51F5A6C6 Two-Tone Color
 51F5DD19 Respray Engine Option 50
 51F73D0A Luxury Build - Advanced
 51F8366A Interior Color Swatch3 6
 51F8FD14 Rim Colorway 356
 51F996F6 Width 12
 51FBCD75 Rim Paint Type 4
-51FF13F5 Tire Lettering 9
+51FF13F5 Green Band
 5200D1B6 Respray Exterior Options Flyer 4
 5202015F Donk Build - Elite
 5202F642 Paint 451
@@ -1974,9 +2282,11 @@ return [==[
 52178B92 Paint Wear 42
 521BFED9 Interior Colorway 68
 521CD874 Wear 96
+521FD3BC Stormen Repair
 52218C3F Piped Roof Rack
 522493F8 Bullbar Heavy 2
 52257240 Replacement Part 14
+5227739C Diablo & Gunmetal
 5227ECBB Rockabilly 2
 5228C8D2 Paint 245
 5228F8A9 Rugged Retro Rims
@@ -1984,7 +2294,7 @@ return [==[
 522CC04E Factory Interior Config 154
 522D436A Güffy Pro Racer 3
 522E1647 Boat Name 25
-5231821C Window Tint 1 13
+5231821C Orange
 52319B8B Paint 170
 52330273 Phoenix Flagship White
 5237CADE Luxury Build - Elite
@@ -1995,7 +2305,7 @@ return [==[
 5249F4BE Off-Road Bumper
 524BF4E5 Hot Rod Build - Standard
 5250BB9F Plate Text 15
-52567EDE Tire Lettering 11
+52567EDE Pink Band
 5258A8AD Dual Slanted Tall Exhaust
 5259EE38 Racing Build - Advanced
 525A1ADA Luxury Build - Elite
@@ -2011,6 +2321,7 @@ return [==[
 526EC2D0 Track 32
 526FC2BC Aggressive Side Steps
 52724A3E Overriders
+5272E097 Amber LEDs
 5273E30F Street Seats
 52749AFB Classic Rear Mudguard
 5280C8FA Font Type 45
@@ -2018,13 +2329,14 @@ return [==[
 5281AB6F Retro Build - Standard
 52826B6A Racing Build - Advanced
 52842340 Factory Interior Config 107
-52890B94 Boat Respray 72
+52890B94 Brass
 5289AA5B Factory Paint Color 117
 5289C606 Paint 426
 528C2D13 Double Rear Bash Bars
 528FB911 Muscle Build - Advanced
 528FD6AE Street Racing Build - Standard
 5294E4DA Bull Bars
+52962AEB Jade
 5298B45F Vented Front Mudguard
 5298E64C Stubby Front Mudguard
 5298EAE0 Paint 10
@@ -2038,6 +2350,7 @@ return [==[
 52AED76E Donk Build - Standard
 52AEF956 Street Racing Build - Advanced
 52B29047 Damaged Rear Bumper 1
+52B4A122 Toasted
 52B6D375 Redwood Cigarettes Racer Inverted
 52B87144 Paint 317
 52B8EA35 Luxury Build - Elite
@@ -2045,22 +2358,28 @@ return [==[
 52BB8AC0 Track Marks
 52BBD776 Güffy Catgirl 2
 52BC27E4 Propset Cargo 122
+52BDF642 Red 6
 52BE519E Muscle Build - Elite
 52C27E01 Red Flames 1
 52C2BE87 Interior Colorway 169
+52C47B0B Sage
 52C687F4 Damaged Hood 3
 52C78C67 Factory Trim Preset 59
 52CD7317 Donk Build - Elite
 52CE63C4 Double Classic Canards
+52D03505 Oat
 52D221F6 White
 52D233B8 Racing Build - Advanced
 52D86FF3 Single Rear Bash Bar
+52DC164C Andy's Auto Garage
+52DCEC4D Paprika
 52E0DCD4 Luxury Build - Standard
 52E21B78 Damaged Front Left Fender 1
 52E21FD4 Factory Paint Color 64
 52E4AFC2 Propset Cargo 258
 52E54C95 Claw Static Tarnished Medium Overlay
 52E5E88A Etched Multispoke Donk Rims
+52E6C5D0 Jackals
 52E76BDA Muscle Build - Advanced
 52EA7597 Engine Bay Layout 51
 52EED677 Gothic Tank Cap
@@ -2070,12 +2389,17 @@ return [==[
 52F117EF Interior Respray 290
 52F1CB27 Donk Build - Standard
 52F37C44 Muscle Build - Advanced
+52F623D8 Pure Bred Redneck
 52FB9FA2 Race Forks
 52FD4620 Bison Deluxe 3
+52FE3133 Ubermacht 2
+52FFD30C Harry Hookers
+53002ED0 Snake Triangle
 53027FF5 Pill Shaped Air Filter
+53030DE8 No Trim or Light Glass
 5304B2A7 Paint Wear 228
 53053264 Plate 2
-5308ECB1 Livery 69
+5308ECB1 Absinthe
 53090C4D Twin Stripe
 53090E84 Brakedisc 1
 530B4052 Paint 287
@@ -2084,16 +2408,20 @@ return [==[
 5313E828 Double Spare Wheel Mount
 5316E1E6 Livery 249
 531C3E00 Retro Build - Elite
-531F7DAC Livery 71
+531F7DAC Lime
 5325F6DA Winch
+532AD6AB The Keys
+532BBCEC Shakotan Red Panda
 5330C25A Flagship Stripe 1
 5339390F High Angled Canards
 53393E82 Graphite
+533A2C05 Berry
 533B2C5C Squared Canards
 533E9C94 Street Racing Build - Standard
 533FA32B Mud
 533FCF0A Wear 111
 5342A408 Rim Size (Rear) 10
+53443272 Yellow
 53445CD1 Luxury Build - Standard
 5349A3C4 Plate 34
 534D8FCE Lowrider Build - Advanced
@@ -2118,14 +2446,17 @@ return [==[
 537313DD Perforated Tips
 537431ED Curved Skirt
 5375E197 Retro Build - Advanced
+5376C20D Emilio's Auto Center
 53796E68 Factory Interior Config 58
 537AD3F4 Bug Catcher
+537AE291 Copper
 537BAB42 Caliper 29
 537DEDCB Paint 415
 5380D9D7 Retro Orange
+5381C5D2 Desert Storm
 538707A0 Denim
 538B2261 Accent Stripes
-538BB369 Livery 163
+538BB369 Torero
 538BE27C Bike Engine Colorway 51
 538F6A12 Angled Roof Rails
 538FA0AC Track 21
@@ -2135,28 +2466,37 @@ return [==[
 53956584 Seat Rf Lrdonk 1
 5395730E Factory Trim Preset 2
 5397757B Luxury Build - Advanced
-539D5A29 Livery 119
+539B7010 No Grille, Headlights or Roof Rack
+539CC00F Red 4
+539D5A29 Frosted
 539E3775 Retro Yellow
 53A1C9CA Aerial Lr Mnt 5
+53A26E95 Fade Suede
 53A6973B Donk Build - Elite
 53A87A31 Coffee
 53A99345 Overriders
-53AA5D6B Livery 165
+53AA5D6B Ultra
 53AAEDF4 Chameleon Elegy
 53AE062A Factory Interior Config 104
 53AE51E1 Square Side Facing Exhausts
 53AF48AE Modshop Styling Dependant 64
 53B76EDB Misc A Tarnished Medium Overlay
 53BBE9AE Ball Tow Hitch
+53BC1C5C V. Moody Construction
 53BF7CA1 Strapz Camo
 53C04062 Double Rear Bash Bars
 53C0E2DE Exposed Air Filter
+53C21F6A Wide Stripe with Badge
 53C3BF9C Bullbar Heavy 1
+53C3CFF1 Intense
 53C60C9F Twin Stripe
+53C68C31 Beater Bros Auto Repair
 53C8760B Off-Road Build - Elite
 53C8D0A3 Paint 407
+53CBA2AB Heavy Flow Cleaning
 53D1AABE Full Side Steps
 53D29C3D Twin Stripe
+53D42C3C Kinetline Motor Oil
 53D52B7F Piped Roof Rack
 53D57806 Factory Bike Forks Colourway 27
 53D76233 Factory Interior Configs Trim 5
@@ -2173,6 +2513,7 @@ return [==[
 53F0C214 White Hawx
 53F18DFA Capri
 53F2598A Interior Colormatch Exterior 10
+53F28577 Track Marks
 53F3D5B0 Int Acc Deliveryshelving 2
 53F42AE5 Propset Cargo 50
 53F4AD8C Off-Road Build - Elite
@@ -2187,6 +2528,7 @@ return [==[
 54056A5F Respray Chassis Suspension Options Motorbike 9
 540661A8 Twin Stripe Shaded
 54070901 Camber 7
+54070B0A Chepalle Race Tires
 5408A7D9 Subtle Donk Setup
 540A8C9D Redi Racer 3
 540AA6FD Oxygen Zombie Bobber
@@ -2197,30 +2539,36 @@ return [==[
 54161ED8 Muscle Build - Standard
 5416858E Side Stripe 1
 54174444 Muscle Build - Elite
+541A6465 Anodized Red
 541A9A5D Damaged Hood 1 Duct Tape1
 541D7C35 Height 31
 541E059A Interior Color Swatch1 30
 541E402B Camber 9
 541E8700 Vice
 541F5A21 Off-Road Build - Elite
+5422E74F Gold
 542425BA Wide Stripe
 542465D4 Plate 20
 54253832 Chassis Respray 59
 5426C807 Rim Colorway 32
 5429B908 Citrus Ganado
+542A4014 Rent-a-Brent Handyman
 542EBF8B Paint 58
 542F4D6E Interior Color Swatch2 143
 5433D30F Angular Diffuser
 5439829F Retro Roof Bars w/ Planks
+543DFB1E Cerulean
 543E4E1E Frame Derby 1
 54405633 Bolted Spoiler
 544070A1 Lizard
 54448757 Custom Splitter
 544782FE Retro Build - Advanced
 544B1504 Width 8
+544C3076 Long Pull Towing
 544C6A2A Flaming
 544CF19C Damaged Grill 3
 5453A552 Anodized Orange
+5453B227 Sunnyside
 54541943 Rim Colorway 651
 54549C41 Donk Build - Elite
 5454B911 Damaged Front Right Fender 2
@@ -2231,11 +2579,13 @@ return [==[
 54625E78 Aztec
 5462A6F7 Racing Build - Advanced
 546A8299 Muscle Build - Standard
+546C221D Jaguar Suede
 546D40D0 Machina 1
 546DEA24 Wheel Set 15
 546E0B6D Single Bash Bar
+546F5D3E VerMen Pest Control
 54704220 Damaged Foot Step L 2
-5470E432 Mudflap 33
+5470E432 Cartright Girls
 5471231F Truck Back Stickers 1
 547568B0 Bodywork 17
 547575DE Bodywork 40
@@ -2243,6 +2593,7 @@ return [==[
 54778B9D Mahogany
 547D13F1 Paint 22
 547DEA1F Two Tone Fill 3
+54829BEF Baumharder Dairy Farm
 5482A88B Damaged Front Right Fender 1
 548F38C0 Two-Faced 1
 54919749 Single Bash Bar
@@ -2264,14 +2615,17 @@ return [==[
 54A9310B Wheel Size -8 in
 54AB1587 Retro Roof Bars w/ Planks
 54AE6CB4 Paint Wear 76
+54AF77D3 Seafare
 54B23F1E Hot Rod Build - Advanced
 54B2D203 Propset Cargo 79
 54B4F4B0 Shards 'N' Strokes 1
-54B54ADC Interior Colormatch Stitching 126
+54B54ADC Pear
 54B77E83 Respray Wheel Rim2 4
 54B9D850 Donk Build - Elite
 54BA45EF Damaged Hood 6
 54C57D0C Retro Build - Standard
+54C719FB Dickerson Carpentry
+54C7EC06 Racing Green
 54C81738 Rim Colorway 497
 54CAD11D Damaged Hood 3 Duct Tape1
 54CBDBDC Street Splitter
@@ -2288,10 +2642,12 @@ return [==[
 54DF4BCF Skydiver
 54E15BE2 Squared Canards
 54E2E684 Paint 246
+54E6A79C Southern Charm Farm
 54E7BEFC Plate Text 159
 54E836F7 Rim Paint Type 18
 54E87427 Off-Road Build - Advanced
 54E9B49E Competition Splitter
+54EA4F6A Fair-Weather Roofing
 54EC9B77 Style 101
 54EF124C Ruby
 54F06981 Double Rear Bash Bars
@@ -2306,6 +2662,7 @@ return [==[
 55038F45 Extreme Off-Road Lift Kit
 550A2C12 Donk Build - Elite
 550BC55F Vapid 90s Rims
+550F9A51 GF 3
 5512530B Double Bash Bar
 55133B1E Luxury Build - Standard
 5513CA0C Respray Chassis Suspension Options Motorbike 3
@@ -2331,21 +2688,27 @@ return [==[
 553E3899 Retro Stripes Silver
 553F359B Racing Build - Advanced
 553FC6D4 Interior Respray 317
+554296D0 Painted
 5543B603 Chequered 1
 554616F6 Width 7
+5546F2AA Thrillbilly Flag (Worn)
 55494461 Retro Top Fill Gray Blue
 554D2D4E Tires (Rear) 4
 554FE566 Searchlight Heli 2
 5552E8B8 Multi-part Adjustable Diffuser
 5555BCB0 Tall Off-Road Bumper
+5557F1C2 Chrome 5
 5559E5AE Boom Tarnished Medium Overlay
 555BAEC9 Davis Straight Wire Bi-Wing
 555C8169 Interior Color Swatch3 97
 555FC2D8 Cactus
+55651924 Crocodile
 556935D3 Roadlines 2
+556E3F74 Big Boy Plants
 556E5FFD Factory Paint 49
 5572ECF2 Berserker Rush Green
 5578F415 Off-Road Bumper
+557AEC3B Rent-a-Brent Handyman
 557B9403 Ornate Gothique 1
 557E025E Gallivanter 10s SUV Rims
 557F138D Rim Colorway 423
@@ -2354,21 +2717,26 @@ return [==[
 5584C845 Rim Colorway 272
 55864643 Retro Top Fill Brown
 55873A74 Downward Facing Exhaust
+558A4794 August Hill Farm
 558B3019 Rim Size 22
 558E3821 Interior Color Swatch2 97
 558E52F2 Half-Tone Classic
+558ECD56 Hibiscus
+558FFF9A Cabernet
 5590337B Off-Road Build - Elite
 5591E677 Damaged Grille 4 Duct Tape1
 5592767D Rim Color
 5592D16F Z3Ro Dark Special 2
 5592DDE4 Side Stripe
 5596B9F1 Retro Rack w/ Rails
+559A8F50 Choppy Works Speed Shop
 559BEBAC Paint 120
 559C5139 Street Racing Build - Elite
 559EEBF0 Inset Twisted Donk Rims
 559F3D76 Brand Collection 4
 55A3AE48 Bodyshell Worn Heavy Overlay
 55A50A08 Street Racing Build - Standard
+55A64405 Quartz
 55A654B0 Sport Hood Lights
 55AA5484 Rim Size 4
 55AB630C Classic Stripe
@@ -2383,26 +2751,34 @@ return [==[
 55C74F8E Bike Engine Colorway 72
 55C9A767 Hot Rod Build - Standard
 55C9EFCE Paint 17
+55CC29BC Fupo Auto Parts
 55CD1A1E Off-Road Build - Elite
 55CD67B9 Cosmopolitan Yellow Inverted
 55CE6C6A Lowrider Build - Advanced
 55D0CA3C Black
+55D13946 Poly
 55D18F66 Street Racing Build - Elite
 55D651BE Sports Stripe
 55D6EDDC Custom Cover
 55D969B4 Large Plain Gloss Carbon
 55DB21E8 Rim Size 29
+55E31CB1 Harry Hookers
 55EBCAA8 Modshop Styling 59
+55ED2454 Mahogany
 55EDB79B Boat Number 28
 55EE0939 Tiger
 55EE9053 Paint Wear 139
 55F20D98 Jagged Layered 1
+55F32EB3 Torq (Embossed)
 55F4CE8D 24K Turned Gold
 55F572B0 Long Split Snowflake Rims
 55F7B23C Paint 93
 5600DBEE Sakiyama Multispoke Race Rims
-5601607A Livery 167
+560154ED Barnyard
+5601607A Peacock
 5603AC09 Light 40
+5603B976 Pattern 36
+5606EF1D No Wheels 2
 5609F21F Basta
 560B06E9 Rim Size 57
 560E4330 Lowrider Classic Violet
@@ -2414,6 +2790,7 @@ return [==[
 5619FBFF Perforated Tips
 561B4688 Alternate Litebeam Spray
 561ED072 Sunshade
+56254EA0 Emilio's Auto Center
 5627BBCE Retro Flames 1
 562ABA06 Powder
 562CBE9E Twin Stripe Outlined
@@ -2422,20 +2799,26 @@ return [==[
 56339CC6 Paint 431
 56343997 Canopy 1
 5638D748 Custom Skirts
+5639507D T-Wrex Race Cars 2
 563959D9 Rim Size 23
 563A724C Racing Build - Advanced
 563B364E Short Skid Plate
 563D448A Luxury Build - Elite
+5640192E Earl's Speed Shop
 56402103 Fairway
 5641EC2D Rim Colorway 165
 56424419 Street Racing Build - Standard
 564284A9 Retro Outline Silver
 56439C53 Muscle Build - Advanced
 56459CC4 Factory Paint Color 40
+5648C5E6 Ladybug
 564FAA38 Twin Stripe Outlined
+56503F04 Cheetah Leather
 56517231 Aggressive Side Steps
+56526C00 Grease
 56544852 Tyre Car 1
 5655378B Rim Colorway 462
+565690E1 Eagle Head and Flag
 56572E71 Factory Paint Color 59
 56585BC3 Off-Road Build - Advanced
 565B0761 Roof Box
@@ -2455,6 +2838,7 @@ return [==[
 567F43B4 Copper
 567FD324 Propset Cargo 227
 568573DE Paint 399
+5685B8D2 Slate
 5685DE61 Paint 229
 568675D0 10s Race Sport Rims
 5687859C Almond
@@ -2471,7 +2855,7 @@ return [==[
 56A3E518 Propset Cargo 172
 56A55AA6 Hot Rod Build - Advanced
 56A5E40E Double Wheelie Bars
-56A80CA3 Engine Bay Layout 68
+56A80CA3 Black 2
 56A93D06 Bed Lights 11
 56AAD831 Donk Build - Elite
 56AE6592 Overriders
@@ -2511,33 +2895,40 @@ return [==[
 56F16025 Factory Engine Colourway 24
 56F2E515 Hot Rod Build - Elite
 56F8E46E Fukaru Spray
+56F90124 Satin Accent Color
 56FA1A4A Factory Interior Config 119
 56FB6B4E Damaged Front Bumper 3
+56FFAA0D Pumpkin
 5704F111 Twin Stripe Outlined
 5707025A Paint 375
 5708785A Off-Road Build - Advanced
 570962BB Atlantic
 570A7A77 Paint 428
 570A8D17 Width 23
-570BEA29 Race Prep 3
+570BEA29 Off-Road Setup, Klutz Tires
 570E0330 Ebony
 571068A0 Muscle Build - Elite
 5711D47F Interior Colorway 104
 57181AA0 Modshop Styling Dependant 74
 5718E695 Off-Road Build - Advanced
+571C830A Gator
 571E3D93 Retro Build - Elite
 5720638E Truck Back Stickers 37
 5724A91D Interior Color Swatch3 59
 5724D355 Mystery Paint Job
 5725B090 Factory Paints Livery 17
 57288720 Retro Build - Advanced
+572A3F43 Stormen Repair
 572A9CFA Respray Engine Option 51
 572AFBD0 Chicano Deluxe 1
+572BC54D Faded Flag, Dark
+572CF534 Progen
 57302141 Large Forged Dry Carbon
 57316CF9 Baldur All Terrain Tires
 57349C83 Hot Rod Build - Advanced
 573A8EC6 Paint 381
 573AB4B6 Interior Respray 154
+573E7773 Tweed
 57404B46 Interior Color Swatch1 89
 5741B440 Paint Wear 38
 5742CCCE Forged Dry Carbon
@@ -2547,7 +2938,7 @@ return [==[
 5752C4F4 Rim Colorway 46
 575325AC Off-Road Build - Advanced
 57559BF1 Retro Build - Standard
-5758CB0E Interior Colormatch Stitching 71
+5758CB0E Tuscan
 575BBDF3 Custom Seat
 575CEC83 Retro Build - Elite
 5760579B Blue flame
@@ -2560,12 +2951,15 @@ return [==[
 5767C044 Light 18
 576814FF Retro Stripe Orange
 576D2261 Hot Rod Build - Elite
+576DF1D5 Torn Flag, Dark
 576E3E32 Fantasy Mistress
 576E48FC Retro Build - Elite
+57726DB9 Only Essentials
 5772EB1F Gilded Dubsta
 57733947 Antrax Speed Demon 2
 5777EC92 Plate Text 177
 5778F91C Tuner Exhaust
+577AACA2 Stark Tree Care
 577E1180 Wear 1
 5781FD31 Interior Color Swatch2 22
 5782F354 Camber 35
@@ -2574,9 +2968,10 @@ return [==[
 578C8531 Performance Hood
 57921779 Rim Truck 9
 579233A6 Modern Race Bucket Seats
-579CC475 Engine Bay Colorway 4
+579CC475 Stainless Steel
 579D2FAB Five Emergency Lights
 579E7756 Curved Winged Splitter
+579EB26B Satin Two-Tone Color
 579EDA8B Hot Rod Build - Elite
 579EDF98 Rugged Rear Mudguard
 57A1EDEB Retro Build - Standard
@@ -2591,15 +2986,20 @@ return [==[
 57C11135 Xero Racer Sponsor
 57C2C65F Dice-Tipped Aerial
 57C4549A Curved Winged Splitter
+57C4B857 Reptile
 57C8BA4F Pointed Front Mudguard
 57CAF56A Sport Seat
 57CBFC51 Twin Stripe Shaded
+57D3CF3E Parakeet
 57D70BB6 Two Tone 7
 57D810B2 Muscle Build - Advanced
 57DB0D49 Engine Bay Finish 48
+57DC6DA6 Big Boy Plants
 57E1512B Body Check
-57E18A22 Modshop Styling Seat Dependant 12
+57E18A22 Pussycat and Cherries
+57E4B73F Max-Temp Air Con
 57E64A65 Factory Paint Color 51
+57E6FBAE Camouflage
 57E7CB22 Street Spoiler
 57EBC12D Double Bash Bar
 57EBCCB4 Lowrider Classic 1
@@ -2609,8 +3009,11 @@ return [==[
 57F2A3CC Mystery Paint Job
 57F39C19 Hot Rod Build - Standard
 57F3E35C Spacing 20
+57F572E6 Kinetline Motor Oil
 57F96DFC Dual Pipe Exhaust
+57FA8525 Colored Fabric 2
 57FB89BC 18K Rose Gold
+57FB9E1A Thrillbilly Mud
 57FC5D06 00s Crawler Rims
 57FD5022 Modshop Styling Dependant 35
 57FDBA73 Height 11
@@ -2624,6 +3027,7 @@ return [==[
 580A251A Luxury Build - Advanced
 580D75B2 Spymaid X Edition 1
 58197D9C Conical Silencer
+581A5D8A Blossom
 581B0460 Damaged Front Bumper 2
 581C5503 Small Swivel Spotlights X6
 581E2299 Forged Dry Carbon
@@ -2631,7 +3035,7 @@ return [==[
 582AE550 Factory Wheel Layout 18
 582DC07F Custom Splitter
 582F6406 Interior Color Swatch3 91
-58362CA4 Livery 164
+58362CA4 Seafoam
 583968E7 OilU Racer 2
 5839BCED Industrial
 584057C6 Rim Colorway 455
@@ -2640,6 +3044,8 @@ return [==[
 584398FB Seat Rf Race 03a
 584480E1 Bike Engine Colorway 71
 584B9476 Custom Windshield
+584D753D Vice
+584FACFE Clay
 58502E5E Track 14
 5857D04B Double Bash Bar
 585CDD2C Single Bash Bar
@@ -2648,7 +3054,7 @@ return [==[
 585F3517 Trimmed 3 Spoke High-end
 585F8F4A Custom Exhaust
 586120BC Interior Respray 118
-5863462E Interior Colormatch Stitching 113
+5863462E Poly
 58647582 Off-Road Build - Standard
 5865E9DA Modern Rounded Mirrors
 58670BBE Race Hood
@@ -2662,16 +3068,23 @@ return [==[
 58768A0F Chocolate Deluxe
 587B20F4 Nitrous Boost
 587BC1A9 Gellhorn Raceway Edition 2
+587D2BD8 Green Tint
 587F7032 Aerial 3
 5883E3DA Street Racing Build - Standard
 5884EE90 Classic Stripe 3
 5885845C Interior Color Swatch3 69
+5885F64E Pattern 91-2
+58870937 Endline and Smoke
 5888045C Lowrider Build - Elite
 5889A77D Hot Rod Build - Advanced
+588C54D8 Hare
 588E2152 Abstract Racer 2
 588FD91D Side Stripe
+5891C429 Whack Job Lawn Care
+58927BBA Stark Tree Care
 58947CC9 Steel
 5897D892 Donk Build - Advanced
+589CCE21 Whack Job Lawn Care
 589CE4A2 Forgbilt Spoke Race Rims
 589E7D35 Hot Rod Build - Advanced
 589FC0DC Plate Text 72
@@ -2686,6 +3099,7 @@ return [==[
 58BD1A31 Muscle Build - Standard
 58BDE26C Retro Gray Blue
 58BF689C Simple Handguards
+58C22EDF Moss
 58C283A4 Damaged Front Bumper 3
 58C296D0 Scythe Flames 4
 58C4577F Luxury Build - Advanced
@@ -2714,25 +3128,34 @@ return [==[
 59180295 Sporty Roof Box
 5919CE0A Factory Paints Dependant 30
 591AF2B0 Haystack
+591B7980 Harry Hookers
 591DEC38 Dual Exhausts
 591E18D5 Plate Text 13
 591F72FD Paint Wear 134
 59208C6F Paint 165
+592452EF Iron
 592C0F9A Tyre Preset 82
 592E305F Mint
+592F181A Tan 2
 592FE63A Rim Size 12
 5930AD8A Street Racing Build - Advanced
+5930BC20 Hedging Your Pets
 5931B232 Multi-part Adjustable Diffuser
 593352A2 Modern Tall Wing
 5938B68E Hot Rod Build - Advanced
+59396DED Dusty
 593A0ABF Propset Cargo 107
 593AE6E2 Spacer 1
+593B0415 Dark Red Slashes
 593FF076 Retro Build - Standard
 59411AC4 Hot Rod Build - Advanced
+59430751 Ivy
 59446C16 Plain Dry Carbon
+594865BD Big Rig Auto Supply
 594901F7 Plate 19
 594AB95E Paint 239
 594CFDC6 Exterior Props 3
+594D0B80 Dragon in Clouds
 594E2A85 Track 3
 594EC46E Mudwasser
 59519640 Interior Color Swatch3 101
@@ -2752,7 +3175,7 @@ return [==[
 596E0389 Luxury Build - Standard
 596FCEBB Rim Colorway 39
 597180F7 Suspension 36
-5972239B Livery 7
+5972239B Pattern 19
 59753180 Track 5
 5975E0BA Dazzle Liquid
 59782BC8 Winch
@@ -2761,14 +3184,19 @@ return [==[
 5979116C Retro Build - Elite
 597A1D95 Damaged Trunk 1
 597CF29B Interior Respray 265
+597DCDC6 Dickerson Carpentry
+5983F75B Seafoam
 59843419 Twin Stripe
 59863C27 Rim Size (Rear) 14
 5986C0E3 Retro Build - Elite
+59891E9D Waving Flag (Worn)
 5989EB97 Double Rear Bash Bars
 598AA12A Restore Roof
 598B08D2 Amaranth
+598BBE57 Relic
 598C8BDD Spacecraft 1
-59901FD5 Chassis 33
+598F6DA6 Atomic Motorbike Sport Tires
+59901FD5 Accent Color
 599308BA Hot Rod Build - Standard
 599601FD Factory Paints Dependant 28
 5999D58E Muscle Build - Advanced
@@ -2781,7 +3209,8 @@ return [==[
 59A40D25 Paint 440
 59A45280 Modshop Styling Dependant 43
 59A55C42 Side Stripe
-59AA5214 Livery Layer 2 10
+59AA5214 Pattern 67-2
+59AC1FD7 Front Windows' Tint
 59B09A36 Mystery Paint Job
 59B228BA Dual Conical Silencers
 59B2662E Custom Windshield
@@ -2801,34 +3230,44 @@ return [==[
 59C97C21 Custom Bull Bars
 59CC778B Interior Color Swatch1 18
 59CD60A8 00s Split Rims
+59CEEB05 Surfer
 59CF37E0 Factory Trim Preset 37
 59D26C70 Aerial Lr Mnt 3
 59D2F196 Propset Cargo 124
 59D402D2 Western Flagship 4
+59D481BE No Wheels 2
 59D722B1 Dirty Rebel 2
 59D87787 Retro Stripes Gray
 59DEF361 Racing Build - Elite
 59EE7EDB Interior Respray 258
+59EF9274 Paintone Car Paint
 59F13EE2 Damaged Grille 3 Front Left Fender 3 Duct Tape1
 59F324E1 Retro Build - Elite
 59F3B4FD Rim Colorway 446
 59F67787 Aerial Lr Mnt 2
-59FCD4CA Livery 80
+59FCD4CA Taxi
 5A00BA45 Hot Rod Build - Elite
 5A0338FA Height 3
+5A059E9A Peanut
 5A0643B0 Squared Canards
+5A0A9F73 Taylor Speed Shop
 5A0F8F11 Flat Roof Bars
 5A10931C Luxury Build - Advanced
+5A13FA92 Waving Flag (Worn)
 5A15F4D2 Factory Trim Preset 46
 5A171741 Capped Classics
 5A17B730 Rectangular Exhaust
 5A187FA6 Cargo 16
 5A236F6E Single Rear Bash Bar
 5A250A42 Factory Trim Preset 51
+5A26318C Viper & Gunmetal
 5A2B8AF4 Ducktail
 5A2BD6FA Interior Respray 19
+5A2EF400 Taylor Speed Shop
 5A2EFFAB Damaged Hood 2
+5A322570 Flesh
 5A389FF4 Amber
+5A3AFBAC Progen
 5A3E02F5 Plate Text 136
 5A3E7523 Luxury Build - Elite
 5A3EDAC2 Interior Colorway 16
@@ -2844,10 +3283,11 @@ return [==[
 5A5781BA Factory Interior Config 122
 5A588EBA Paint Wear 8
 5A597910 Muscle Build - Elite
+5A5A6C79 Blade
 5A5C160C Bullbar 1
 5A5D059C Hawx Dirt Racer 1
 5A5E533C Off-Road Build - Advanced
-5A621D58 Respray Engine Option 9
+5A621D58 24K Brushed Gold
 5A640D4A Sixties Lines 3
 5A652347 Plate Text 105
 5A687841 Leonida State College Red
@@ -2857,7 +3297,7 @@ return [==[
 5A72592E Stock Truck Bed
 5A72E633 Retro Uni Spoke With Plastic Lip
 5A7352B6 Damaged Foot Step L 2
-5A76F4D5 Respray Exterior Options Flyer 11
+5A76F4D5 White 2
 5A775158 Racing Build - Elite
 5A7A3490 Suspension 25
 5A7A8912 Interior Color Swatch2 158
@@ -2866,21 +3306,25 @@ return [==[
 5A7D697C Propset Cargo 229
 5A7E41DE Paint 106
 5A813ECB Caramel
+5A8258D0 Lamb Chopshop
 5A840EEE Muscle Build - Elite
 5A8C3647 Racing Build - Advanced
 5A8D5C40 Chassis Respray 41
 5A8E2436 Damaged Hood 3 Duct Tape1
+5A8F5407 Suede & Cloth
 5A910F09 Donk Build - Standard
 5A9322DC Paint 44
 5A93D695 Rim Paint Type 20
+5A940A2E Pine
 5A9665FB Exhaust Offr 1
 5A975E19 Paint 366
 5A99A21D Respray Engine Options Motorbike 21
 5AA0677C Paint Type 46
 5AA1257D Red
 5AA15CE4 Engine Bay Colorway 32
-5AA2A60C Respray Exterior Options Softtop 9
+5AA2A60C Pumpkin
 5AA3E82D Factory Paints Dependant 21
+5AA76D0F Thrillbilly Flag
 5AA7D621 Grip 10
 5AA84692 Muscle Build - Advanced
 5AAC0B81 Dirt Track Racer 3
@@ -2899,7 +3343,9 @@ return [==[
 5ACB7D60 Floszen Classic Race Rims
 5ACC8309 Paint 385
 5ACEB83B Off-Road Build - Advanced
+5AD0AEC2 Beater Bros Auto Repair
 5AD49B73 Damaged Hood 1
+5AD64A77 Paprika
 5AD7B6F6 Bike Engine Colorway 5
 5AD9B93E Slate
 5ADB5EB0 Damaged Front Bumper 2
@@ -2912,7 +3358,7 @@ return [==[
 5AEB4048 Artist Ahol Sniffs Glue
 5AEC62E1 Street Racing Build - Elite
 5AECE15C Induction Cowl Hood
-5AED5F06 Factory Window Tint 9
+5AED5F06 Front 5% Back 20%
 5AF06977 Rim Colorway 306
 5AF3482F Respray Interior Material 9
 5AF56631 Modern Roof Bars
@@ -2920,11 +3366,15 @@ return [==[
 5AF820C9 Paint Type 48
 5AFC18DA Height 40
 5B09D427 Pizza Box
+5B0C8166 18K Gold
+5B0D5C17 Brown 4
 5B0E299D Rim Size 27
+5B0EF463 Big Boy Plants
 5B0F9AA0 Paint 273
 5B15B717 Retro Orange
 5B163E35 Lipped Wing
 5B1E56E1 Retro Build - Advanced
+5B200222 Ladybug
 5B20628A Factory Paint Color 133
 5B20ADC9 Interior Color Swatch2 73
 5B2415C6 Large Flake Glitter Flip
@@ -2934,9 +3384,13 @@ return [==[
 5B2C7552 Forgbilt Ice Kids
 5B34C38B Muscle Build - Standard
 5B3651E2 Skinny Chopper Forks
+5B3776E8 Cloudy Blue
+5B38AEF3 Rainforest
 5B3BC502 Plate Text 111
 5B3BF689 Wide Stripe
 5B3DD662 Top Fill
+5B41ADE5 Dark Flag (Worn)
+5B423CEE Litebeam Tires
 5B42940B Factory Interior Config 87
 5B4388F2 Revolver Shifter Head
 5B4422E7 Interior Color Swatch1 104
@@ -2949,10 +3403,12 @@ return [==[
 5B50A839 Wheel 32
 5B52408D Small Bore Exhaust
 5B569236 Modshop Styling Dependant 13
+5B57A99F Harbor
 5B57D780 Factory Interior Config 2
 5B5B491C Single Bash Bar
 5B5FA4F5 Single Bash Bar
 5B61F3E1 Off-Road Build - Elite
+5B65FEBD Yacht
 5B67058A Blazin' Flames
 5B67C1B3 Full Black
 5B6EAA9E Luxury Build - Elite
@@ -2974,6 +3430,7 @@ return [==[
 5B942EE6 Engine Bay Layout 71
 5B94D9F3 Classic Build - Elite
 5B9584EB Racing Build - Elite
+5B995779 Pattern 84-2
 5B9EDA5E Bolt-on Canards
 5BA1F545 Propset Cargo 126
 5BA348D7 Propset Cargo 168
@@ -2983,6 +3440,7 @@ return [==[
 5BA8BE82 Winch
 5BA8E2C0 Skirts w/ Bolted Winglets
 5BA8E79A Schyster
+5BABE08B Sunset
 5BAD1AC7 Center Caps 100
 5BAF59F0 Street Racing Build - Elite
 5BB04384 Boat Name 18
@@ -2993,6 +3451,7 @@ return [==[
 5BB71707 Twin Stripe
 5BB898FD Rim Colorway 552
 5BBC6431 SOB Large Track Turbofan Rims
+5BC09164 Tucker's Citrus Farms
 5BC28676 Donk Build - Standard
 5BC3D0C9 Single Rear Bash Bar
 5BC4946A Muscle Build - Elite
@@ -3000,8 +3459,9 @@ return [==[
 5BCA77E2 Interior Respray 169
 5BCA7C7D Street Racing Build - Standard
 5BCC2B86 Paint 338
+5BCD311F Good Time Fencing Outlet
 5BD10020 Ducktail
-5BD32F3B Livery 79
+5BD32F3B Fossil
 5BD85993 Retro Build - Advanced
 5BD85EF3 Paint Type 4
 5BDA8E55 Propset Cargo 102
@@ -3014,6 +3474,7 @@ return [==[
 5BEA1C17 Street Racing Build - Elite
 5BEAE81C Finned Splitter
 5BEE72AF Street Splitter
+5BEE7356 Anodized Purple
 5BF31894 Hawx Racer 3
 5BF4FA03 Retro Street Snowflakes
 5BF5FF0B Propset Cargo 251
@@ -3024,7 +3485,7 @@ return [==[
 5C00F014 Oval Mirrors
 5C00F079 Hot Rod Build - Standard
 5C011C1B Modern Piped Roof Rack
-5C01236E Chassis Respray 20
+5C01236E Galvanized Black 2
 5C016EAF Donk Snowflake Spokes
 5C025377 Bodyshell Tarnished Light Overlay
 5C054401 Padded Handlebars
@@ -3034,6 +3495,7 @@ return [==[
 5C0A05F2 Damaged Front Left Fender 2
 5C0C2D43 Interior Color Swatch2 91
 5C0D732C Twin Stripe Shaded
+5C10F49D Emilio's Auto Center
 5C1A5426 Modern Off-Road Bumper
 5C1AC45A Paint 197
 5C1C5B31 Off-Road Build - Elite
@@ -3045,19 +3507,24 @@ return [==[
 5C26C189 Hot Rod Build - Elite
 5C2CC478 Rim Colorway 616
 5C2CDA20 Twin Trumpet Chopper Exhausts
+5C2F5EF8 No Rear Left Wheel
 5C32A908 Paint 407
+5C36247A Cyan Accents
 5C365D4D Font Type 36
+5C403F15 Burgundy & Gunmetal
 5C40D98F Paint 421
 5C40E2AA K.G Speed Chonki-Dori Rims
 5C41DEDA Paint 288
 5C4481E1 Interior Respray 200
 5C44E896 Oval Exhaust
-5C45F24E Interior Colormatch Stitching 74
+5C45F24E Sunshine
 5C49E413 Crazy Trumpets
 5C522F5B Boat Interior Respray 60
 5C54131D Donk Build - Advanced
 5C558180 Street Racing Build - Elite
 5C56BBD3 Lowrider Build - Elite
+5C578839 Tiger Suede
+5C5E45BE Pattern 88-4
 5C66A336 Large Bore Exhaust
 5C685327 22K Turned Gold
 5C6AD4F1 Retro Build - Standard
@@ -3065,6 +3532,7 @@ return [==[
 5C6C33C8 Hurricane Anime
 5C6E2469 Hot Rod Build - Standard
 5C71A629 Retro Build - Advanced
+5C72B9C9 Somber
 5C76A2DC Vented Hood
 5C7905DC Respray Chassis Suspension Options Motorbike 1
 5C7AE513 Siren
@@ -3078,6 +3546,7 @@ return [==[
 5C87D09D Tow Hitch
 5C88142A Paint 163
 5C8A6468 Damaged Bon Mesh 2
+5C8C1B51 Foliage
 5C8C4AC1 Bolt-on Diffuser
 5C8D8D17 Street Racing Build - Standard
 5C8E96B2 Paint 202
@@ -3088,6 +3557,7 @@ return [==[
 5C953767 Mermaid
 5C97A09A Bed Wall Mounted Cage w/ Grab Handles
 5C99CCF9 Caliper 6
+5C9A51F1 Above Snakes Salvage
 5C9BA177 Muscle Build - Elite
 5C9BFF26 Wheel Size +9 in
 5C9CF7CE Truck Back Stickers 12
@@ -3095,24 +3565,31 @@ return [==[
 5CA2378C Claw Tarnished Heavy Overlay
 5CA34C05 Propset Cargo 198
 5CAEE690 Bodyshell Rusty Heavy Overlay
+5CB009AD Sky
+5CB4B4B4 SOB and Pfister
 5CB94071 18K Gold
 5CBAFC2B Large Bolt-on Diffuser
 5CBB2C26 Capped Roof Bars
 5CBBA0A2 Boat Respray 61
-5CC4EFC6 Mudflap 27
+5CC455C1 Sunset
+5CC4EFC6 Jobuilt Oval (Embossed)
 5CCB06AA Half Fill
+5CD227C2 Dirty Peach
 5CD3A1BA Racing Build - Elite
 5CD96555 Chalk
 5CDD880B Luxury Build - Standard
+5CE245C7 Earthy
 5CE2F2B5 Paint 388
 5CE34825 Paint 368
 5CE6BD0E Muscle Build - Elite
 5CE82204 Lowrider Build - Elite
-5CE8C3D5 Factory Trim Preset 197
+5CE8C3D5 Stainless Steel
 5CE9E158 Redline VIII
 5CF371C1 Full Color
+5CFA89E2 Black & Stainless Steel
 5CFB6C31 Street Racing Build - Standard
 5CFC9B2F Retro Build - Advanced
+5CFD706C Deer Skull
 5CFDF4E2 Racing Build - Standard
 5D01A01C Paint 76
 5D07D730 Factory Engine Rotor Layout 17
@@ -3127,7 +3604,10 @@ return [==[
 5D1971AA Cylinderboom Rusty Heavy Overlay
 5D1ABE09 Stripped Hood
 5D1EE1B8 Twin Stripe Shaded
-5D23C04E Interior Colormatch Stitching 43
+5D1F5DBC Salmon
+5D23C04E Onyx
+5D2531C3 Sea Wash
+5D254993 Plain Fabric 4
 5D2720E7 Plate 49
 5D2AEBF3 Interior Respray 143
 5D2BBBBA Int Acc Deliveryshelving 3
@@ -3136,12 +3616,16 @@ return [==[
 5D33E7B8 Paint 235
 5D34513F Dubois '24 Racer
 5D36DE10 Suspension 16
+5D385ECE 12K Gold 2
 5D38E188 Ball Tow Hitch
+5D3AF3F5 Andy's Auto Garage
 5D4172F6 Rim Colorway 411
 5D426574 Classic 10s Rims
 5D42BC6A Bolted Retro Roof Bars w/ Planks
+5D435575 Andy's Auto Garage
 5D44EEFD Style 65
 5D4569A9 Respray Engine Options Motorbike 24
+5D4764E4 Ole Gene Pool Cleaner
 5D4808B6 Height 54
 5D495258 Crème Brûlée
 5D4A0421 Perforated Innards Exhaust
@@ -3153,6 +3637,8 @@ return [==[
 5D5698B0 Paint Wear 85
 5D56F63C Camber 1
 5D589B43 Sport Stadium Exhaust
+5D5C6BD2 Black 6
+5D5C95B9 Planet
 5D5DD853 Single Bash Bar
 5D62BD20 Engine Tune 59
 5D63FE34 Smoothed Forks
@@ -3169,10 +3655,12 @@ return [==[
 5D7155A8 Damascus Tools Truck 1
 5D715DFB Exterior Respray 66
 5D72E100 Rim Size 6
+5D75C14D Light Green Slashes
 5D77C040 Damaged Front Bumper 1
 5D78EAB9 Donk Build - Advanced
 5D78F810 Stadium Exit Pipes
 5D79361C Wide Stripe
+5D797284 Fast Sal's Speed Shop
 5D7A72F9 Diablo
 5D7B9FF8 Street Racing Build - Advanced
 5D7BB6F4 Reinforced Wheelie Bar
@@ -3182,6 +3670,7 @@ return [==[
 5D80474E Bent Handlebars
 5D81E2FD Barnyard
 5D830E46 Classic Spotlights X3
+5D863AE4 Southern Charm Farm
 5D886816 00s Yosemite Rims
 5D886E0E Front Bumper Offr 6
 5D88940D Brake Preset 15
@@ -3197,11 +3686,14 @@ return [==[
 5D9DBD0B Paint 29
 5D9DF3EC Factory Interior Configs Seat 8
 5D9ED0B9 Lowrider Build - Standard
+5D9F2C6D Spoiler Alert Chop Shop
 5DA0AA08 Modshop Styling Dependant 85
 5DA23209 Donk Build - Elite
 5DA51F6A Damaged Front Bumper 1
+5DA59BD9 Beechwood & Crème Brûlée
 5DA70D2A Camo Multi Terrain
 5DAC1F07 Piped Roof Rack
+5DAC2899 Frosted
 5DB1713C Single Bash Bar
 5DB34702 Height 23
 5DB71791 Center Caps 86
@@ -3226,6 +3718,7 @@ return [==[
 5DEA7954 Small Double Bore Exhaust
 5DEBABBB Damaged Tool Box L 1
 5DEBC3CF Camber 12
+5DEBCFE4 Paintone Car Paint
 5DEDCFEE Quick Release Tank Cap
 5DEEDB0E Style 40
 5DEF1C39 Factory Wheel Layout 90
@@ -3247,11 +3740,15 @@ return [==[
 5E11CD0A Plate Text 190
 5E122638 Vipertube Dirt Racer 3
 5E143C0A Custom Bull Bars
+5E19943A Anodized Green
 5E23A19A Scythe Flames 1
+5E23FDA2 Eaton & Knapp Builders
 5E244E7A Propset Cargo 106
+5E26A8D9 Absinthe
 5E279035 Height 34
+5E2E8C97 Shark
 5E2E9CE0 Donk Build - Elite
-5E303DFC Livery 12
+5E303DFC Alternate Camo Splinter 3
 5E306571 Damaged Front Bumper 3
 5E31CC63 Luxury Build - Elite
 5E3342E9 Chrome
@@ -3259,26 +3756,33 @@ return [==[
 5E36B700 Paint 9
 5E3B9567 Twin Stripe Outlined
 5E3EC4C7 Overriders
-5E3F0F8B Interior Colormatch Stitching 82
-5E40768E Factory Suspension 5
+5E3F0F8B Maroon
+5E40768E Body Color
 5E477977 Dirt 24
 5E489E66 Reinforced Wheelie Bar
 5E4E4FAF Bodyshell Worn Heavy Overlay
 5E4EBF3B Exterior Respray 2
+5E4F6947 Blush Pink
 5E50A5F7 Off-Road Build - Advanced
 5E51DBA7 Respray Engine Options Flyer 2
 5E52FE4F Luxury Build - Advanced
+5E5394E6 Berry
 5E55FA2F Factory Trim Preset 144
+5E56C3D4 Satin Body Color
 5E585CEA Bison Deluxe 2
+5E5992DE Pearly Tips
 5E59B4AC Uni Spoke High-end Wheel
 5E59DDB6 Side Stripe
 5E5D7857 Dre Hood
+5E5D9F20 Progen 4
 5E637A70 Street Racing Build - Elite
 5E697FE8 Rim Colorway 243
 5E6CC41F Exterior Respray 111
+5E73CC72 Aztec
 5E75F408 Engine Tune 57
 5E77C171 Molded Carbon Tub Seats
 5E791AD4 Lowrider Build - Elite
+5E7ABDD2 Rent-a-Brent Handyman
 5E7B5550 Factory Wheel Layout 11
 5E7BB2D8 Drag Wing
 5E7D27BC Canopy 1
@@ -3303,13 +3807,16 @@ return [==[
 5E9CA59A Dual Exit Angled Pipes
 5E9E562A Custom Rear Mudguard
 5E9EEE0F Premium Exhaust
+5E9FB098 Black 2
 5EA01EC8 Factory Engine Rotor Layout 15
 5EA19F9E Haystack
 5EA36F1B Factory Trim Preset 147
 5EAB9210 Beaded Off-Road Rims
 5EAC04DF Paint 313
+5EAF2B78 DNF Construction
 5EB37073 Street Shards 2
 5EB567FC Damaged Hood 3 Duct Tape3
+5EB5BD29 Big Rig Auto Supply
 5EBD42B2 Factory Trim Preset 60
 5EBDB557 Paint Wear 164
 5EC2BC30 Boat Respray 8
@@ -3321,12 +3828,14 @@ return [==[
 5ECF4C3F Factory Wheel Layout 58
 5ED15DD4 Muscle Build - Elite
 5ED4A0B8 Classic Rims
+5ED6DAE0 Emotional Wreck Racing
 5ED6E0B8 Standard Roof Rack
 5ED9667B Racing Build - Elite
 5EE1705F Street Racing Build - Elite
 5EE1737A Paint 52
 5EE36507 Retro Roof Bars w/ Planks
 5EE6EDF7 Mystery Paint Job
+5EE7164C Zebra Suede
 5EEAB444 Retro Build - Advanced
 5EEC4E7A Pro-Racer Sponsor 1
 5EF06520 Off-Road Build - Advanced
@@ -3346,18 +3855,21 @@ return [==[
 5F172627 Boat Respray 35
 5F178D8A Rim Industrial 17
 5F17C84F Wide Stripe
+5F1840D5 Stay Back 300 ft
 5F18BAC9 Livery 51
 5F1979B3 Luxury Build - Elite
 5F1A763B Tourist Luggage
 5F1B10CC Track 10
 5F1B7D44 Paint 317
+5F1B8945 Rook City Building
 5F1E6770 Damaged Front Left Fender 1
 5F23BB51 Toad Licker 2
 5F24947B Interior Color Swatch2 8
 5F2AB95A Stadium Exit Pipes
 5F2B051F Hot Rod Build - Elite
+5F2C6961 Raven
 5F2DD5A2 NVSpeed Off-Road Paddle Tires
-5F312008 Factory Window Tint 19
+5F312008 50% Black
 5F3468E8 Rim Colorway 135
 5F367C68 Off-Road Build - Elite
 5F36CE43 Plate 48
@@ -3368,7 +3880,7 @@ return [==[
 5F419F19 Nplate Derby 1
 5F41E236 Off-Road Build - Standard
 5F4312F0 Rim Colorway 36
-5F448A88 Livery 10
+5F448A88 Pattern 31-2
 5F47DEF9 Exterior Respray 86
 5F48500B Factory Interior Config 134
 5F4A864B Mystery Paint Job
@@ -3382,28 +3894,36 @@ return [==[
 5F60760D Respray Engine Options Flyer 3
 5F6110CF Cylinder Rusty Heavy Overlay
 5F61A747 Square Winged Skirts
+5F62EB4C Hazelnut
 5F655223 Mystery Paint Job
+5F656F87 Ztampede Motorbike Off-Road Tires
 5F6699E7 Propset Cargo 199
 5F672AAD Paint 445
 5F697455 Square Slanted Exhaust
 5F6CAD24 Factory Wheel Layout 92
 5F6E0FD1 Interior Respray 262
 5F7054B1 Tall High-end Seats
+5F73BA4C VerMen Pest Control
+5F763DC7 Big Joe Speed Shop
 5F82941B Style 68
+5F84B90C Long Pull Towing
 5F87995B Roof Att Offr Med 10
 5F896571 Propset Cargo 130
 5F8BE1FC Black Plastic
 5F90558D 24K Gold
 5F9093B8 Half Fill
+5F96B79A Kalaga
 5F9710A6 Double Canards
 5F97D291 Down in the Fairway
-5FA20D91 Livery 231
+5FA20D91 Berry
 5FA28ABA Cargo 13
+5FA3B654 Beechwood
 5FA428BD Stripey 1
 5FA4329C Damaged Front Bumper 3
 5FA720AC Pol Cargo Partition 1
 5FA909BF Paint 41
 5FAD15FB Time Machine Red
+5FAE6768 Front 10% Back 30%
 5FAF3750 Squared Side Steps
 5FAFAF2F Venomous Marshall
 5FB2B980 Modshop Styling 3
@@ -3411,6 +3931,7 @@ return [==[
 5FB40724 Paint 38
 5FB51990 Paint 202
 5FB6099E Downward Facing Exhaust
+5FB719B9 Cloudy Blue
 5FBC5DB3 Paint 236
 5FBC80F4 Muscle Build - Standard
 5FBE0CD3 Muscle Build - Advanced
@@ -3420,16 +3941,21 @@ return [==[
 5FC83147 Mystery Paint Job
 5FC8E967 Welded Off-Road Bumper
 5FCC4DCF Off-Road Build - Elite
+5FCD8625 Choppy Works Speed Shop
 5FD0153F Race Sprocket
 5FD196E1 Lowrider Build - Standard
 5FD36BB9 Glamor Caddy
+5FD6BAAF Pattern 62
 5FD78C22 Uniformly Cutout Bull Bars
 5FE0CDCE Factory Paints Dependant 11
+5FE3B1C2 Villalobos Logistics
 5FE52FBB Interior Color Swatch2 96
 5FE6B9D6 Double Wheelie Bars
+5FE70AFA Breakfast
 5FE95650 Chassis 47
 5FF00E3D Street Racing Build - Advanced
 5FF19E6B 22K Brushed Gold
+5FF25AD1 Progen 4
 5FF39308 Retro Build - Elite
 5FF48933 Retro Build - Advanced
 5FFA152C Keep Leonida Pollinated
@@ -3447,6 +3973,7 @@ return [==[
 600ECF65 Large Gloss Carbon
 600F3BD5 Bike Engine Colorway 43
 6012BF34 Racing Build - Elite
+6013F6D0 Paintone Car Paint
 60152BD6 Donk Build - Standard
 6015AAE4 Damaged Rear Bumper 3
 60179BF1 Rim Respray 20
@@ -3454,6 +3981,7 @@ return [==[
 601EAE9D Rim Colorway 279
 6020A7FA Bolted Retro Roof Bars w/ Planks
 6024B5FC Racing Build - Elite
+602509DD Fog
 60280762 Lowrider Build - Standard
 602A1CC4 Lowrider Build - Standard
 602B7B9F Paint Type 19
@@ -3462,27 +3990,36 @@ return [==[
 602D2A8E Suspension 30
 602E336C Gunmetal
 60320116 Spiralled Donk Rims
+6032593E Red 2
 60344C7B Rim Offset 6
-603530D0 Interior Colormatch Stitching 69
+603530D0 Tangy
 60355F57 Winged Double Canards
 6035EFE7 Propset Cargo 255
 60362B98 Paint 174
 6037751B Engine Bay Layout 65
+6037D4F6 Andy's Auto Garage
 603CB1F9 Camo Woodland
 6040F615 Engine Bay Layout 55
+60429147 Red 7
+60448774 No Rear Left Wheel
+60484526 Acid
 604B6BE5 Double Rear Bash Bars
 604C82B2 Dash VIP Rims
 604FB16E Terada Sports Edition 3
 60576138 Live Fast, Drive Faster!
 60583BBE Street Hood
+605B4588 DeepEndable Pool Cleaners
 605C28A1 Single Pole Plate Mount
 605C5C93 Donk Build - Advanced
+605C9E5B Big Joe Speed Shop
 605D3EB9 Paint 215
 605F2DC6 Cerulean
+60625CFF Slanted Stripes
 6062E170 Sleazy
 60630E58 Triple Side Facing Exhausts
-606434C7 Headlight Tint 1
+606434C7 No Tint
 60684D5E Dropped Mirrors
+606C8E20 Rook City Building
 606DAB6E Peaked Skirts
 606ED171 Center Caps 49
 6071A834 Raptorade Racer
@@ -3492,14 +4029,16 @@ return [==[
 607B25C1 Paint 411
 607C94C2 Street Canards
 60802437 Engine Bay Colorway 31
-6083C2E4 Tire Lettering 1
+6083C2E4 White Band
 608ABD60 Classic Build - Advanced
 608AD8EC Concave Muscle Rims
 608B5044 Competition Front Mudguard
 60904864 Paint 56
+60906FC8 DeepEndable Pool Cleaners
 6093D7CB Twin Stripe Shaded
 6094F5C0 Curved Retro Roof Rack
 60989845 Seat Rf Street 5
+609AD4C8 Neil & Bob's Garage
 609BA2ED Paint 201
 609E173E Uniformly Cutout Bull Bars
 609E6D36 Rounded Snorkel
@@ -3511,23 +4050,28 @@ return [==[
 60A9A22F Paint Wear 125
 60A9C57F Paint Wear 27
 60AC8648 Paint 92
+60AC9010 Deer Skull
 60AD007C Luxury Build - Elite
-60B0BD24 Respray Engine Option 13
+60B0BD24 Textured Ladybug
 60B432B9 Twin Stripe Outlined
 60B47DB8 Small Bore Conical Silencer
 60B57CFC Boat Name 48
-60B74BBD Factory Paint 13
+60B74BBD Two-Tone Color
 60BA3AD6 Rim Colorway 601
 60BA735E Double Bash Bar
 60BB5283 Off-Road Build - Advanced
 60BBFD69 Street Racing Build - Elite
 60BD2893 Racing Build - Standard
 60BDCFCD Bubblegum Growler
+60C0CB5F Dark Brown 3
 60C13F50 10% Black Tint
 60C26CF5 Chassis 58
 60C50E47 Paint 439
 60C7451B Style 87
+60C80913 Ubermacht 3
+60C9A191 Street Racing Build - Advanced
 60C9ACED Style 92
+60CA0F05 Emotional Wreck Racing
 60CBD3D8 Paint 395
 60CFBC18 Twin Stripe
 60D08FA1 Stock Roof
@@ -3536,6 +4080,9 @@ return [==[
 60D516AA Rim Size 14
 60D62E76 Half Fill
 60D778E7 Paint 291
+60D78128 Mercury
+60D91772 DeepEndable Pool Cleaners
+60E2F4C6 Off-Road Build - Advanced
 60E5611C Twin Stripe
 60E580C9 Factory Paint Color 65
 60E7157A Side Window Stickers 14
@@ -3547,7 +4094,7 @@ return [==[
 60F76E03 Modshop Styling Dependant 83
 60FA855D Luxury Build - Advanced
 60FE3A93 Street Racing Build - Advanced
-60FFE4AC Modshop Styling 9
+60FFE4AC Pink
 61044443 Retro Wing
 6104C273 Factory Trim Preset 152
 6106B490 Damaged Hood 1
@@ -3562,12 +4109,14 @@ return [==[
 610EAF58 Progen
 611327E2 Racing Build - Advanced
 6116BDAC Rugged Windshield
+611AF7D5 Pink Slashes
 611C1194 Street Racing Build - Elite
+61216918 Endline
 612379F9 Paint 400
 6123AAE7 RON Retro Racer 3
 6124328E Retro Brown
 61249037 Paint 161
-61251445 Interior Colormatch Stitching 11
+61251445 Chalk
 612684DF Double Bash Bar
 6128912D Titani Italiani
 61291C46 Chain Hot Rod Wheel
@@ -3580,6 +4129,8 @@ return [==[
 6138B2BF Wide Stripe
 613E26BA Muscle Build - Elite
 6144CB11 Single Rear Bash Bar
+61455DF1 Black 3
+6145E1B5 Flaming
 61461F93 Twin Stripe Outlined
 6147EAC3 Style 43
 614A4490 Factory Paint Color 122
@@ -3591,6 +4142,7 @@ return [==[
 61550403 Street Racing Build - Elite
 6155B784 Paint 120
 61561027 Retro Build - Elite
+615982A0 Midnight
 615D0E4F Luxury Build - Standard
 615DD057 Brakedisc Sport 1
 615DF76B Flat Middle 3 Spoke
@@ -3604,6 +4156,7 @@ return [==[
 617370EE Redwood Cigarettes Racer
 617DBD98 Rim Colorway 98
 6180A605 Pink
+61856F74 Hedging Your Pets
 61862BCB Twin Stripe Outlined
 618A1EB3 Respray Interior Material 12
 618A3BD7 Single Rear Bash Bar
@@ -3617,21 +4170,28 @@ return [==[
 61946B53 Thick Splitter
 6194AA05 Stock Truck Bed
 6195724A Paint 135
+6195D2B6 Eagle Head and Flag
 6196010C Seaweed
+61978106 Ubermacht 3
 61985D02 Door Tarnished Light Overlay
 6199F19C Center Caps 61
 619BE003 Wear 36
+619D791B Pink Tint
 61A4E0FE Double Bash Bar
 61A74732 Square Slanted Exhaust
+61AB1187 Piccia 5
 61AE4BD5 Aggressive Off-Road Bumper
 61AE92C1 Dazzle Warning
-61B0BD34 Engine Bay Finish 15
+61B0BD34 Anodized Green
 61B0CA21 Interior Color Swatch2 163
 61B1F6DB Classic Street 3 Spoke
 61B70991 Paint 311
+61BB30B7 Hazelnut
+61BCFC51 Atomic Paddle Tires
 61C49CB3 Cargo 3
 61C52C38 Roofext Taxi Cv 1
 61C69E85 Halogen bulbs
+61CDE634 Red
 61D03534 Boat Name 35
 61D057DA Factory Wheel 1
 61D173C8 Race Wing
@@ -3643,18 +4203,22 @@ return [==[
 61D831A7 Damaged Grille 4
 61D8376E Factory Paint 16
 61DB5F76 Plate Text 175
+61DC16C0 Pear
 61E246BF Interior Color Swatch3 46
 61E40171 Street Racing Build - Standard
 61E43A9E Luxury Build - Standard
 61EBB75C Lowrider Build - Advanced
+61EEDF76 Bikini Girls
 61F0A4C7 Truck Bed 8
 61F1E318 Factory Paint Color 31
 61F21397 Aristocrat
 61F4B057 Width 9
-61FA71C4 Livery 195
+61F6FD50 Lugrats Customs
+61FA71C4 Sea Wash
 61FED21A Retro Stripes Gray
 62022165 Side Stripe 2
 620424FB Camber 4
+620467FD Wet Dreams Pool Cleaners
 6207E00E Zebra Print
 620BC964 Retro Gray
 620D6C50 Stainless Steel
@@ -3672,9 +4236,11 @@ return [==[
 621EBB4E Center Caps 24
 621F6B66 Stripe Taper 2
 621F8AE7 Street Racing Build - Standard
+6221B5FB Cheeky
 622818E5 Paint 375
 622973FE Classic Roof Rack
-622A782F Window Tint 3 5
+6229BA58 Ole Gene Pool Cleaner
+622A782F 100% Black
 622AF3DF Hot Rod Build - Advanced
 622B6545 Paint 90
 622C87AE Army Tanker 2
@@ -3684,6 +4250,7 @@ return [==[
 6230ECE3 Anodized Black
 6234ECBC Propset Cargo 140
 62351E72 Rim Colorway 577
+6235331D Southern Charm Farm
 62354E26 Luxury Build - Advanced
 62369725 Fuchsia
 62374E6E Factory Paints Dependant 4
@@ -3695,7 +4262,10 @@ return [==[
 623CCCEA Cyber Runner
 623D890F Alternate Camo Multi Terrain
 624177C9 Roof Utilityrack 1
+6241A252 One-Tow-Three Hauling
+6243EBCF Nightshade
 6245668D Respray Exterior Options Motorbike 9
+6245EA84 Brown
 62461DA4 Double Spare Wheel Mount
 62490632 Rim Colorway 316
 624B84E3 Muscle Build - Standard
@@ -3703,14 +4273,16 @@ return [==[
 6252EA41 Retro Rack w/ Rails
 6259A617 Angular Canards
 625BB4E5 Plate Text 164
+625D0A9B Peanut
 625F2BC9 Rail Mounted Roof Bars
 62668F32 Retro Silver
 626B87A5 Tall Off-Road Bumper
 62707BCB Plate 79
 6270CDAA Sticker Truckback Graffiti 7
 6270D146 Street Racing Build - Standard
-627274D2 Interior Colormatch Stitching 94
+627274D2 Nocturnal
 627AB510 Racing Build - Elite
+62805BC9 Zenshin Drift Tires
 6280CB59 Competition Front Mudguard
 62813987 Yellow LEDs
 6281AF1E Retro Build - Standard
@@ -3719,15 +4291,19 @@ return [==[
 62889D0E Bodywork 33
 628A3437 Hot Rod Build - Standard
 628C0341 Lowrider Build - Elite
+628D0D5F No Wheels
 6291ABDB Factory Paint Color 93
 6292EA41 Retro Silver
+62939551 Zebra Cloth
 6298F586 Extended Front Mudguard
 629D3612 Maroon
 629D7303 Int Acc Deliveryshelving 1
 62A07528 Paint 408
+62A2573B Dark Blue Tread
 62A5F3D2 Paint 309
 62A92E36 Donk Build - Elite
 62AA8903 Street Racing Build - Advanced
+62AC6939 Sunset
 62AFC732 Diablo
 62B2DE81 Luxury Build - Elite
 62B41B7F Retro Build - Standard
@@ -3735,12 +4311,16 @@ return [==[
 62B94DC3 Light 38
 62BA429D Full Seat
 62BC5143 Extruded Skirts
+62C4CC0F No Wheels 2
+62C52D1F Kinetline Motor Oil
 62C7F00A Maroon
 62CC0258 Ink
 62CDB8B9 Bike Trim Colorway 31
 62CEF9C8 Lowrider Build - Advanced
 62CF49FB Double Wheelie Bars
+62D49A8A Girl with Pistols (Worn)
 62D532EF Boat Interior Respray 3
+62D57B44 Lime
 62D5A75C Retro Stripes Beige
 62D5D475 Interior Colorway 128
 62D84715 18K Gold
@@ -3751,12 +4331,15 @@ return [==[
 62E1CF09 Tempesta
 62E3B3E1 Racing Build - Advanced
 62E3DC13 Hot Rod Build - Elite
+62E428AF Emilio's Auto Center
 62E58E92 Fractal 10s Sport Rims
 62E72BEE Vice City Plaque
+62E8CA25 Dirty Champagne
 62E8E24C Damaged Hood 5
 62E92624 Antler
 62EB598C Tall Trumpets
 62EC0832 Muscle Build - Advanced
+62EC8C9A Tumbleweed
 62ECF5FF Off-Road Build - Elite
 62EFB249 Width 31
 62F1F004 SFW Beaded Concave Fives
@@ -3771,6 +4354,7 @@ return [==[
 630A1086 Contender Splash 3
 630AF3E6 Paint Type 31
 630D6D22 Factory Trim Preset 83
+630E65CC Emotional Wreck Racing
 630E84F2 Dual Pipe Exhaust
 630F4081 Aufmotzer
 630F505F Paint 57
@@ -3789,25 +4373,31 @@ return [==[
 632511B5 Interior Respray 188
 63260CE6 Triple Emergency Lights
 632C921A Off-Road Build - Standard
+632EE009 Pfister 3
 63309394 Damaged Rear Bumper 2
 63311E3F Modern Off-Road Bumper
+633164D0 Two-Tone Color & Black
 6333B4A9 Squared Side Steps
-63372268 Window Tint 2 1
+63372268 No Tint
 6337906C Style 80
 6338E469 Wear 19
+633B10D2 Lagoon
 633B6E61 Hot Rod Build - Elite
 633D7D12 Replacement Part 4
 633ED17F Double Meshed Trumpet
 633F15F7 Sizing: 12
 633F3DE3 Booty Bang Nimbus
+634084AF Paintone Car Paint
 6345BD19 Cosmic
 63488539 Wheel Size +1 in
+6348A653 Ink
 634E3F0E Retro Build - Elite
 634FDFBA Conical Muscle Fives
 6353A24D Anodized Pink
 6357FD6E Paint 237
 63587982 Double Bash Bar
 635AEFB0 Front Bumper Derby 2
+635CE460 Almond
 635D44B8 Retro Build - Standard
 635FA3C6 Angled Long Skid Plate
 6360AC79 Vented Hood
@@ -3832,11 +4422,13 @@ return [==[
 6385AC45 Lowrider Build - Elite
 638695CD Curved Winged Splitter
 6386C793 Paint 139
+6387F92B Fupo Auto Parts
 638896E2 Sizing: 18
 63898BEE Paint Wear 5
 638C44AE Propset Cargo 248
 638E5E20 Baby Blue Fade
 63909D0B Style 35
+6390A8B0 Southern Charm Farm
 6391CD2F Stadium Exit Pipes
 63950AB6 Closed Sprocket
 63957C69 Paint 45
@@ -3849,18 +4441,22 @@ return [==[
 63A2C0D8 Street Skirts
 63A65058 Aggressive Off-Road Bumper
 63AA0EA6 Center Caps 77
+63ABC929 Rainforest
 63B26DC3 Retro Stripes Beige
 63B45061 Perforated Tips
 63B88A9A Side Facing Exhausts
+63BA029B Max-Temp Air Con
 63BD5AAD Midnight
 63C1C69A Track 21
+63C4965F Woodpecker
 63C6E0A8 Conical Muscle Fives
 63C9F78D Angular Double Canards
 63CBD1D8 Flight Number 1
 63D6C09F Aggressive Splitter w/ Bolt-on Fins
 63D7ECE7 Emerald Dials
-63D800C8 Interior Colormatch Stitching 17
+63D800C8 Shiny Black
 63D9D4FA Retro Build - Elite
+63E3D769 Cerulean
 63E5CD42 Lowrider Build - Advanced
 63E61EF0 Mystery Paint Job
 63E8BEC5 Factory Truck Bed 14
@@ -3873,15 +4469,20 @@ return [==[
 63F05637 Pear
 63F0F3D9 Rim Colorway 310
 63F148EF Camo Swamp
-63F35A9C Interior Colormatch Stitching 100
+63F35A9C Peacock
 63F3DE0D Train Number 2
 63F3EA2B Boat Respray 78
 63F59C43 Tyre Motorbike American 1
+63F6D51C Towjobs & Salvage
 63FB2188 Rim Respray 8
+63FCDAD7 Pattern 92-6
 6400A4C7 Double Classic Canards
+6403292E Choppy Works Speed Shop
 64034A65 Plate 39
+64051D2B Stark Tree Care
 64058224 Interior Respray 225
 64063B63 Tires (Rear) 19
+640741ED Acid
 64085806 Flat Wing
 640C2021 Rim Colorway 520
 640C6C11 Font Type 44
@@ -3889,6 +4490,7 @@ return [==[
 640D694C Speaker 4
 640DC19C Interior Color Swatch1 29
 640F2DFE Interior Colorway 67
+640F357A Fupo Auto Parts
 64108847 Twin Stripe Shaded
 64110997 24K Gold
 64129682 Interior Respray 198
@@ -3909,9 +4511,11 @@ return [==[
 64332831 Curved Skirt
 643579E2 Racing Build - Elite
 6436AC7E Mystery Paint Job
-643872BC Factory Window Tint 8
+643872BC Front 5% Back 10%
+643CBCE7 Big Rig Auto Supply
 643ED7EF Factory Engine Rotor Layout 16
 64440913 Paint 340
+64463D5F Lugrats Customs
 644661BD Rim Paint Type 22
 6446BD2D Viper
 644723CE Bolted Retro Roof Bars w/ Planks
@@ -3922,6 +4526,7 @@ return [==[
 64532A50 Paint 49
 6453B578 Respray Interior Options Motorbike 2
 64543EF9 Hot Rod Build - Advanced
+64551FE6 Forst (Embossed)
 64572E35 Rim Colorway 466
 6458D5BC Paint 113
 645BBE11 Street Splitter
@@ -3929,10 +4534,13 @@ return [==[
 645F7CF9 Wear 95
 64611731 Muscle Build - Advanced
 6467D69E Wide Stripe
+6469DD5C Rook City Building
+646A6368 Spoiler Alert Chop Shop
 646B0C56 Leonida State College White
 646B5BC6 Muscle Build - Standard
 646CE67C Paint Type 44
 64744479 Propset Cargo 230
+6474BF8A Neil & Bob's Garage
 6478BCAF Grill Intake
 6478C2B9 Muscle Build - Standard
 647B18E7 Twin Stripe Shaded
@@ -3960,11 +4568,14 @@ return [==[
 64A9E6A3 Sour Lemon
 64AE4D2E Square Winged Skirts
 64AEC5C2 Triple Side Facing Exhausts
-64B01E66 Interior Colormatch Stitching 44
+64B01E66 Void
 64B04FCC Retro Build - Advanced
-64B207A9 Livery Layer 2 23
+64B207A9 Pattern 91
 64B5E6AE VBLVD Racer
 64B61FB8 Paint 260
+64BA6009 Shakotan Red Panda
+64BB23E0 Jaguar Leather
+64C0324A Pattern 87
 64C1D278 Curved Dual Winged Skirts
 64C253E9 Biker Flames 4
 64C4921B Cutout Uni Spoke Wheel
@@ -3972,30 +4583,38 @@ return [==[
 64C963BD Griffin Shooting School
 64CBBE69 Paint 309
 64D036F6 Classic Canards
+64D07430 Fast Sal's Speed Shop
 64D0CF00 Vented Hood
 64D2DE89 Damaged Front Left Fender 1
 64D3D55A Propset Cargo 184
 64D5EAB6 Plate Text 52
 64D69B7C Plate Text 5
+64D6F656 White
 64D74843 Camber 15
 64DA84D7 Tartan Suede
+64DE3CE8 Whack Job Lawn Care
 64E115BC Rim Respray 46
 64E39A3B Bus Route 3
 64E5CDC6 Damaged Front Bumper 1
+64E697AD DeepEndable Pool Cleaners
 64E8C07D Muscle Build - Elite
 64EC5115 Style 97
 64EE42AB Width 36
 64F2F5E4 Side Stripe
+64F6817A Fairway
 64F6AC4F Classic Tank Cap
 64F72A1B Luxury Build - Advanced
 64F7CA7C Plain Gloss Carbon
+64FA29C6 Hardy Removals
 64FE9CB5 Small Wing
 6501524D Center Caps 41
 6502F2EA Off-Road Build - Elite
 6503D80C Rear Window Stickers 6
 650AA1EB Rail Mounted Roof Bars
-650B1454 Livery 220
+650B1454 Graphite
 650F1EDA Rim Colorway 301
+650FFB65 Spoiler Alert Chop Shop
+651147D9 Chrome
 65153ED5 Paint 217
 65185DC5 Luxury Build - Advanced
 651C5F6A Paint 229
@@ -4004,34 +4623,49 @@ return [==[
 65221437 Interior Color Swatch1 48
 65238E74 Two Tone Splice 2
 65248902 Triple Emergency Lights
+65289B58 Pfister 4
 652CE12D Exterior Respray 132
+652FB49E Moss
 653115FF Paint 226
+6533B3D9 Mahogany
 653810CA Boat Name 50
 653A321F Rim Colorway 633
 653E5761 Simple Sump Guard
 653EFE01 Bodywork 1
 65410955 Single Rear Bash Bar
+65433B45 Dark Green
 65436AA4 Luxury Build - Advanced
+65447559 Whack Job Lawn Care
+654684E4 Dickerson Carpentry
+6546DBDC Spoiler Alert Chop Shop
 654EB661 Paint 20
 654F797B Donk Build - Advanced
 655152E9 Hot Rod Build - Advanced
 65517D78 Retro Blue
 65564439 Track 20
+65573E9E Marauder
 6557A903 Interior Color Swatch1 135
 655B82F9 Plate Text 108
+655C1FF6 Hardy Removals
 65606B0C Wheel Size -5 in
+65628B2C Day Dot Body Works
 65637B81 Aggressive Off-Road Bumper
+6564BD3C Taxi
 6566EF53 Interior Color Swatch2 27
 6568030B Interior Colorway 118
 65698292 Rim Colorway 599
 656A4BFF Hot Rod Build - Advanced
 656DC670 Simple Bolt-on Diffuser
+6570C4EA Monogram Leather
+65711C06 Tartan Leather
 6571813F Twin Stripe
 6574601A Paint 232
+65752F05 Bricked Up Builders
 657623BB Retro Build - Elite
 6577AB2E Off-Road Build - Standard
 657BC5D1 Modshop Styling Dependant 89
 65806164 Glitterbomb APOC
+6584AA5F Pink LEDs
 658749BB Licorice
 65874ADD Luxury Build - Elite
 658839AA Interior Respray 119
@@ -4051,8 +4685,9 @@ return [==[
 65A4E6C2 Graphite
 65A896FB Curved Retro Roof Rack
 65A8B7D5 Rim Colorway 336
-65A9A8AF Interior Colormatch Stitching 41
+65A9A8AF Bitter Plum
 65AB52BA Paint 236
+65ACE896 Carbon
 65AD8D90 Factory Paints Dependant 33
 65AE9FF8 Factory Paints Dependant 6
 65AF683B Lowrider Classic 2
@@ -4063,6 +4698,7 @@ return [==[
 65B781B5 Royal
 65B92475 Muscle Build - Advanced
 65BD8A6C SFW Retro Stars
+65BE4D9C Blush Pink & Crème Brûlée
 65BE5498 Interior Colorway 110
 65BF0987 Slanted Tall Exhaust
 65BF179D Roll Cage
@@ -4085,6 +4721,7 @@ return [==[
 65D216B9 Reinforced Wheelie Bar
 65D2903D Tyre Preset 83
 65D2BC40 Rim Colorway 42
+65D40F6C Jaguar Leather
 65D4258B Twin Stripe Shaded
 65D6645C Medium Donk Setup
 65DB41FD Serpent Crawler 3
@@ -4095,6 +4732,7 @@ return [==[
 65E52332 Artist Marcus Blake
 65E79D89 Muscle Build - Standard
 65E9D98F Twin Sprung Aerials
+65EB8C7C Big Joe Speed Shop
 65EC9FFE Racing Build - Standard
 65EEDD14 Respray Interior Material 16
 65F27FF6 Paint 402
@@ -4102,7 +4740,9 @@ return [==[
 65F41B8F Damaged Rear Bumper 3
 65F5E3D7 Light Smoke
 65F7650F Street Racing Build - Advanced
+65F77BD7 Cerulean
 65FBCC07 Double Butterfly Blower
+65FE9BB2 Matcha
 65FEEBAB Retro Stripes Silver
 65FF0ED7 Nemesis 3
 6600B7D5 Chassis Tarnished Medium Overlay
@@ -4112,23 +4752,28 @@ return [==[
 66058D18 Cosmos
 660624B0 Pill Shaped Air Filter
 6607CDDB Stadium Butterfly Blower
+6607D8CC Baumharder Dairy Farm
 660880B9 Paint 189
 660C5543 Double Rear Bash Bars
 660DEA5C Masflo Racing Sponsor 1
 66147044 Retro Build - Standard
 6615088A Tyre Preset 22
+66165791 Villalobos Logistics
 6616F4BD Rusty Heavy Overlay
-6617314F Livery 206
+6617314F Amaranth
 66179F2B Rippa Race Track 2
 661E4889 Retro Build - Advanced
-6622F961 Factory Suspension 7
+6622F961 Red
 6624F1D2 Street Racing Build - Elite
+66274D3D Pitch Please Roofers
 6627CEB2 Alternate NVSpeed Off-Road Tires
 66286D32 Chassis 28
 662915F2 Interior Respray 204
 662BAFD6 No Panniers
+662EBB0D Big Joe Speed Shop
 66310C27 Exterior Respray 117
 6631AA2F Hot Rod Build - Advanced
+6633253F Long Pull Towing
 6637CE5A Twin Stripe Shaded
 6637E27E Custom Skirts
 6638EE13 Medium Stub Silencer
@@ -4139,14 +4784,17 @@ return [==[
 66467C5D Factory Paint Color 1
 66488B49 Commander
 66488CC0 Double Bash Bar
+664A83FB Eaton & Knapp Builders
+664CCC0B The Keys
 6650AF28 Chassis 34
+6651C89F Muscle Build - Elite
 66522416 Smoothed Forks
 66579EB2 Factory Trim Preset 7
 66581CFF Boat Respray 38
 665879BC Angular Diffuser
 665C1F01 Custom Gold
 665C6F81 Off-Road Build - Standard
-665E9EE9 Exterior Respray 17
+665E9EE9 Accent Color
 6660EDC8 Slanted Pipes
 666168D8 Muscle Build - Advanced
 66638BA5 Gunmetal
@@ -4159,11 +4807,14 @@ return [==[
 667302B0 Sporty Roof Box
 667646DE Lowrider Build - Standard
 667655BA Retro Street Splitter
+6676B296 Choppy Works Speed Shop
+667B8EF9 Emotional Wreck Racing
 667FB6CA Wire Mount Mirrors
 6681FDC2 Retro Build - Standard
 6684CEB3 Damaged Rear Bumper 1
 668528AE Royal
 6685D579 Curved Wing
+6692CDFE No Front Right Wheel
 6694DE52 Roof Rails
 6695AD2A Interior Color Swatch3 61
 669AA433 Font Type 50
@@ -4171,6 +4822,8 @@ return [==[
 66A0D0B0 Rim Colorway 421
 66A1364E Ornate Gothique 4
 66A19D20 Lightweight Steelie
+66A45667 Neil & Bob's Garage
+66A4A16C Rust
 66A6E68D Damaged Foot Step L 3
 66A769F3 Damaged Front Bumper 3
 66A851B2 Damaged Front Bumper 3
@@ -4179,6 +4832,7 @@ return [==[
 66B0EED9 Wheel 20
 66B2CF93 Race Prep 22
 66B473D3 Factory Trim Preset 42
+66B4F2DC Olive
 66B5120E Cylinder Right1 Tarnished Medium Overlay
 66B58BB0 Street Small Bore Exhaust
 66BA0A16 Street Racing Build - Advanced
@@ -4210,13 +4864,16 @@ return [==[
 66E855BE Alternate Laced Up Bi-Wing
 66E957B6 Int Cage Histr 9
 66EA3951 Dirty Champagne
+66EE3B17 Jet Kitten and Alien
 66EE9333 Green Sunstrip
 66F02EB2 Piped Roof Rack
 66F2D516 Ball Tow Hitch
+66F36546 Pattern 10-2
 66F52944 Bike Engine Colorway 82
 66F6011A Paint 403
 66F85E39 Gunmetal
-66FAC01B Engine Bay Colorway 2
+66FAC01B Textured Flaming
+66FCB949 Hibiscus
 66FD810E Racing Build - Advanced
 66FD8BF4 Plate Text 128
 66FDB86A Modern Roof Rack
@@ -4229,17 +4886,19 @@ return [==[
 6709AD16 Lowrider Build - Standard
 670C80FC Multispoke 10s Rims
 670D140A Factory Wheel Dependant 19
-670E73AB Engine Bay Colorway 5
+670E73AB Black
 670F8D4C Chassis 23
 67109C97 AR
 67110D82 Curved Skirt
 6711681A Dirt 8
-671504DC Window Tint 1 11
-6716E723 Seat 23
+671504DC Cyan
+6716E723 Hare 3
 67174233 Donk Build - Standard
 67174340 Off-Road Build - Standard
 6717EBC5 Custom Black and Gold Fins
+671B1DE5 Emotional Wreck Racing
 671E3FDA Damaged Front Left Fender 1
+6721C748 Red & Crème Brûlée
 67241304 Muscle Build - Advanced
 67258400 Interior Colorway 8
 672A5219 Curved Retro Roof Rack
@@ -4257,13 +4916,16 @@ return [==[
 674B2EDB Panel Tone 1
 674D1AA8 Factory Wheel Layout 16
 674EA761 Spacecraft 2
-674EE10C Livery 42
+674EE10C Pattern 95
 675595A4 Floszen Modern Snowflakes
 675E60F4 Brand Collection 5
 675F8A00 Damaged Front Bumper 1
 675FF06F Paint 383
+6760CB5E Pattern 75-2
+67633CCC Pegassi 5
 6767885F Stock Rear Bumper
 676B08D2 Square Exhaust
+676CDA69 Red 2
 676E693A Interior Color Swatch3 60
 676F3F29 Paint 161
 677080D4 Brake Preset 24
@@ -4271,6 +4933,7 @@ return [==[
 67746174 Street Racing Build - Elite
 67756148 Dual Winged Skirts
 677B15DA NEDS Road Monster 3
+677BFF69 Pattern 80
 677C080C Yellow
 677D9948 Off-Road Build - Elite
 677E2224 Small Thin Lightbar
@@ -4282,6 +4945,8 @@ return [==[
 67880A63 Angled Roof Scoop
 6789C71E Purple Flames 1
 6793889F Muscle Build - Elite
+6793F2F7 Kinetline Motor Oil
+679433E5 Pattern 53
 67946B3C Experimental 1
 67984EFF Donk Build - Standard
 679BE1EF Two Tone Lines 4
@@ -4295,20 +4960,27 @@ return [==[
 67ACB165 Twin Short Chopper Exhausts
 67AD1C63 Bogskimmer Sea Sparrow
 67AE2AD1 Celebration Caddy
+67B0359B Eaton & Knapp Builders
 67B361EC Boat Interior Respray 96
 67B45054 Retro Blue
 67B4D566 Race Wing
 67B7B704 Factory Engine Rotor Layout 4
 67BB452A Damaged Front Left Fender 2
+67BD684B Brown 4
 67C25DF0 Forks Mesh Rusty Light Overlay
 67C53FA1 Retro Gray
 67C907D4 Rim Offset (Rear) 3
 67C90EF2 Lowrider Build - Elite
 67C98E03 Bolted Roof Scoop
+67CF78D1 Crimson
+67CF89C3 Eagle Painting
 67D39222 Width 11
 67D39C33 Tyre Preset 50
+67D47D4D Emotional Wreck Racing
 67D50BA4 Zenshin Pro Racer 3
 67D53B08 Factory Interior Config 14
+67D65B99 Berry
+67D6AD6F BJ Muscle Tires
 67DA506D Truck Back Stickers 31
 67DD201C Paint 188
 67DDE3D2 Double Bash Bar
@@ -4319,12 +4991,13 @@ return [==[
 67EB4FBE Off-Road Build - Standard
 67EDCDC2 Off-Road Build - Advanced
 67EE009E Exhaust Offr 2
-67EE5178 Livery 11
+67EE5178 Pattern 63
 67EF84AC Aerial Lr Mnt 2
 67F29EFC Twin Stripe Shaded
 67F2A95B Respray Chassis Suspension Options Motorbike 10
 67F50648 Street Canards
 67F8849A Mystery Paint Job
+67F9074F T-Wrex Race Cars
 67FA22F0 Donk Build - Standard
 67FC2F8E Engine Bay Finish 30
 67FEE0AE Muscle Build - Advanced
@@ -4341,16 +5014,22 @@ return [==[
 680C34BD Wheel Size +10 in
 680CB9BE Interior Color Swatch2 138
 680D7A9F Double Side Facing Exhausts
+680F2C2D VerMen Pest Control
 680FC616 Interior Color Swatch2 134
+680FDFB7 Tiger Cloth
 68116811 Camber 10
 6811C6B9 Style 46
 6812C156 Twin Stripe
 6813801F Interior Color Swatch1 13
 6815F5E6 Rim Colorway 278
+6816BB87 Mercury
 681E75A2 Paint 186
+681EF3E8 Turquoise Tread
 68200FF4 Street Racing Build - Elite
+68221AC6 Lipstick Kiss
 68256BEE Fathom
 682943CE Plate Text 7
+682C89EE Harry Hookers
 682CE937 Double Rear Bash Bars
 68343F2A Dori Dubois Savage 4
 68346AD8 Dried Rose
@@ -4362,9 +5041,12 @@ return [==[
 683EAA63 Muscle Build - Advanced
 683F9392 Engine Bay Layout 88
 6840FEC1 Body Kit Widearch 1
+6841E3D0 Haystack
 6843C29C Muckspreader Bandito
+684413CF Pink Accents
 6845CDE6 Paint 170
 68465CD0 Retro Build - Standard
+684C5678 Thrillbilly Flag (Worn)
 684F6C3F Paint 103
 684F73F6 Tweed
 6851CB76 Drag Chute
@@ -4378,6 +5060,8 @@ return [==[
 685B162D Interior Respray 73
 685CB3CC Cutout Classics
 685F00AE Sensei Turbofan Rims
+685F5B5B Pattern 92-12
+685FE708 V. Moody Construction
 68602B93 Rim Size 58
 68632E17 Curved Bolt-on Diffuser
 6864A361 Restore Front Bumper
@@ -4390,19 +5074,23 @@ return [==[
 68756E56 Rim Colorway 52
 6875CD66 Muscle Build - Standard
 6876CE1E Paint 173
+6878BE83 Camo Spring Dusk 11
 687BBD4B Single Rear Bash Bar
 687DAB14 Luxury Build - Elite
 687E24D9 Factory Trim Preset 73
 687EB740 Factory Paint Color 84
 687F43BB Custom Diffuser
+6880679D Dried Rose
 6885AA32 Camo Environment
 688BBE26 Interior Respray 109
 688DB516 XhausTech Long
+6892FEF1 Long Pull Towing
 68937652 Bike Trim Colorway 8
 68950E32 Pomegranate
+68952413 Choppy Works Speed Shop
 689B7D54 Paint Wear 54
 689C9A3F Damaged Grill 1
-689DBDBA Rear Windscreen Tint 1
+689DBDBA Windscreen's Tint
 689DE595 Light 17
 689FB361 Radar
 68A0F7A2 Sticker Truckback Graffiti 3
@@ -4418,6 +5106,7 @@ return [==[
 68AC89ED Propset Cargo 170
 68ACDCD5 Chequered 2
 68AD7B83 Interior Respray 128
+68AEFC8D Girl with Machine Gun (Worn)
 68AF8B9C Simple Side Pipes
 68B19777 Luxury Build - Elite
 68B3957C Muscle Build - Standard
@@ -4440,7 +5129,7 @@ return [==[
 68D909E2 Style 88
 68DA9ACA Retro Gray Blue
 68DB090B Plate Text 169
-68DB4388 Windscreen Tint 2
+68DB4388 Front Windows' Tint
 68DC4FB7 Street Skirts
 68DE41C6 Interior Color Swatch3 50
 68DF87E1 Light 13
@@ -4448,6 +5137,7 @@ return [==[
 68E24B1F Rim Offset 1
 68E30E0C Track Lines
 68E6E98B Paint 238
+68E7CEDF Beater Bros
 68E7EDE5 Lowrider Build - Standard
 68EAE543 Paint 371
 68EDAFA7 Retro Build - Advanced
@@ -4462,14 +5152,16 @@ return [==[
 6901E601 Blue
 69048356 Retro 2 Spoke With Charcoal Accent
 69069CB7 Exterior Respray 175
-6909A36F Interior Colormatch Stitching 80
+6909A36F Candy Apple
 691126C4 Rim Colorway 304
 6911AE2B Two Tone 6
+69134731 MTL in a Frame
 691A6208 Lowrider Build - Elite
 691E9EDE Anodized Blue
 691FCE5C Off-Road Build - Standard
 692013E9 Luxury Build - Standard
-6922442D Window Tint 1 5
+6922442D 50% Black
+692375E7 Stripe with Round Badge
 6927E2CF Lagoon
 692AC7A2 Muscle Build - Standard
 692F5D70 Respray Engine Option 23
@@ -4497,6 +5189,7 @@ return [==[
 695EF231 Retro Brown
 695FC3E3 Twin Stripe Shaded
 6960F28D Twin Stripe
+696320D6 Champagne & Gunmetal
 6964295F Custom Skirts
 6967F26F Street Racing Build - Elite
 69694B77 Track 13
@@ -4504,20 +5197,26 @@ return [==[
 696AEFAD Wear 31
 696AFBCF Damaged Front Bumper 1
 696B9205 Propset Cargo 194
+696BFC43 Industrial
 696C69B3 Cutout Star Fives
 6972F0A6 Elephant
+69732B80 Viper
+69770B5C Chrome
 697722A2 Twin Stripe Outlined
 697B5005 Paint 287
+697DB64B Emotional Wreck Racing
 697E4D4B Off-Road Roof Rails
 69874213 Jagged 3
 69894F92 Wide Stripe
+69913444 Pebble
 69920D6A Curved Splitter
 69922181 Street Racing Build - Standard
 69946493 Stock Truck Bed
 6994817A Boat Interior Respray 31
+6994C383 20% More Tire
 699883EB Race Track Stripe
 699CB1A7 Propset Cargo 261
-699CDE27 Livery 59
+699CDE27 Graphite
 699DE3C7 Tow Hook
 699F2B01 Rear Bumper Offr 2
 699F5F64 Aerial 6
@@ -4526,20 +5225,23 @@ return [==[
 69A44DD8 A/C Stripe White
 69A6EF05 Engine Bay Layout 59
 69AA66C1 Lowrider Build - Advanced
+69ADD1BF Svetlana Zagadka
 69B3DDEA Donk Build - Standard
 69B40D18 Hood 1
 69B44702 Luxury Build - Elite
 69B486BF Seat Lf Offr 3
-69B888F3 Livery 36
-69BBBC71 Window Tint 3 12
+69B888F3 Pattern 90
+69BBBC71 Yellow
 69BEC17C Paint 357
 69BF496B Racing Build - Elite
 69BFA15D Damaged Front Left Fender 1
 69C0A4B5 Single Rear Bash Bar
 69C2A4F8 Gloss Orange
+69C2F8BF Dickerson Carpentry
 69C48743 Damaged Fuel Tank 1
 69C4D6CA Retro Stripes Silver
 69C86D9E Flat Street Diffuser
+69CA822E Full Jaguar
 69CC970E Tyre Preset 76
 69D1B87B Interior Color Swatch2 50
 69D30398 Light 33
@@ -4553,28 +5255,33 @@ return [==[
 69E1ACC7 Piped Side Steps
 69E2C386 Rim Colorway 16
 69E53207 Guilty Red
+69E7CED0 Tan
 69EB9E3A Plate 72
 69EBB7F4 Oval Exhausts
 69EBC271 Engine Bay Finish 21
 69EC17E8 Serpent Sponsorship 3
-69EC78C8 Window Tint 1 17
+69EC78C8 Yellow
 69EEE51F Muscle Build - Elite
 69F0B5B7 Racing Build - Standard
 69F26419 Hot Rod Build - Advanced
 69F4D17A Chassis 29
 69F5C3B7 Muscle Build - Elite
 69F68564 Racing Build - Advanced
+69F84182 Pattern 92-10
 69FEFCFE Brake Preset 23
 69FF4C46 Interior Respray 218
 6A03AF21 Antrax Sports X-Treme 2
 6A043B0A Factory Truck Bed 19
 6A05AB99 Brakedisc 7
+6A06027C Deer Skull (Worn)
 6A07638A Street Racing Build - Advanced
 6A0A15D4 Paint 267
 6A0B5791 Twin Stripe Outlined
+6A115143 Litebeam Tires
 6A117414 Angled Roof Scoop
 6A11C459 Abstract Racer 1
 6A15BEB0 Popovič Racer 3
+6A182B18 Shiny Black Plastic & Painted
 6A19498D Aerial 1
 6A196DD7 Meshed Roof Rack
 6A1A2F27 Factory Wheel Layout 83
@@ -4611,17 +5318,21 @@ return [==[
 6A679758 Interior Color Swatch3 21
 6A6C980E Bike Trim Colorway 10
 6A6D239F Yellow Litebeam
+6A6F48E1 Tire Labels and Tag
+6A705BFD Charcoal
 6A72CAE6 Off-Road Build - Elite
 6A72F6AC Twin Short Chopper Exhausts
 6A737741 Muscle Build - Elite
 6A76F9CE Font Type 35
 6A78DB55 Lowrider Build - Advanced
-6A8052C9 Window Tint 3 2
+6A7B85C9 Wavy Zebra Leather
+6A8052C9 5% Black
 6A808376 Off-Road Build - Elite
 6A8409EC Hot Rod Build - Elite
 6A868179 Nplate Derby 1
 6A8C1D07 Stock Truck Bed
 6A8DE583 Damaged Front Right Fender 3
+6A90DA4A Green 3
 6A9268CC Racing Build - Elite
 6A93F54F Modshop Styling Dependant 34
 6A9549F8 Twin Stripe Outlined
@@ -4629,14 +5340,18 @@ return [==[
 6A9A3831 Damaged Front Bumper 2
 6A9A62B8 Dazzle Glitched
 6A9BB914 Race Forks
+6A9CC77B 40% More Tire
 6A9E6FEE Juicy
 6AA0732F Street Diffuser
 6AAC0262 Wear 68
+6AAEB749 Torn Flag, Dark
 6AAF24B8 Street Racing Build - Elite
+6AB0E54D Interstate with Badge
 6AB18C8D Raptorade Sponsorship 3
 6ABD5811 Tyre Quad American 2
 6ABD89B9 Mesa Mountaineer 2
 6AC057E5 Yellow Fukaru
+6AC1534C Only Rear Right Wheel
 6AC25D7A Exterior Respray 39
 6AC624EA Street Racing Build - Standard
 6ACAEAAC Small Roof Scoop
@@ -4647,8 +5362,10 @@ return [==[
 6ACFFE67 Engine Panels 1
 6AD56B62 Twin Stripe Outlined
 6AD87121 Bolted Spoiler
+6AD912FD Sandstone & Crème Brûlée
 6ADAB42F Retro Build - Advanced
 6ADBEE9A Modshop Styling 57
+6ADCB24E Earthy
 6ADD69DE Extruded Skirts
 6ADD7547 Street Racing Build - Standard
 6ADDA432 Wheel Set Wheelsize R 1
@@ -4661,7 +5378,7 @@ return [==[
 6AED532E Interior Color Swatch1 24
 6AEE12D6 Donk Build - Elite
 6AF3BB85 Canopy 1c
-6AF4E86F Interior Colormatch Stitching 60
+6AF4E86F Gravel
 6AF581D5 Double Bash Bar
 6AF649FE Factory Paints Boat Layout 8
 6AF93FBF Paint 222
@@ -4671,6 +5388,7 @@ return [==[
 6B02F36D Tall Triple Butterfly Blower
 6B02F94F Onyx
 6B066840 Three Butterfly Blower
+6B0A6F05 Cloudy Blue
 6B0D8E8A Off-Road Build - Advanced
 6B0E1C42 Luxury Build - Elite
 6B117728 Styled Piped Retro Roof Rack
@@ -4682,24 +5400,31 @@ return [==[
 6B1ECEAF Factory Paint Color 29
 6B202466 Height 51
 6B20EF77 Donk Build - Elite
+6B2567E2 Bricked Up Builders
 6B2859FE Single Bash Bar
 6B288608 Racing Green
 6B289601 Single Rear Bash Bar
 6B2B461B Retro Build - Elite
+6B2B5E3C Pistachio
 6B2F17A2 Gellhorn Raceway Rally Racer Inverted
 6B3236F0 Stepped Bed Cage
+6B35C077 Emotional Wreck Racing
+6B37024E Taylor Speed Shop
 6B372849 Interior Color Swatch1 90
 6B3855F1 Center Caps 31
 6B39EE6A Retro Gray Blue
+6B3F09B5 Fupo Auto Parts
 6B3F38FA Rim Offset (Rear) 2
 6B41DA18 Factory Paint 42
 6B42D88C Boat Interior Respray 93
 6B437FF7 Paint 336
+6B4DD63F Day Dot Body Works
 6B4F2CA0 Cutout Bull Bars
 6B5148D2 Lowrider Build - Elite
 6B51AA24 Retro Build - Elite
 6B53AAFE Endurance Racing Rims
 6B53B916 Damaged Grill 3
+6B54AC1A Deer Skull
 6B54BCF4 Propset Cargo 90
 6B564A9A Muscle Build - Elite
 6B59623F Cultist Nightblade
@@ -4709,11 +5434,12 @@ return [==[
 6B601CA7 Streamlines 2
 6B6460B0 Hardtop Roof
 6B67548C Track 19
-6B677BCE Interior Colormatch Stitching 33
+6B677BCE Flamingo
+6B67BFCE Blue Tint
 6B6B2658 Retro Build - Elite
 6B6D0738 Bolted Rear Mudguard
 6B6E8C17 Interior Respray 237
-6B6F0B48 Livery 19
+6B6F0B48 Pattern 49
 6B72D681 Chevron Strip Purple Inverted
 6B78AF15 Retro Outline Beige
 6B78C087 Slanted Bed Cage
@@ -4745,11 +5471,15 @@ return [==[
 6BB9ED05 Hot Rod Build - Standard
 6BBA2B9E Damaged Front Bumper 3
 6BBA8401 Donk Build - Standard
+6BBD50D3 Wet Dreams Pool Cleaners
 6BBE2C26 Rollin' Up Right
+6BBE4096 Green Zigzag
 6BBF39F5 Outward Facing Pipes
+6BC2358C Hedging Your Pets
 6BC61B1A Classic Donk Rims
+6BC6AD60 Rook City Building
 6BC89232 Street Racing Build - Elite
-6BCABB6B Engine Bay Finish 17
+6BCABB6B Anodized Orange
 6BD77A78 Classic Build - Advanced
 6BD7B4E0 Rod's Performance Racing
 6BD7BCA3 Propset Cargo 72
@@ -4771,12 +5501,14 @@ return [==[
 6BF6556F Rim Size (Rear) 9
 6BF6E389 Height 22
 6BFBC4C2 Donk Build - Advanced
+6BFF0917 Black 5
 6BFF1310 Reinforced Wheelie Bar
 6C003BDE Plate 70
 6C00EE35 Single Bash Bar
 6C048BB6 Camouflage
 6C057E4F Interior Colorway 15
 6C06027D Paint 374
+6C067398 Eagle Painting (Worn)
 6C06757A Single Rear Bash Bar
 6C06EFD4 Rim Size (Rear) 16
 6C0F518F Paint 248
@@ -4787,18 +5519,22 @@ return [==[
 6C1ACDF2 Paint 377
 6C1B112F Racing Build - Standard
 6C1B9559 Modern Piped Roof Rack
+6C1DB145 Crimson & Gunmetal
 6C212BB0 Classic Build - Elite
-6C2272C1 Light 5
+6C2272C1 LED
+6C2DE794 Deer Skull (Worn)
 6C36F776 Mystery Paint Job
 6C38422B Side Stripe
 6C3B810A Sport Hood
 6C3E5D0A Sleepwalking
 6C45ABCB Roof Lights 13
 6C513C10 Green
+6C51547C Litebeam Tires
 6C543A25 Off-Road Build - Standard
 6C5674DD Retro Stripes Sky Blue
 6C57E5A7 Hood Catches Derby 1
 6C59D549 Rim Colorway 68
+6C59E819 Rust
 6C5B0928 Paint 315
 6C5BA3CC Lightweight Seat
 6C5D5E74 Factory Trim Preset 158
@@ -4806,10 +5542,14 @@ return [==[
 6C61EEF2 Rim Colorway 445
 6C64DEA0 Street Racing Build - Elite
 6C66158A Street Exhaust
+6C69F29C Clover
 6C6C0A47 Double Rear Bash Bars
 6C6D0CA7 Paint 340
+6C6E9DDC Neil & Bob's Garage
 6C6FD2FE Paint Wear 146
 6C72C812 Retro Roof Bars w/ Planks
+6C73724F Pearl
+6C770F7E Good Pipe Plumbing
 6C7F3857 Rim Colorway 500
 6C7FA94F Lowrider Build - Elite
 6C81F89B Off-Road Build - Advanced
@@ -4821,10 +5561,12 @@ return [==[
 6C92C770 Factory Wheel Layout 52
 6C966E53 Paint 397
 6C998204 Damaged Rear Bumper 1
+6C9A681C Blue LEDs
 6C9C801E Cylinder Right Worn Medium Overlay
 6C9EB270 Retro Brown
 6CA3EFCF Engine Bay Layout 95
 6CA4076C Single Bash Bar
+6CA41845 Purple Tint
 6CA57BA3 Spacing 12
 6CA5C600 Painted
 6CA5F21B Retro Stripes Sky Blue
@@ -4839,10 +5581,11 @@ return [==[
 6CB7F390 Factory Trim Preset 166
 6CB84E57 Luxury Build - Elite
 6CBB5ABE Style 100
-6CBC56EA Interior Colormatch Softop 1
+6CBC56EA Colored Fabric 2
 6CBC6AB9 Shufflers Racer 2
 6CC2A07C Meshed Roof Rack
 6CC509C9 Tyre Preset 44
+6CC93111 Jungle
 6CC969DC Rim Respray 56
 6CCB9738 Perforated Muscle Pipes
 6CCC3B63 Anodized Black
@@ -4876,7 +5619,7 @@ return [==[
 6CFF8313 Luxury Build - Elite
 6D05B480 Donk Build - Elite
 6D05EC34 High Angled Bolt-on Canards
-6D060501 Modshop Styling Seat Dependant 8
+6D060501 Love Fist and Kusari
 6D067DAF Suspension 15
 6D07E7B1 Engine Bay Layout 26
 6D07FB43 Mystery Paint Job
@@ -4894,8 +5637,11 @@ return [==[
 6D259AE4 Squared Side Steps
 6D270F12 Racing Build - Standard
 6D284CD5 Style 28
+6D2C4AF7 Girl with Machine Gun
+6D36C491 T-Wrex Race Cars 2
 6D37131E Tyre Bicycle Fat 1
 6D38D445 Propset Cargo 133
+6D39F555 True Blue
 6D3C0FAC Spacing 7
 6D3CBAB2 Hot Rod Build - Advanced
 6D3D495F Curved Winged Splitter
@@ -4905,32 +5651,43 @@ return [==[
 6D44178F Kolor Kastle
 6D4AF24B Paint 407
 6D52B146 Time Machine Red Inverted
-6D535EF5 Boat Respray 15
+6D535EF5 Colored Fabric 1
 6D551860 Factory Trim Preset 93
 6D5588D7 Almond
 6D583A78 Rim Size 22
 6D59190C Propset Cargo 211
+6D5AAB6B Black
+6D5B3536 Green Slashes
+6D5D941B Whack Job Lawn Care
 6D5F405C Canopy 1a
 6D603819 Aggressive Side Steps
+6D60E648 DNF Construction
+6D651304 Vigilante
 6D669DAD Rim Size 59
 6D68EAE6 Interior Color Swatch2 88
-6D6B8198 Interior Colormatch Stitching 102
+6D6B8198 Aquatic
 6D6BFE54 Small Roof Scoop
+6D702A84 Lugrats Customs
 6D709E65 Bull Bars
 6D71F89A Performance Hood
 6D7489A3 Ocean Pearl CB69
 6D77439C Roofext Taxi Cv 2
 6D779EFB Serpent Sponsorship 1
+6D7A8662 Fuchsia
+6D7C85F5 Fast Sal's Speed Shop
 6D7F13BB Damaged Window Quarter Lf1
 6D7FFADB Twin Short Aerials
-6D8074F1 Modshop Styling Seat Dependant 10
+6D8074F1 Pfister and Ruff-Weld
 6D8177FD Large Lightbar
 6D835012 Mystery Paint Job
 6D8877EC Cargo 5
 6D8CA085 Rim Colorway 485
 6D8E516D Hot Rod Build - Elite
+6D8EF11C Double T 2
 6D8F70F3 Donk Build - Elite
+6D908618 Cedar
 6D92FBD4 Ferus Pro Mudder 2
+6D956233 Red Tint
 6D96D750 Racing Build - Advanced
 6D9749CB Mystery Paint Job
 6D97C481 Custom Front Mudguard
@@ -4945,23 +5702,28 @@ return [==[
 6DAA28BF Trimlines 3
 6DABE46E Hot Rod Build - Standard
 6DAE4D1E Rim Size 3
+6DB0225B Hot Pink
 6DB07A6F White Reinhart
 6DB19679 Futurist Stripes 1
+6DB2A697 Whack Job Lawn Care
 6DB365C7 Antrax Speed Demon 3
 6DB7D8DD Oval Exhausts
 6DB88989 Custom Spoiler
+6DBC2D60 Antler
 6DBC6F63 Factory Interior Configs Trim 13
 6DBD35CB Short Skid Plate
 6DBE6B7C Biker's Stripe 2
-6DBE7D1E Modshop Styling Seat Dependant 19
+6DBE7D1E Harsh Souls
+6DC04507 White Accents
 6DC091D8 Short Side Steps
 6DC58841 Paint 396
-6DCEA502 Livery 190
+6DCEA502 Aquatic
 6DCFE8C1 Muscle Build - Advanced
 6DD1AF57 Exterior Respray 30
 6DD1E799 Paint 154
 6DD36D95 Bus Route 1
 6DD37D8F Nu League
+6DD51BBE Andy's Auto Garage
 6DD5E616 Plate 85
 6DD616A0 Interior Color Swatch3 81
 6DD729CB Fukaru Standard Tires
@@ -4981,46 +5743,58 @@ return [==[
 6DF8DB38 Lowrider Build - Standard
 6DFBBBCD Paint 284
 6DFBE8A9 High Angled Canards
-6DFC6011 Livery 111
+6DFC6011 Granite
 6DFC6A6E Door Worn Heavy Overlay
 6DFCB0B8 Carbon Wrapped Double Exit Exhausts
 6DFE7ECC Baldur Vintage Tires
+6E000BA5 Rhino
 6E05360F Chassis Respray 62
 6E0583E2 High Angled Bolt-on Canards
+6E09EB1E Indigo
 6E0A1157 Muscle Build - Standard
 6E0A9B3E Paint 170
 6E100CAB Spoiler Sticker 6
 6E105158 Factory Interior Config 54
 6E119ECC Chassis 72
-6E138938 Livery 115
+6E11FE90 Luxury Build - Standard
+6E138938 Pine
 6E14A7D8 Rim Size 12
+6E178050 Raceway Garage
 6E18CB31 Style 12
 6E18D428 Rim Colorway 173
 6E1CBDB3 Damaged Hood 1 Stitch1
 6E1DFE0F Spoke Off-Road Rims
 6E1ED143 Paint Wear 104
+6E21BA72 Lamb Chopshop
 6E235AB8 Double Bash Bar
 6E2433C5 Paint 149
 6E260993 Bodyshell2 Tarnished Medium Overlay
 6E266021 Modern Roof Rack
 6E2774E5 Bodyshell Worn Medium Overlay
+6E29D313 Choppy Works Speed Shop
 6E29E5EB Rusty Light Overlay
 6E2AE41B Doodles 'N' Doodles
 6E2B5564 Factory Interior Config 111
 6E2BD493 Speedlines 2
+6E2D5BD7 Seafare
 6E303CCB Double Bash Bar
 6E35B2F8 Style 18
-6E35FA83 Livery 236
+6E35FA83 Galaxy
 6E38AC9E Rugged Exhausts
+6E3BB618 Sky
 6E3C57B1 Bolted Retro Roof Bars w/ Planks
 6E3DC2BB Off-Road Build - Standard
+6E3F3B56 Mahogany
 6E47EFB1 Överflöd Sport Classic Rims
 6E48E7FB Interior Colorway 4
-6E503B0E Respray Exterior Options Flyer 12
+6E4DE6EE Sunrise
+6E503B0E Orange
 6E525763 Center Caps 48
+6E556363 Cheetah Cloth
 6E5753EB Double Classic Canards
 6E58C419 Damaged Trunk 1
 6E592024 Overriders
+6E5C9436 London
 6E5CD866 Rear Window Stickers 12
 6E5DA52A Muscle Cover
 6E5F371F Racing Green
@@ -5029,6 +5803,7 @@ return [==[
 6E62BFCB Pink
 6E62ECAC Styled Handguards
 6E6395A7 Competition Splitter
+6E646545 Sleazy
 6E65A3DD Lowrider Build - Advanced
 6E667231 Interior Color Swatch3 137
 6E6CBA83 Barnyard
@@ -5055,7 +5830,7 @@ return [==[
 6E9A1CD7 Racing Build - Advanced
 6E9B337D Center Caps 40
 6E9B938E Factory Bike Forks Colourway 12
-6E9BBAB9 Interior Colormatch Stitching 91
+6E9BBAB9 Aristocrat
 6E9CB163 Carbon Inset Hood
 6E9DF9E4 Bike Trim Colorway 3
 6E9EBE7F Paint 53
@@ -5069,12 +5844,17 @@ return [==[
 6EADC3C1 Race Splitter
 6EADFF3D Lagoon
 6EB0EAB1 JS Retro Racer
+6EB42E85 Green Ceiling
+6EB6584F Litebeam Tires (Lightning)
 6EB96D8D Pipe Bed Cage w/ Extra Long Supports
+6EBCCC3F Cadet
 6EBE2955 Donk Build - Advanced
 6EC15BDF Interior Color Swatch3 75
-6EC1FB3A Interior Colormatch Stitching 49
+6EC1FB3A Shark
 6EC47B9A Double Bash Bar
+6EC49B5D Frost
 6EC5D8F7 Rail Mounted Roof Bars
+6EC62D79 Black & Aluminum
 6EC667D8 Slate
 6EC6F804 Off-Road Build - Standard
 6ECAB4A9 Seat Rf Street 4
@@ -5084,15 +5864,20 @@ return [==[
 6ECEEFA6 Racing Build - Advanced
 6ED02915 Cargo 14
 6ED2C8AF Twin Stripe Shaded
+6ED47682 Red 3
 6ED72568 Off-Road Sump Guard
 6ED881B1 Font Type 47
 6EDC8A14 Lagoon
+6EE02D66 Tucker's Citrus Farms
 6EE186B9 Downfacing Single Pipes
 6EE3909C Retro Gray Blue
+6EE67BF9 Azure
 6EE9BB7B Outboard 2
 6EEB2E05 Twin Stripe Layered
 6EEBD180 Retro Build - Advanced
+6EED1113 Hazelnut
 6EED2BCD Ball Tow Hitch
+6EEED13C Above Snakes Salvage
 6EF0A6B1 Racing Build - Advanced
 6EF54F12 Respray Engine Options Motorbike 6
 6EF552BF Two Tone Top Fill 1
@@ -5107,18 +5892,23 @@ return [==[
 6F035B1D Muscle Build - Elite
 6F04D3FA Racing Build - Standard
 6F04D60F Twin Stripe
+6F067BDE Marine
 6F06D3B5 Bodyshell Tarnished Heavy Overlay
 6F08EA54 Rim Colorway 381
 6F0B67AC Lowrider Build - Elite
 6F0BFE49 Muscle Build - Advanced
 6F0C00E9 Side Stripe
 6F0C1DF1 Tail Light Tint 1
+6F0C954B Tweed
 6F0C9B22 Paint 84
 6F0D8A59 Wear 118
 6F0E8BBB Reinforced Bed Wall Mounted Cage
+6F119CA7 Fair-Weather Roofing
 6F14D46C Luxury Build - Standard
 6F158289 Damaged Foot Step R 1
 6F15D923 Interior Respray 75
+6F1781CD T-Wrex Race Cars
+6F1945D8 Flamingo
 6F1AAE6E Factory Engine Colourway 20
 6F1D2AEE Double Meshed Trumpet
 6F20AB0B Paint 238
@@ -5133,21 +5923,25 @@ return [==[
 6F35BBAD Off-Road Build - Elite
 6F36CCAF Modern Side Steps
 6F37C6A3 Lowrider Build - Advanced
+6F399F40 Sea Wash
 6F3A8E3C Donk Build - Standard
 6F3D6784 Paint 61
 6F3D88AE Style 42
 6F40F88D Donk Build - Advanced
 6F4BACB9 Height 57
+6F4CE2A0 Sleazy
 6F4DD036 Retro Build - Advanced
 6F512890 Hot Rod Build - Elite
 6F517B10 Lowrider Build - Advanced
 6F5393F7 Interior Respray 313
 6F56DFCF Off-Road Build - Elite
+6F585F14 Ash
 6F594567 Double Butterfly Blower
 6F59C0B2 Factory Paint Color 41
 6F5DB075 Muscle Build - Advanced
 6F5E90CB Bullbar 2
 6F617C73 Donk Build - Elite
+6F664488 Orange 2
 6F691726 Emerald Zombie Bobber
 6F691DD2 Lingerie
 6F6A13C6 Rim Colorway 58
@@ -5163,14 +5957,17 @@ return [==[
 6F8119B5 Single Bash Bar
 6F83725D Eight Cut Muscle Rims
 6F8448C8 Paint 281
+6F848108 Mushroom
 6F8A4D44 Interior Color Swatch3 76
 6F8A74EE Digital Deviants
+6F8D2A32 Accent Color
 6F8E8689 Damaged Front Left Fender 3
 6F944F0C Damaged Tool Box L 2
 6F958E1E Interior Colorway 124
 6F9654A9 Damaged Front Bumper 3
 6F9694EF Paint 281
 6F9AA3A3 Hot Rod Build - Elite
+6F9CD07E Yellow
 6F9CDC30 Factory Trim Preset 53
 6F9F3343 Paint 417
 6FA4B7E2 Retro Build - Elite
@@ -5179,21 +5976,25 @@ return [==[
 6FA74AD7 NEDS Ultra 1
 6FA7755D Off-Road Build - Elite
 6FA80429 Donk Build - Elite
+6FA833AB Twilight
 6FA91C33 Mystery Paint Job
 6FA9465D Roof Rails
-6FA96164 Livery 94
+6FA96164 Carbon
 6FAB873D Curved Skirt
 6FAE7F51 Paint 219
-6FB0584F Livery 219
+6FB0584F Paprika
 6FB2798E Engine Bay Finish 14
 6FB411F0 Interior Respray 172
 6FB53AE3 Rim Colorway 558
 6FB54C28 Paint Type 103
+6FB92500 Villalobos Logistics
 6FB92BBC Side Facing Pipes
 6FB93F43 Retro Stripes Silver
 6FBA9B59 Long Scooter Rear Fairing
 6FBC0912 Hot Rod Build - Standard
+6FBDBE1A Cadet
 6FBE4F6E Interior Colorway 138
+6FBF8634 Drain Check Plumbing
 6FBFDF3E Slanted Pipes
 6FC060E3 Int Acc Deliveryshelving 1
 6FC5C07E Camber 5
@@ -5204,59 +6005,76 @@ return [==[
 6FCC5BA8 Off-Road Bumper
 6FCD0BBB Muscle Build - Standard
 6FCE51B2 Grip 26
+6FD6E6E3 Baumharder Dairy Farm
 6FDA0982 Large Lowrider 3 Spoke
 6FDB437F Factory Wheel Layout 66
 6FDD13F8 Wear 91
 6FDEFD93 Brake Preset 2
 6FDFBF3F Paint Type 7
+6FDFCD50 Above Snakes Salvage
 6FE3A690 Hot Rod Build - Advanced
+6FE3C9FE Dusty
+6FE47B18 GF
 6FE5B9E8 Paint 25
 6FE8F804 Classic Spotlights X4
 6FEA7EE4 Güffy Pro Racer 2
 6FEBB788 Twin Stripe
 6FEF8DD4 Double Butterfly Blower
 6FF012BF Paint 63
+6FF0C221 Neil & Bob's Garage
 6FF27468 Paint 419
 6FF2CA15 Paint Type 100
 6FF2F42E Center Caps 46
 6FF5CE05 Racing Build - Standard
+6FF7D653 Slate
 6FFC6B62 Off-Road Build - Standard
 70025E83 Damaged Front Left Fender 6
 7002C0C7 Donk Build - Standard
-70075777 Respray Engine Options Boat 12
+70075777 Black
 70084C5C 12K Gold
 700B4193 Off-Road Build - Advanced
 700B8786 Galvanized Steel
+700FA3EE Planet
 7011206E Muscle Build - Advanced
+7015173B Fupo Auto Parts
 7015475F Double Stripe
 7015A643 Paint 52
 70169C68 Interior Respray 89
+70184ADA Swift Fukugo
 701B40AB Mystery Paint Job
+701BC257 Blue Eagle (Worn)
+701CDAD9 Rust
 701CDF46 Red Tint
 7023DEEF Paint 299
-7023E483 Headlight Tint 5
+7023E483 70% Black Tint
 70283DBF Twin Stripe Shaded
+7028EE9A London
+7029D184 No Grille, Headlights or Skirts
 702CF171 Nocturnal
 702EC7A7 Factory Paint Color 112
+7030C742 Orchid & Gunmetal
 703114A8 Luxury Build - Advanced
 703305BB Paint 359
 70338A5F Double Rear Bash Bars
 70353833 Two Tier Winged Skirts
+70359664 GF 5
 7035971E Tall Curved Wing
 70396EEA Retro Build - Advanced
-703A8AFE Chassis Respray 10
+703A8AFE Twill Weave Matte Carbon
 703DFAF8 Muscle Build - Advanced
 703E6945 Sticker Truckback Graffiti 8
 70409F26 Rim Colorway 414
 704217F5 Nightshade
 7042C8C7 Hot Rod Build - Elite
+7045FD95 Ole Gene Pool Cleaner
 704ACCA0 Earthy
 704C46B8 Lowriderz Plaque
 704C82BC Anodized Purple
 70504742 Twist Tank Cap
 705072E4 Style 29
 7050E82A Rim Paint Type 12
-7050EFEA Exterior Respray 73
+7050EFEA Plain Fabric 5
+70521835 Stormen Repair
 7057D65D Exterior Respray 107
 7058458A Track 43
 7058AC06 Rim Colorway 255
@@ -5278,8 +6096,9 @@ return [==[
 707A34DA Height 33
 707CCC52 Grip 2
 7082642A Lowrider Build - Standard
+7083224D August Hill Farm
 7083763E Side Stripe
-7083A2CF Livery 73
+7083A2CF Juicy
 708876EB Factory Interior Config 35
 70895FA8 Track 2
 708DF7A0 Luxury Build - Elite
@@ -5288,13 +6107,18 @@ return [==[
 7093078C Interior Respray 263
 70941D89 Twin Stripe Outline
 70955184 Racing Build - Elite
-7097041A Tire Lettering 4
+70964227 Camo Spring Dusk 15
+7097041A Yellow Band
 70973528 Height 35
+7098F0A9 Chepalle Drift Tires
+709FDDA6 Kyanite
 70A36DE3 Damaged Front Bumper 1
 70A6050B Pipe Side Steps
 70A839DC Cheval
+70AA4F3A Piccia 3
 70ACD1F4 Rim Colorway 648
 70AE2ECD Small Bore Conical Silencer
+70AE94CF V. Moody Construction
 70B31108 Interior Respray 209
 70B90B70 Wear 135
 70BA0F79 Aggressive Ducktail
@@ -5304,20 +6128,27 @@ return [==[
 70C6B70A Luxury Build - Elite
 70C746A5 Engine Worn Light Overlay
 70CA4A27 Bed Wall Mounted Cage w/ Rack
+70CA4EE6 18K Gold
 70CDF7F7 Double Square Air Filter
+70D22E12 Seafare
+70D288EE Harry Hookers
 70D5835E Aphid Panel 1
 70D8EDEF Rim Colorway 638
 70DCCA9D Donk Build - Advanced
 70DDC950 Luxury Build - Standard
 70DDCE57 Retro Build - Advanced
 70E2E5BD Paint Wear 158
+70E35C5F Slime
 70E45EE2 Custom Wing
 70E474A0 Twin Stripe Outlined
 70E4D4CF Vehicletags Mod 5
+70E54068 Aristocrat
 70E70600 Paint Type 93
+70E738C9 Dirty Peach
 70E9CC01 Luxury Build - Advanced
 70ED1889 Piccia
 70F18DE0 Flat-capped Snorkel
+70F2FFED Stainless Steel & Red
 70F3BBDB Alternate Chain Hot Rod Wheel
 70F40118 Single Rear Bash Bar
 70F54108 Muscle Build - Advanced
@@ -5333,6 +6164,7 @@ return [==[
 71098528 Interior Colorway 146
 710A61F6 Bull Bars
 710E1E9D Quick Release Tank Cap
+710EDB48 Dazzle Print Leather
 710FAB30 Paint Wear 7
 711358EB Donk Build - Advanced
 7113E025 Retro Build - Advanced
@@ -5342,6 +6174,7 @@ return [==[
 711A0F11 Side Stripe
 711BD84E Street Racing Build - Elite
 711EE713 Modern GT Wing
+711FF520 Max-Temp Air Con
 7122E367 Off-Road Build - Advanced
 7126300C Low Handlebars
 712D096D Donk Build - Advanced
@@ -5354,11 +6187,14 @@ return [==[
 713B3B41 Hot Rod Build - Standard
 713BA1A7 Gasoline
 713C8EA9 Engine Bay Finish 54
+713E2217 Latte
 713F5FA5 Simple Side Pipes
 7142E398 Rear Bumper 1
 7147438E Double Bash Bar
 714DA3B8 Paint 143
-7154148E Livery 173
+7150036B Sapphire
+71500625 Mustard
+7154148E Barnyard
 71546DEF Paint Wear 21
 71562087 Anodized Lime
 715675B9 Single Bash Bar
@@ -5368,7 +6204,10 @@ return [==[
 71631B3A Stock Truck Bed
 7164E020 Rim Colorway 100
 7165C3E2 Rim Size 53
+7169585A Only Essentials
+716B745B Stolly S
 716D7538 Triangular Winged Skirts
+716EB911 Sakiyama Racing (Embossed)
 716F9AF3 Factory Trim Preset 135
 7170B5D7 Cylinder Left Tarnished Heavy Overlay
 7172EC8B Custom Splitter w/ Winglets
@@ -5383,25 +6222,30 @@ return [==[
 71854F49 Mystery Paint Job
 7189364E Paint 199
 718A2148 Off-Road Build - Advanced
+718A66B2 Spoiler Alert Chop Shop
 718CCAB3 Width 31
 718D911D Chrome Lowrider 3 Spoke
 718F91E4 Wide Stripe
 71916768 Davis Fully Crossed Wires Tri-Wing
 71998041 Rim Size 38
+719BB3A6 Galvanized Black
+719D5A76 Accent Color
 719DBE3A Interior Color Swatch2 117
 719F0E75 Paint 248
 719FE2C1 Armory Green Inverted
 71A2F6B2 Factory Interior Config 166
 71A33079 Damaged Rear Bumper 1
 71A9CFC1 Width 10
+71AA7F65 Straight Flag, Black Edges
 71B0FA37 Paint 382
 71B2D34D Paint 172
 71B46F88 Nagasaki Drift
 71B8A62B Rim Colorway 92
 71BF4A69 Roof Box
-71C239AA Intake 4
-71C42563 Livery 108
+71C239AA Air Filter Stage 2
+71C42563 Sunnyside
 71C448A9 Five Emergency Lights
+71C5B79E Kalaga
 71C5DE06 Pro-Racer 3
 71CA6357 Racing Build - Elite
 71CE8C6C Muscle Build - Standard
@@ -5409,8 +6253,9 @@ return [==[
 71CF22FE Extruded Skirts
 71D1F4B0 Off-Road Build - Elite
 71D1F630 Single Rear Bash Bar
-71D74CA8 Door Pside R Badge
+71D74CA8 Rear Right Door Badge
 71D8EE3A Racing Build - Advanced
+71DDFC91 Pink
 71DF2BDE Classic Build - Standard
 71DF6226 Twin Stripe Shaded
 71E13287 Jungle Off-Road Rims
@@ -5418,9 +6263,11 @@ return [==[
 71E3D1FC Lowrider Boomazoom
 71E4FACD True Blue Fade
 71E5AF60 Luxury Build - Advanced
+71E79DC7 Rook City Building
 71E7A359 Stock Roof
 71EA5449 Damaged Fuel Tank 3
 71EAFD17 Double Rear Bash Bars
+71EB367D Day Dot Body Works
 71EB48C0 Bumraccess Taxi C 1
 71EB59BD Quartz
 71ECFFE0 Twin Rugged Aerials
@@ -5429,6 +6276,7 @@ return [==[
 71F2D7BB Engine Upgrade Stage 1
 71F4F34F Rectangular Exhaust
 71F5C6F3 Interior Color Swatch3 19
+71F73A21 Antler
 71F9360A Custom Splitter
 71FA6E48 Buttermilk Comet Retro
 71FB8CC4 Twin Stripe Shaded
@@ -5437,13 +6285,14 @@ return [==[
 71FFA1FA Off-Road Build - Advanced
 72001579 Tarnished Medium Overlay
 7204A4BB Twisted Donk Rims
-72064837 Tyre Preset 3
+72064837 5% More Tire
 72082500 Boxed Filter
 720A2B85 Blade
 720D736C Height 9
 72144899 Tyre Preset 21
 7214A041 Chassis 49
 7217FB59 Luxury Stripe 1
+72181DEF Kinetline Motor Oil
 721A45D9 Flesh
 721B6413 Factory Wheel Dependant 20
 721FBA98 Bed Wall Mounted Cage
@@ -5458,29 +6307,36 @@ return [==[
 72285310 Diffuser w/ Bolted Winglets
 7228CA5D Dual Square Exit Exhausts
 722A97C2 Ladybug
-7231F5B3 Headlight Tint 3
+7231F5B3 30% Black Tint
 7235C138 Curved Winged Splitter
 7236D390 Hot Rod Build - Advanced
 72374053 Overriders
+7237ABEB Flamingo
+723951CA Guilty Red
 723C0E2C Factory Wheel Layout 38
 723DD866 White Baldur
-72408501 Livery 196
+72405224 Body Check Racing
+72408501 Misty
 7241C8F3 Propset Cargo 96
 7242F2A3 Lowrider Build - Advanced
 72470101 Yellow Chepalle
+72493CA2 Spoiler Alert Chop Shop
 724A2D12 Large Ducktail
 724AA8DB Paint 426
 724E6B83 Paint 482
 7254B0D2 Paint 326
 7256CBC1 Paint 232
 72571253 Bug Catcher
+7259EC15 Ubermacht 4
 725C9EBD Side Stripe
 7263D6CB Bed Rusty Light Overlay
 72641063 Classic Build - Advanced
 7264AEF1 Luxury Build - Standard
+7264C00D Crossed Banner
 7264DC13 Paint 400
 72650815 Powder
 72668CCD Factory Paint Color 14
+72675611 Jackals
 726A664F White Rimbalzo
 726A97B9 Roof Box
 726ADB8E Serpent Sponsored 2
@@ -5490,6 +6346,8 @@ return [==[
 72789902 Off-Road Build - Advanced
 727D9785 Exterior Props 2
 727E68E0 Hex Bore Exhaust
+7283D6FB Beater Bros Auto Repair
+728499F8 Good Pipe Plumbing
 7288F04B Aggressive Winged Skirts
 728B3F2B Misc B Rusty Heavy Overlay
 728C294A Paint 209
@@ -5505,33 +6363,44 @@ return [==[
 72A53FD0 Twin Stripe
 72A8DE1F Wheel Size +12 in
 72AC6ACF Lowrider Build - Standard
+72AED2FD Maroon
 72AFEF45 Top Mounted Wing
+72B434B5 Pattern 15
 72B452AE Retro Build - Elite
 72B4C2FF Retro Build - Advanced
 72B58F28 Twin Stripe
 72B5A625 Off-Road Build - Elite
 72B6874B Burgundy
 72B749C6 Rim Colorway 636
+72BD911D Pearly Tips
 72C17195 Rim Offset 5
+72C17AFC Paintone Car Paint
 72C29D71 Muscle Build - Advanced
 72C4FB05 Lowrider Build - Advanced
+72C68C78 Front 10% Back 40%
 72CFC099 Straw
 72D02CFF Twin Stripe
 72D4373D Standard Roof Rack
 72D4838B Track 38
+72D4D398 Litebeam Tires (Lightning)
 72D72A7D Front Winged Skirts
 72D88201 Güffy Grit
 72DBFA3D Bolted Retro Roof Bars w/ Planks
 72E0F956 Luxury Build - Standard
 72E379EB Roll Cage
 72E3B81E Tow Hitch
+72E707A0 GF 4
+72EBCCB9 Pitches & Hoes Gardening
 72EE47E7 Large Profile Skirts
 72EF4D7F Street Racing Build - Advanced
 72EF5AB7 Interior Color Swatch2 154
 72F46A5C Toffee
 72F707B1 Bug Catcher
 72F7B104 Double Wheelie Bars
+72F9A47B Body Check Racing
+72F9CC77 Pattern 85
 72FA56F4 Center Caps 66
+72FAC5F3 Street Racing Build - Elite
 72FB3F1D Green
 72FC6268 Camel
 73000DD7 Paint Type 75
@@ -5545,6 +6414,8 @@ return [==[
 73142716 Litebeam Mud Tires
 73160071 Retro Roof Bars w/ Planks
 73198D0C Countryside 1
+731CD671 Straw
+73216D84 Tangy
 73268602 Spacing 25
 7326E683 Plate Text 96
 73279A11 Interior Color Swatch3 133
@@ -5552,10 +6423,12 @@ return [==[
 7328DB36 Paint Wear 98
 732A61CA Regiment
 732AF274 Double Wheelie Bars
+732AF577 Juicy
 732DAA3B Damaged Window Lr
 732F019A Interior Color Swatch2 68
 732F2531 Damaged Front Right Fender 1
 732F42F7 Factory Bike Forks Colourway 8
+73313377 Emilio's Auto Center
 733C2B58 Twin Stripe Outlined
 73435906 Exterior Respray 109
 7344D29D Factory Paints Dependant 13
@@ -5574,30 +6447,40 @@ return [==[
 736D1A7D Retro Stripes Gray
 737169FD Performance Wing
 737343C2 Camo Desert
+737534F0 Plain Fabric 1
 73757543 Rim Colorway 229
+73798278 Sleazy
 73799A3B Paint 435
 737B77C8 Raised Hood
 737C8435 Gravel
 737EE0A1 Interior Respray 191
 737EE1EF Interior Color Swatch3 82
+737FBE4C Dickerson Carpentry
 737FD0EE Paint 79
 7380DE4B Paint Type 60
 738140CF Luxury Build - Standard
+738333D1 Crème Brûlée
 7384DDCC Rim Colorway 352
+73863CED Ruby
 73868AC6 Boat Name 54
 7386D18C Modern Roof Bars
+738A98E1 Pattern 26
 738BC974 Retro Build - Elite
 738D4E34 Single Rear Bash Bar
 73908CC3 Drag Wing
+73916465 Taylor Speed Shop
+739557D3 Svetlana Zagadka
 73971F61 Lizard
 739732B8 Damaged Door Pside R 3
 7397DE7B Finned Splitter
 739AEFDA Whiteline VI
-739DEB74 Interior Colormatch Stitching 93
+739DEB74 Salmon
 73A0CCF3 Urban Stripe
 73A224DA Rim Size 34
 73A5018E Damaged Headlightcase Rf 2
+73A896A0 Raceway Garage
 73AA3D29 Modern Cover
+73AFCEAC Pattern 92-20
 73B0790D Propset Cargo 163
 73B09610 Off-Road Build - Elite
 73B2FDD6 Drag Chute
@@ -5617,22 +6500,27 @@ return [==[
 73DE46ED Rim Colorway 191
 73E1A31E Headlight Stickers 4
 73E25B8E Lowrider Build - Advanced
+73E5A6D1 Cheeky
 73E5E099 Boat Respray 6
 73E652C8 Hot Rod Build - Standard
 73F5C814 Street Exhaust
+73F61C9A Stainless Steel
 73F7BC49 Hellrider 2
 73F8482B Style 98
 73F94A1D Eggplant
 73FA78CF Wheel 26
 73FD2A2D Plate Text 124
 7401A4DE Regal Tint 1
+74033D5F Sensei Motorsports
 7403F60A Muscle Build - Standard
+74059634 Meteor
 7409CCDB Light 14
+7409E756 Seaweed
 740B3E50 Bolt-on Splitter Elements
 740BC43E Aggressive Off-Road Bumper
 74107CE0 Curved Dual Winged Skirts
 7414A911 Cifer
-74151025 Tyre Preset 2
+74151025 5% More Tire 2
 741855F2 Rim Colorway 7
 74190AD3 Paint 85
 7419B187 Gloss Pink
@@ -5640,6 +6528,7 @@ return [==[
 741CBC01 Factory Paint 45
 741D9673 Modern Rounded Mirrors
 741EC88C Bucket Rusty Light Overlay
+741FAE94 Racing Build - Elite
 7420B620 Stay In Your Lane
 7420E233 Lowrider Build - Advanced
 74216E9A Aggressive Front Mudguard
@@ -5647,6 +6536,7 @@ return [==[
 7423E926 Paint Wear 206
 7424DB9D Wide Stripe
 74258A3D Claw Static Worn Heavy Overlay
+742694B1 Body Check Racing
 742E6A92 Exterior Respray 165
 7430C5FB Hot Rod Build - Advanced
 74319CBB Interior Colorway 55
@@ -5661,6 +6551,7 @@ return [==[
 74382F3B Twin Stripe
 743996BE Misc A Rusty Light Overlay
 743AED3F Twin Stripe Shaded
+743C63D9 T-Wrex Race Cars 2
 744106A2 Double Rear Bash Bars
 7443C94C Retro Build - Advanced
 74454EFB Cargo 29
@@ -5675,6 +6566,8 @@ return [==[
 745D0DA2 Interior Respray 305
 745F439D Factory Paints Dependant 2
 74603049 Racing Build - Standard
+7460B18B Hedging Your Pets
+7462DE24 Pine
 7463BB5C Rally Roof Scoop
 74670862 Rim Colorway 54
 7468D4F5 Bucket Rusty Light Overlay
@@ -5689,6 +6582,7 @@ return [==[
 74781C87 Retro Stripes Caramel
 74788608 Muscle Build - Standard
 747F186F Drag Chute
+74826C9B Girl with Machine Gun
 748294C5 Respray Engine Option 16
 7489F11C Donk Build - Elite
 748E6E58 Bike Engine Colorway 65
@@ -5710,16 +6604,18 @@ return [==[
 74A9C242 Font Colour 5
 74A9CD0E Yellow Litebeam
 74ABBE63 Paint 250
+74AE2F4D Day Dot Body Works
 74B11AFA Factory Truck Bed 5
 74B3EC89 Caliper 5
 74B44E91 Muscle Build - Standard
 74B6BC9A Retro Gray
 74BDDF5C Aggressive Drag Wing
 74BE55AE Hot Rod Build - Elite
-74BE64E0 Livery 185
+74BE64E0 Graphite
 74C68064 Rim Colorway 397
 74C76571 Exterior Respray 97
 74C83725 Paint 371
+74CA107E Orange LEDs
 74CAE11C Chrome
 74CB6FFD Off-Road Build - Standard
 74D10775 Simple Diffuser
@@ -5733,8 +6629,10 @@ return [==[
 74DF1045 Paint 135
 74E21735 Rim Colorway 3
 74E3D067 Paint 82
+74E3F2F1 Only Essentials
 74E5C141 Rim Colorway 244
 74E62E96 Tyre Preset 67
+74E66CB0 Berry
 74EBB337 Mystery Paint Job
 74EBB47E Hex Bore Exhaust
 74EBC765 Paint 271
@@ -5744,9 +6642,10 @@ return [==[
 74EFD00E Bull Bars
 74F4C2A0 Off-Road Build - Standard
 74FCAEB2 Curved Open Coffin Fives
-74FE02F1 Seat 22
+74FE02F1 Hare 3
 74FE856A Paint 280
-7503CB0E Interior Colormatch Stitching 65
+75018F75 Flamingo
+7503CB0E Bark
 750413B8 Paint 259
 7505ACD9 Aggressive Off-Road Bumper
 7506ED28 Squared Side Steps
@@ -5758,6 +6657,7 @@ return [==[
 750F8EDC Off-Road Build - Standard
 7513042F Chassis 48
 7516EC78 Artist 1010
+751BD096 White Slashes
 751D20ED Tall Triple Butterfly Blower
 751E081E Interior Respray 4
 751E81B9 Racing Build - Advanced
@@ -5772,18 +6672,24 @@ return [==[
 753495D3 Skirts w/ Bolted Splitter Element
 753501FD Interior Respray 116
 7539ACCD Muscle Build - Standard
+753A9FAE Fupo Auto Parts
 753B08A0 Rail Mounted Roof Bars
 753B09D5 Donk Build - Advanced
 753D1CBF Propset Cargo 110
+753F8083 Long Pull Towing
 75409CB6 Hawx Tires Sports Racer
+754140B2 Bark
+754313D0 Seafare
 7545331C Heavy Duty 4 Spoke Wheel
 754630E6 Exhaust Flames 1
 7549B505 Contender Splash 2
 754AEEEE 3 Spoke High-end Wheel
 754BAC30 Hot Rod Build - Elite
 754C5661 Lowrider Build - Elite
+7553084A Big Rig Auto Supply
 755480EB Velocitec Two Tone 1
 755656EA Griffin Shooting School
+755847C0 Latte
 755A0ACF Rim Colorway 540
 755B506F Welded Twin Pipe Exhaust
 755D1938 Wear 104
@@ -5791,74 +6697,89 @@ return [==[
 756154F6 Suspension 27
 756333FB Diffuser w/ Bolted Winglets
 75641658 Interior Color Swatch1 120
-75696D77 Mudflap 28
+7565D5C3 Pimp & Gunmetal
+75696D77 Caution, Stay Back 2
 756BB74A Cutout Bull Bars
 756BDD87 Roof Att Offr Mnt 3
 756DB85D Donk Build - Standard
+757375F5 Emilio's Auto Center
 757599F0 Sixties Classic Stripes 2
 7576732C Muscle Build - Standard
 757A1C2B Carbon
+757AFF11 Rhino
 757C2296 Atlantic
 757D3F0A Rim Colorway 149
 75871158 Retro Stripes Blue
 7588F61F Laced Up Uniform Wire Tri-Wing
 758B3546 Absinthe
+758D109D HVY Flag
 758DAA04 Factory Interior Config 150
 758DAC96 Muscle Build - Advanced
 758E7B4C Bullbar Offr 01a
-758F0146 Tail Light Tint 8
+758F0146 70% Black Tint
 758FDAC8 Modern Roof Rack
 7591A50C Grip 22
 75943423 Black Dragon
 759572E6 Boat Interior Respray 66
 7595D14D Chassis 39
 759B62AE Shouldered Wing
+759C645E Stormen Repair
 759D55CF Interior Respray 179
 759DF9A8 Paint 116
 759EC25A Lowrider Build - Advanced
 759F94F8 Factory Engine Rotor Layout 3
 75A09291 Rim Size 10
 75A27B4B Paint 78
+75A31DEE Chrome
 75A4C4E4 Specialist Roof Scoop
 75A70126 Donk Build - Advanced
 75A801F0 Luxury Stripe 1
 75ADD038 Rim Colorway 303
 75AE271C Plate Text 37
+75B0255A Caramel
 75B1AB17 Street Racing Build - Advanced
 75B3C116 Heavy Duty Skid Plate
 75B56400 Luxury Build - Elite
 75B5FF4F Angular Canards
+75B686A7 Pale Rose
 75BC8391 Factory Interior Configs Seat 2
 75C043E5 Flat Winged Skirts
 75C3183E Donk Build - Standard
 75C3687D Paint 36
-75C46825 Livery 24
+75C46825 Pattern 75
 75C50916 Western Flagship 2
 75C66753 Rim Colorway 587
 75CE60E9 Muscle Build - Advanced
+75D48B10 Amaranth & Gunmetal
+75D6A34E Tangy
 75D6B509 Aero Cover Stickers 5
 75DA1868 Donk Build - Elite
 75DACCA4 Camber 2
+75E77A7E Navy
 75E9B8D3 Anodized Yellow
 75F4DBE7 Mandarin
 75F74972 Interior Color Swatch3 115
 75F7E83B Large Plain Dry Carbon
 75F8D0AC Skirts w/ Bolted Splitter Element
-75FFD090 Chassis Respray 65
+75FFD090 Yellow 2
 760089E4 Interior Color Swatch2 52
 7607D92B Paint 38
 760CA0F3 Engine Bay Colorway 21
 760CF85D Retro Build - Advanced
 760E1291 Paint 372
+760E57E3 Good Pipe Plumbing
 7610DC3F Off-Road Build - Advanced
 76125E75 Bolted Retro Roof Bars w/ Planks
-76143F5A Modshop Styling 12
+76143F5A Satin Two-Tone Color
 76146A5F Muscle Build - Standard
 76146FB5 Style 88
+7617426C Crème Brûlée
 761ADFD9 Center Caps 121
 761B3E93 Tarnished Heavy Overlay
+761B542B Andy's Auto Garage
 761CFABF Vacuum Mounted Roof Bars
 76244B8D Damaged Front Bumper 1
+7626F23F Bricked Up Builders
 7629C228 Custom Intakes
 762CA8FB Street Racing Build - Elite
 762EC1FA Respray Exterior Options Motorbike 12
@@ -5867,12 +6788,15 @@ return [==[
 7636663E Pipe Bed Cage w/ Extra Long Supports
 76376983 Pistachio
 7637FE4D Bed Wall Multi Mounted Cage
+76380BBD Siren
 763B0534 Grease Nation Rally Racer
 763B09CF Track Wing
+763CE5A3 Choppy Works Speed Shop
 763CEEC5 Roof Utilityrack 2
+7640CAE1 Eagle Painting (Worn)
 76423E1A Damaged Front Right Fender 3
 7644ECC2 Lowrider Build - Standard
-76463149 Interior Colormatch Stitching 38
+76463149 Ladybug
 7646DA95 Width 3
 7647D838 Modern Roof Box
 76484F1D Luxury Build - Advanced
@@ -5880,6 +6804,7 @@ return [==[
 764AC0C9 Paint 268
 764BFC8D Sports Wing
 764EE587 Interior Color Swatch3 93
+76548855 Mermaid
 765699E5 Custom Spoiler
 765B53CC Grotti Monster 2
 765C2DBC Side Stripe
@@ -5895,9 +6820,10 @@ return [==[
 766ECE2C Boxed Filter
 766F0C91 Yellow Rimbalzo
 76726415 Specialist Roof Scoop
-76749272 Respray Engine Option 6
+76749272 White
 76751B48 Garnet
 7675F767 Height 14
+76773AF3 30% More Tire
 7677424B Extruded Skirts
 767B9422 Stripe Taper 1
 767F6442 Plate 63
@@ -5916,11 +6842,14 @@ return [==[
 76B018D6 Medium Stub Silencer
 76B2B9E7 Lipped Wing
 76B30B0E Interior Respray 150
+76B3CBD4 Eaton & Knapp Builders
 76B3DD55 Donk Build - Standard
 76B6CACB Frosted
 76B9942B Paint 286
 76BB73BA Hot Rod Build - Standard
 76BCE432 Serpent Sponsored 1
+76C03FB2 Devil Dirt (Embossed)
+76C1D48F Panther
 76C24627 Bike Engine Colorway 4
 76C5AEBE Paint 28
 76CB5858 Canopy 2
@@ -5934,6 +6863,7 @@ return [==[
 76DC1574 Redline VI
 76DF447C Overriders
 76DFF6D6 Style 95
+76E0E85C DeepEndable Pool Cleaners
 76E19C89 Bodywork 56
 76E1C441 Bitter Plum
 76E4567F Door Rusty Heavy Overlay
@@ -5943,8 +6873,9 @@ return [==[
 76E7FF47 Custom Forks
 76E862B2 Lowrider Build - Advanced
 76E9909C Classic Build - Standard
+76EA69D4 Long Pull Towing
 76EAE703 Interior Color Swatch1 59
-76EB08B2 Livery Layer 2 6
+76EB08B2 Pattern 65-2
 76EC22DC Damaged Trunk 1
 76ECC825 Pill Shaped Air Filter
 76ECDE28 Fairway
@@ -5955,20 +6886,25 @@ return [==[
 76F9C806 Road Shark 2
 76FFC702 Muscle Build - Standard
 77015536 Gutsprung
-7706A38F Livery 37
+770362B8 Anodized Black
+77068E38 Oat
+7706A38F Pattern 90-2
+7706D864 Pattern 92-8
 77088617 Roof Lights 17
-77092A23 Race Prep 1
+77092A23 Off-Road Setup, Baldur Tires
 770AA627 Damaged Hood 3
 770B0E33 Luxury Build - Standard
 770C1605 Paint 132
 770C8D50 Modshop Styling Dependant 46
 770DA0E4 Extended Windshield
+770DB07D Clawing Eagle (Worn)
 77114498 Stock Rear Bumper
 7712F481 Twin Stripe Shaded
 77193C6B Wide Stripe
 771C345E Luxury Build - Advanced
 771CE480 Serpent Crawler 2
 77202193 Single Bash Bar
+77217230 Dark Flag (Worn)
 77225E53 Paint 328
 77261DF8 Off-Road Front Mudguard
 7726583F Street Racing Build - Elite
@@ -5980,17 +6916,21 @@ return [==[
 7731ED16 Door 11
 773684C4 Damaged Grill 3
 77372DDB Carnival 4
+7737F889 Heavy Flow Cleaning
 773AAB90 Retro Stripes Sky Blue
 773BFB17 Damaged Foot Step R 1
 773EE5EB Rim Colorway 119
 7741EE52 Luxury Build - Advanced
+77449D56 Harbor
 7746AE15 Engine Bay Colorway 26
 774971C3 Black Dragon Maverick
 77497F48 Dual Pipe Exhaust
+774CA3C5 Guilty Red
 774CA58F Retro Stripes Sky Blue
 774D1BDE Exterior Respray 6
 774DCEC8 Luxury Build - Standard
 774DD9EF Single Rear Bash Bar
+7750A9AD Drain Check Plumbing
 7751AB09 Hex Bore Exhaust
 77524E5A Bolt-on Canards
 775470CE Muscle Build - Standard
@@ -5998,6 +6938,7 @@ return [==[
 77551085 Cyan
 775AE945 A/C Stripe White Inverted
 775D262E Tyre Preset 81
+775F5D9B Pattern 18
 775F86F9 Racing Build - Standard
 77604BCB Luxury Build - Standard
 7764A9C9 Simple Retro Diffuser
@@ -6023,7 +6964,9 @@ return [==[
 778F1DFE Donk Build - Standard
 778FAB68 Propsets Exterior 1
 77934A1F Off-Road Build - Standard
+7794BE1F Bark
 7795A846 Lowrider Build - Advanced
+779C25E4 Drain Check Plumbing
 779DBECB Factory Interior Configs Trim 19
 779E60EF Custom Exhaust
 779F17DE A/C Stripe Black
@@ -6038,12 +6981,14 @@ return [==[
 77B72E5F SFW Deep Fives
 77BA20EB Racing Build - Standard
 77BAE6BB Donk Build - Standard
+77BB1B75 No Front Left Wheel
 77BD5150 Racing Build - Advanced
 77BE4FBB Off-Road Build - Advanced
 77C61DC5 Meshed Tank Cap
 77CAFF14 Retro Flames 3
-77CD3057 Modshop Styling Seat Dependant 18
+77CD3057 Redneck and Spartan
 77CD83F3 Racing Build - Standard
+77CEBAED Pattern 24
 77D0EB79 Rental 1
 77D20848 Wear 59
 77D41B80 Modern Roof Box
@@ -6077,8 +7022,8 @@ return [==[
 78013CF5 Bodywork 18
 78018977 Classic Roof Rack
 78042D51 Angled Wing
-78055CE4 Factory Trim Preset 194
-7809E6E6 Livery 191
+78055CE4 Chrome & Body Color
+7809E6E6 Nightshade
 780C0C28 Retro Build - Elite
 780D121B Exterior Colormatch Trim 14
 780FDF22 Angled Roof Rails
@@ -6086,8 +7031,9 @@ return [==[
 78128E86 Propset Cargo 279
 7812D5AC Street Mirrors
 7814D5D3 Luxury Build - Advanced
+7816FD45 Dynamite
 78171337 Center Caps 69
-7817B093 Livery 57
+7817B093 Tan
 78193B12 Paint Wear 135
 78199678 Giraffe
 781A9073 Plate Text 74
@@ -6097,6 +7043,7 @@ return [==[
 781E67EF Yellow Litebeam
 781FD6F7 Paint 135
 7823CDD4 Donk Build - Advanced
+78282228 Fast Sal's Speed Shop
 782928C1 Off-Road Build - Elite
 782C5E5C Paint 183
 782D4279 Damaged Front Bumper 1
@@ -6108,25 +7055,31 @@ return [==[
 7838890C Exterior Respray 45
 78389F46 Chassis 62
 783B73A8 Dollar Rims
+783B8D44 Lyon Lace 3
 783D3AC7 Off-Road Build - Advanced
 783DE67C Off-Road Build - Advanced
 783E82AD High Angled Canards
 78405A9B Retro Build - Advanced
 7843AC69 Custom Handguards
 784586C2 Stay In Your Lane
+784D723E Black Plastic 3
 784D7425 Side Window Stickers 4
 784DA8EF Seaweed
-78507C8C Livery 208
+78507C8C Candy Apple
 78576DDA Medium Donk Setup
 785856EF Plate Text 144
-785A294A Livery 168
+785A294A Pearl
 785ADD8F Damaged Diffuser 1
 785D7AF9 Factory Wheel Layout 15
 785EFF73 Damaged Front Bumper 2
 785F13E4 Hot Pink
+78609678 Hardy Removals
 78615484 12K Gold
 7861F3A8 Styled Piped Retro Roof Rack
 7865B98A Plough1
+7867FBB4 Rook City Building
+78691A25 Dickerson Carpentry
+786A757B Pearly Tips
 786B0099 Tyre Quad Offroad 1
 786B36A2 Downfacing Pipes
 7873CB86 Twin Stripe
@@ -6143,17 +7096,23 @@ return [==[
 788B68D1 Spacing 46
 7893AFD8 Bike Trim Colorway 6
 78962610 Hot Rod Build - Advanced
+7896AD71 Pomegranate
 789A3818 NEDS Road Monster 2
 789C12E4 Paint 183
 789C8DC3 Respray Engine Option 29
 789CB56A Street Racing Build - Elite
 789CC75A Dirt Track Racer 1
+789FC36B Two-Tone Color
 78A5E818 Double Bash Bar
 78A686BB Factory Wheel Layout 3
 78A7E150 Cargo Bar
 78AA43FE Donk Build - Advanced
 78AC1836 Style 38
+78B28768 Textured Torero
+78B659A7 Azure
 78B74451 Off-Road Build - Standard
+78B96AF1 Rook City Building
+78BA0A52 SOB and Pfister 2
 78BACAB1 Speaker 3
 78BBDF09 Chassis 21
 78C017CB Custom Bumper
@@ -6161,12 +7120,17 @@ return [==[
 78C468E1 Paint 98
 78C7797C Laced Up
 78CBC839 Racing Build - Elite
-78D7631C Engine Bay Layout 13
+78CEE3F7 Pink LEDs
+78D08A22 Pattern 93
+78D7631C Body Color
 78DCA8F5 Quick Release Catches
+78DCBBF6 Sticker Bomb (Weathered)
+78DDB733 Chrome & Painted
 78DE78D4 Flat Roof Bars
 78E052F7 Paint 453
 78E3A007 Dropped Mirrors
-78E7E876 Seat 16
+78E45419 Purple Slashes
+78E7E876 Hare 4
 78E922E6 Classic Canards
 78EAA137 Factory Paint Color 35
 78EFE555 Paint 171
@@ -6183,6 +7147,8 @@ return [==[
 7903CB9D Raised Roof Scoop
 7905EA77 Aggressive Splitter w/ Bolt-on Fins
 79081C8C Damaged Front Bumper 2
+790879B2 Drift Auto Parts
+790929CB FP Distribution
 790F6DA0 Street Racing Build - Standard
 79101DF1 Blueberry
 79115D95 Small Skirts
@@ -6206,7 +7172,9 @@ return [==[
 793FE8C2 Luxury Build - Advanced
 7940EFD0 Paint 159
 794107B5 Single Rear Bash Bar
+79425865 Coffee
 7944CFC7 Propset Cargo 285
+79465DC0 Toffee
 79478E26 Plate Text 203
 7948F9D7 Bodywork 57
 794C361E Rim Colorway 489
@@ -6229,7 +7197,7 @@ return [==[
 7972F587 Violet
 79732183 Bolted Retro Roof Bars w/ Planks
 79741FED Bravado 00s Rims
-797530DA Livery 179
+797530DA Elephant
 797548DA Plate Text 204
 79761866 Respray Engine Option 37
 797B9164 Height 16
@@ -6243,7 +7211,9 @@ return [==[
 79921AB8 Retro Build - Advanced
 7995B025 Donk Build - Advanced
 7995C9DC Boat Number 17
+79998E5C Lamb Chopshop
 7999E0FF Paint 163
+7999F2F3 Peanut
 799A9752 Finned Splitter
 799BB31E Angled Wing
 79A06BA6 Factory Paint Color 23
@@ -6262,8 +7232,9 @@ return [==[
 79BD3C46 Rim Colorway 25
 79C1C6B0 Retro Orange
 79C4279C Spacing 17
+79C5E834 Fupo Auto Parts
 79C61A1F Vehicletags Mod 1
-79C7FCD4 Seat 17
+79C7FCD4 Hare 4
 79C88F2C Interior Respray 295
 79CA7716 Tires (Rear) 15
 79CAC60B Twin Trumpets
@@ -6272,7 +7243,7 @@ return [==[
 79D4AD2F Side Facing Exhausts
 79D8FDA0 Damaged Front Bumper 1
 79DA860F Seat Lf Hiend 3
-79DD65BE Seat 32
+79DD65BE Progen 5
 79DE1C27 Side Stripe
 79DE72D8 Bolted Retro Roof Bars w/ Planks
 79E1ED40 Twin Stripe
@@ -6287,11 +7258,18 @@ return [==[
 79F3DD90 Race Prep 28
 79F55748 Rim Colorway 471
 79F58F8C Roof Utilityrack 2
+79F7B9DC Painted & Black
 79F864C8 Tyre Preset 77
+79FD73A8 Beater Bros Auto Repair
+7A00130A Bricked Up Builders
 7A024C34 18K Rose Gold
 7A02758D Mandarin
 7A03EA8D Muscle Build - Standard
+7A079619 Thrillbilly Skull
+7A08035C Plain Fabric 6
 7A09A403 K.G Speed Turbofan Rims
+7A0A96DF Light Green Tread
+7A0CFC83 T-Wrex Race Cars 2
 7A0D82C9 Lowrider Build - Advanced
 7A0EA9BC Interior Respray 24
 7A1110C0 Single Rear Bash Bar
@@ -6316,6 +7294,7 @@ return [==[
 7A3057F9 Luxury Build - Standard
 7A33440D Damaged Rear Bumper 2
 7A3603DC Floszen
+7A37B9E1 Paintone Car Paint
 7A396814 Lowrider Build - Standard
 7A3AD1AD Kusari Rally Racer
 7A3B0FBD 90s Classic Five Rims
@@ -6324,29 +7303,36 @@ return [==[
 7A3D8C27 Split Ducktail
 7A3E8F42 Height 26
 7A3F1980 Roof Box
-7A40AD30 Interior Colormatch Stitching 67
+7A40AD30 Toffee
 7A410D16 Muscle Build - Advanced
+7A41E917 August Hill Farm
 7A425BE9 Interior Color Swatch2 36
 7A42C098 Shadow
 7A437A5D Street Racing Build - Advanced
+7A45ACA2 Blueberry
 7A4E1DF2 Dropped Mirrors
+7A5326AA Hot Rod Build - Elite
 7A5734B2 Cyberlines 10
-7A5C2862 Respray Engine Option 10
+7A5C2862 Satin Green
 7A5C74E7 Vintage Stripes 3
 7A5D1947 Door Rusty Light Overlay
 7A657A42 Off-Road Build - Standard
 7A66D93C Dove
 7A6AB547 Bug Catcher
+7A6C3EAC Almond & Gunmetal
+7A703D60 Emilio's Auto Center
 7A70F00A Street Racing Build - Standard
 7A717361 Damaged Front Left Fender 7
 7A73E6B7 Twin Stripe
 7A74463B Grip 30
+7A74BDF9 Emilio's Auto Center
 7A7B836E Retro Build - Standard
 7A7C5D61 Bravado
 7A7D0AD5 Truck Back Stickers 44
 7A7D2961 Factory Trim Preset 153
 7A80631E Bike Engine Colorway 25
 7A810E7D Racing Build - Elite
+7A83E2CA Deer Skull (Worn)
 7A862157 Plate 44
 7A88C0E9 Single Bash Bar
 7A897969 Racing Build - Elite
@@ -6354,19 +7340,29 @@ return [==[
 7A8E2414 Donk Build - Advanced
 7A8F0A6E Paint Type 11
 7A9076A6 Damaged Front Left Fender 2
+7A91F24A Heavy Flow Cleaning
+7A94294A Painted & Body Color
 7A95F72A Side Stripe
 7A967B7D Double Wheelie Bars
 7A96A0FC Cargo 27
 7A98EBE1 Flat Spoiler
 7A98FF1A 80s Wire Rims
-7A9C7428 Respray Exterior Options Softtop 13
+7A9C7428 Blossom
 7A9DE4B8 Lowrider Build - Elite
+7A9FCCAC Big Joe Speed Shop
 7AA53CC9 Street Canards
-7AA9E314 Wheel 38
+7AA96A5D MTL Block Letters
+7AA9D395 Pink Ceiling
+7AA9E314 No Wheels
+7AAA6ABF Raceway Garage
+7AAEDA18 Dusty
+7AB4D8FC Pattern 14
 7AB50E20 Propset Cargo 293
+7AB5559D Abyss
 7AB5B49C Painted
 7AB782F3 Off-Road Build - Elite
 7AB870B2 Rim Offset 4
+7AB97577 Heavy Flow Cleaning
 7ABA5461 Paint 168
 7ABC0C6E Luxury Build - Standard
 7ABF2177 Lowrider Build - Elite
@@ -6377,6 +7373,7 @@ return [==[
 7AD20285 Custom Cover
 7AD27F43 Interior Color Swatch1 62
 7AD311D0 Lead
+7AD46867 No Wheels 2
 7AD513E8 Paint Type 2
 7AD800BD Laced Up Straight Wire Eight-sided Nut
 7ADA4B9D Galvanized Black
@@ -6399,14 +7396,19 @@ return [==[
 7AF91E64 Style 105
 7AF95B4D Aquamarine Fade
 7AFA3498 Bucket Rusty Medium Overlay
+7AFB4402 Litebeam Tires
 7AFEDE85 Chassis Respray 26
 7B00EAE8 Luxury Build - Advanced
 7B01AAB8 Plate Text 99
 7B02F0CF Factory Engine Rotor Layout 10
 7B04993B Luxury Build - Elite
+7B04F32E Litebeam Tires (Lightning)
+7B053D1A Matcha
+7B058F05 Eggplant
 7B0CAF3A Paint Wear 95
 7B0D3ED8 Factory Paint 34
 7B0DD834 Curved Winged Splitter
+7B0F0E8F Moonlight
 7B0F7E65 Hot Rod Build - Standard
 7B107214 Light 20
 7B118ADB Exterior Respray 78
@@ -6414,6 +7416,7 @@ return [==[
 7B19EED8 Track 12
 7B1CEB8C Twin Stripe Outlined
 7B22926F Street Racing Build - Advanced
+7B2591EE Lowrider Build - Standard
 7B27D6B9 Rim Colorway 428
 7B292A07 Exterior Respray 166
 7B293591 Custom Skirts
@@ -6446,12 +7449,15 @@ return [==[
 7B611764 Small Roof Scoop
 7B6669BC Plate 7
 7B67EF91 Whiteline VII
+7B6F2276 Tan
 7B78F5F4 Paint 273
 7B79E606 Flat Roof Bars
 7B7C44A6 Paint 137
 7B7C498F Retro Rack w/ Rails
 7B7DB116 Racing Build - Elite
 7B7DE5B8 Turbo Drafter 1
+7B81A6FD Dried Rose
+7B830387 Crème Brûlée
 7B83973F Factory Bike Forks Colourway 2
 7B86E3A9 Retro Build - Elite
 7B8AA18D Paint 34
@@ -6460,6 +7466,8 @@ return [==[
 7B913111 Factory Bike Forks Colourway 10
 7B91C62E Ruby
 7B91E3C9 Factory Engine Colourway 11
+7B925709 Taxi
+7B931F54 Fair-Weather Roofing
 7B9606FF Lowrider Build - Advanced
 7B968110 Wide Stripe
 7B974E08 Senpu Sports
@@ -6467,10 +7475,14 @@ return [==[
 7BA199B2 Modshop Styling Dependant 53
 7BA231A2 Paint 187
 7BA56048 Donk Build - Elite
+7BA8D737 Clawing Eagle (Worn)
+7BABCEB5 Progen 5
 7BABD6A8 Twin Stripe Outlined
 7BADBAC3 Luxury Build - Elite
+7BADF927 No Wheels 2
 7BAE124E Simple Splitter
 7BB6B4DD Donk Build - Elite
+7BB70DEA Good Time Fencing Outlet
 7BB98E22 Race Black and Chrome
 7BBF1C06 Paint 242
 7BBFC7D8 USAce
@@ -6487,7 +7499,9 @@ return [==[
 7BCEC69B Retro Stripes Brown
 7BD059C7 Track 37
 7BD12643 Dazzle Rhubarb 'N' Custard
+7BD64D63 Diver
 7BD72336 Single Rear Bash Bar
+7BD7EDE4 Sour Lemon
 7BD80E8D Vented Hood
 7BDB393C Livery Control 2
 7BDCEB74 Cargo 22
@@ -6496,7 +7510,7 @@ return [==[
 7BEA0CE5 Wheel Size -4 in
 7BEE569A Street Racing Build - Advanced
 7BEF1805 Modshop Styling Dependant 37
-7BEF72A6 Respray Exterior Options Softtop 5
+7BEF72A6 Cement
 7BEF7717 Turbo Ruiner
 7BEFDD97 Wheel Size -3 in
 7BF0A1AF Exterior Respray 145
@@ -6504,14 +7518,20 @@ return [==[
 7BF56A0A Donk Build - Elite
 7BF78C28 Factory Wheel Layout 74
 7BFD358D Wheel 21
+7BFE97AA Long Pull Towing
 7BFFC63C Rim Colorway 525
+7C011331 August Hill Farm
 7C027653 Off-Road Build - Advanced
 7C0D2F97 Interior Colorway 176
 7C0ECFFE Twin Stripe Shaded
 7C0F4E49 Hot Rod Build - Elite
+7C11032D Baumharder Dairy Farm
 7C182AB0 Restore Trunk
 7C19A2A6 Rim Respray 23
 7C1AE3E1 Donk Build - Elite
+7C1BEA4B Hedging Your Pets
+7C1D66A7 Rent-a-Brent Handyman
+7C1E5FBD Above Snakes Salvage
 7C1E7590 Camber 41
 7C1F5911 Aerial 11
 7C20F11E Muscle Build - Advanced
@@ -6528,17 +7548,23 @@ return [==[
 7C4CD92D Off-Road Build - Standard
 7C4CDFA0 Rim Colorway 14
 7C4E9EA4 Spare Wheel Mount
+7C4ECED6 Pattern 73
 7C4F2419 Rental 2
 7C56554F Retro Sky Blue
+7C56C899 Moody
 7C5A3748 Triple Emergency Lights
 7C5BCBFD Twin Stripe
+7C5F00CE Pattern 91-14
 7C5F8304 Damaged Trunk 1
 7C60EF02 Large Forged Gloss Carbon
 7C65E924 Honey
 7C6B7E2C Wheel Set 7
 7C6D8A7C Tyre Preset 68
+7C7708D9 Interstate Badge
 7C77445A Paint 268
 7C77D901 Paint 235
+7C78722D Maroon
+7C797A7B Hedging Your Pets
 7C7DCB21 Headlights 1
 7C7ED51E AmRims Wheels
 7C8609D1 Custom Handlebars
@@ -6546,6 +7572,7 @@ return [==[
 7C8D614C Cylinder Right1 Worn Medium Overlay
 7C909605 Caliper 16
 7C9639AA Split 7 Spoke Donk Rims
+7C96430B Baumharder Dairy Farm
 7C979884 Paint 200
 7C9845DB Lowrider Build - Elite
 7C9991F1 Seafoam
@@ -6566,7 +7593,9 @@ return [==[
 7CB7D8D6 Stock Truck Bed
 7CBA3764 Tricolore Racer
 7CBE8F76 Blue Tint
+7CC038CD Sapphire
 7CC389BF Hot Rod Build - Standard
+7CC4071F Sakiyama Racing
 7CCA2DD2 Mesa Mountaineer 3
 7CCACBE0 Hawx Performance Tires
 7CCAF49C Style 36
@@ -6575,6 +7604,7 @@ return [==[
 7CD1D75F Outboard 3
 7CD3F9B5 Classic Off-Road Front Mudguard
 7CD668EF Mercury
+7CD679D4 Spoiler Alert Chop Shop
 7CD6C945 Retro Build - Advanced
 7CD83734 Damaged Hood 1 Duct Tape2
 7CDA6F49 Lowrider Build - Advanced
@@ -6582,6 +7612,7 @@ return [==[
 7CE05E46 Interior Colorway 50
 7CE427DA Bike Engine Colorway 53
 7CE634D8 Respray Engine Option 22
+7CEC1B92 Pattern 41
 7CEE9CA7 Tri-Stripes 1
 7CEEDE1B Muscle Build - Standard
 7CF38A13 Paint 160
@@ -6595,6 +7626,7 @@ return [==[
 7CFC481A Height 58
 7D036ADC Lime
 7D045893 Paint 76
+7D0A463C CSI
 7D0EAD89 Endline Dished Multispokes
 7D150EBA Exterior Respray 44
 7D1655F1 Aerial Taxi C 02a
@@ -6606,7 +7638,8 @@ return [==[
 7D1D5741 Rugged Long Skid Plate
 7D1F8714 Muscle Build - Elite
 7D2014C2 Medium Thin Lightbar
-7D2118ED Livery 176
+7D206976 Graphite
+7D2118ED Ash
 7D22998C Rim Colorway 640
 7D22DD98 Paint 111
 7D29EF5F Angular Canards
@@ -6616,7 +7649,7 @@ return [==[
 7D31A88E Diffuser w/ Bolted Strakes
 7D32466E Single Bash Bar
 7D32F8FB Track 3
-7D338BEF Mudflap 31
+7D338BEF Stolly
 7D35288A Piped Retro Roof Rack
 7D377DFB Cargo 33
 7D3CB338 Industrial
@@ -6624,7 +7657,9 @@ return [==[
 7D4602ED Engine Tune 54
 7D4962ED Twin Stripe
 7D51DE46 Absinthe
-7D531EED Interior Colormatch Stitching 57
+7D531EED Mushroom
+7D547D9E Dirty Peach
+7D56FB1D Litebeam Tires (Lightning)
 7D5A902D Double Bash Bar
 7D5E7422 Lowrider Build - Elite
 7D6047BD Pumpkin
@@ -6640,14 +7675,16 @@ return [==[
 7D7EEBA8 Damaged Front Bumper 3
 7D7F775E CPR Anime Super-Racer 1
 7D83EE1B Twin Stripe
+7D85F69D Neil & Bob's Garage
 7D890389 White Atomic
 7D8AE135 Westside Plaque
-7D8B3315 Windowtint 1
+7D8B3315 90% Black
 7D8C9097 Paint Wear 23
 7D8D706C Paint 3
 7D8E437E Light 16
 7D8E6A08 Twin Stripe Shaded
 7D8EFF88 Spacing 35
+7D97F648 No Wheels 2
 7D9824FE Full Chrome Lowrider Uni Spoke
 7D985F50 Damaged Front Bumper 3
 7D995192 Seat 1
@@ -6666,6 +7703,7 @@ return [==[
 7DBDA4AF Paint 29
 7DC189A5 Sportsman 1
 7DC5F0A2 Truck Back Stickers 48
+7DC64AB2 Good Pipe Plumbing
 7DC6A6F6 Single Bash Bar
 7DC94CB8 Off-Road Build - Elite
 7DCC0E78 12K Brushed Gold
@@ -6674,7 +7712,9 @@ return [==[
 7DCDF36B Damaged Front Left Fender 3
 7DCF2DBF Sill Mounted Roof bars
 7DD72195 Engine Bay Finish 40
+7DD8AE4D Electric
 7DDADDC1 Twin Chopper Exhausts
+7DDB041C Burgundy
 7DDB18C3 Rim Colorway 233
 7DE08F84 Damaged Rear Bumper 5
 7DE1FAA5 Modern Cover
@@ -6692,6 +7732,7 @@ return [==[
 7DF56679 Damaged Front Left Fender 2
 7DF72C7D Donk Build - Advanced
 7DF7B035 Luxury Build - Standard
+7DF84E36 Green 2
 7DFE7468 Basta
 7E02F81C Double Rear Bash Bars
 7E0417C1 Tokyo Racer 1
@@ -6703,17 +7744,24 @@ return [==[
 7E138308 Artist INFOE
 7E153B87 Racing Build - Elite
 7E168E22 Anodized Purple
+7E17AF95 FP Distribution
 7E185857 Propset Cargo 221
 7E1A3787 Paint 162
+7E1B6124 Donk Build - Elite
+7E1C0D94 Blue Eagle
+7E1CE896 Hawx Off-Road Sand Tires
 7E1D3E60 Dual Pipe Exhaust
+7E1F675D Hardy Removals
 7E20EF48 BJ (Bobbie Johansen) Wheels & Tires
 7E25A48A Off-Road Build - Standard
 7E25BBE2 Bark
+7E287BBF Light Gray 2
 7E29465B Interior Color Swatch2 133
 7E2C16BC Rim Colorway 505
 7E2E4357 Propset Cargo 81
 7E2E8BC0 Bolted Roof Rack
 7E2EDEA3 Mudflap 5
+7E359D5E Front 40% Back 90%
 7E36E999 Front Bumper Derby 1
 7E3DD20F Hot Rod Build - Elite
 7E3DE5D3 Classic Wing
@@ -6730,24 +7778,31 @@ return [==[
 7E5864DD Center Caps 51
 7E588C87 Artist Cleon Peterson
 7E591233 Hot Rod Build - Advanced
+7E5ACAE6 Piccia 4
 7E5EDFF6 Winch
+7E606738 Jade
 7E6274D2 Roof Bars
 7E654F08 Wheel 31
 7E69AD12 Tyre Preset 56
 7E6C0562 Light 39
-7E701807 Window Tint 2 4
+7E701807 90% Black
 7E75C0FF Paint 359
 7E76B29D Bucket Rusty Heavy Overlay
 7E7B043C Paint 356
 7E7B3A25 Interior Colorway 73
 7E7B5FD1 Front Bumper 8
+7E7BFDD0 Big Boy Plants
 7E7F2411 Donk Build - Elite
 7E7F9A19 Donk Build - Elite
 7E83A323 Two Tier Winged Skirts
 7E87FD9E Plate Text 161
 7E8A2712 Wear 136
 7E8BBACC Side Facing Exhausts
+7E8BBC28 Mint LEDs
+7E8D891C Drift Auto Parts
 7E9188D5 Rim Colorway 395
+7E92CDE7 Red 8
+7E9358C2 Sage
 7E938AE5 Propset Cargo 201
 7E96E3CF Rugged Tank Cap
 7E9929DC Paint 80
@@ -6756,15 +7811,18 @@ return [==[
 7EA24007 Tarnished Light Overlay
 7EA2CFD7 Hot Pink
 7EA3C7C3 Five Emergency Lights
+7EA7DA77 Earl's Speed Shop
 7EAB2039 Boat Respray 36
 7EAC266C Luxury Build - Advanced
 7EAD04C7 Donk Build - Elite
+7EAF8DEF Harry Hookers
 7EB30BC7 Street Racing Build - Standard
 7EB4D30F Off-Road Build - Standard
 7EB535FB Phoenix Spikes Blue Inverted
 7EB93E21 Rim Colorway 595
 7EBBA555 Half Fill 2
 7EBBD0D1 Muscle Build - Standard
+7EBFAE98 Charcoal 2
 7EC20ACA Custom Exhaust
 7EC695E4 Exterior Respray 16
 7ED5127D Factory Interior Config 125
@@ -6784,8 +7842,9 @@ return [==[
 7EEC73CF Boat Name 51
 7EEDAB0B Off-Road Build - Advanced
 7EEFB7FA Factory Trim Preset 114
-7EEFCFB1 Interior Colormatch Stitching 7
+7EEFCFB1 Tumbleweed
 7EF247E6 Respray Interior Swatch3 1
+7EF75CE8 Purple
 7EF82472 Two Stage Flat Spoiler
 7EFA68FB Modern Roof Bars
 7EFD5034 Headlights 3
@@ -6799,18 +7858,24 @@ return [==[
 7F09EA12 Twin Stripe Shaded
 7F0C5B5B Abstract Geometry
 7F10BEB2 Peaked Skirts
-7F10F117 Door Pside F Badge
+7F10F117 Front Right Door Badge
 7F131E67 Twin Stripe
 7F17BECB Custom Seat
 7F199D26 Single Bash Bar
+7F1C9351 Lugrats Customs
+7F1E3372 Charcoal & Gunmetal
 7F20A5F4 Propset Cargo 58
 7F280CEF Denim
 7F290385 Engine Tarnished Medium Overlay
+7F2B1F96 Chrome 2
 7F2B92AC Stock Rear Bumper
+7F2BA003 Pattern 96
 7F3254D3 Propset Cargo 171
 7F353DD6 Widened Windshield
 7F3586B2 Paint 164
 7F38DF18 Bent Handlebars
+7F3C3326 Chrome
+7F3F8EEA No Front Wheels
 7F41AC85 Grippy Lowrider Uni Spoke
 7F42A93C Damaged Hood 3
 7F4455AF Damaged Hood 2
@@ -6819,17 +7884,20 @@ return [==[
 7F47395F Interior Color Swatch3 89
 7F4A27AF Bucket Tarnished Light Overlay
 7F4CECD3 Serpentine
+7F4F9CA6 White
 7F557C0C Bolted Retro Roof Bars w/ Planks
 7F55AFF8 Retro 3 Spoke With Plastic Horn Pad
 7F5777A6 Modshop Styling Dependant 23
 7F578CC6 Rim Colorway 225
 7F5E17F6 Westbound Azure
-7F5F3C83 Interior Colormatch Stitching 121
+7F5F3C83 Hunter
 7F6135A9 Outlaw Sports X-Treme 3
 7F649F77 Ferus Pro Mudder 1
 7F64D624 Paint 402
+7F65B9FF Paintone Car Paint
 7F69329F Double Rear Bash Bars
 7F69B742 Street Racing Build - Advanced
+7F6C2018 Chrome 3
 7F6CDBF6 Interior Respray 30
 7F6DFAFE Racing Build - Standard
 7F6E9427 Factory Paint Color 99
@@ -6856,12 +7924,14 @@ return [==[
 7F8F4E97 Sizing: 11
 7F8FEA10 Paint 264
 7F943EAB Rear Bumper 4
+7F972FB8 Drift Auto Parts
 7F99B298 Paint 77
 7F9F2E82 Engine Bay Layout 23
-7FA17810 Livery 134
+7FA17810 Navy
 7FA304DB Playfulness
 7FA30D63 Lowrider Build - Elite
 7FA409EA Muscle Build - Elite
+7FA6BFCA Dried Rose & Gunmetal
 7FAB42FF Damaged Front Right Fender 2
 7FAC07FB Boat Number 20
 7FAC3BFC Paint 155
@@ -6875,6 +7945,7 @@ return [==[
 7FC090CD Interior Respray 315
 7FC0C506 Wheel Set 21
 7FC2FC7C Off-Road Build - Advanced
+7FC45257 Hot Chocolate
 7FC65FC5 Hot Rod Build - Elite
 7FC731D3 Propset Cargo 111
 7FC8EE40 Paint 224
@@ -6890,9 +7961,12 @@ return [==[
 7FEE1BDD SFW (Swift Fukugo Wheels)
 7FF119B6 Wear 52
 7FF3A35C Towhook
+7FF4254F Stormen Repair
 7FFB2CF2 Off-Road Build - Elite
+7FFBBD8B Whack Job Lawn Care
 7FFD0A76 Flamin' Blue
 7FFE6A94 XhausTech
+7FFE857C Black Plastic 4
 7FFF08EB Off-Road Build - Elite
 7FFFA072 Ice
 ]==]

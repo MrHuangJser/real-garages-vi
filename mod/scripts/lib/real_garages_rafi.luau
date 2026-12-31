@@ -241,6 +241,11 @@ pcall(vise.exports.provide, "real_garages.reg_register", function(h: string, lot
 	return { ok = true, lot = pick.name, space = pick.space, fee = o.fee }
 end)
 
+pcall(vise.exports.provide, "real_garages.fixing", function(h: string?)
+	Live.fixing, Live.fixing_t = h, Live.clock
+	return true
+end)
+
 -- h: the car going into the bay (its look is left alone until it leaves); nil: it left, so read what it kept now.
 -- skipped: when the car leaves, the parts it was shown but didn't buy (to leave out of its look); kept: the ones bought.
 pcall(vise.exports.provide, "real_garages.garage_hold", function(h: string?, skipped: { number }?, kept: { number }?)

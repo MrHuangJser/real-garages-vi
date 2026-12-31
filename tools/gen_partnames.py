@@ -27,9 +27,19 @@ for raw in src.read_text(encoding='utf-8').splitlines():
         name = clean(p[2])
         if name and ']==]' not in name:
             names[int(p[1], 16)] = name
+# ours (tools/part_names_own.tsv: read off the pictures and records) over Kerosene's, which only number them
+for row in (Path(__file__).with_name('part_names_own.tsv')).read_text(encoding='utf-8').splitlines():
+    if row[:1] != '#':
+        part, name = row.split('\t')
+        names[int(part, 16)] = name
 for row in Path(sys.argv[2]).read_text(encoding='utf-8').splitlines()[1:]:
     part, name, source = row.split('\t')[:3]
     if source in ('game', 'ours') and ']==]' not in name:
+        names[int(part, 16)] = name
+# the colors, tints, materials and wraps nobody named (tools/gen_colornames.py, gen_wraps.py): only where the name was missing or a number
+for row in [r for f in ('part_names_colors.tsv', 'part_names_wraps.tsv') for r in Path(__file__).with_name(f).read_text(encoding='utf-8').splitlines()]:
+    if row[:1] != '#':
+        part, name = row.split('\t')
         names[int(part, 16)] = name
 lines = [f'{h:08X} {n}' for h, n in names.items()]
 

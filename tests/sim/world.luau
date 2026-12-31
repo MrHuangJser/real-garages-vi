@@ -94,8 +94,13 @@ local function slot_for(item: number): number
 	if slot_of[item] then return slot_of[item] end
 	return SLOTS[item % #SLOTS + 1][1]
 end
+local stocked: { [number]: { number } } = {} -- a slot with real parts in it, for a visit that needs them
 local function shop_parts(slot: number): { number }
 	local out = {}
+	if stocked[slot] then
+		for _, item in stocked[slot] do slot_of[item] = slot; table.insert(out, item) end
+		return out
+	end
 	if slot % 3 ~= 0 then
 		for i = 1, slot % 5 + 1 do
 			local item = (slot + i * 65537) % 4294967296
@@ -844,6 +849,8 @@ local function rafi(pages: number)
 		wait(rnd(20))
 		tap(DOWN, rnd(4) - 1)
 		wait(7)
+		for _ = 1, rnd(4) - 1 do tap(pick({ 0x45, 0x51, 0x59, 0x27, 0x25 })) end -- (a design's page: the finish, the shade, the color)
+		wait(rnd(4))
 		if rnd(3) == 1 then axes.RT, axes.RX, axes.RY = 0.8, 0.5, -0.5; wait(3); let_go() end
 		if rnd(12) == 1 then world.paused = true; wait(2); let_go() end
 		if rnd(2) == 1 then tap(ENTER); wait(14) end
@@ -1204,6 +1211,82 @@ for i = 1, TICKS do
 			if id ~= me and id ~= inside and #order > 30 and dist(ents[id], ents[me].x, ents[me].y, ents[me].z) > 300 and rnd(2) == 1 then gone(id) end
 		end
 	end
+end
+-- A design's page at Rafi's, button by button: its styles, colors, shades and finishes, and one bought
+if not on_old and OLD_MODULES == nil and SEED % 4 == 1 and Data.garage and Data.garage.door then
+	trace("== a livery")
+	local function press(vk: number) tap(vk); wait(1) end -- (let go for longer than a bounce)
+	for _ = 1, 60 do if not in_shop() then break end; keys[BACK] = true; tick(0.12); let_go(); tick(0.12) end
+	let_go()
+	world.wanted, world.fade, inside = 0, false, nil
+	local d = Data.garage.door
+	stocked[0x46268FEE] = { 0xFEB98E92, 0x7F131E67, 0x6CF2FC75, 0x4791107D, 0x21D79FC6 }
+	stocked[0x805D8F10] = { 0x9013821F }
+	for _, f in scripts[2].req("real_garages_wraps").finishes do for _, g in f[3] do for i, p in g[2] do if i <= 3 then table.insert(stocked[0x805D8F10], p) end end end end
+	bring("aleutian", 1, 1)
+	for _ = 1, 4 do -- (his door may still be shutting behind the last visit)
+		if in_shop() then break end
+		go(d.x, d.y + 90, d.z, math.pi); wait(60)
+		go(d.x, d.y + 30, d.z, math.pi); wait(12)
+		for m = 18, 4, -1 do go(d.x, d.y + m + 0.4, d.z, math.pi); wait(2) end
+		go(d.x, d.y + 2, d.z, math.pi); wait(35)
+	end
+	local Now, Lang = scripts[2].req("real_garages_shop_now"), scripts[2].req("real_garages_lang")
+	local function open(text: string): boolean
+		for _ = 1, 40 do
+			local v = Now.view
+			if not v or not v.rows then return false end
+			if v.rows[v.sel].text == Lang.t(text) or v.rows[v.sel].text == Lang.name(text) then press(ENTER); wait(6); return true end
+			press(DOWN)
+		end
+		return false
+	end
+	if in_shop() then
+		wait(60) -- (nothing is picked while its parts are still going on)
+		if not (open("Paint & Wraps") and open("Livery Studio") and open("Customizable Livery") and open("Twin Stripe")) then 
+			local names = {}
+			for _, r in Now.view and Now.view.rows or {} do table.insert(names, r.text) end
+			note_error("no way to Twin Stripe: " .. tostring(Now.view and Now.view.title) .. ": " .. table.concat(names, ", "))
+		end
+		local function strip(): any return Now.view and Now.view.strip or { tab = "?", name = "?", right = "?" } end
+		local LB, RB, Y, LEFT, RIGHT = 0x51, 0x45, 0x59, 0x25, 0x27
+		if #Now.view.rows ~= 3 or strip().tab ~= Lang.t("Gloss") then note_error("Twin Stripe's page: " .. #Now.view.rows .. " styles, " .. tostring(strip().tab)) end
+		local first = strip().name
+		press(RIGHT); wait(3)
+		if strip().name == first then note_error("right: still " .. first) end
+		press(LEFT); press(Y); press(Y); wait(3)
+		if not string.find(strip().right, Lang.t("Blacks"), 1, true) then note_error("Y: " .. strip().right) end
+		local color = strip().name
+		press(DOWN); wait(8)
+		press(RB); wait(8)
+		if strip().tab ~= Lang.t("Matte") or strip().name ~= color or Now.view.sel ~= 2 then note_error("RB: " .. strip().tab .. " " .. strip().name .. ", not " .. color) end
+		for _ = 1, 8 do press(RB); wait(2) end
+		press(LB); wait(12)
+		local s = Now.shop
+		local p = s and s.pair
+		if p then
+			s.keeps = true -- (as a registered one: what is bought stays)
+			press(ENTER); wait(30)
+			if (p.wrap.original == 0 or p.slot.original ~= p.styles[2]) then note_error("the livery wasn't sold") end
+			press(BACK); wait(6)
+			if s.level ~= 10 then note_error("back from a design: level " .. s.level) end
+			-- back through the Livery Studio, into a wrap by itself, and out to the paint shop
+			press(BACK); wait(3)
+			if s.level ~= 9 or not s.kinds[s.sel[9]].design then note_error("back from the designs: level " .. s.level) end
+			if open("Gloss") then
+				if s.level ~= 9 or not s.kinds_up then note_error("Gloss: level " .. s.level) end
+				if open("Reds") then wait(6); if s.level ~= 3 or not s.pair or not s.pair.plain or s.pair.styles[1] ~= p.slot.original then note_error(string.format("Reds: level %d, pair %s, keeps %s, bought design %08X", s.level, tostring(s.pair ~= nil), tostring(s.keeps), p.slot.original)) end; press(BACK); wait(6) end
+				press(BACK); wait(3)
+			else note_error("no Gloss in the Livery Studio") end
+			if s.level ~= 9 or s.kinds_up then note_error("back from Gloss: level " .. s.level) end
+			press(BACK); wait(3)
+			if s.level ~= 6 or Now.view.rows[Now.view.sel].text ~= Lang.t("Livery Studio") then note_error("back from the studio: level " .. s.level) end
+			print("LIVERY checked")
+		end
+	else note_error("Rafi never let the Aleutian in") end
+	for _ = 1, 60 do if not in_shop() then break end; keys[BACK] = true; tick(0.12); let_go(); tick(0.12) end
+	inside = nil
+	off()
 end
 -- The app's calls all at once: the game was paused with the app open, which asks for its status every 1.5 s (2026-12-24: the script was
 -- stopped for good, with a delivery under way). Many vehicles, every message Marv has, a delivery asked for among them.

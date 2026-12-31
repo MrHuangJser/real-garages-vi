@@ -7,6 +7,7 @@ local Now = require("real_garages_shop_now")
 local Parts = require("real_garages_shop_parts")
 local Prices = require("real_garages_shop_prices")
 local Sunshine = require("real_garages_shop_sunshine")
+local Sections = require("real_garages_shop_sections")
 local Lang = require("real_garages_lang")
 local T = Lang.t
 
@@ -29,7 +30,7 @@ function Page.look(): any return LOOK end
 -- The slot a row of a page of parts stands for: Custom Plate is first on the Plates page, and is none (nil). Last on it, it wasn't
 -- found: the game's own Plate Text was taken for it (user, 2026-12-25).
 function Page.slot_at(s: any, row: number): any
-	return s.by_group[s.group][if Page.on(s) then row - 1 else row]
+	return Sections.slots(s)[if Page.on(s) then row - 1 else row]
 end
 
 -- The Plates page opens: what the plate says, to put back after one of the game's texts was only looked at.

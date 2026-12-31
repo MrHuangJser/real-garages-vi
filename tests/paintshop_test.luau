@@ -12,7 +12,9 @@ do
 			return false
 		end },
 		real_garages_shop_names = { part_name = function(x) return names[x] or "?" end, show = function(x) return names[x] or "?" end }, real_garages_shop_paint = PAINT, real_garages_shop_restore = RESTORE, real_garages_respray = RESPRAY,
-		real_garages_shop_slots = { won_t_fit = {} }, real_garages_shop_prices = { tag = function(n) return "$" .. n end, price_of = function() return 650 end, repair_price = function() return 450 end, money = function(n) return "$" .. n end, book_get = function() return { spent = 1200, cash = 0 } end, tracker_price = function() return 1500 end },
+		real_garages_shop_livery = { on = function(s) return s.designs ~= nil end, layer = function(s) return s.designs end, right = function() return "3" end, STUDIO = "Livery Studio" },
+		real_garages_shop_wraps = { SLOT = 0x805D8F10 },
+		real_garages_shop_slots = { won_t_fit = {}, shut = function(_, slot) return slot.hash == 0x52DB7BF0 end }, real_garages_shop_prices = { tag = function(n) return "$" .. n end, price_of = function() return 650 end, repair_price = function() return 450 end, money = function(n) return "$" .. n end, book_get = function() return { spent = 1200, cash = 0 } end, tracker_price = function() return 1500 end },
 	}
 	local Shop = PAINTSHOP(function(name) return mods[name] end)
 	local function car(paints: number): any
@@ -39,9 +41,44 @@ do
 		error("no row " .. text .. " in " .. texts(s))
 	end
 	local s = car(3)
-	check(s.level == 6 and texts(s) == "Whole Car, Body, Two-Tone, Accent, Livery & Stickers", "the first page: " .. texts(s))
+	check(s.level == 6 and texts(s) == "Whole Car, Body, Two-Tone, Accent, Livery Studio", "the first page: " .. texts(s))
 	check((Shop.rows(s))[3].right == "On no panel", "two-tone says it's on nothing yet")
-	check(texts(car(1)) == "Whole Car, Body, Livery & Stickers", "a car with one paint has no two-tone")
+	check(texts(car(1)) == "Whole Car, Body, Livery Studio", "a car with one paint has no two-tone")
+	-- what panels are made of, beside the Trim that does several at once (user, 2026-12-30)
+	local made = car(1)
+	made.by_group = { ["Paint & Wraps"] = { { hash = 0xD2D6ADDC, name = "Trim", parts = { 1 }, original = 0 }, { hash = 0x52DB7BF0, name = "Side Skirt Material", material = "Side Skirts", parts = { 5 }, original = 0 },
+		{ hash = 0xAD04B881, name = "Hood Material", material = "Hood", parts = { 3 }, original = 0 }, { hash = 0x805D8F10, name = "Livery / Wrap", parts = { 1, 2 }, original = 0 } } }
+	Shop.open(made)
+	check(texts(made) == "Materials & Trim, Livery Studio" and made.by_group["Livery & Stickers"] == nil, "materials have a page of their own: " .. texts(made))
+	-- designs with colors of their own have a page, and the bare list of them is gone
+	made.designs = { hash = 0x46268FEE, name = "Livery Layer 2", parts = { 7 }, original = 0 }
+	table.insert(made.by_group["Paint & Wraps"], made.designs)
+	Shop.open(made)
+	check(texts(made) == "Materials & Trim, Livery Studio" and made.by_group["Livery & Stickers"] == nil and pick(made, "Livery Studio").studio, "liveries: " .. texts(made))
+	pick(made, "Materials & Trim")
+	check(texts(made) == "Trim Set, Hood, Side Skirts" and (Shop.rows(made))[3].right == "LOCKED", "the set first, then each panel: " .. texts(made))
+	local hood = pick(made, "Hood")
+	check(hood.list.hash == 0xAD04B881 and hood.fill == true, "a panel opens its page")
+	-- the fifth paint and a fabric roof: there when the vehicle has something in them (2026-12-30)
+	local boat = car(5)
+	check(texts(boat) == "Whole Car, Body, Two-Tone, Accent, Livery Studio", "a fourth and fifth paint that nothing takes aren't listed: " .. texts(boat))
+	boat.base[0x79B1AD66] = true
+	check(texts(boat) == "Whole Car, Body, Two-Tone, Accent, Fifth Paint, Livery Studio", "the fifth is, once a part takes it: " .. texts(boat))
+	pick(boat, "Fifth Paint")
+	check(texts(boat) == "Color, Finish", "with its color and finish: " .. texts(boat))
+	local open_top = car(1)
+	local fabric = { hash = 0x5EA03F6E, name = "Soft Top Fabric", parts = { 0x3ED3B249, 0x6CBC56EA }, original = 0x3ED3B249 }
+	local color = { hash = PAINT.CLOTH, name = "Roof Fabric Color", parts = PAINT.cloth_list(), original = PAINT.cloth_list()[3] }
+	open_top.by_group = { ["Paint & Wraps"] = { fabric, color, { hash = 0x805D8F10, name = "Livery / Wrap", parts = { 1, 2 }, original = 0 } }, Body = {} }
+	Shop.open(open_top)
+	check(texts(open_top) == "Soft Top, Livery Studio", "a soft top has a row of its own: " .. texts(open_top))
+	pick(open_top, "Soft Top")
+	check(texts(open_top) == "Fabric", "a plain fabric has no color to pick: " .. texts(open_top))
+	fabric.original = 0x6CBC56EA
+	check(texts(open_top) == "Fabric, Color", "a colored one does: " .. texts(open_top))
+	pick(open_top, "Color")
+	local kinds = Shop.rows(open_top)
+	check(#kinds == 14 and kinds[13].text == "Fabrics" and #kinds[13].only == 69 and kinds[13].list == color and kinds[14].text == "All, A to Z", "twelve families, the fabrics, and all of them")
 	pick(s, "Two-Tone")
 	check(texts(s) == "Color, Finish, Hood", "two-tone: its look, and the panels that aren't locked: " .. texts(s))
 	s.sel[6] = 3
@@ -72,7 +109,7 @@ do
 	check((Shop.rows(s))[s.sel[6]].tick == true, "starting on the family of the one that's on")
 	row = pick(s, "Reds")
 	check(row.list.paint.paint == 2 and #row.only > 10 and names[row.only[1]] ~= nil, "a family is a short list of the second paint's colors")
-	check(Shop.back(s) and Shop.back(s) and texts(s) == "Whole Car, Body, Two-Tone, Accent, Livery & Stickers" and s.sel[6] == 3 and not Shop.back(s), "back the way it came")
+	check(Shop.back(s) and Shop.back(s) and texts(s) == "Whole Car, Body, Two-Tone, Accent, Livery Studio" and s.sel[6] == 3 and not Shop.back(s), "back the way it came")
 	-- restoration: how worn each place is, and what's like new isn't sold again
 	RESTORE.label(names)
 	local r = car(1)
@@ -137,7 +174,7 @@ do
 		table.insert(w.by_group["Paint & Wraps"], slot)
 	end
 	Shop.open(w)
-	check(texts(w) == "Whole Car, Body, Two-Tone, Accent, Wheels, Livery & Stickers" and (Shop.rows(w))[5].right == "As Fitted", "wheels on the first page: " .. texts(w))
+	check(texts(w) == "Whole Car, Body, Two-Tone, Accent, Wheels, Livery Studio" and (Shop.rows(w))[5].right == "As Fitted", "wheels on the first page: " .. texts(w))
 	pick(w, "Wheels")
 	check(texts(w) == "Color, Finish, Color Layout", "the wheels' page: " .. texts(w))
 	check(pick(w, "Finish").list.hash == PAINT.RIM_TYPE, "the wheels' finishes are a list")

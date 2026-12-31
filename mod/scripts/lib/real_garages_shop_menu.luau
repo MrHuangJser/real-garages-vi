@@ -23,6 +23,10 @@ local Swap = require("real_garages_shop_swap")
 local Perf = require("real_garages_shop_perf")
 local Chart = require("real_garages_shop_chart")
 local PlatePage = require("real_garages_shop_plate")
+local Sections = require("real_garages_shop_sections")
+local Panels = require("real_garages_shop_panels")
+local Wraps = require("real_garages_shop_wraps")
+local Livery = require("real_garages_shop_livery")
 local Lang = require("real_garages_lang")
 local T = Lang.t
 
@@ -30,6 +34,7 @@ local Menu = {}
 
 local PREVIEW_DELAY_S = 0.12 -- a part goes on the car once the highlight rests this long (scrolling stays smooth)
 local ROTATE_DEG_S, PITCH_DEG_S, ZOOM_M_S = 110, 55, 4.0
+local REDRAW_S = 0.7 -- after Stock on a page of wheel sizes: the last part is off by then
 local LENS_DEG_S = 30 -- zooming from inside the car
 local PITCH_MIN, PITCH_MAX = 3, 65 -- degrees above the car
 Menu.MOST_PIECES = 390 -- the game draws 400 script sprites a frame, and every letter is one; the kit keeps to 360 unless told
@@ -49,7 +54,7 @@ local ROWS_SERVICES = 13 -- all Rafi's Services can have: none of them under the
 -- The performance chart: only when the game draws the menu (VISE's drawing kit).
 -- (not on the paint pages: paint changes no number, and the chart left 5 of their rows)
 local function panel_of(s: any): any
-	if s.level == 6 or s.level == PlatePage.LEVEL or ((s.level == 2 or s.level == 3) and (s.group == PaintShop.GROUP or s.group == PaintShop.REST)) then return nil end
+	if s.level == 6 or s.level == PlatePage.LEVEL or s.level == Livery.LEVEL or ((s.level == 2 or s.level == 3 or s.level == Sections.KINDS) and (s.group == PaintShop.GROUP or s.group == PaintShop.REST)) then return nil end
 	return if Now.paint_ready() then Perf.panel(s) else nil
 end
 
@@ -58,9 +63,10 @@ end
 local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: any, foot: string): number
 	-- (no chart there, but the letters are counted all the same)
 	local services = s.level == 6 and s.pages[#s.pages].id == "restore"
-	if not panel and not services then return ROWS_SHOWN end
+	local mixing = Livery.mixing(s)
+	if not panel and not services and not mixing then return ROWS_SHOWN end
 	if s.level == 3 and #rows > LONG_PAGE then return ROWS_FEWEST end
-	local most_rows, fewest = if services then ROWS_SERVICES else ROWS_SHOWN, if services then ROWS_SHOWN else ROWS_FEWEST
+	local most_rows, fewest = if services then ROWS_SERVICES elseif mixing then 6 else ROWS_SHOWN, if services then ROWS_SHOWN elseif mixing then 3 else ROWS_FEWEST
 	local key = string.format("%d|%s|%s|%d|%d|%d", s.level, crumb, tostring(s.ver), #rows, #foot, s.bought)
 	if s.rows_key == key then return s.rows_fit end
 	local cost = {}
@@ -71,7 +77,7 @@ local function rows_that_fit(s: any, rows: { Now.Row }, crumb: string, panel: an
 	-- the dark side 2, the highlight 2, the scroll bar 2, the count 7, the balance's icon 1; the first page's hints are 7 longer
 	local room = Menu.MOST_PIECES - 14 - Menu.hints(s.level == 1) - (if panel then Chart.most(panel, s.level == 3 or s.level == 5) else Chart.pieces(s.bank or "$1,000,000")) - Chart.pieces(crumb) - (if string.find(crumb, "  >  ", 1, true) then 0 else Chart.pieces(s.place or "Rafi's Garage")) - Chart.pieces(s.bank or "$1,000,000") - Chart.pieces(foot)
 		- (if foot ~= "" then 1 else 0) -- (the strip behind the notice)
-		- (if s.level == 2 then 22 else 0)
+		- (if s.level == 2 then 22 else 0) - (if mixing then Livery.STRIP_PIECES else 0)
 	local fit = fewest
 	for n = most_rows, fewest + 1, -1 do
 		local sum, most = 0, 0
@@ -91,6 +97,7 @@ end
 -- out as part of it), then the part groups and Leave Rafi's. His services: (Remove Tracker when the car has one, Repair Vehicle only when it's hurt: a sound car can't
 -- be paid for again and again; all that restores it, Back to Factory Look too).
 type Root = { kind: string, group: string? }
+local function name_of(slot: any): string return if slot.hash == Wraps.SLOT then T(Livery.STUDIO) else Lang.name(slot.name) end
 local function root_of(s: any): { Root }
 	local out: { Root } = { { kind = "group", group = Restore.GROUP } }
 	if not s.keeps and s.reg and s.reg.fee then table.insert(out, { kind = "register" }) end
@@ -123,15 +130,22 @@ local function check_car(s: any)
 end
 
 -- under the Presets list: a preset takes armour off (Animus, 2026-12-22), and its price stays on the book
-local PRESET_WARN = "A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. "
+local PRESET_WARN = "A preset is a whole build: paint, parts and livery. It can replace parts you've bought, and takes armor and bulletproof tires and glass off. "
 	.. "Back to Factory Look still pays you back for them."
 
-local PRESET_WARN_SHORT = "Takes armor and bulletproofing off." -- beside the panel: letters are counted
+local PRESET_WARN_SHORT = "A whole build: paint, parts, livery. Armor comes off." -- beside the panel: letters are counted
 
 -- What a press on this row would do to a boat's scuba gear, when that takes it off (it may be Sunshine's: Rafi can't pay that back). Said
 -- first, and done on a second press (user, 2026-12-28: a load bought took the gear off without a word).
 local function gear_warning(s: any, service: string?, item: number?): string?
+	if s.level == 3 and s.slot.hash == Slots.NO_WHEELS and s.keeps and item ~= nil and item ~= 0 and item ~= s.slot.original then
+		return T("Rafi: that takes your wheels off. Not recommended! Press again if you're sure.")
+	end
 	if not s.keeps then return nil end
+	-- a finished livery, or none, leaves no place for a design that was paid for
+	if s.level == 3 and s.slot.hash == Wraps.SLOT and not s.pair and item ~= nil and item ~= s.slot.original and Livery.has_design(s) then
+		return T("Rafi: that takes your livery's design off. Press again if you're sure.")
+	end
 	if s.level == 3 then
 		if item == nil or not Slots.scuba[s.slot.original] or Slots.scuba[item] then return nil end
 		return T("Rafi: that takes your scuba gear off. Press again if you're sure.")
@@ -144,6 +158,8 @@ end
 
 -- the parts on the page: all of the slot's, or the family of colors that was picked
 local function list_of(s: any): { number } return s.only or s.slot.parts end
+-- whether the page starts with Stock (a livery with its colors doesn't: taking it off is a row of its own)
+local function stock_rows(s: any): number return if s.slot.no_stock or s.pair then 0 else 1 end
 
 local function rows_of(s: any): ({ Now.Row }, string, string?)
 	local rows: { Now.Row } = {}
@@ -178,16 +194,29 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 					else Prices.tag(Prices.preset_price(s, p)) })
 		end
 		return rows, T("Presets")
+	elseif s.level == Livery.LEVEL then
+		return Livery.rows(s)
+	elseif s.level == Sections.LEVEL then
+		for _, e in Sections.split(s) or {} do table.insert(rows, { text = T(e.name), right = tostring(#e.slots) }) end
+		return rows, T(s.group)
+	elseif s.level == Sections.KINDS then
+		-- the menu with the rim that's on says which one that is
+		for _, k in s.kinds do
+			table.insert(rows, { text = T(k.name), right = if k.has[s.slot.original] then Names.show(s.slot.original) elseif s.tire_brand and k.name == s.tire_brand then T("YOUR TIRES")
+				else tostring(if k.sub and not k.wrap then #k.sub else #k.parts) })
+		end
+		return rows, if s.kinds_up then name_of(s.slot) .. "  >  " .. T(s.kinds_up.name) else (if s.slot.hash == Wraps.SLOT then T("Paint Shop") else T(s.section or s.group)) .. "  >  " .. name_of(s.slot)
 	elseif s.level == 2 then
 		if PlatePage.on(s) then table.insert(rows, PlatePage.row(s)) end
-		for _, slot in s.by_group[s.group] do
+		for _, slot in Sections.slots(s) do
 			local cur = slot.on
-			table.insert(rows, { text = Lang.name(slot.name), right = if cur ~= 0 then Names.show(cur) elseif Slots.shut(s.car, slot) then T("LOCKED") else T(slot.stock or "Stock") })
+			table.insert(rows, { text = Lang.name(slot.name), standout = Sections.KITS[slot.hash] ~= nil, right = if cur ~= 0 then Names.show(cur) elseif Slots.shut(s.car, slot) then T("LOCKED") else T(slot.stock or "Stock") })
 		end
-		return rows, T(s.group)
+		return rows, if s.section then T(s.group) .. "  >  " .. T(s.section) else T(s.group)
 	end
+	if Livery.mixing(s) then return Livery.mix_rows(s) end
 	local slot: Parts.Slot = s.slot
-	local list, off = list_of(s), if slot.no_stock then 0 else 1
+	local list, off = list_of(s), stock_rows(s)
 	local from, to = 1, #list
 	if #list > LONG_PAGE then
 		rows = table.create(#list + off, BLANK)
@@ -196,37 +225,64 @@ local function rows_of(s: any): ({ Now.Row }, string, string?)
 	if off == 1 then rows[1] = { text = T(slot.stock or "Stock"), right = T("FREE"), tick = slot.original == 0 } end
 	for i = from, to do
 		local p = list[i]
-		rows[i + off] = { text = Names.show(p), swatch = Paint.swatch(p),
+		if s.pair then
+			local on = Livery.owned(s, p)
+			rows[i + off] = { text = Names.show(p), swatch = Slots.swatch(p), tick = on,
+				right = if on then T("OWNED") elseif Livery.refused(s, p) then T("WON'T FIT") else Prices.tag(Livery.price(s, p)) }
+			continue
+		end
+		rows[i + off] = { text = Names.show(p), swatch = Slots.swatch(p),
 			right = if slot.original == p then T("OWNED") elseif Slots.won_t_fit[p] then T("WON'T FIT")
-				else Prices.tag(Prices.price_of(s, slot, i)),
+				else Prices.tag(Prices.price_of(s, slot, if s.only then table.find(slot.parts, p) or 1 else i)), -- (its place on the whole page: what it's charged by)
 			tick = slot.original == p }
 	end
-	return rows, s.crumb or (T(s.group) .. "  >  " .. Lang.name(slot.name))
+	return rows, s.crumb or (T(s.section or s.group) .. "  >  " .. Lang.name(slot.name))
 end
 
 local function item_at(s: any, row: number): number
+	if Livery.mixing(s) then return Livery.color(s) end
 	local list = list_of(s)
-	if s.slot.no_stock then return list[row] or 0 end
+	if stock_rows(s) == 0 then return list[row] or 0 end
 	if row <= 1 then return 0 end
 	return list[row - 1] or 0
 end
 
 local function enter_level(s: any, level: number)
 	s.level = level
-	if level == 3 then
+	if Livery.mixing(s) then
+		s.shown, s.preview_item, s.preview_t = false, nil, PREVIEW_DELAY_S
+		s.sel[3], s.top[3] = s.pair.at, math.max(1, s.pair.at - 2)
+	elseif level == 3 then
 		-- start on the part that's on now
 		local cur = s.slot.on
 		local p1 = s.slot.parts[1]
 		Now.say(string.format("%s (%08X): came in with %08X, now %08X; the game files its first part %08X under %08X",
 			s.slot.name, s.slot.hash, s.slot.original, cur, p1 or 0, if p1 then G.slot_of_part(p1) else 0))
-		local off = if s.slot.no_stock then 0 else 1
+		local off = stock_rows(s)
 		local row = 1
 		for i, p in list_of(s) do if p == cur then row = i + off end end
+		if s.only and cur ~= 0 and row == 1 then row = 1 + off end -- (not on Stock: that would take off what's on)
 		s.shown = false -- nothing previewed in this slot yet
 		s.sel[3], s.top[3] = row, math.max(1, row - 2)
 		-- a family of colors without the one that's on: the first is shown at once
-		s.preview_item, s.preview_t = nil, if s.only and not table.find(s.only, cur) then PREVIEW_DELAY_S else 0
+		s.preview_item, s.preview_t = nil, if s.pair or (s.only and not table.find(s.only, cur)) then PREVIEW_DELAY_S else 0
 	end
+end
+
+-- The menus of the page that's open, on the one with the part that's on.
+local function open_kinds(s: any, kinds: any)
+	s.kinds = kinds
+	local row = Sections.kind_of(kinds, s.slot.on, s.tire_brand)
+	s.sel[Sections.KINDS], s.top[Sections.KINDS] = row, math.max(1, row - 2)
+	s.level = Sections.KINDS
+end
+
+-- The Livery Studio. again: coming back from the designs, on their row.
+local function open_studio(s: any, again: boolean?)
+	local kinds, at = Livery.studio(s, s.slot)
+	open_kinds(s, kinds)
+	if again then at = 1 end
+	if at then s.sel[Sections.KINDS], s.top[Sections.KINDS] = at, 1 end
 end
 
 -- What the highlight would put on: a part of the page's slot, or a panel in the paint shop.
@@ -234,6 +290,7 @@ local function aim_of(s: any): (Parts.Slot?, number)
 	if s.level == 3 then return s.slot, item_at(s, s.sel[3]) end
 	if s.level == 6 then return PaintShop.aim(s) end
 	if s.level == PlatePage.LEVEL then return PlatePage.look(), 0 end
+	if s.level == Sections.KINDS then return s.slot, 0 end -- (the camera stays at the wheel)
 	return nil, 0
 end
 
@@ -249,6 +306,9 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 	elseif not paid then
 		Now.note(why or T("That didn't go through."))
 	else
+		-- one that waited its turn is fitted while you're on another page: that page's slot is put back below (code review, 2026-12-31)
+		local page = s.slot
+		s.slot = slot
 		if price > 0 then Prices.book_add(s, slot.name .. ": " .. Names.part_name(item), price, cash) end
 		if slot.hash == Slots.ARMOR[1].slot and item ~= 0 then Sunshine.tell_marv("armor", s.car) end
 		if slot.hash == Plates.SLOT then
@@ -263,10 +323,12 @@ local function buy(s: any, slot: Parts.Slot, item: number, price: number, done: 
 		else
 			Parts.set_part(s.car, slot, item)
 		end
+		s.redraw = if item == 0 and slot.redraw then { part = Slots.redraw_part(s, slot), t = REDRAW_S } else nil
 		slot.original, slot.on = item, item
 		s.bought_slot = slot
 		s.bought += 1
 		s.kit_dirty = false
+		s.slot = page
 		s.base_t = if slot.paint or done then 0.4 else 1.0 -- what's on the car a moment from now is the new "came in with"
 		Now.note(done or (if item == 0 then T("Back to stock.") else T("{part} fitted.", { part = Names.show(item) })))
 		Now.say(string.format("bought %s: %s", slot.name, if item == 0 then "stock" else Names.part_name(item)))
@@ -299,9 +361,11 @@ end
 
 local function move(s: any, dir: number, n: number)
 	s.want = nil
+	if s.pair then s.pair.want = nil end
 	local i = s.sel[s.level] + dir
 	if i < 1 then i = n elseif i > n then i = 1 end
 	s.sel[s.level] = i
+	if Livery.mixing(s) then s.pair.at = i end
 	if i < s.top[s.level] then s.top[s.level] = i end
 	local shown = s.rows_shown or ROWS_SHOWN
 	if i >= s.top[s.level] + shown then s.top[s.level] = i - shown + 1 end
@@ -329,6 +393,10 @@ for _, b in Buttons.LIST do
 		table.insert(MENU_BUTTONS, back)
 	end
 end
+-- on a design's page (LB, RB and Y; Q, E and Y)
+table.insert(MENU_BUTTONS, { id = "lb", pad = "LB", keys = { 0x51 }, repeats = false, actions = { 0xCBD5B26E, 0xE885EF16 } })
+table.insert(MENU_BUTTONS, { id = "rb", pad = "RB", keys = { 0x45 }, repeats = false, actions = { 0x110AD1D2, 0x17BEC168 } })
+table.insert(MENU_BUTTONS, { id = "y", pad = "Y", keys = { 0x59 }, repeats = false, actions = { 0x7C0162C0 } })
 -- never blocked again by the reader: block_controls does it right after the read
 local menu_held = Input.reader(G.N, Now.TAG, function() return false end)
 
@@ -409,7 +477,7 @@ function Menu.tick_shop(dt: number)
 
 	-- camera: right stick turns and tilts, triggers zoom (keyboard: arrows turn, PageUp/PageDown zoom)
 	local rx, ry = vise.input.pad_axis("RX"), vise.input.pad_axis("RY")
-	if s.level == PlatePage.LEVEL or (s.level == 3 and #list_of(s) > LONG_PAGE) then -- (the arrow keys go through the page there)
+	if s.level == PlatePage.LEVEL or Livery.mixing(s) or (s.level == 3 and #list_of(s) > LONG_PAGE) then -- (the arrow keys go through the page there)
 	elseif vise.input.is_key_down(0x25) then rx = -1 elseif vise.input.is_key_down(0x27) then rx = 1 end
 	if s.inside then
 		Camera.Inside.move(s, rx * ROTATE_DEG_S * dt, ry * PITCH_DEG_S * dt, 0)
@@ -456,13 +524,25 @@ function Menu.tick_shop(dt: number)
 	Camera.cam_place(s, false)
 
 	-- menu: d-pad (or keyboard up/down) moves, held repeats; A / Enter picks; B / Backspace goes back; or whatever the player bound
+	Livery.tick(s)
+	if s.later then
+		-- a page of thousands: filled last frame, sorted in this one (the steps VISE allows a frame)
+		local go = s.later
+		s.later, got = nil, {}
+		go()
+	end
 	local rows = rows_of(s)
 	local n = #rows
 	if s.level == 6 and s.sel[6] > n then s.sel[6] = n; s.top[6] = math.min(s.top[6], n) end -- a job that's done is off the list
 	local dir = if got.up then -1 elseif got.down then 1 else 0
 	PlatePage.tick(s, dt)
 	if s.level == PlatePage.LEVEL then PlatePage.press(s, got) elseif dir ~= 0 then move(s, dir, n) end
-	if dir == 0 and s.level == 3 and n > LONG_PAGE and (got.left or got.right) then
+	if Livery.mixing(s) then
+		if dir ~= 0 then -- the style, above
+		elseif got.lb or got.rb then Livery.turn(s, if got.lb then -1 else 1, PREVIEW_DELAY_S)
+		elseif got.left or got.right then Livery.step(s, if got.left then -1 else 1, PREVIEW_DELAY_S)
+		elseif got.y then Livery.shade(s, PREVIEW_DELAY_S) end
+	elseif dir == 0 and s.level == 3 and n > LONG_PAGE and (got.left or got.right) then
 		local at = s.sel[3]
 		move(s, math.clamp(at + (if got.left then -10 else 10), 1, n) - at, n)
 	end
@@ -470,14 +550,17 @@ function Menu.tick_shop(dt: number)
 	-- (not while the last part is still coming off, or what was bought still going on: it would be taken for the car's own)
 	if (s.level == 3 or s.level == 6) and s.preview_t > 0 and not Parts.settling() and Parts.landed() and not s.base_t and not Parts.ordered(s) and not G.refit.busy(s.car) then
 		s.preview_t -= dt
-		if s.preview_t <= 0 then
+		if s.preview_t <= 0 and Livery.shows(s) then
+			s.redraw = nil
+			Livery.show(s, item_at(s, s.sel[3]))
+		elseif s.preview_t <= 0 then
 			local slot, item = aim_of(s)
 			if slot then s.touched[slot.hash] = slot; s.slot = slot end
 			local extra, gone = {}, {}
 			if s.base then extra, gone = Parts.strays(s.car, s.base, slot) end
 			if s.kit_dirty or #extra + #gone > 0 then
 				-- what the last one brought along comes off first; this one goes on when that's done
-				Parts.settle(s)
+				Parts.settle(s, nil, nil, true)
 				s.preview_t = 0.01
 				item = -1
 			end
@@ -488,7 +571,14 @@ function Menu.tick_shop(dt: number)
 			end
 			if item ~= -1 then
 				s.kit_dirty = Parts.is_kit(s.slot) and item ~= s.slot.original
+				local before = s.slot.on
 				Parts.set_part(s.car, s.slot, item)
+				if s.slot.redraw then
+					s.redraw = if item == 0 and before ~= 0 then { part = Slots.redraw_part(s, s.slot), t = REDRAW_S } else nil
+				elseif item ~= before then
+					s.redraw = nil -- (one still due from another page would fit the car's own rims over these)
+				end
+				if s.slot.hash == Slots.NO_WHEELS and item ~= 0 then s.preset_browsed = true end -- a free repair once its own are back
 				s.shown = true
 			end
 			-- a part from the model's looks may be another kit's: see whether it went on
@@ -511,12 +601,20 @@ function Menu.tick_shop(dt: number)
 				-- vanished, and no factory look brought it back. It needs a new car (not built yet).
 				s.preview_t = 0
 			elseif p then
+				s.redraw = nil
 				Presets.start_preset(s, p)
 			end
 		end
 	end
 	Presets.tick_preset(s, dt)
-	if s.preset_fix_t then
+	if s.redraw and not Parts.settling() and Parts.landed() and not s.base_t and not Parts.ordered(s) then
+		s.redraw.t -= dt
+		if s.redraw.t <= 0 then
+			if s.redraw.part then G.add_part(s.car, s.redraw.part) end
+			s.redraw = nil
+		end
+	end
+	if s.preset_fix_t and not Parts.settling() then
 		s.preset_fix_t -= dt
 		if s.preset_fix_t <= 0 then
 			s.preset_fix_t = nil
@@ -822,17 +920,32 @@ function Menu.tick_shop(dt: number)
 			elseif s.group == Restore.GROUP then
 				PaintShop.open_restore(s)
 			else
-				s.sel[2], s.top[2] = 1, 1
-				enter_level(s, 2)
+				s.section = nil
+				local at = if Sections.split(s) then Sections.LEVEL else 2
+				s.sel[at], s.top[at] = 1, 1
+				enter_level(s, at)
 				PlatePage.enter(s)
 			end
 		elseif s.level == 6 then
 			local row = PaintShop.pick(s)
-			if row and row.list then
+			if row and row.fill and Slots.shut(s.car, row.list) then
+				Now.note(Slots.shut_why(row.list))
+			elseif row and row.list then
+				if row.fill then -- (a page of its own, as from the plain list)
+					Slots.fill(row.list, s.base)
+					Slots.arrange(row.list)
+					Slots.stock_row(s, row.list)
+				end
 				s.slot, s.only, s.crumb, s.from = row.list, row.only, row.crumb, 6
 				enter_level(s, 3)
+			elseif row and row.studio then
+				s.slot, s.only, s.crumb, s.from, s.pair, s.kinds_up, s.tire_brand = row.studio, nil, nil, 6, nil, nil, nil
+				Slots.fill(s.slot, s.base)
+				Slots.arrange(s.slot)
+				Slots.stock_row(s, s.slot)
+				s.later = function() open_studio(s) end
 			elseif row and row.rest then
-				s.group = PaintShop.REST
+				s.group, s.section = PaintShop.REST, nil
 				s.sel[2], s.top[2] = 1, 1
 				enter_level(s, 2)
 			elseif row and row.panel then
@@ -841,7 +954,6 @@ function Menu.tick_shop(dt: number)
 				local on = p.slot.original ~= p.on
 				Buttons.again(s.again) -- a second press by accident would take off what was just paid for
 				Parts.order(s, p.slot, function()
-					s.slot = p.slot
 					if on then PaintShop.remember(s, p.slot) end
 					buy(s, p.slot, if on then p.on else PaintShop.before(p), if on then Prices.price_of(s, p.slot, table.find(p.slot.parts, p.on) or 1) else 0,
 						T(if on then "{panel}: painted." else "{panel}: back as it was.", { panel = Lang.name(p.name) }))
@@ -855,7 +967,6 @@ function Menu.tick_shop(dt: number)
 				local all, level = #row.wear > 1, row.level or 0
 				for i, w in row.wear do
 					Parts.order(s, w.slot, function()
-						s.slot = w.slot
 						buy(s, w.slot, w.item, Prices.price_of(s, w.slot, 1), if not all then T(w.slot.place) .. ": " .. string.lower(T(Restore.WORDS[level])) .. "."
 							elseif i < #row.wear then T("Rafi: working on it, {n} of {of}.", { n = i, of = #row.wear }) -- done when it's done
 							else T(if level == 0 then "Rafi: it's all like new." elseif level > 2 then "Rafi: there. Looks like it's been through a war." else "Rafi: done, all of it."))
@@ -864,22 +975,64 @@ function Menu.tick_shop(dt: number)
 			elseif row and row.all_back then
 				for _, p in row.all_back do
 					Parts.order(s, p.slot, function()
-						s.slot = p.slot
 						buy(s, p.slot, PaintShop.before(p), 0, T("Rafi: panels are back as they were."))
 					end)
 				end
 			end
 		elseif s.level == PlatePage.LEVEL then
 			PlatePage.buy(s)
+		elseif s.level == Livery.LEVEL then
+			local row = rows[s.sel[Livery.LEVEL]]
+			if row and row.off then
+				Livery.off(s)
+			elseif row then
+				s.kinds_up, s.tire_brand = nil, nil
+				Livery.start(s, row.family)
+				Slots.fill(s.slot, s.base)
+				s.only, s.crumb, s.from = nil, nil, Livery.LEVEL
+				s.later = function() Livery.mix(s); enter_level(s, 3) end
+			end
+		elseif s.level == Sections.LEVEL then
+			local e = (Sections.split(s) or {})[s.sel[Sections.LEVEL]]
+			if e then
+				s.section = e.name
+				s.sel[2], s.top[2] = 1, 1
+				enter_level(s, 2)
+			end
+		elseif s.level == Sections.KINDS then
+			local k = s.kinds[s.sel[Sections.KINDS]]
+			if k.design then
+				Livery.open(s)
+			elseif k.sub then
+				s.kinds_up = { kinds = s.kinds, at = s.sel[Sections.KINDS], name = k.name }
+				open_kinds(s, k.sub)
+			else
+				if s.slot.hash == Wraps.SLOT and k.wrap then Livery.keep(s) end
+				s.only, s.from = k.parts, Sections.KINDS
+				s.crumb = (if s.kinds_up then T(s.kinds_up.name) else name_of(s.slot)) .. "  >  " .. T(k.name)
+				enter_level(s, 3)
+			end
 		elseif s.level == 2 and not PlatePage.slot_at(s, s.sel[2]) then
 			PlatePage.open(s)
 		elseif s.level == 2 and Slots.shut(s.car, PlatePage.slot_at(s, s.sel[2])) then
 			Now.note(Slots.shut_why(PlatePage.slot_at(s, s.sel[2])))
+		elseif s.level == 2 and PlatePage.slot_at(s, s.sel[2]).hash == Slots.NO_WHEELS and s.damaged then
+			-- (the look at it ends with a free repair, as with the presets)
+			Now.note(T("Rafi: let's fix it up first. My services, Repair Vehicle, then this."))
 		elseif s.level == 2 then
-			s.slot, s.only, s.crumb, s.from = PlatePage.slot_at(s, s.sel[2]), nil, nil, 2
+			s.slot, s.only, s.crumb, s.from, s.pair = PlatePage.slot_at(s, s.sel[2]), nil, nil, 2, nil
 			Slots.fill(s.slot, s.base)
 			Slots.arrange(s.slot)
-			enter_level(s, 3)
+			Slots.stock_row(s, s.slot)
+			s.kinds_up, s.tire_brand = nil, if s.slot.hash == Sections.LETTERING then Sections.tire_brand(s, Names.part_name) else nil
+			local kinds = Sections.kinds(s.slot, Names.part_name)
+			if kinds then
+				open_kinds(s, kinds)
+			else
+				enter_level(s, 3)
+			end
+		elseif Livery.shows(s) then
+			Livery.press(s, item_at(s, s.sel[3]))
 		else
 			local item = item_at(s, s.sel[3])
 			local slot: Parts.Slot = s.slot
@@ -908,16 +1061,32 @@ function Menu.tick_shop(dt: number)
 			if slot.no_stock and slot.original == 0 and s.shown and slot.on ~= 0 then
 				Now.note(T("Not kept: it shows until the car's put away."))
 			end
-			if not s.base_t then Parts.settle(s, if slot.no_stock and s.shown then Slots.redraw_part(s, slot) else nil) end
+			if slot.hash == Slots.NO_WHEELS and s.shown then s.preset_fix_t = 1.0 end
+			if not s.base_t then s.redraw = nil end
+			if not s.base_t then Parts.settle(s, if (slot.no_stock or slot.redraw) and s.shown then Slots.redraw_part(s, slot) else nil) end
 			s.preview_t = 0
 			s.fit_check = nil -- it's coming off again: not a part that won't fit
-			s.level, s.only, s.crumb = s.from or 2, nil, nil
+			if s.pair then s.pair.want = nil end
+			local family = if Livery.mixing(s) then s.pair.name else nil
+			s.pair, s.level, s.only, s.crumb = nil, s.from or 2, nil, nil
+			if family then Livery.open(s, family) end
 		elseif s.level == 6 then
 			if not s.base_t then Parts.settle(s) end
 			s.preview_t, s.fit_check = 0, nil
 			if not PaintShop.back(s) then s.level = 1 end
 		elseif s.level == 2 and s.group == PaintShop.REST then
 			s.group, s.level = PaintShop.GROUP, 6
+		elseif s.level == Sections.KINDS and s.kinds_up then
+			local up = s.kinds_up
+			s.kinds, s.kinds_up = up.kinds, nil
+			s.sel[Sections.KINDS], s.top[Sections.KINDS] = up.at, 1
+		elseif s.level == Livery.LEVEL then
+			s.slot = s.paint.wrap
+			open_studio(s, true)
+		elseif s.level == Sections.KINDS then
+			s.level = if s.slot.hash == Wraps.SLOT then 6 else 2
+		elseif s.level == 2 and s.section then
+			s.level, s.section = Sections.LEVEL, nil
 		elseif s.level == 5 then
 			if not s.preset_settle then
 				s.pv = nil
@@ -927,7 +1096,7 @@ function Menu.tick_shop(dt: number)
 			s.preview_t = 0
 			s.level = 1
 			s.preset_fix_t = 1.0 -- free repair once its own parts (tyres too) are back on
-		elseif s.level == 2 or s.level == 4 then
+		elseif s.level == 2 or s.level == 4 or s.level == Sections.LEVEL then
 			s.level = 1
 		end
 		-- on the first page a tap of B does nothing (backing out too far drove you out): hold it, or pick Leave Rafi's
@@ -939,15 +1108,22 @@ function Menu.tick_shop(dt: number)
 	local paint_note = if s.level == 3 and s.slot.paint then Paint.note(s.slot.paint, s.base or {}, panel ~= nil) else nil
 	-- what the highlighted page is for
 	local page = if s.level == 2 then PlatePage.slot_at(s, s.sel[2]) else nil
-	local about = if page then Names.ABOUT[page.hash] else nil
+	local about = if page then page.about or Names.ABOUT[page.hash] else nil
+	-- (and on a wheel page itself: which ones go over another page isn't plain from the name, user, 2026-12-30)
+	local gain = if s.level == 3 and not panel then Names.gain_line(s.slot, item_at(s, s.sel[3])) else nil
+	local here_about = if (s.level == 3 or s.level == Sections.KINDS) and (s.slot.group == Sections.GROUP or not gain) then s.slot.about or Names.ABOUT[s.slot.hash] else nil
 	local air = if s.level == 3 then Names.air_line(s.slot.hash, item_at(s, s.sel[3]), s.base) else nil
+	local trim = if s.level == 3 then Panels.trim_note(s.slot.hash, s.by_group[PaintShop.GROUP]) else nil
 	local warn = if s.level == 5 and s.flies and s.presets[s.sel[5]] and Swap.needs_new_car(s, s.presets[s.sel[5]]) then
 			(if s.presets[s.sel[5]].armed and not s.armed then T("Guns included. A fresh one: same papers, none of this one's parts.") -- short: with 8 long rows the page passed 400 pieces
 				else T("A fresh one: same papers, none of this one's parts."))
 		elseif s.level == 5 and s.keeps then (if panel then T(PRESET_WARN_SHORT) else T(PRESET_WARN))
 		elseif s.level == 6 then shop_note
 		elseif s.level == PlatePage.LEVEL then T(PlatePage.HINT)
+		elseif Livery.shows(s) then Livery.note(s)
+		elseif s.level == Livery.LEVEL then T("Pick a design: its styles and colors are on its page.")
 		elseif s.level == 3 and paint_note then T(paint_note)
+		elseif trim then trim
 		elseif s.level == 3 and s.slot.no_stock then (if panel then T("No way back to stock here.") else T("No going back to stock here once changed: pick one you like."))
 		elseif s.level == 5 and s.presets[s.sel[5]] and s.presets[s.sel[5]].kit then
 			(if not (Swap.SWAP_READY or s.dev) then T("Rafi can't build this one whole yet: it comes out with no body.")
@@ -956,8 +1132,9 @@ function Menu.tick_shop(dt: number)
 		elseif s.level == 5 and not panel then T("A preset is a whole build: paint, parts and livery.")
 		elseif s.level == 2 and about then T(about)
 		elseif air then air
+		elseif here_about and (#list <= LONG_PAGE or not panel) then T(here_about)
 		elseif s.level == 3 and #list > LONG_PAGE then T("Left and right: 10 at a time.")
-		elseif s.level == 3 then (if panel then nil else Names.gain_line(s.slot, item_at(s, s.sel[3]))) or Names.also_line(s.slot)
+		elseif s.level == 3 then gain or Names.also_line(s.slot)
 		else nil
 	-- (the longest notice the page can have: it changes with the row, and the rows shouldn't)
 	local foot = if s.level == 5 and not s.keeps then T("A fresh car: same papers, none of this car's parts.")
@@ -978,7 +1155,7 @@ function Menu.tick_shop(dt: number)
 	Now.view = { title = Lang.upper(here), parent = if parent then Lang.upper(parent) else nil,
 		sub = if s.level == 1 then Lang.upper(crumb) else nil, bank = if (s.bank_hide or 0) > 0 then nil else s.bank, rows = list, sel = s.sel[s.level],
 		top = s.top[s.level], shown = shown, panel = panel, keeps = s.keeps, level = s.level,
-		warn = warn }
+		warn = warn, strip = if Livery.mixing(s) then Livery.strip(s) else nil }
 end
 
 return Menu

@@ -64,6 +64,12 @@ Live.wrecks = {} :: { [string]: boolean }
 Live.R = {} :: { [number]: Run }
 -- Rafi's Garage (real_garages_garage.luau, its own script): the car in the bay, whose look isn't read meanwhile
 Live.garage_hold = nil :: string?
+Live.fixing, Live.fixing_t = nil :: string?, 0 -- a car Rafi is still putting right after its visit, and when he last said so
+-- Whether h is his for now: some of its own parts may be off, so its look isn't read.
+function Live.at_rafis(h: string): boolean
+	local ago = Live.clock - Live.fixing_t
+	return Live.garage_hold == h or (Live.fixing == h and ago >= 0 and ago < 0.6)
+end
 Live.job = nil :: any -- one spawn at a time: { id, phase, t, model, x, y, z, h, deliver? }
 -- One phone delivery at a time: { id, t, eta, phase = "wait" | "spawn", ring, rings, tries, paid, track? }
 -- (track: the proper-road search came up empty, so the rings are searched again beside dirt and gravel tracks;

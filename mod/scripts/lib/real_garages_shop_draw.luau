@@ -19,7 +19,7 @@ local ACCENT = { 0.96, 0.65, 0.14 } -- Sunshine's orange
 -- The game's mod shops, measured on 2576x1449 screenshots (2026-12-23), in units of a screen 1080 high
 local NAVY = { 0.125, 0.125, 0.173 } -- the dark side, and the words on the highlight
 local WHITE = { 0.976, 0.976, 0.976 }
-local LOOK = { x = 32, w = 488, text_x = 49, head_y = 33, head_step = 42, head_cap = 27, rows_y = 157, row_h = 62.5, rows_h = 750,
+local LOOK = { x = 32, w = 488, text_x = 49, head_y = 33, head_step = 42, head_cap = 27, rows_y = 157, strip_y = 142, row_h = 62.5, rows_h = 750,
 	solid = 380, dark_w = 900, foot_pad = 14,
 	-- the balance: its right edge and the badge's middle, from the right of the screen; the middle of the line; badge size
 	money_right = 77, badge_right = 48, money_mid = 45, badge = 33, money_cap = 23 }
@@ -55,6 +55,8 @@ local LOOK_KEY = { { "btn_rs" }, "Look" } -- inside the car
 local function keys_now(): { any }
 	local s = Now.shop
 	if s and s.level == 7 then return PLATE_KEYS end
+	local strip = Now.view and Now.view.strip
+	if strip then return if strip.jump then { { { "btn_y" }, "Next shade" }, PLATE_KEYS[1], PLATE_KEYS[2], PLATE_KEYS[3], PLATE_KEYS[4] } else PLATE_KEYS end
 	return { KEYS[1], if s and s.level == 1 then EXIT_KEY else KEYS[2], if s and s.inside then LOOK_KEY else KEYS[3], if s and s.rev then REV_KEY else KEYS[4] }
 end
 
@@ -93,10 +95,16 @@ do
 		vise.ui.draw_text(x, y, s, r, g, b, a, f.id)
 	end
 	function OVERLAY.measure(s: string, f: any): (number, number) return vise.ui.measure_text(s, f.id) end
+	function OVERLAY.button(name: string, x: number, y: number, _: number, f: any, from_right: boolean?)
+		local s = string.upper(string.sub(name, 5))
+		local w = OVERLAY.measure(s, f)
+		OVERLAY.text(if from_right then x - w else x, y, s, 1, 1, 1, 1, f)
+	end
 	function OVERLAY.keys(W: number, H: number, pad: number)
 		local F = OVERLAY.fonts(H)
 		local shop, gap = Now.shop, "     "
-		local keys = "A  " .. T(if shop and shop.level == 7 then "Buy" else "Select") .. gap .. (if shop and shop.level == 1 then T("Hold B  Exit") else "B  " .. T("Back"))
+		local strip = Now.view and Now.view.strip
+		local keys = (if strip and strip.jump then "Y  " .. T("Next shade") .. gap else "") .. "A  " .. T(if shop and shop.level == 7 then "Buy" else "Select") .. gap .. (if shop and shop.level == 1 then T("Hold B  Exit") else "B  " .. T("Back"))
 			.. gap .. T("Right stick") .. "  " .. T(if shop and shop.inside then "Look" else "Turn") .. gap .. (if shop and shop.rev then "RT  " .. T("Rev") else "LT / RT  " .. T("Zoom"))
 		local kw, kh = OVERLAY.measure(keys, F.small)
 		local kx, ky = W - kw - W * 0.03, H * 0.93
@@ -154,7 +162,7 @@ if kit_ok and type(Kit) == "table" then
 	end
 	-- A button. Without the game's own pictures the kit builds LT and RT from 16 pieces each, and every piece is a letter less elsewhere
 	-- (2026-12-26): here a bar with round ends and the round buttons' dark edge, 8 with its letters.
-	local PILLS = { btn_lt = "LT", btn_rt = "RT" }
+	local PILLS = { btn_lt = "LT", btn_rt = "RT", btn_lb = "LB", btn_rb = "RB" }
 	local function button(name: string, x: number, y: number, w: number, h: number)
 		local letters = PILLS[name]
 		if not letters or type(Kit.icon_size) ~= "function" or Kit.icon_size(name) ~= nil then
@@ -171,6 +179,10 @@ if kit_ok and type(Kit) == "table" then
 		bar(x, y, w, h, ink)
 		bar(x + ring, y + ring, w - ring * 2, h - ring * 2, light)
 		Kit.text(letters, x + w / 2, y + h * 0.16, { size = h * 0.72, face = "heavy", color = ink, align = "center" })
+	end
+	function NATIVE.button(name: string, x: number, y: number, size: number, _: any, from_right: boolean?)
+		local w, h = Kit.button_size(name, size)
+		button(name, if from_right then x - w else x, y + (size - h) / 2, w, h)
 	end
 	-- WORD (button), from the right edge, nothing behind them but a shadow
 	function NATIVE.keys(W: number, _H: number, _pad: number)
@@ -193,7 +205,7 @@ if kit_ok and type(Kit) == "table" then
 			local ty = y + (size - Kit.line_height(f.size, f.face)) / 2
 			if shadow then NATIVE.text(x + 1.5, ty + 1.5, word, 0, 0, 0, 0.8, f) end
 			NATIVE.text(x, ty, word, WHITE[1], WHITE[2], WHITE[3], 1, f)
-			if i == 2 and Now.shop and Now.shop.back_t and Now.shop.back_t > 0.15 then
+			if k[1][1] == "btn_b" and Now.shop and Now.shop.back_t and Now.shop.back_t > 0.15 then
 				-- how far the hold is, under the hint
 				local full = Kit.measure(word, f.size, f.face) + 11 + size
 				Kit.rect(x, y + size + 5, full * math.clamp(Now.shop.back_t / Menu.HOLD_EXIT_S, 0, 1), 3, color(WHITE[1], WHITE[2], WHITE[3], 1))
@@ -231,23 +243,100 @@ local function fit(s: string, max_w: number, f: any): string
 	return cuts[key]
 end
 
--- A notice in as many lines as it needs, broken between words. The last one is kept: it's drawn every frame.
+-- Length in bytes of the UTF-8 character starting at i, and whether a 3-byte character is CJK closing punctuation.
+local function utf8_step(s: string, i: number): number
+	local j = i + 1
+	while j <= #s and bit32.band(string.byte(s, j) :: number, 0xC0) == 0x80 do j += 1 end
+	return j - i
+end
+
+local CJK_OPEN: { [string]: boolean } = {
+	["\239\188\136"] = true, ["\226\128\156"] = true, ["\227\128\138"] = true,
+}
+
+local CJK_CLOSE: { [string]: boolean } = {
+	["\239\188\140"] = true, ["\227\128\130"] = true, ["\239\188\159"] = true, ["\239\188\129"] = true,
+	["\239\188\154"] = true, ["\239\188\155"] = true, ["\227\128\129"] = true, ["\239\188\137"] = true,
+	["\226\128\157"] = true, ["\227\128\139"] = true,
+}
+
+-- A notice in as many lines as it needs, broken between words (or between CJK characters when a token has no spaces).
+-- The last one is kept: it's drawn every frame.
 local wrapped = { s = "", w = 0, f = nil :: any, lines = {} :: { string } }
 local function wrap(s: string, max_w: number, f: any): { string }
 	if wrapped.s == s and wrapped.w == max_w and wrapped.f == f then return wrapped.lines end
 	local lines, line = {}, ""
-	for word in string.gmatch(s, "%S+") do
-		local longer = if line == "" then word else line .. " " .. word
+	local function add_piece(piece: string, sep: string)
+		local longer = if line == "" then piece else line .. sep .. piece
 		if line ~= "" and P.measure(longer, f) > max_w then
 			table.insert(lines, line)
-			line = word
+			line = piece
 		else
 			line = longer
+		end
+	end
+	for word in string.gmatch(s, "%S+") do
+		local has_cjk = string.find(word, "[\227-\239]") ~= nil
+		if not has_cjk and P.measure(word, f) <= max_w then
+			add_piece(word, " ")
+		else
+			local i, first = 1, true
+			while i <= #word do
+				local j = i
+				while has_cjk and j <= #word do
+					local n = utf8_step(word, j)
+					if not CJK_OPEN[string.sub(word, j, j + n - 1)] then break end
+					j += n
+				end
+				if j <= #word then
+					local b = string.byte(word, j) or 0
+					if has_cjk and b < 227 and string.sub(word, j, j + 2) ~= "\226\128\157" then
+						-- keep an embedded Latin/number run together when it fits on a line
+						local k = j + utf8_step(word, j)
+						while k <= #word and (string.byte(word, k) or 0) < 227 and string.sub(word, k, k + 2) ~= "\226\128\157" do
+							k += utf8_step(word, k)
+						end
+						j = k
+					else
+						j += utf8_step(word, j)
+					end
+				end
+				while has_cjk and j <= #word do
+					local n = utf8_step(word, j)
+					if not CJK_CLOSE[string.sub(word, j, j + n - 1)] then break end
+					j += n
+				end
+				local step = if P.measure(string.sub(word, i, j - 1), f) <= max_w then j - i else utf8_step(word, i)
+				add_piece(string.sub(word, i, i + step - 1), if first then " " else "")
+				first = false
+				i += step
+			end
 		end
 	end
 	table.insert(lines, line)
 	wrapped = { s = s, w = max_w, f = f, lines = lines }
 	return lines
+end
+
+-- Over a design's styles: LB FINISH RB, the colors around the one that's on (framed, in the middle), and its name between arrows.
+local function draw_strip(strip: any, x: number, w: number, u: number, F: any)
+	local y, size = LOOK.strip_y * u, 30 * u
+	P.button("btn_lb", x, y, size, F.small)
+	P.button("btn_rb", x + w, y, size, F.small, true)
+	local tab = Lang.upper(strip.tab)
+	local tw, th = P.measure(tab, F.row)
+	text(x + (w - tw) / 2, y + (size - th) / 2, tab, WHITE[1], WHITE[2], WHITE[3], 1, F.row)
+	if strip.colors then
+		local step, top, h = w / #strip.colors, y + 46 * u, 30 * u
+		for i, q in strip.colors do
+			local cx = x + step * (i - 1)
+			if i == strip.at then P.rect(cx - 3 * u, top - 7 * u, step + 3 * u, h + 14 * u, WHITE[1], WHITE[2], WHITE[3], 1, 0) end
+			if q then P.rect(cx, if i == strip.at then top - 4 * u else top, step - 3 * u, if i == strip.at then h + 8 * u else h, q[1], q[2], q[3], 1, 0) end
+		end
+	end
+	local ny = y + 94 * u
+	text(LOOK.text_x * u, ny, fit("<  " .. strip.name .. "  >", w - 30 * u, F.row), WHITE[1], WHITE[2], WHITE[3], 1, F.row)
+	text(LOOK.text_x * u, ny + 32 * u, strip.right, 0.8, 0.8, 0.82, 1, F.small)
 end
 
 local most_drawn = 0
@@ -299,7 +388,8 @@ local function draw_all(W: number, H: number, dt: number)
 		P.money(W, u, v.bank)
 	end
 
-	local y, row_h = LOOK.rows_y * u, math.min(LOOK.row_h, LOOK.rows_h / math.min(v.shown, #v.rows)) * u
+	if v.strip then draw_strip(v.strip, x, w, u, F) end
+	local y, row_h = (if v.strip then LOOK.strip_y + 164 else LOOK.rows_y) * u, math.min(LOOK.row_h, LOOK.rows_h / math.min(v.shown, #v.rows)) * u
 	local line = math.max(1, 1.5 * u)
 	local last = math.min(#v.rows, v.top + v.shown - 1)
 	-- five rows of very long names: even the smallest chart doesn't fit, so the prices on the other rows wait

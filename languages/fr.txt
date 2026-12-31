@@ -1967,6 +1967,9 @@ ROAD
 OFF-ROAD
 = TOUT-TERRAIN
 
+Next shade
+= Teinte suivante
+
 Select
 = Choisir
 
@@ -2009,6 +2012,54 @@ Rafi's jammer needs rgvi-jammer.asi in the plugins folder.
 Rafi's jammer: tracker blocked.
 = Brouilleur de Rafi : traceur bloqué.
 
+Stock
+= D'origine
+
+Take It Off
+= L'enlever
+
+FREE
+= GRATUIT
+
+OWNED
+= À TOI
+
+WON'T FIT
+= NE VA PAS
+
+With your {design}.
+= Avec ton {design}.
+
+Left and right: the color. Up and down: the style.
+= Gauche et droite : la couleur. Haut et bas : le style.
+
+That didn't go through.
+= Ça n'est pas passé.
+
+{part} fitted.
+= {part} : monté.
+
+Already on.
+= Déjà monté.
+
+Register this car with Sunshine to keep parts.
+= Immatricule-le chez Sunshine pour garder les pièces.
+
+Rafi: that design won't go on with this one.
+= Rafi : ce motif ne va pas avec celui-là.
+
+Rafi: let me finish this first.
+= Rafi : laisse-moi finir ça d'abord.
+
+Back to stock.
+= Retour à l'origine.
+
+Rafi: that takes your wheels off. Not recommended! Press again if you're sure.
+= Rafi : ça enlève tes roues. Déconseillé ! Appuie encore si tu es sûr.
+
+Rafi: that takes your livery's design off. Press again if you're sure.
+= Rafi : ça enlève le motif de ta livrée. Appuie encore si t'es sûr.
+
 Rafi: that takes your scuba gear off. Press again if you're sure.
 = Rafi : ça enlève ton matériel de plongée. Appuie encore si t'es sûr.
 
@@ -2039,9 +2090,6 @@ Register
 Keep it at
 = Garder à
 
-OWNED
-= À TOI
-
 NEW, ARMED
 = NEUF, ARMÉ
 
@@ -2054,35 +2102,17 @@ NEW CAR
 NOT YET
 = PAS ENCORE
 
-WON'T FIT
-= NE VA PAS
+YOUR TIRES
+= TES PNEUS
+
+Paint Shop
+= Atelier peinture
 
 LOCKED
 = BLOQUÉ
 
-Stock
-= D'origine
-
-FREE
-= GRATUIT
-
 Rafi: that one won't go on this vehicle.
 = Rafi : celle-là va pas sur ce véhicule.
-
-Already on.
-= Déjà monté.
-
-Register this car with Sunshine to keep parts.
-= Immatricule-le chez Sunshine pour garder les pièces.
-
-That didn't go through.
-= Ça n'est pas passé.
-
-Back to stock.
-= Retour à l'origine.
-
-{part} fitted.
-= {part} : monté.
 
 Rafi: your own paint's back.
 = Rafi : t'as retrouvé ta peinture.
@@ -2110,9 +2140,6 @@ Rafi: tracker's out. Nobody's following this one. {price}
 
 Rafi: nothing to fix on this one.
 = Rafi : rien à réparer dessus.
-
-Rafi: let me finish this first.
-= Rafi : laisse-moi finir ça d'abord.
 
 Rafi: good as new. {price}
 = Rafi : comme neuf. {price}
@@ -2165,6 +2192,9 @@ Rafi: done, all of it.
 Rafi: panels are back as they were.
 = Rafi : les panneaux sont comme avant.
 
+Rafi: let's fix it up first. My services, Repair Vehicle, then this.
+= Rafi : on le répare d'abord. Mes services, Réparer le véhicule, puis ça.
+
 Rafi: let me see if it goes on.
 = Rafi : voyons si ça se monte.
 
@@ -2176,6 +2206,9 @@ Guns included. A fresh one: same papers, none of this one's parts.
 
 A fresh one: same papers, none of this one's parts.
 = Un neuf : mêmes papiers, aucune de tes pièces.
+
+Pick a design: its styles and colors are on its page.
+= Choisissez un motif : ses styles et couleurs sont sur sa page.
 
 No way back to stock here.
 = Pas de retour à l'origine ici.
@@ -2297,14 +2330,35 @@ On no panel
 Wheels
 = Roues
 
-Paint Shop
-= Atelier peinture
+Materials & Trim
+= Matériaux et finitions
 
 Whole Car paints all but the wheels. Two-Tone and Accent go on the panels you pick.
 = Toute la voiture : tout sauf les roues. Bicolore et Accent vont sur les panneaux choisis.
 
+Fabric
+= Tissu
+
 Color
 = Couleur
+
+Shows only on a roof made of fabric or vinyl.
+= Visible seulement sur un toit en tissu ou en vinyle.
+
+The fabric and its color.
+= Le tissu et sa couleur.
+
+Pick a Colored Fabric first, then you can choose its color.
+= Choisis d'abord un Tissu à teinter, puis sa couleur.
+
+Trim Set
+= Finitions complètes
+
+Trim
+= Garnitures
+
+Trim Set changes all the trim at once. The others are one part each.
+= Finitions complètes les change toutes d'un coup. Les autres : une pièce chacune.
 
 Color Layout: how much of the rim takes the color.
 = Répartition : la part de la jante qui prend la couleur.
@@ -2341,6 +2395,15 @@ What the paint turns to in the light, named after the color it comes with.
 
 Each from light to dark.
 = Du clair au foncé.
+
+Also changes handles and badges.
+= Change aussi poignées et badges.
+
+Also changes the door handles.
+= Change aussi les poignées.
+
+Also changes the badges.
+= Change aussi les badges.
 
 SPEED
 = VITESSE
@@ -2429,20 +2492,20 @@ Rafi: {n} parts fitted.
 Rafi's Garage can't show its menu. Update VISE, or set frame_gen_compat = off in vise.ini and restart.
 = Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour, ou mettez frame_gen_compat = off dans vise.ini et relancez.
 
-Rafi's Garage can't show its menu. Update VISE and restart.
-= Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour et relancez.
-
 Livery & Stickers
 = Livrée et stickers
 
 Custom Plate
 = Plaque perso
 
-A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off. Back to Factory Look still pays you back for them.
-= Un préréglage peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles. Retour à l'usine te les rembourse quand même.
+A preset is a whole build: paint, parts and livery. It can replace parts you've bought, and takes armor and bulletproof tires and glass off. Back to Factory Look still pays you back for them.
+= Un préréglage est complet : peinture, pièces et livrée. Il peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles. Retour à l'usine te les rembourse quand même.
 
-How the tires look. Grip has its own page.
-= L'aspect des pneus. Adhérence : à part.
+Rafi's Garage can't show its menu. Update VISE and restart.
+= Rafi's Garage ne peut pas afficher son menu. Mettez VISE à jour et relancez.
+
+Override: the tires' shape. Only looks.
+= Remplace la forme. Aspect seul.
 
 Lower 2.0 in or more: air suspension.
 = Dès -2.0 po : suspension à air.
@@ -2468,6 +2531,54 @@ How far out the wheels sit.
 Where the rim sits in the tire.
 = La place de la jante dans le pneu.
 
+Front only. Overrides Rim Size.
+= Avant : remplace la taille des jantes.
+
+Rear only. Overrides Rim Size.
+= Arrière : remplace la taille des jantes.
+
+Front only. Overrides Rim Offset.
+= Avant : remplace le déport des jantes.
+
+Rear only. Overrides Rim Offset.
+= Arrière : remplace le déport des jantes.
+
+Front only. Adds to Wheel Size.
+= Avant : s'ajoute à la taille des roues.
+
+Rear only. Adds to Wheel Size.
+= Arrière : s'ajoute à la taille des roues.
+
+Front only. Adds to Wheel Width.
+= Avant : s'ajoute à la largeur des roues.
+
+Rear only. Adds to Wheel Width.
+= Arrière : s'ajoute à la largeur des roues.
+
+Front only. Adds to Track Width.
+= Avant : s'ajoute à la voie.
+
+Rear only. Adds to Track Width.
+= Arrière : s'ajoute à la voie.
+
+Front only. Adds to Wheel Spacing.
+= Avant : s'ajoute à l'écartement.
+
+Rear only. Adds to Wheel Spacing.
+= Arrière : s'ajoute à l'écartement.
+
+Rear override. Stock: same as front.
+= Arrière seul. Origine : comme l'avant.
+
+Only on some rims, like Forgbilt or TORQ.
+= Sur certaines jantes, comme Forgbilt.
+
+Removes your wheels! Not recommended.
+= Enlève tes roues ! Déconseillé.
+
+Colors the tires' sides.
+= Colore le flanc des pneus.
+
 How far the wheels lean.
 = L'inclinaison des roues.
 
@@ -2477,20 +2588,38 @@ Front only. Adds to Camber.
 Rear only. Adds to Camber.
 = Arrière seul. S'ajoute au carrossage.
 
-What the tires hold on. Doesn't show.
-= Où les pneus tiennent. Invisible.
+Overrides grip from tires or kits.
+= Remplace l'adhérence des pneus.
 
-The tires' pattern. Only looks.
-= Le motif des pneus. Aspect seul.
+Override: the tires' tread. Only looks.
+= Remplace le motif. Aspect seul.
 
-The tires' sides. Only looks.
-= Le flanc des pneus. Aspect seul.
+Override: the tires' sides. Only looks.
+= Remplace le flanc. Aspect seul.
 
-Grip and handling. Doesn't show.
-= Adhérence et tenue. Invisible.
+Changes grip: on the road or off it.
+= Adhérence, sur route ou hors route.
 
 More power.
 = Plus de puissance.
+
+More power. The same at every stage.
+= Plus de puissance, égale partout.
+
+More power. Most exhausts bring one.
+= Puissance. Souvent avec l'échappement.
+
+Replaces tires, handling, ride height.
+= Remplace pneus, conduite et hauteur.
+
+Replaces paint, rims and interior.
+= Remplace peinture, jantes, intérieur.
+
+Exhausts bring their own level.
+= Chaque échappement a son niveau.
+
+Most exhausts bring level 2.
+= D'origine, souvent le niveau 2.
 
 Faster gear changes.
 = Vitesses plus rapides.
@@ -2498,8 +2627,38 @@ Faster gear changes.
 Only looks: braking stays the same.
 = Aspect seul : le freinage reste pareil.
 
+Which of the three tints it takes.
+= Laquelle des trois teintes elle prend.
+
 How far the wheels steer.
 = L'angle de braquage.
+
+Only shows on seats made for it.
+= Seulement sur les sièges prévus.
+
+How much less damage the body takes.
+= Réduction des dégâts sur la caisse.
+
+The frame and suspension underneath.
+= Le châssis et la suspension, dessous.
+
+Always both sides: a limit of the game.
+= Toujours les deux côtés, à cause du jeu.
+
+The left one goes with the Body Shell.
+= La gauche va avec la coque.
+
+Also changes the left front fender.
+= Change aussi l'aile avant gauche.
+
+Scrapyard ones change both sides.
+= Celles de la casse : les deux côtés.
+
+Removes the stock rear lid and spoiler.
+= Retire capot arrière et aileron.
+
+Lowers an engine figure by 10%.
+= Baisse une valeur du moteur de 10%.
 
 What it changes isn't known.
 = Effet inconnu.
@@ -2515,6 +2674,9 @@ Accent
 
 Fourth Paint
 = Quatrième peinture
+
+Fifth Paint
+= Cinquième peinture
 
 In Two-Tone
 = En Bicolore
@@ -2540,17 +2702,26 @@ Shows only with a Premium Metallic, Pearlescent or Flip finish on this paint.
 What the paint turns to in the light.
 = Ce que la peinture devient à la lumière.
 
+Shows on the parts that came in this paint.
+= Visible sur les pièces livrées dans cette peinture.
+
 Shows on the panels it's on.
 = Visible sur ses panneaux.
 
 Shows on the panels you put it on, one page back.
 = Visible sur les panneaux où tu la mets, une page en arrière.
 
-A preset can replace parts you've bought, and takes armor and bulletproof tires and glass off.
-= Un préréglage peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles.
+Customizable Livery
+= Livrée à personnaliser
 
-Takes armor and bulletproofing off.
-= Enlève le blindage et le pare-balles.
+Livery Studio
+= Studio de livrées
+
+A preset is a whole build: paint, parts and livery. It can replace parts you've bought, and takes armor and bulletproof tires and glass off.
+= Un préréglage est complet : peinture, pièces et livrée. Il peut remplacer tes pièces achetées, et enlève blindage, pneus et vitres pare-balles.
+
+A whole build: paint, parts, livery. Armor comes off.
+= Complet : peinture, pièces, livrée. Sans blindage.
 
 Paint & Wraps
 = Peinture et déco
@@ -2563,6 +2734,9 @@ Up and down: the letter. Left and right: the place.
 
 Rafi's Services
 = Services de Rafi
+
+Wheels & Tires
+= Roues et pneus
 
 Hold to exit
 = Maintenir : sortir
@@ -2643,9 +2817,6 @@ Pistons
 
 Valves
 = Soupapes
-
-Wheels & Tires
-= Roues et pneus
 
 Rims
 = Jantes
@@ -2734,9 +2905,6 @@ Secondary Paint
 Third Paint
 = Troisième peinture
 
-Fifth Paint
-= Cinquième peinture
-
 Primary Premix
 = Prémélange principal
 
@@ -2763,9 +2931,6 @@ Livery / Wrap
 
 Livery Layer
 = Couche de livrée
-
-Trim
-= Garnitures
 
 Stickers
 = Stickers
@@ -3382,6 +3547,195 @@ Plate Reader
 Siren Lights
 = Feux de sirène
 
+Soft Top Fabric
+= Tissu de capote
+
+Vinyl Roof Fabric
+= Revêtement du toit
+
+Canopy Fabric
+= Toile du taud
+
+Rim Stickers
+= Autocollants de jante
+
+Spoke Stickers
+= Autocollants de rayons
+
+Wheel Rim Stickers
+= Autocollants de roue
+
+Tire Side Paint
+= Couleur du flanc
+
+Wheel Extras
+= Extras de roue
+
+Taller Tires
+= Pneus plus hauts
+
+Missing Wheels
+= Roues manquantes
+
+Exhaust Sound
+= Son d'échappement
+
+Exhaust Pops
+= Pétarades d'échappement
+
+Extra Tune
+= Réglage supplémentaire
+
+Neons
+= Néons
+
+Boat Light Set
+= Jeu de feux de bateau
+
+Hull Lights
+= Éclairage de coque
+
+Cabin Ceiling Lights
+= Plafonniers de cabine
+
+Cabin Accent Lights
+= Lumières d'ambiance de cabine
+
+Cabin Light Set
+= Éclairage de cabine
+
+Light Set
+= Jeu de feux
+
+Work & Emergency Lights
+= Feux de travail et d'urgence
+
+Light Colors
+= Couleurs des feux
+
+Tail Light Type
+= Type de feux arrière
+
+Wheel Lights
+= Éclairage de roue
+
+Body Stickers
+= Autocollants de carrosserie
+
+Rear Bumper Stickers
+= Autocollants de pare-chocs arrière
+
+Front Bumper Stickers
+= Autocollants de pare-chocs avant
+
+Door Logos
+= Logos de portière
+
+Graffiti
+= Graffiti
+
+Tailgate Stickers
+= Autocollants de hayon
+
+Mudflap Stickers
+= Autocollants de bavette
+
+Bullet Holes
+= Impacts de balles
+
+Small Stickers
+= Petits autocollants
+
+Sticker Bomb
+= Sticker bomb
+
+Livery (Front Bumper)
+= Livrée (pare-chocs avant)
+
+Livery (Rear Bumper)
+= Livrée (pare-chocs arrière)
+
+Livery (Roof)
+= Livrée (toit)
+
+Loose Seat Items
+= Objets sur les sièges
+
+Headrest Logos
+= Logos d'appuie-tête
+
+Belt Print
+= Motif de ceinture
+
+Seat Back Stickers
+= Autocollants de dossier
+
+Shifter Arm
+= Tige du levier de vitesses
+
+Trunk Interior
+= Intérieur du coffre
+
+Front Plate
+= Plaque avant
+
+Siren Lights (Grille)
+= Gyrophares (calandre)
+
+Siren Lights (Front Bumper)
+= Gyrophares (pare-chocs avant)
+
+Siren Lights (Rear Bumper)
+= Gyrophares (pare-chocs arrière)
+
+Siren Lights (Skirts)
+= Gyrophares (bas de caisse)
+
+Police Lights
+= Feux de police
+
+Emergency Body Part
+= Pièce de véhicule d'urgence
+
+Signs
+= Enseignes
+
+Tow Hook
+= Crochet de remorquage
+
+Truck Bed Load
+= Charge de la benne
+
+Badge Delete
+= Sans emblèmes
+
+Hidden Panels
+= Panneaux masqués
+
+Radar
+= Radar
+
+Wind Gauge
+= Anémomètre
+
+Bullbar Extras
+= Extras de pare-buffle
+
+Front Bumper Extras
+= Extras de pare-chocs avant
+
+Horn
+= Klaxon
+
+Rope Color
+= Couleur des cordages
+
+Trunk Spoiler
+= Becquet de coffre
+
+Extras
+= Extras
+
 No Plate
 = Sans plaque
 
@@ -3424,6 +3778,24 @@ Livery
 Handling Setup
 = Réglage de conduite
 
+Wheel Kits
+= Kits de roues
+
+Full Kits
+= Kits complets
+
+Windscreen Glass
+= Vitre du pare-brise
+
+Window Glass
+= Vitres latérales
+
+Rear Windscreen Glass
+= Vitre de la lunette
+
+Chassis Color
+= Couleur du châssis
+
 Spring & Shock Color
 = Couleur ressorts et amortisseurs
 
@@ -3441,6 +3813,15 @@ Body Shell Material
 
 Side Skirt Material
 = Matière des bas de caisse
+
+Door Handle Material
+= Matière des poignées
+
+Door Handles
+= Poignées de porte
+
+Badge Material
+= Matière des badges
 
 Fender
 = Aile
@@ -3487,6 +3868,123 @@ Loose Setup
 Standard Setup
 = Réglage standard
 
+Classic
+= Classique
+
+Donk
+= Donk
+
+High-End
+= Haut de gamme
+
+Lowrider
+= Lowrider
+
+Motorcycle
+= Moto
+
+Standard
+= Standard
+
+Track
+= Circuit
+
+Tuner
+= Tuning
+
+Aircraft
+= Avion
+
+Bicycle
+= Vélo
+
+Industrial
+= Industriel
+
+Quad
+= Quad
+
+Retro
+= Rétro
+
+Sci-Fi
+= Science-fiction
+
+Scooter
+= Scooter
+
+Trailer
+= Remorque
+
+Train
+= Train
+
+Truck
+= Camion
+
+Universal
+= Universel
+
+Size & Stance
+= Taille et assiette
+
+Sand & Paddle
+= Sable et palettes
+
+Mud
+= Boue
+
+All Terrain
+= Tout-terrain mixte
+
+Rally
+= Rallye
+
+Drift
+= Drift
+
+Drag
+= Dragster
+
+Race
+= Course
+
+Sport
+= Sport
+
+Vintage
+= Vintage
+
+Choppers
+= Choppers
+
+Donk & Lowrider
+= Donk et lowrider
+
+Drag & Muscle
+= Dragster et muscle
+
+Racing & Drift
+= Course et drift
+
+Off-Road & Lift
+= Tout-terrain et rehausse
+
+Lowered & Stance
+= Rabaissé et stance
+
+Stripes
+= Bandes
+
+By Brand
+= Par marque
+
+By Style
+= Par style
+
+Gloss
+= Brillant
+
 Whites & Creams
 = Blancs et crèmes
 
@@ -3523,11 +4021,56 @@ Blues
 Purples
 = Violets
 
-Brushed Metal
-= Métal brossé
+Matte
+= Mat
+
+Metallic
+= Métallisé
 
 Chrome
 = Chrome
+
+Fade
+= Dégradé
+
+Pattern
+= Motif
+
+Camo
+= Camouflage
+
+Dazzle
+= Dazzle
+
+Tribal
+= Tribal
+
+Animal Print
+= Imprimé animal
+
+Lace & Ornate
+= Dentelle et ornements
+
+Other Patterns
+= Autres motifs
+
+Numbered
+= Numérotés
+
+Curated
+= Sélection
+
+Made for This Vehicle
+= Pour ce véhicule
+
+Other Designs
+= Autres motifs
+
+Plain Layer
+= Couche simple
+
+Brushed Metal
+= Métal brossé
 
 Fine Flake Glitter
 = Paillettes fines
@@ -3537,9 +4080,6 @@ Fine Flake Glitter Flip
 
 Flip
 = Flip
-
-Gloss
-= Brillant
 
 Large Flake Glitter
 = Grosses paillettes
@@ -3601,6 +4141,12 @@ Fourth Paint Finish
 Fourth Paint Shift
 = Quatrième reflet
 
+Fifth Paint Finish
+= Cinquième finition
+
+Fifth Paint Shift
+= Cinquième reflet
+
 In the Primary Paint
 = Dans la peinture principale
 
@@ -3612,6 +4158,9 @@ In the Third Paint
 
 In the Fourth Paint
 = Dans la quatrième peinture
+
+In the Fifth Paint
+= Dans la cinquième peinture
 
 Cheap Respray
 = Peinture bas prix
@@ -3739,6 +4288,24 @@ Front Caliper
 {n}-Piston
 = {n} pistons
 
+Soft Top
+= Capote
+
+Vinyl Roof
+= Toit vinyle
+
+Canopy
+= Taud
+
+Fabrics
+= Tissus
+
+Colored Fabric
+= Tissu à teinter
+
+Plain Fabric
+= Tissu uni
+
 Paint
 = Peinture
 
@@ -3766,9 +4333,6 @@ Door
 Tread
 = Sculpture
 
-Track
-= Voie
-
 Height
 = Hauteur
 
@@ -3793,14 +4357,8 @@ Painted
 Modern
 = Moderne
 
-Standard
-= Standard
-
 Custom
 = Personnalisé
-
-Classic
-= Classique
 
 Damaged Hood
 = Capot endommagé
@@ -3940,9 +4498,6 @@ Roof Rails
 Roof Box
 = Coffre de toit
 
-Tow Hook
-= Crochet de remorquage
-
 Tow Hitch
 = Attelage
 
@@ -4000,8 +4555,17 @@ Bulletproof Tires
 Bulletproof Glass
 = Vitres pare-balles
 
-Armor Level
-= Blindage niveau
+Armor Level {n} (20%)
+= Blindage niveau {n} (20%)
+
+Armor Level {n} (40%)
+= Blindage niveau {n} (40%)
+
+Armor Level {n} (60%)
+= Blindage niveau {n} (60%)
+
+Armor Level {n} (80%)
+= Blindage niveau {n} (80%)
 
 Interior Respray
 = Peinture intérieure
